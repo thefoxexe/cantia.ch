@@ -45,21 +45,21 @@ const LABELS = {
   subject: { fr: 'Votre période d’essai Cantia est terminée', de: 'Ihre Cantia-Testphase ist beendet', it: 'Il suo periodo di prova Cantia è terminato' },
   title: { fr: 'Votre essai est terminé', de: 'Ihre Testphase ist beendet', it: 'Il suo periodo di prova è terminato' },
   intro: {
-    fr: 'La période d’essai de {org} sur Cantia est arrivée à son terme sans passage à un abonnement payant. Pas de panique : rien n’est perdu, vos données restent en sécurité et vous pouvez réactiver l’accès à tout moment.',
-    de: 'Die Testphase von {org} auf Cantia ist abgelaufen, ohne dass ein kostenpflichtiges Abonnement abgeschlossen wurde. Keine Sorge: Es geht nichts verloren, Ihre Daten bleiben sicher und Sie können den Zugriff jederzeit reaktivieren.',
-    it: 'Il periodo di prova di {org} su Cantia è terminato senza passaggio a un abbonamento a pagamento. Nessun problema: non si perde nulla, i suoi dati restano al sicuro e può riattivare l’accesso in qualsiasi momento.',
+    fr: 'La période d’essai de {org} sur Cantia est terminée. Vos données sont conservées : vous pouvez réactiver l’accès à tout moment en choisissant une formule.',
+    de: 'Die Testphase von {org} auf Cantia ist abgelaufen. Ihre Daten bleiben gespeichert: Sie können den Zugriff jederzeit reaktivieren, indem Sie einen Plan wählen.',
+    it: 'Il periodo di prova di {org} su Cantia è terminato. I suoi dati restano conservati: può riattivare l’accesso in qualsiasi momento scegliendo un piano.',
   },
   cta: { fr: 'Réactiver mon compte', de: 'Konto reaktivieren', it: 'Riattivi il mio account' },
-  feedbackTitle: { fr: 'Une minute pour nous aider ?', de: 'Eine Minute, um uns zu helfen?', it: 'Un minuto per aiutarci?' },
+  feedbackTitle: { fr: 'Un avis sur l’essai ?', de: 'Ihre Meinung zur Testphase?', it: 'Un parere sulla prova?' },
   feedbackBody: {
-    fr: 'On aimerait beaucoup savoir ce qui a manqué ou ce qui vous a freiné — répondez simplement à cet e-mail, on lit chaque message et ça nous aide vraiment à améliorer Cantia.',
-    de: 'Wir würden gerne wissen, was gefehlt hat oder was Sie zurückgehalten hat — antworten Sie einfach auf diese E-Mail, wir lesen jede Nachricht und es hilft uns wirklich, Cantia zu verbessern.',
-    it: 'Ci piacerebbe sapere cosa è mancato o cosa l’ha frenata — risponda semplicemente a questa e-mail, leggiamo ogni messaggio e ci aiuta davvero a migliorare Cantia.',
+    fr: 'Si quelque chose vous a manqué ou vous a freiné, répondez simplement à ce message. Nous lisons chaque réponse.',
+    de: 'Hat Ihnen etwas gefehlt oder Sie zurückgehalten? Antworten Sie einfach auf diese Nachricht. Wir lesen jede Antwort.',
+    it: 'Se qualcosa le è mancato o l’ha frenata, risponda semplicemente a questo messaggio. Leggiamo ogni risposta.',
   },
   footerTagline: {
-    fr: 'Cantia — le logiciel suisse pour piloter vos chantiers et vos projets',
-    de: 'Cantia — die Schweizer Software für Ihre Baustellen und Projekte',
-    it: 'Cantia — il software svizzero per i vostri cantieri e progetti',
+    fr: 'Cantia · Logiciel de gestion suisse',
+    de: 'Cantia · Schweizer Verwaltungssoftware',
+    it: 'Cantia · Software gestionale svizzero',
   },
 } as const;
 

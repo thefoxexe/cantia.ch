@@ -33,40 +33,43 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
-// A short personal note from Bastien, not a branded newsletter: plain text
-// look, first name, a real question, and replies land on info@cantia.ch.
-const FROM = 'Bastien de Cantia <info@cantia.ch>';
+// A short, plain note from the Cantia team: first name, one clear next
+// step, and replies land on info@cantia.ch. No marketing layout.
+const FROM = 'Cantia <info@cantia.ch>';
 
-const COPY: Record<Locale, { subject: string; hello: (name: string) => string; body: (org: string, link: string) => string[]; bye: string }> = {
+const COPY: Record<Locale, { subject: string; hello: (name: string) => string; body: (org: string, link: string) => string[]; bye: string; sign: string }> = {
   fr: {
-    subject: 'Votre compte Cantia',
+    subject: 'Votre compte Cantia est presque prêt',
     hello: (name) => (name ? `Bonjour ${name},` : 'Bonjour,'),
     body: (org, link) => [
-      `Je suis Bastien, de Cantia. J’ai vu que vous aviez créé un compte pour ${org} il y a quelques jours, sans aller jusqu’au bout.`,
-      'Est-ce que quelque chose vous a bloqué ? Une question sur les formules, la carte demandée pour l’essai, ou simplement le temps de regarder ? Répondez-moi directement à ce mail, je vous réponds personnellement.',
-      `Pour reprendre là où vous en étiez : <a href="${link}" style="color:#A95C30;">${link.replace(/^https:\/\//, '').replace(/\?.*$/, '')}</a>. Les 14 jours d’essai commencent à ce moment-là, et rien n’est débité avant la fin.`,
+      `Vous avez créé un compte Cantia pour ${org} il y a quelques jours, mais l’inscription n’est pas terminée.`,
+      `Il ne reste qu’une étape : choisir votre formule. Les 14 jours d’essai commencent à ce moment-là, et rien n’est débité avant la fin. <a href="${link}" style="color:#A95C30;">Terminer mon inscription</a>`,
+      'Si quelque chose vous a arrêté, une question sur les formules ou sur la carte demandée pour l’essai, répondez simplement à ce message. Nous vous répondons rapidement.',
     ],
-    bye: 'Belle journée,',
+    bye: 'Bonne journée,',
+    sign: 'L’équipe Cantia',
   },
   de: {
-    subject: 'Ihr Cantia-Konto',
+    subject: 'Ihr Cantia-Konto ist fast bereit',
     hello: (name) => (name ? `Grüezi ${name}` : 'Grüezi'),
     body: (org, link) => [
-      `Ich bin Bastien von Cantia. Ich habe gesehen, dass Sie vor ein paar Tagen ein Konto für ${org} erstellt haben, aber nicht ganz fertig geworden sind.`,
-      'Hat Sie etwas aufgehalten? Eine Frage zu den Paketen, die Karte für die Testphase oder einfach die Zeit? Antworten Sie direkt auf diese E-Mail, ich antworte Ihnen persönlich.',
-      `Um dort weiterzumachen, wo Sie aufgehört haben: <a href="${link}" style="color:#A95C30;">${link.replace(/^https:\/\//, '').replace(/\?.*$/, '')}</a>. Die 14 Tage Testphase beginnen dann, und vor deren Ende wird nichts abgebucht.`,
+      `Sie haben vor ein paar Tagen ein Cantia-Konto für ${org} erstellt, die Anmeldung ist aber noch nicht abgeschlossen.`,
+      `Es fehlt nur noch ein Schritt: die Wahl Ihres Plans. Die 14 Tage Testphase beginnen dann, und vorher wird nichts belastet. <a href="${link}" style="color:#A95C30;">Anmeldung abschliessen</a>`,
+      'Hat Sie etwas aufgehalten, etwa eine Frage zu den Plänen oder zur Karte für die Testphase? Antworten Sie einfach auf diese Nachricht. Wir melden uns rasch.',
     ],
     bye: 'Freundliche Grüsse',
+    sign: 'Ihr Cantia-Team',
   },
   it: {
-    subject: 'Il suo account Cantia',
+    subject: 'Il suo account Cantia è quasi pronto',
     hello: (name) => (name ? `Buongiorno ${name},` : 'Buongiorno,'),
     body: (org, link) => [
-      `Sono Bastien di Cantia. Ho visto che qualche giorno fa ha creato un account per ${org}, senza arrivare fino in fondo.`,
-      'Qualcosa l’ha bloccata? Una domanda sui piani, la carta richiesta per la prova o semplicemente il tempo? Mi risponda direttamente a questa e-mail, le rispondo personalmente.',
-      `Per riprendere da dove si era fermato: <a href="${link}" style="color:#A95C30;">${link.replace(/^https:\/\//, '').replace(/\?.*$/, '')}</a>. I 14 giorni di prova iniziano in quel momento e nulla viene addebitato prima della fine.`,
+      `Qualche giorno fa ha creato un account Cantia per ${org}, ma l’iscrizione non è ancora conclusa.`,
+      `Manca un solo passo: scegliere il piano. I 14 giorni di prova iniziano in quel momento e nulla viene addebitato prima della fine. <a href="${link}" style="color:#A95C30;">Concludere l’iscrizione</a>`,
+      'Se qualcosa l’ha fermata, una domanda sui piani o sulla carta richiesta per la prova, risponda semplicemente a questo messaggio. Le rispondiamo rapidamente.',
     ],
     bye: 'Cordiali saluti,',
+    sign: 'Il team Cantia',
   },
 };
 
@@ -77,7 +80,7 @@ function buildHtml(orgName: string, firstName: string, locale: Locale): string {
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#222;max-width:560px;">
 ${p(escapeHtml(c.hello(firstName)))}
 ${c.body(escapeHtml(orgName), link).map(p).join('\n')}
-${p(`${escapeHtml(c.bye)}<br/>Bastien`)}
+${p(`${escapeHtml(c.bye)}<br/>${escapeHtml(c.sign)}`)}
 </div>`;
 }
 

@@ -36,40 +36,37 @@
       <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #A95C30; text-transform: uppercase; letter-spacing: 0.6px;">Bienvenue</p>
       <p style="margin: 0 0 24px; font-size: 22px; font-weight: 700; color: #231A12;">Confirmez votre adresse e-mail</p>
       <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #231A12;">
-        Voici votre code pour activer votre compte Cantia :
+        Saisissez ce code dans Cantia pour activer votre compte :
       </p>
       <div style="margin: 0 0 24px; padding: 20px; background: #F5DECB; border-radius: 12px; text-align: center;">
-        <span style="font-size: 28px; font-weight: 700; letter-spacing: 4px; color: #7C3B21; word-break: break-all;">{{ .Token }}</span>
+        <span style="font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #7C3B21; white-space: nowrap;">{{ .Token }}</span>
       </div>
       <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6151;">
-        Ce code expire dans 24 heures et ne peut être utilisé qu'une seule fois. Si vous n'êtes pas à l'origine de
-        cette demande, vous pouvez ignorer cet e-mail.
+        Ce code est valable 24 heures et ne sert qu’une fois. Si vous n’avez pas créé de compte Cantia, ignorez simplement ce message.
       </p>
       {{else if eq .Data.locale "de"}}
       <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #A95C30; text-transform: uppercase; letter-spacing: 0.6px;">Willkommen</p>
       <p style="margin: 0 0 24px; font-size: 22px; font-weight: 700; color: #231A12;">Bestätigen Sie Ihre E-Mail-Adresse</p>
       <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #231A12;">
-        Hier ist Ihr Code, um Ihr Cantia-Konto zu aktivieren:
+        Geben Sie diesen Code in Cantia ein, um Ihr Konto zu aktivieren:
       </p>
       <div style="margin: 0 0 24px; padding: 20px; background: #F5DECB; border-radius: 12px; text-align: center;">
-        <span style="font-size: 28px; font-weight: 700; letter-spacing: 4px; color: #7C3B21; word-break: break-all;">{{ .Token }}</span>
+        <span style="font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #7C3B21; white-space: nowrap;">{{ .Token }}</span>
       </div>
       <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6151;">
-        Dieser Code läuft in 24 Stunden ab und kann nur einmal verwendet werden. Falls Sie diese Anfrage nicht
-        gestellt haben, können Sie diese E-Mail ignorieren.
+        Dieser Code ist 24 Stunden gültig und nur einmal verwendbar. Falls Sie kein Cantia-Konto erstellt haben, ignorieren Sie diese Nachricht einfach.
       </p>
       {{else if eq .Data.locale "it"}}
       <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #A95C30; text-transform: uppercase; letter-spacing: 0.6px;">Benvenuto</p>
       <p style="margin: 0 0 24px; font-size: 22px; font-weight: 700; color: #231A12;">Confermi il suo indirizzo e-mail</p>
       <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #231A12;">
-        Ecco il suo codice per attivare il suo account Cantia:
+        Inserisca questo codice in Cantia per attivare il suo account:
       </p>
       <div style="margin: 0 0 24px; padding: 20px; background: #F5DECB; border-radius: 12px; text-align: center;">
-        <span style="font-size: 28px; font-weight: 700; letter-spacing: 4px; color: #7C3B21; word-break: break-all;">{{ .Token }}</span>
+        <span style="font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #7C3B21; white-space: nowrap;">{{ .Token }}</span>
       </div>
       <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6151;">
-        Questo codice scade tra 24 ore e può essere utilizzato una sola volta. Se non è lei all'origine di questa
-        richiesta, può ignorare questa e-mail.
+        Questo codice è valido 24 ore e si usa una sola volta. Se non ha creato un account Cantia, ignori semplicemente questo messaggio.
       </p>
       {{else}}
       <p style="margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #A95C30; text-transform: uppercase; letter-spacing: 0.6px;">Welcome</p>
@@ -78,7 +75,7 @@
         Here's your code to activate your Cantia account:
       </p>
       <div style="margin: 0 0 24px; padding: 20px; background: #F5DECB; border-radius: 12px; text-align: center;">
-        <span style="font-size: 28px; font-weight: 700; letter-spacing: 4px; color: #7C3B21; word-break: break-all;">{{ .Token }}</span>
+        <span style="font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #7C3B21; white-space: nowrap;">{{ .Token }}</span>
       </div>
       <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #6E6151;">
         This code expires in 24 hours and can only be used once. If you didn't request this, you can safely ignore
@@ -88,10 +85,10 @@
     </div>
   </div>
   <p style="max-width: 480px; margin: 20px auto 0; text-align: center; font-size: 12px; color: #6E6151; line-height: 1.6;">
-    {{if eq .Data.locale "fr"}}Cantia — le logiciel suisse pour piloter vos chantiers et vos projets
-    {{else if eq .Data.locale "de"}}Cantia — die Schweizer Software für Ihre Baustellen und Projekte
-    {{else if eq .Data.locale "it"}}Cantia — il software svizzero per i vostri cantieri e progetti
-    {{else}}Cantia — Swiss software to run your sites and projects{{end}}<br/>
+    {{if eq .Data.locale "fr"}}Cantia · Logiciel de gestion suisse
+    {{else if eq .Data.locale "de"}}Cantia · Schweizer Verwaltungssoftware
+    {{else if eq .Data.locale "it"}}Cantia · Software gestionale svizzero
+    {{else}}Cantia · Swiss business software{{end}}<br/>
     <a href="https://cantia.ch" style="color: #A95C30; text-decoration: none; font-weight: 600;">cantia.ch</a>
   </p>
 </div>

@@ -51,9 +51,9 @@ const LABELS = {
     it: '{to} è ora titolare di {org}. {from} resta amministratore dell’azienda e mantiene l’accesso a tutte le impostazioni, esclusa la zona pericolosa.',
   },
   footerTagline: {
-    fr: 'Cantia — le logiciel suisse pour piloter vos chantiers et vos projets',
-    de: 'Cantia — die Schweizer Software für Ihre Baustellen und Projekte',
-    it: 'Cantia — il software svizzero per i vostri cantieri e progetti',
+    fr: 'Cantia · Logiciel de gestion suisse',
+    de: 'Cantia · Schweizer Verwaltungssoftware',
+    it: 'Cantia · Software gestionale svizzero',
   },
 } as const;
 

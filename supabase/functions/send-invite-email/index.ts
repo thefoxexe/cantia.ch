@@ -43,9 +43,9 @@ const LABELS = {
     it: 'Questo link scade il {date}. Se non si aspettava questo invito, può ignorare questa e-mail senza che nulla cambi.',
   },
   footerTagline: {
-    fr: 'Cantia — le logiciel suisse pour piloter vos chantiers et vos projets',
-    de: 'Cantia — die Schweizer Software für Ihre Baustellen und Projekte',
-    it: 'Cantia — il software svizzero per i vostri cantieri e progetti',
+    fr: 'Cantia · Logiciel de gestion suisse',
+    de: 'Cantia · Schweizer Verwaltungssoftware',
+    it: 'Cantia · Software gestionale svizzero',
   },
 } as const;
 
