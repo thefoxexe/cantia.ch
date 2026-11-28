@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
       const due = nextHour(new Date(new Date(org.created_at).getTime() + 2 * 86400000));
       scheduled.push({
         kind: 'signup_reminder',
-        label: 'Relance inscription incomplète (« Votre compte Cantia », signée Bastien)',
+        label: 'Relance inscription incomplète (« Votre compte Cantia est presque prêt », signée l’équipe Cantia)',
         at: (due.getTime() < now ? nextHour(new Date(now)) : due).toISOString(),
         detail: 'Part si aucune formule n’est choisie d’ici là.',
       });

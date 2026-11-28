@@ -49,8 +49,8 @@ const TONE_COLORS: Record<Tone, { fg: string; bg: string }> = {
 // trigger).
 type Lang = 'fr' | 'de' | 'it';
 const EMAIL_COPY: Record<Lang, { open: string; footer: string; regards: string }> = {
-  fr: { open: 'Ouvrir dans Cantia', footer: 'Cantia — le logiciel suisse pour piloter vos chantiers et vos projets', regards: 'Meilleures salutations' },
-  de: { open: 'In Cantia öffnen', footer: 'Cantia — die Schweizer Software für Ihre Baustellen und Projekte', regards: 'Freundliche Grüsse' },
+  fr: { open: 'Ouvrir dans Cantia', footer: 'Cantia · Logiciel de gestion suisse', regards: 'Meilleures salutations' },
+  de: { open: 'In Cantia öffnen', footer: 'Cantia · Schweizer Verwaltungssoftware', regards: 'Freundliche Grüsse' },
   it: { open: 'Apri in Cantia', footer: 'Cantia — il software svizzero per gestire cantieri e progetti', regards: 'Cordiali saluti' },
 };
 

@@ -31,9 +31,9 @@ const LABELS = {
   cta: { fr: 'Consulter ma fiche de salaire', de: 'Meine Lohnabrechnung ansehen', it: 'Consultare la mia busta paga' },
   poweredBy: { fr: 'Envoyé via Cantia', de: 'Gesendet über Cantia', it: 'Inviato tramite Cantia' },
   footerTagline: {
-    fr: 'Cantia — le logiciel suisse pour piloter vos chantiers et vos projets',
-    de: 'Cantia — die Schweizer Software für Ihre Baustellen und Projekte',
-    it: 'Cantia — il software svizzero per i vostri cantieri e progetti',
+    fr: 'Cantia · Logiciel de gestion suisse',
+    de: 'Cantia · Schweizer Verwaltungssoftware',
+    it: 'Cantia · Software gestionale svizzero',
   },
 } as const;
 

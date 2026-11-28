@@ -50,8 +50,8 @@ C = {
 
 INK = '#1f221c'; MUTED = '#6b6f63'; FLAME = '#ff5b1f'; LINE = '#e7e4da'; BG = '#f4f2ec'; NIGHT = '#0b0c09'
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-# The official white logo, already served by cantia.ch (public/email/).
-LOGO = 'https://cantia.ch/email/04_blanc_logo_et_texte.png'
+# The brand logo used by every Cantia e-mail (Supabase 'brand' bucket).
+LOGO = 'https://krijilwxhdlzflvnvrtl.supabase.co/storage/v1/object/public/brand/email/logo-on-dark-v1.png'
 LOGIN = 'https://app.cantia.ch/login?offer=BF2026&locale={loc}&utm_source=email&utm_medium=email&utm_campaign=bf2026-relance'
 
 def feats(c):
@@ -98,7 +98,7 @@ def build(loc, C=C):
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid {LINE};font-family:{FONT};">
     <tr><td class="pad" style="background:{NIGHT};padding:24px 32px;border-bottom:3px solid {FLAME};">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td><a href="https://cantia.ch" style="text-decoration:none;"><img class="logo" src="{LOGO}" width="170" height="31" alt="Cantia" style="display:block;border:0;width:170px;height:31px;color:#ffffff;font-size:20px;font-weight:700;"></a></td>
+        <td><a href="https://cantia.ch" style="text-decoration:none;"><img class="logo" src="{LOGO}" width="170" height="32" alt="Cantia" style="display:block;border:0;width:170px;height:32px;color:#ffffff;font-size:20px;font-weight:700;"></a></td>
         <td align="right" style="font-size:12px;font-weight:700;letter-spacing:1px;color:{FLAME};white-space:nowrap;">Black Friday</td>
       </tr></table>
     </td></tr>

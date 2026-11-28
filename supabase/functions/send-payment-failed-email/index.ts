@@ -38,26 +38,26 @@ const LABELS = {
   eyebrow: { fr: 'Paiement échoué', de: 'Zahlung fehlgeschlagen', it: 'Pagamento non riuscito' },
   title: { fr: 'Le paiement n’est pas passé', de: 'Die Zahlung ist fehlgeschlagen', it: 'Il pagamento non è riuscito' },
   intro: {
-    fr: 'La banque de {org} a refusé le dernier prélèvement pour votre abonnement Cantia — carte expirée, plafond atteint ou fonds insuffisants sont les causes les plus courantes. Le temps de régulariser, l’accès à Cantia est suspendu pour toute l’équipe.',
-    de: 'Die Bank von {org} hat die letzte Abbuchung für Ihr Cantia-Abonnement abgelehnt — abgelaufene Karte, erreichtes Limit oder unzureichende Mittel sind die häufigsten Ursachen. Bis zur Klärung ist der Zugriff auf Cantia für das gesamte Team gesperrt.',
-    it: 'La banca di {org} ha rifiutato l’ultimo addebito per il suo abbonamento Cantia — carta scaduta, limite raggiunto o fondi insufficienti sono le cause più comuni. Fino alla regolarizzazione, l’accesso a Cantia è sospeso per tutto il team.',
+    fr: 'Le dernier prélèvement de l’abonnement Cantia de {org} a été refusé par la banque. Les causes les plus fréquentes sont une carte expirée, un plafond atteint ou un solde insuffisant. En attendant, l’accès à Cantia est suspendu pour toute l’équipe.',
+    de: 'Die letzte Abbuchung für das Cantia-Abonnement von {org} wurde von der Bank abgelehnt. Häufige Gründe sind eine abgelaufene Karte, ein erreichtes Limit oder ein ungenügender Saldo. Bis dahin ist der Zugriff auf Cantia für das ganze Team gesperrt.',
+    it: 'L’ultimo addebito dell’abbonamento Cantia di {org} è stato rifiutato dalla banca. Le cause più frequenti sono una carta scaduta, un limite raggiunto o un saldo insufficiente. Nel frattempo l’accesso a Cantia è sospeso per tutto il team.',
   },
   reassure: {
-    fr: 'Rien n’est perdu : vos devis, factures et chantiers restent intacts et vous récupérez l’accès dès que le paiement est régularisé.',
-    de: 'Es geht nichts verloren: Ihre Offerten, Rechnungen und Baustellen bleiben erhalten, und Sie erhalten den Zugriff zurück, sobald die Zahlung geregelt ist.',
-    it: 'Non si perde nulla: i suoi preventivi, fatture e cantieri restano intatti e riottiene l’accesso non appena il pagamento è regolarizzato.',
+    fr: 'Vos devis, factures et projets restent intacts. L’accès revient dès que le paiement est réglé.',
+    de: 'Ihre Offerten, Rechnungen und Projekte bleiben erhalten. Der Zugriff ist wieder da, sobald die Zahlung erfolgt ist.',
+    it: 'I suoi preventivi, fatture e progetti restano intatti. L’accesso torna non appena il pagamento è regolato.',
   },
   cta: { fr: 'Mettre à jour mon paiement', de: 'Zahlung aktualisieren', it: 'Aggiorni il pagamento' },
   helpTitle: { fr: 'Besoin d’aide ?', de: 'Brauchen Sie Hilfe?', it: 'Ha bisogno di aiuto?' },
   helpBody: {
-    fr: 'Un souci avec votre banque ou votre moyen de paiement ? Répondez simplement à cet e-mail, on s’en occupe avec vous.',
-    de: 'Ein Problem mit Ihrer Bank oder Ihrem Zahlungsmittel? Antworten Sie einfach auf diese E-Mail, wir kümmern uns gemeinsam mit Ihnen darum.',
-    it: 'Un problema con la sua banca o il suo mezzo di pagamento? Risponda semplicemente a questa e-mail, ce ne occupiamo insieme a lei.',
+    fr: 'Un problème avec votre banque ou votre carte ? Répondez à ce message, nous trouverons une solution avec vous.',
+    de: 'Ein Problem mit Ihrer Bank oder Karte? Antworten Sie auf diese Nachricht, wir finden gemeinsam eine Lösung.',
+    it: 'Un problema con la banca o la carta? Risponda a questo messaggio, troveremo insieme una soluzione.',
   },
   footerTagline: {
-    fr: 'Cantia — le logiciel suisse pour piloter vos chantiers et vos projets',
-    de: 'Cantia — die Schweizer Software für Ihre Baustellen und Projekte',
-    it: 'Cantia — il software svizzero per i vostri cantieri e progetti',
+    fr: 'Cantia · Logiciel de gestion suisse',
+    de: 'Cantia · Schweizer Verwaltungssoftware',
+    it: 'Cantia · Software gestionale svizzero',
   },
 } as const;
 
