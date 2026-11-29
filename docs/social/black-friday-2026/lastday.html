@@ -25,7 +25,7 @@
 </head>
 <body>
 <script>
-const FORMATS = { reel: { w: 1080, h: 1920, layout: 1920 }, feed: { w: 1080, h: 1350, layout: 1350 } };
+const FORMATS = { reel: { w: 1080, h: 1920, layout: 1920 }, feed: { w: 1080, h: 1350, layout: 1350 }, square: { w: 1080, h: 1080, layout: 1350 }, wide: { w: 1920, h: 1080, layout: 1350 } };
 const TICK = 'DERNIER JOUR · FIN CE SOIR À MINUIT · -54 % À VIE · ';
 const CLOCK = () => `<div class="clock">${['HEURES','MIN','SEC'].map((u)=>`<div class="u"><b>23</b><span>${u}</span></div>`).join('')}</div>`;
 function film(id, kind) {
@@ -84,6 +84,8 @@ function film(id, kind) {
 }
 film('l-reel', 'reel');
 film('l-feed', 'feed');
+film('l-square', 'square');
+film('l-wide', 'wide');
 </script>
 <script>
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -129,11 +131,15 @@ function frame(id, t) {
   const F = document.getElementById(id);
   const H = +F.dataset.h, C = H / 2, tall = H > 1500;
   const S = F.querySelector('.stage');
+  const RW = +F.dataset.w, RH = +F.dataset.rh;
+  const sc = Math.min(1, RH / H, RW / 1080);
+  const ox = (RW - 1080 * sc) / 2, oy = (RH - H * sc) / 2;
   const sh = shakeAt(t);
   S.style.transformOrigin = '540px ' + C + 'px';
-  S.style.transform = `translate(${sh.x}px,${sh.y}px) rotate(${sh.r}deg) scale(${1 + sh.f * 0.08})`;
+  S.style.left = ox - 540 * (1 - sc) + 'px';
+  S.style.top = oy - C * (1 - sc) + 'px';
+  S.style.transform = `translate(${sh.x}px,${sh.y}px) rotate(${sh.r}deg) scale(${sc * (1 + sh.f * 0.08)})`;
   F.querySelector('.flash').style.opacity = sh.f;
-  const RW = +F.dataset.w, RH = +F.dataset.rh;
 
   const chromeOn = t >= 0.9 && t < 9.0;
   const tr = F.querySelector('.track'), loop = tr.firstElementChild.offsetWidth || 1600;
@@ -268,7 +274,7 @@ function frame(id, t) {
   }
 }
 window.frame = frame;
-window.durations = { 'l-reel': DUR, 'l-feed': DUR };
+window.durations = { 'l-reel': DUR, 'l-feed': DUR, 'l-square': DUR, 'l-wide': DUR };
 window.sfx = SFX;
 </script>
 </body>

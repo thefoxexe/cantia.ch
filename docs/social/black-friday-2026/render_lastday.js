@@ -14,8 +14,10 @@ const { execFileSync } = require('child_process');
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
   const durations = await page.evaluate(() => window.durations);
   const sfx = await page.evaluate(() => window.sfx);
-  const names = { 'l-reel': 'cantia-dernier-jour-9x16.mp4', 'l-feed': 'cantia-dernier-jour-4x5.mp4' };
+  const names = { 'l-reel': 'cantia-dernier-jour-9x16.mp4', 'l-feed': 'cantia-dernier-jour-4x5.mp4', 'l-square': 'cantia-dernier-jour-1x1.mp4', 'l-wide': 'cantia-dernier-jour-16x9.mp4' };
+  const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)?.split(',');
   for (const [id, dur] of Object.entries(durations)) {
+    if (only && !only.includes(id)) continue;
     await page.evaluate((id) => document.querySelectorAll('.film').forEach((r) => (r.style.display = r.id === id ? 'block' : 'none')), id);
     const [w, h] = await page.evaluate((id) => [+document.getElementById(id).dataset.w, +document.getElementById(id).dataset.rh], id);
     await page.setViewportSize({ width: w, height: h });
