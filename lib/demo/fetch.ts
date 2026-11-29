@@ -37,33 +37,41 @@ const READ_ONLY: Record<DemoLocale, string> = {
   it: 'Demo in sola lettura: non viene salvato nulla. Create il vostro account per usare Cantia.',
 };
 
-// Language of the demo, chosen once per visit: ?locale=de|it|fr in the
-// link, else the browser language, else French. The sample company is
-// built in that language and its owner's language is set to it, so the app
-// follows (lib/auth-context.tsx reads it from organization_members).
-// The choice is kept for the whole visit (reloads and links without the
-// parameter keep the language the visitor came in with).
+// Language of the demo, set only by the address the visitor arrives at:
+// ?locale=de|it|fr in the link (demo.cantia.ch/de and /it redirect to it,
+// see scripts/build-demo.mjs), otherwise French. Never the browser language
+// and never a choice left over from an earlier visit: plain demo.cantia.ch is
+// always French. The sample company is built in that language and its
+// owner's language is set to it, so the app follows (lib/auth-context.tsx
+// reads it from organization_members). Within the same tab the choice is
+// kept, so a reload does not switch language.
 const LOCALE_KEY = 'cantia:demo-locale';
 const isLocale = (v: unknown): v is DemoLocale => v === 'fr' || v === 'de' || v === 'it';
 const DEMO_LOCALE: DemoLocale = (() => {
   if (typeof window === 'undefined') return 'fr';
+  try {
+    // Older builds remembered the language for good; that made a plain
+    // demo.cantia.ch open in German after one German visit.
+    window.localStorage.removeItem(LOCALE_KEY);
+  } catch {
+    // Storage blocked: nothing to clean.
+  }
   const param = new URLSearchParams(window.location.search).get('locale');
   if (isLocale(param)) {
     try {
-      window.localStorage.setItem(LOCALE_KEY, param);
+      window.sessionStorage.setItem(LOCALE_KEY, param);
     } catch {
       // Not remembered: this page still opens in that language.
     }
     return param;
   }
   try {
-    const kept = window.localStorage.getItem(LOCALE_KEY);
+    const kept = window.sessionStorage.getItem(LOCALE_KEY);
     if (isLocale(kept)) return kept;
   } catch {
-    // Storage blocked: fall back to the browser language.
+    // Storage blocked: French.
   }
-  const lang = typeof navigator !== 'undefined' ? navigator.language?.slice(0, 2).toLowerCase() : '';
-  return lang === 'de' || lang === 'it' ? lang : 'fr';
+  return 'fr';
 })();
 
 export function demoLocale(): DemoLocale {

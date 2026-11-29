@@ -37,6 +37,14 @@ i18next.use(initReactI18next).use(workTermPostProcessor).init({
 // against organization_members.locale (the source of truth) once the org
 // loads, and updates both if they disagree.
 export async function restoreCachedLocale(): Promise<void> {
+  // The demo (demo.cantia.ch) takes its language from the address only
+  // (lib/demo/fetch.ts), never from a language cached by an earlier visit.
+  if (process.env.EXPO_PUBLIC_DEMO === '1') {
+    // Required here, not imported at the top: lib/demo/fetch.ts imports this file.
+    const { demoLocale } = require('../demo/fetch') as typeof import('../demo/fetch');
+    await i18next.changeLanguage(demoLocale());
+    return;
+  }
   try {
     const cached = await AsyncStorage.getItem(LOCALE_CACHE_KEY);
     if (cached && AVAILABLE_LOCALES.includes(cached as AppLocale)) {
