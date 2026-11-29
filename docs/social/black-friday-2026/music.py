@@ -73,12 +73,12 @@ CHORDS = [  # Am, F, C, G (one bar each)
 
 def main():
     dur = float(sys.argv[1]); out = sys.argv[2]
-    start = float(sys.argv[3]) if len(sys.argv) > 3 else 2.0
+    start = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
+    drums_from = 2.0
     n = int(dur * SR)
     pad, arp, bass, drums, fx = (np.zeros(n) for _ in range(5))
     beat = 0.5; bar = 4 * beat
-    add(fx, 0.02, boom(), 0.9)
-    add(fx, 0.52, boom(), 0.9)
+    add(fx, 0.02, boom(), 0.5)
     end_drums = dur - 3.2
     b = 0; t = start
     while t < dur:
@@ -87,7 +87,7 @@ def main():
             add(pad, t, tone(hz(m), bar + 0.3, harm=7, tilt=1.6, detune=0.0025) * adsr(int((bar + 0.3) * SR), 0.25, 0.5), 0.22)
         for s in range(8):
             add(arp, t + s * beat / 2, pluck(hz(notes[[0, 2, 1, 3, 2, 1, 3, 2][s]] + 12)), 0.16)
-        if t < end_drums:
+        if drums_from <= t < end_drums:
             for q in range(4):
                 add(bass, t + q * beat, tone(hz(root - 12), 0.42, harm=3, tilt=2) * adsr(int(0.42 * SR), 0.01, 0.2), 0.5)
                 add(drums, t + q * beat, kick(), 0.55)

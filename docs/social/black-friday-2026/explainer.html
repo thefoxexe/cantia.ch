@@ -31,7 +31,9 @@
   .today{display:flex;justify-content:center;gap:16px}
   .today div{width:200px;border-radius:24px;padding:20px 0;text-align:center;font-size:46px;font-weight:900;background:var(--night2);border:3px solid var(--line);color:#5d6056}
   .today div s{text-decoration-thickness:5px;text-decoration-color:var(--hot)}
-  .today div.on{background:var(--flame);border-color:var(--flame);color:#fff;box-shadow:0 0 60px rgba(255,91,31,.55)}
+  .today div.on{background:var(--flame);border-color:var(--flame);color:#fff}
+  .film .bar{height:5px !important;box-shadow:none !important}
+  .row .pct{transform:none}
 </style>
 </head>
 <body>
@@ -50,7 +52,7 @@ function film(id, kind) {
 <section class="film ${kind}" id="${id}" data-h="${layout}" data-w="${w}" data-rh="${h}" style="width:${w}px;height:${h}px">
  <div class="stage" style="height:${layout}px">
   <div class="bgglow"></div>
-  <div class="rays"></div>
+  
 
   <div class="layer Z">
     <div class="abs z-bg" style="inset:-1600px;background:var(--flame)"></div>
@@ -108,11 +110,11 @@ function film(id, kind) {
     <div class="cx i-fine" style="font-size:36px;font-weight:700;color:var(--fog)">Satisfait ou remboursé 14 jours · Prix bloqué à vie</div>
   </div>
  </div>
-  <div class="alarm"></div>
-  <div class="ticker"><div class="track">${Array(8).fill(`<span>${TICK}</span>`).join('')}</div></div>
+  
+  
   <div class="bar"></div>
   <div class="flash"></div>
-  <div class="grain"></div>
+  
 </section>`);
 }
 film('x-reel', 'reel');
@@ -156,6 +158,7 @@ function vis(F, name, t) {
 function shakeZ(T) { return shakeList(ZHITS, T); }
 function shakeAt(t) { return shakeList(HITS, t); }
 function shakeList(HITS, t) {
+  return { x: 0, y: 0, r: 0, f: 0 };
   let x = 0, y = 0, r = 0, f = 0;
   for (const [h, k] of HITS) {
     const d = t - h;
@@ -167,7 +170,7 @@ function shakeList(HITS, t) {
   }
   return { x, y, r, f };
 }
-const pop = (e, t, a, from = 1.8, dur = 0.22) => { const k = seg(t, a, a + dur, backOut); e.style.opacity = clamp(k * 3); e.style.scale = String(lerp(from, 1, clamp(k))); return k; };
+const pop = (e, t, a, from = 1.8, dur = 0.22) => { const k = seg(t, a, a + Math.max(0.45, dur * 2), expoOut); e.style.opacity = k; e.style.scale = String(lerp(1 + (from - 1) * 0.06, 1, k)); e.style.translate = `0 ${(1 - k) * 40}px`; return k; };
 
 const ZHITS = [[0.02, 'big'], [0.52, 'big'], [1.05, 'mid']];
 function frame(id, T) {
@@ -186,41 +189,29 @@ function frame(id, T) {
   F.querySelector('.flash').style.opacity = sh.f;
 
   const chromeOn = t >= 2.3 && t < 20.9;
-  const tr = F.querySelector('.track'), loop = tr.firstElementChild.offsetWidth || 1600;
-  tr.style.transform = `translateX(${-(t * 260) % loop}px)`;
-  F.querySelector('.ticker').style.transform = `translateY(${chromeOn ? 0 : -110}px)`;
   const bar = F.querySelector('.bar');
   bar.style.top = RH - 10 + 'px';
   bar.style.width = RW * (1 - clamp(T / DUR)) + 'px';
-  const rays = F.querySelector('.rays');
-  rays.style.transform = `rotate(${t * 22}deg)`;
-  rays.style.opacity = (T >= 1.0 && T < SHIFT) || (t >= 2.3 && t < 3.8) || (t >= 13.8 && t < 15.3) || t >= 20.9 ? 1 : 0;
 
   // Z · BLACK / FRIDAY slam, then the last-day pill
   {
     const el = F.querySelector('.Z');
     el.style.display = T < SHIFT ? 'block' : 'none';
     const bg = el.querySelector('.z-bg'), z1 = el.querySelector('.z1'), z2 = el.querySelector('.z2'), tg = el.querySelector('.z-tag');
-    const phase = T < 0.5 ? 0 : T < 1.0 ? 1 : 2;
-    const size = phase === 2 ? (tall ? 228 : 210) : (tall ? 262 : 240);
+    const size = tall ? 228 : 210;
     z1.style.fontSize = z2.style.fontSize = size + 'px';
-    bg.style.display = phase === 0 ? 'block' : 'none';
-    z1.style.color = phase === 0 ? '#070806' : '#f6f4ec';
-    z1.style.display = phase === 1 ? 'none' : 'block';
-    z2.style.display = phase === 0 ? 'none' : 'block';
-    tg.style.display = phase === 2 ? 'block' : 'none';
-    if (phase === 0) { z1.style.top = C - size * 0.45 + 'px'; z1.style.transform = `scale(${lerp(2.4, 1, seg(T, 0.02, 0.14, expoOut)) + T * 0.15})`; }
-    if (phase === 1) { z2.style.top = C - size * 0.45 + 'px'; z2.style.transform = `scale(${lerp(2.4, 1, seg(T, 0.52, 0.64, expoOut)) + (T - 0.5) * 0.15})`; }
-    if (phase === 2) {
-      const k = seg(T, 1.0, 1.15, expoOut);
-      z1.style.top = C - size * 1.15 + 'px'; z2.style.top = C - size * 0.18 + 'px';
-      z1.style.transform = z2.style.transform = `scale(${lerp(1.7, 1, k) + seg(T, 1.15, SHIFT, lin) * 0.08})`;
-      z2.style.textShadow = '0 0 70px rgba(255,91,31,.65)';
-      tg.style.top = C + size * 0.85 + 'px';
-      pop(tg, T, 1.05, 2.2, 0.2);
-    }
+    bg.style.display = 'none';
+    z1.style.top = C - size * 1.15 + 'px'; z2.style.top = C - size * 0.18 + 'px';
+    const push = 1 + seg(T, 0, SHIFT, lin) * 0.03;
+    [[z1, 0.05], [z2, 0.35]].forEach(([z, a]) => {
+      const k = seg(T, a, a + 0.7, expoOut);
+      z.style.clipPath = `inset(0 0 ${(1 - k) * 100}% 0)`;
+      z.style.transform = `translateY(${(1 - k) * size * 0.5}px) scale(${push})`;
+    });
+    tg.style.top = C + size * 0.85 + 'px';
+    pop(tg, T, 0.9, 1.2, 0.3);
   }
-  F.querySelector('.bgglow').style.opacity = 0.5 + 0.4 * Math.abs(Math.sin(t * 4));
+  F.querySelector('.bgglow').style.opacity = 0.55;
 
   // A · the pain: three tools crossed out
   {
@@ -233,7 +224,7 @@ function frame(id, T) {
       p.style.fontSize = fs + 'px';
       p.style.top = C - (tall ? 300 : 260) + i * (tall ? 190 : 165) + 'px';
       const k = seg(t, 0.15 + i * 0.4, 0.3 + i * 0.4, expoOut);
-      p.style.opacity = k; p.style.transform = `scale(${lerp(2, 1, k)})`;
+      p.style.opacity = k; p.style.transform = `translateY(${(1 - k) * 40}px)`;
       const x = p.querySelector('.x');
       x.style.transform = `scaleX(${seg(t, 1.5 + i * 0.08, 1.62 + i * 0.08, lin)})`;
       p.style.color = t > 1.55 + i * 0.08 ? '#5d6056' : '#f6f4ec';
@@ -271,7 +262,7 @@ function frame(id, T) {
     if (f.mob) { shot.style.left = '60px'; shot.style.right = '60px'; shot.style.height = (tall ? 720 : 560) + 'px'; }
     const k = seg(t, a + 0.1, a + 0.6, expoOut);
     shot.style.opacity = k;
-    shot.style.transform = `perspective(1800px) rotateX(${lerp(30, 0, k)}deg) translateY(${(1 - k) * 600}px) scale(${lerp(0.9, 1, k)})`;
+    shot.style.transform = `translateY(${(1 - k) * 120}px) scale(${lerp(0.96, 1, k) + seg(t, a + 0.6, a + 2.5, lin) * 0.02})`;
     const img = shot.querySelector('img');
     const iw = 1080 - 2 * (f.mob ? 60 : 90) - 12;
     const ih = iw * img.naturalHeight / (img.naturalWidth || 1);
@@ -282,16 +273,16 @@ function frame(id, T) {
       mob.style.width = (tall ? 340 : 250) + 'px';
       mob.style.right = '80px';
       mob.style.top = sTop + (tall ? 420 : 250) + 'px';
-      const mk = seg(t, a + 0.45, a + 0.8, backOut);
-      mob.style.transform = `translateY(${(1 - clamp(mk)) * 900}px) rotate(${lerp(14, 4, clamp(mk))}deg)`;
+      const mk = seg(t, a + 0.45, a + 1.05, expoOut);
+      mob.style.transform = `translateY(${(1 - clamp(mk)) * 160}px)`; mob.style.opacity = clamp(mk);
     }
     const b = el.querySelector('.f-badge');
     b.style.fontSize = (tall ? 50 : 42) + 'px';
     b.style.left = '70px';
     b.style.top = sTop + (f.mob ? (tall ? 760 : 520) : sH - (tall ? 60 : 40)) + 'px';
-    const bk = seg(t, a + 1.0, a + 1.22, backOut);
+    const bk = seg(t, a + 1.0, a + 1.5, expoOut);
     b.style.opacity = clamp(bk * 3);
-    b.style.transform = `rotate(${lerp(-25, -4, clamp(bk))}deg) scale(${lerp(2.2, 1, clamp(bk))})`;
+    b.style.transform = `translateX(${(1 - clamp(bk)) * -60}px)`;
   });
 
   // C · -54 % à vie
@@ -301,13 +292,13 @@ function frame(id, T) {
     pct.style.fontSize = (tall ? 360 : 330) + 'px';
     pct.style.top = C - (tall ? 200 : 180) + 'px';
     const k = seg(t, 13.8, 14.02, expoOut);
-    pct.style.transform = `scale(${lerp(3.6, 1, k) + seg(t, 14.02, 15.3, lin) * 0.06})`;
-    pct.style.textShadow = `0 0 ${60 + 50 * Math.abs(Math.sin(t * 6))}px rgba(255,91,31,.6)`;
+    pct.style.transform = `scale(${lerp(1.12, 1, k) + seg(t, 14.02, 15.3, lin) * 0.03})`; pct.style.opacity = k;
+    pct.style.textShadow = '0 0 80px rgba(255,91,31,.35)';
     const lb = el.querySelector('.c-lbl'); lb.style.top = C - (tall ? 330 : 285) + 'px'; lb.style.opacity = seg(t, 13.9, 14.1);
     const lf = el.querySelector('.c-life'); lf.style.top = C + (tall ? 180 : 150) + 'px';
-    const lk = seg(t, 14.4, 14.58, backOut);
+    const lk = seg(t, 14.3, 14.9, expoOut);
     lf.style.opacity = clamp(lk * 3);
-    lf.style.transform = `scale(${lerp(2.2, 1, clamp(lk))}) rotate(${lerp(-14, -4, clamp(lk))}deg)`;
+    lf.style.transform = `translateY(${(1 - clamp(lk)) * 40}px)`;
   }
 
   // D · the three prices
@@ -318,18 +309,18 @@ function frame(id, T) {
     rows.style.top = C - (tall ? 380 : 330) + 'px';
     const lb = el.querySelector('.d-lbl'); lb.style.top = C - (tall ? 500 : 430) + 'px'; lb.style.opacity = seg(t, 15.3, 15.5);
     rows.querySelectorAll('.row').forEach((r, i) => {
-      const a = 15.3 + i * 0.35, k = seg(t, a, a + 0.22, expoOut);
+      const a = 15.3 + i * 0.3, k = seg(t, a, a + 0.7, expoOut);
       r.style.opacity = k;
-      r.style.transform = `translateX(${(1 - k) * (i % 2 ? 1200 : -1200)}px) rotate(${(1 - k) * (i % 2 ? 8 : -8)}deg)`;
-      const p = r.querySelector('.pct'), pk = seg(t, a + 0.2, a + 0.42, backOut);
+      r.style.transform = `translateY(${(1 - k) * 60}px)`;
+      const p = r.querySelector('.pct'), pk = seg(t, a + 0.3, a + 0.8, expoOut);
       const yr = t >= 16.9;
       r.querySelector('.v').textContent = yr ? r.dataset.y : r.dataset.m;
       r.querySelector('small').textContent = yr ? r.dataset.yc : '.–';
       p.textContent = yr ? r.dataset.yp : r.dataset.p;
-      const flip = seg(t, 16.9 + i * 0.08, 17.12 + i * 0.08, backOut);
-      r.querySelector('.now').style.transform = t >= 16.9 ? `scale(${lerp(1.5, 1, clamp(flip))})` : '';
+      const flip = seg(t, 16.9 + i * 0.1, 17.4 + i * 0.1, expoOut);
+      r.querySelector('.now').style.opacity = t >= 16.9 ? clamp(flip) : 1;
       r.style.borderColor = yr ? 'var(--flame)' : '';
-      p.style.transform = `scale(${Math.max(0, pk) * (t >= 16.9 ? lerp(1.6, 1, clamp(flip)) : 1)}) rotate(${lerp(-40, -6, clamp(pk))}deg)`;
+      p.style.opacity = clamp(pk);
     });
     lb.innerHTML = t >= 16.9 ? 'Par mois, <span class="flame">payé à l’année</span>' : 'Par mois, prix bloqué à vie';
     const yb = el.querySelector('.d-yr');
@@ -345,7 +336,7 @@ function frame(id, T) {
     days.querySelectorAll('div').forEach((d, i) => pop(d, t, 19.2 + i * 0.18, i === 3 ? 2 : 1.6, 0.18));
     const e2 = el.querySelector('.e2'); e2.style.fontSize = (tall ? 110 : 96) + 'px'; e2.style.top = C + (tall ? 0 : -20) + 'px'; pop(e2, t, 20.0, 2.2, 0.16);
   }
-  F.querySelector('.alarm').style.opacity = t >= 20.0 && t < 20.9 ? (Math.floor(t * 5) % 2 ? 0.15 : 1) : 0;
+  
 
   // I · end card
   {
@@ -355,7 +346,7 @@ function frame(id, T) {
     [['.i-logo', 20.9, y0], ['.i-cta', 21.0, y0 + 170], ['.i-arrow', 21.5, y0 + (tall ? 530 : 460)], ['.i-url', 21.6, y0 + (tall ? 660 : 580)], ['.i-fine', 21.9, y0 + (tall ? 830 : 740)]].forEach(([sel, a, y]) => {
       const e = el.querySelector(sel); e.style.top = y + 'px'; pop(e, t, a, 1.6, 0.3);
     });
-    el.querySelector('.i-arrow').style.translate = `-50% ${Math.abs(Math.sin(t * 7)) * 26}px`;
+    
     const u = el.querySelector('.i-url');
     const pulse = (Math.max(0, t - 22.0) * 1.6) % 1;
     u.style.boxShadow = `0 0 0 ${pulse * 40}px rgba(255,91,31,${0.55 * (1 - pulse)}), 0 20px 60px rgba(255,91,31,.5)`;
