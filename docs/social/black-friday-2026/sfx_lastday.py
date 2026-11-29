@@ -9,17 +9,18 @@ import sfx
 
 def main():
     events = json.loads(sys.argv[1]); dur = float(sys.argv[2]); out = sys.argv[3]
+    p0, p1 = (float(sys.argv[4]), float(sys.argv[5])) if len(sys.argv) > 5 else (0.45, 9.0)
     n = int(dur * sfx.SR)
     music = np.zeros(n); fx = np.zeros(n)
     beat = 60 / 128
-    t = 0.45
-    while t < 9.0:
+    t = p0
+    while t < p1:
         sfx.add(music, t, sfx.kick(0.55, 0.35))
         sfx.add(music, t + beat / 2, sfx.noise_burst(0.06, 0.012, hp=2) * 0.18)
         t += beat
     tt = np.arange(int(2.5 * sfx.SR)) / sfx.SR
     drone = (np.sin(2 * np.pi * 55 * tt) + 0.5 * np.sin(2 * np.pi * 82.5 * tt)) * 0.12 * np.minimum(1, tt / 0.3)
-    sfx.add(music, 9.0, drone)
+    sfx.add(music, p1, drone)
     for t, kind in events:
         sfx.add(fx, t, sfx.SOUNDS[kind]())
     mix = music * 0.8 + fx
