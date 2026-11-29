@@ -6,9 +6,9 @@ import build_dernier as B
 
 C = copy.deepcopy(B.C['fr'])
 C.update(
-  subject='Votre compte Cantia : dernier jour à -54 %',
+  subject='Cyber Monday : votre compte Cantia à -54 % jusqu’à minuit',
   preheader='Vous avez créé votre compte sans choisir de plan. Jusqu’à ce soir minuit, c’est jusqu’à -54 % à vie.',
-  p1='Vous avez créé votre compte Cantia, mais vous n’avez pas encore choisi de plan. Bonne nouvelle : c’est aujourd’hui le dernier jour de notre offre, et <b>ce soir à minuit</b>, elle s’arrête.',
+  p1='Vous avez créé votre compte Cantia, mais vous n’avez pas encore choisi de plan. Bonne nouvelle : c’est le Cyber Monday, le dernier jour de notre offre. <b>Ce soir à minuit</b>, elle s’arrête.',
   p2='Choisissez votre plan aujourd’hui et ce prix reste le vôtre tant que vous gardez l’abonnement, même quand nos tarifs augmenteront.',
   cta='Choisir mon plan avant minuit',
   p3='Pas encore sûr ? <a href="https://demo.cantia.ch/?utm_source=email&utm_medium=email&utm_campaign=bf2026-dernier-jour-inscrits">Essayez la démo</a> en deux minutes, sans rien installer.',

@@ -15,18 +15,19 @@ YEAR = [('Essentiel', '20.–', '240.–'), ('Équipe', '36.–', '432.–'), ('
 
 C = {
  'fr': dict(p='',
-   subject=f'Dernier jour : plus que {HOURS_LEFT} heures',
+   subject=f'Cyber Monday : dernier jour, plus que {HOURS_LEFT} heures',
+   brand='Cyber Monday',
    preheader='Ce soir à minuit, les prix normaux reviennent. Jusqu’à -54 % à vie sur Cantia, jusqu’à ce soir seulement.',
    tag='Dernier jour', big=f'Plus que {HOURS_LEFT} heures',
    end='Fin ce soir, lundi 30 novembre, à minuit',
    days=['Ven', 'Sam', 'Dim', 'Lun'], today='Aujourd’hui',
    hello='Bonjour,',
-   p1='C’est le dernier jour du Black Friday de Cantia. <b>Ce soir à minuit</b>, l’offre s’arrête et les prix normaux reviennent. Elle ne reviendra pas.',
+   p1='C’est le Cyber Monday, le dernier jour de notre offre. <b>Ce soir à minuit</b>, elle s’arrête et les prix normaux reviennent. Elle ne reviendra pas.',
    p2='Si vous prenez votre abonnement aujourd’hui, ce prix reste le vôtre tant que vous gardez l’abonnement, même quand nos tarifs augmenteront.',
    head=('Plan', 'Prix normal', 'Jusqu’à minuit'), per='par mois, à vie',
-   yearT='Encore -20 % en annuel', yearP='Avec l’abonnement annuel, vous économisez encore 20 % sur le prix Black Friday :', yearPer=('par mois', 'par an'),
+   yearT='Encore -20 % en annuel', yearP='Avec l’abonnement annuel, vous économisez encore 20 % sur le prix de l’offre :', yearPer=('par mois', 'par an'),
    cta='J’en profite avant minuit',
-   p3='Vous avez déjà un compte : <a href="{login}">connectez-vous ici</a>, les prix Black Friday s’affichent directement.',
+   p3='Vous avez déjà un compte : <a href="{login}">connectez-vous ici</a>, les prix de l’offre s’affichent directement.',
    p4='Si Cantia ne vous convient pas, vous êtes remboursé pendant 14 jours, sans justification.',
    p5='Une question avant ce soir ? Répondez simplement à ce mail, nous vous répondons dans la journée.',
    bye='Belle journée,', sign='L’équipe Cantia',
@@ -127,7 +128,7 @@ def html(loc):
     <tr><td class="pad" style="background:{NIGHT};padding:24px 32px 0;" bgcolor="{NIGHT}">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
         <td><a href="https://cantia.ch" style="text-decoration:none;"><img class="logo" src="{LOGO}" width="170" height="32" alt="Cantia" style="display:block;border:0;width:170px;height:32px;color:#ffffff;font-size:20px;font-weight:700;"></a></td>
-        <td align="right" style="font-size:12px;font-weight:700;letter-spacing:1px;color:{FLAME};white-space:nowrap;">Black Friday</td>
+        <td align="right" style="font-size:12px;font-weight:700;letter-spacing:1px;color:{FLAME};white-space:nowrap;">{c.get('brand', 'Black Friday')}</td>
       </tr></table>
     </td></tr>
     <tr><td class="pad" style="background:{NIGHT};padding:34px 32px 30px;border-bottom:3px solid {FLAME};" bgcolor="{NIGHT}">
