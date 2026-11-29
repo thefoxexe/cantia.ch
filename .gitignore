@@ -46,3 +46,4 @@ yarn-error.*
 /fixtures/*
 !/fixtures/README.md
 dist-partners/
+__pycache__/
