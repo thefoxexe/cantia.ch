@@ -17,7 +17,7 @@ const { execFileSync } = require('child_process');
   const sfx = await page.evaluate(() => window.sfx);
   const useMusic = await page.evaluate(() => !!window.music);
   const pulse = await page.evaluate(() => window.pulse || [0.45, 9.0]);
-  const names = { 'x-reel': 'cantia-black-friday-dernier-jour-9x16.mp4', 'x-feed': 'cantia-black-friday-dernier-jour-4x5.mp4', 'x-square': 'cantia-black-friday-dernier-jour-1x1.mp4', 'x-wide': 'cantia-black-friday-dernier-jour-16x9.mp4', 'l-reel': 'cantia-dernier-jour-9x16.mp4', 'l-feed': 'cantia-dernier-jour-4x5.mp4', 'l-square': 'cantia-dernier-jour-1x1.mp4', 'l-wide': 'cantia-dernier-jour-16x9.mp4' };
+  const names = { 'x-reel': 'cantia-cyber-monday-9x16.mp4', 'x-feed': 'cantia-cyber-monday-4x5.mp4', 'x-square': 'cantia-cyber-monday-1x1.mp4', 'x-wide': 'cantia-cyber-monday-16x9.mp4', 'l-reel': 'cantia-dernier-jour-9x16.mp4', 'l-feed': 'cantia-dernier-jour-4x5.mp4', 'l-square': 'cantia-dernier-jour-1x1.mp4', 'l-wide': 'cantia-dernier-jour-16x9.mp4' };
   const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)?.split(',');
   for (const [id, dur] of Object.entries(durations)) {
     if (only && !only.includes(id)) continue;

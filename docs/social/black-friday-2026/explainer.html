@@ -37,7 +37,7 @@
 <body>
 <script>
 const FORMATS = { reel: { w: 1080, h: 1920, layout: 1920 }, feed: { w: 1080, h: 1350, layout: 1350 }, square: { w: 1080, h: 1080, layout: 1350 }, wide: { w: 1920, h: 1080, layout: 1350 } };
-const TICK = 'DERNIER JOUR · FIN CE SOIR À MINUIT · -54 % À VIE · ';
+const TICK = 'CYBER MONDAY · DERNIER JOUR · FIN CE SOIR À MINUIT · -54 % À VIE · ';
 const FEATS = [
   { n: '01', t: 'Devis', s: 'signés en ligne par vos clients', img: 'shot-devis.webp', from: 0.0, to: 0.18, badge: '✓ Signé par le client' },
   { n: '02', t: 'Factures QR', s: 'et relances automatiques', img: 'shot-facture.png', from: 0.30, to: 0.62, badge: '✓ QR suisse prêt' },
@@ -54,13 +54,13 @@ function film(id, kind) {
 
   <div class="layer Z">
     <div class="abs z-bg" style="inset:-1600px;background:var(--flame)"></div>
-    <div class="cx k z1">BLACK</div>
-    <div class="cx k z2 flame">FRIDAY</div>
+    <div class="cx k z1">CYBER</div>
+    <div class="cx k z2 flame">MONDAY</div>
     <div class="cx z-tag"><span class="tag" style="font-size:44px;padding:16px 40px">DERNIER JOUR · -54 % À VIE</span></div>
   </div>
 
   <div class="layer A">
-    <div class="cx a-tag"><span class="tag">BLACK FRIDAY · DERNIER JOUR</span></div>
+    <div class="cx a-tag" style="font-size:56px;font-weight:800;color:var(--fog)">Encore comme ça ?</div>
     ${['Devis sur Word.', 'Factures sur Excel.', 'Heures sur WhatsApp.'].map((p) => `<div class="pain a-p"><b>${p}<i class="x"></i></b></div>`).join('')}
   </div>
 
@@ -72,7 +72,7 @@ function film(id, kind) {
 
   ${FEATS.map((f, i) => `
   <div class="layer F${i}">
-    <div class="cx num f-num">${f.n} / 04</div>
+    
     <div class="cx ftitle f-t">${f.t}</div>
     <div class="cx fsub f-s">${f.s}</div>
     <div class="shot f-shot"><img src="${f.img}"></div>
@@ -81,13 +81,13 @@ function film(id, kind) {
   </div>`).join('')}
 
   <div class="layer C">
-    <div class="cx lbl c-lbl">TOUT ÇA, AUJOURD’HUI</div>
+    <div class="cx c-lbl" style="font-size:58px;font-weight:800;color:var(--paper)">Tout ça, <span class="flame">aujourd’hui seulement</span></div>
     <div class="cx k c-pct flame">-54%</div>
     <div class="cx c-life serif" style="font-size:170px">à vie.</div>
   </div>
 
   <div class="layer D">
-    <div class="cx lbl d-lbl">PAR MOIS · PRIX BLOQUÉ À VIE</div>
+    <div class="cx d-lbl" style="font-size:48px;font-weight:800;color:var(--fog)">Par mois, prix bloqué à vie</div>
     <div class="rows d-rows">
       ${[['Entreprise','129.–','59','-54%','47','.20','-63%'],['Équipe','79.–','45','-43%','36','.–','-54%'],['Essentiel','39.–','25','-36%','20','.–','-49%']].map(([n,a,b,p,y,yc,yp])=>`<div class="row" data-m="${b}" data-y="${y}" data-yc="${yc}" data-p="${p}" data-yp="${yp}"><div><div class="nm">${n}</div><div class="was">CHF ${a}</div></div><div class="now"><span class="v">${b}</span><small>.–</small></div><div class="pct">${p}</div></div>`).join('')}
     </div>
@@ -202,7 +202,7 @@ function frame(id, T) {
     el.style.display = T < SHIFT ? 'block' : 'none';
     const bg = el.querySelector('.z-bg'), z1 = el.querySelector('.z1'), z2 = el.querySelector('.z2'), tg = el.querySelector('.z-tag');
     const phase = T < 0.5 ? 0 : T < 1.0 ? 1 : 2;
-    const size = phase === 2 ? (tall ? 270 : 240) : (tall ? 320 : 290);
+    const size = phase === 2 ? (tall ? 228 : 210) : (tall ? 262 : 240);
     z1.style.fontSize = z2.style.fontSize = size + 'px';
     bg.style.display = phase === 0 ? 'block' : 'none';
     z1.style.color = phase === 0 ? '#070806' : '#f6f4ec';
@@ -262,8 +262,7 @@ function frame(id, T) {
     const el = vis(F, 'F' + i, t);
     const a = FS[i];
     const top = tall ? 170 : 120;
-    const num = el.querySelector('.f-num'); num.style.top = top + 'px'; num.style.opacity = seg(t, a, a + 0.15);
-    const ti = el.querySelector('.f-t'); ti.style.fontSize = (tall ? 120 : 92) + 'px'; ti.style.top = top + 60 + 'px'; pop(ti, t, a, 2, 0.2);
+        const ti = el.querySelector('.f-t'); ti.style.fontSize = (tall ? 120 : 92) + 'px'; ti.style.top = top + 30 + 'px'; pop(ti, t, a, 2, 0.2);
     const su = el.querySelector('.f-s'); su.style.fontSize = (tall ? 48 : 40) + 'px'; su.style.top = top + (tall ? 190 : 160) + 'px'; su.style.opacity = seg(t, a + 0.2, a + 0.4);
     const shot = el.querySelector('.f-shot');
     const sTop = top + (tall ? 290 : 235);
@@ -332,7 +331,7 @@ function frame(id, T) {
       r.style.borderColor = yr ? 'var(--flame)' : '';
       p.style.transform = `scale(${Math.max(0, pk) * (t >= 16.9 ? lerp(1.6, 1, clamp(flip)) : 1)}) rotate(${lerp(-40, -6, clamp(pk))}deg)`;
     });
-    lb.textContent = t >= 16.9 ? 'PAR MOIS · PAYÉ À L’ANNÉE · À VIE' : 'PAR MOIS · PRIX BLOQUÉ À VIE';
+    lb.innerHTML = t >= 16.9 ? 'Par mois, <span class="flame">payé à l’année</span>' : 'Par mois, prix bloqué à vie';
     const yb = el.querySelector('.d-yr');
     yb.style.top = C + (tall ? 340 : 390) + 'px';
     pop(yb, t, 16.75, 2.2, 0.2);
