@@ -15,8 +15,9 @@ const { execFileSync } = require('child_process');
   await page.waitForFunction(() => [...document.images].every((i) => i.complete));
   const durations = await page.evaluate(() => window.durations);
   const sfx = await page.evaluate(() => window.sfx);
+  const useMusic = await page.evaluate(() => !!window.music);
   const pulse = await page.evaluate(() => window.pulse || [0.45, 9.0]);
-  const names = { 'x-reel': 'cantia-dernier-jour-v2-9x16.mp4', 'x-feed': 'cantia-dernier-jour-v2-4x5.mp4', 'x-square': 'cantia-dernier-jour-v2-1x1.mp4', 'x-wide': 'cantia-dernier-jour-v2-16x9.mp4', 'l-reel': 'cantia-dernier-jour-9x16.mp4', 'l-feed': 'cantia-dernier-jour-4x5.mp4', 'l-square': 'cantia-dernier-jour-1x1.mp4', 'l-wide': 'cantia-dernier-jour-16x9.mp4' };
+  const names = { 'x-reel': 'cantia-black-friday-dernier-jour-9x16.mp4', 'x-feed': 'cantia-black-friday-dernier-jour-4x5.mp4', 'x-square': 'cantia-black-friday-dernier-jour-1x1.mp4', 'x-wide': 'cantia-black-friday-dernier-jour-16x9.mp4', 'l-reel': 'cantia-dernier-jour-9x16.mp4', 'l-feed': 'cantia-dernier-jour-4x5.mp4', 'l-square': 'cantia-dernier-jour-1x1.mp4', 'l-wide': 'cantia-dernier-jour-16x9.mp4' };
   const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7)?.split(',');
   for (const [id, dur] of Object.entries(durations)) {
     if (only && !only.includes(id)) continue;
@@ -34,7 +35,8 @@ const { execFileSync } = require('child_process');
       for (const f of fs.readdirSync(tmp)) fs.copyFileSync(path.join(tmp, f), path.join(process.env.PREVIEW_DIR || outDir, `ld-${id}-${f}`));
     } else {
       const wav = path.join(tmp, 's.wav');
-      execFileSync('python3', [path.join(__dirname, 'sfx_lastday.py'), JSON.stringify(sfx), String(dur), wav, String(pulse[0]), String(pulse[1])]);
+      if (useMusic) execFileSync('python3', [path.join(__dirname, 'music.py'), String(dur), wav]);
+      else execFileSync('python3', [path.join(__dirname, 'sfx_lastday.py'), JSON.stringify(sfx), String(dur), wav, String(pulse[0]), String(pulse[1])]);
       const out = path.join(outDir, names[id]);
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(tmp, '%04d.jpg'), '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', '-preset', 'medium', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out]);
       console.log(out);
