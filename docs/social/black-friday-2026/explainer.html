@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Black Friday 2026, last-day film v2 (22 s): what Cantia is, then why today.
+     Hook (Word, Excel, WhatsApp crossed out), Cantia replaces it all, four
+     real screens (quotes, QR invoices, sites and team, payroll and books),
+     -54 % for life, the prices, last day, end card. Same engine as video.html. */
+  .tag{display:inline-block;background:var(--flame);color:#fff;font-size:34px;font-weight:900;letter-spacing:.18em;border-radius:999px;padding:12px 30px}
+  .pain{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:-.04em;line-height:1}
+  .pain b{position:relative;display:inline-block}
+  .pain .x{position:absolute;left:-3%;top:52%;height:16px;width:106%;background:var(--hot);border-radius:8px;box-shadow:0 0 30px var(--hot);transform-origin:left center}
+  .num{font-size:40px;font-weight:900;letter-spacing:.3em;color:var(--flame)}
+  .ftitle{font-weight:900;letter-spacing:-.05em;line-height:.95}
+  .fsub{font-weight:700;color:var(--fog)}
+  .shot{position:absolute;left:90px;right:90px;border-radius:30px;overflow:hidden;background:#fff;border:6px solid #23261e;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 90px rgba(255,91,31,.28)}
+  .shot img{display:block;width:100%}
+  .mob{position:absolute;border-radius:40px;overflow:hidden;border:10px solid #0d0e0b;background:#fff;box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 60px rgba(255,91,31,.35)}
+  .mob img{display:block;width:100%}
+  .badge{position:absolute;background:var(--flame);color:#fff;font-weight:900;border-radius:24px;padding:14px 34px;letter-spacing:-.02em;box-shadow:0 24px 70px rgba(255,91,31,.55);white-space:nowrap}
+  .rows{position:absolute;left:70px;right:70px;display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;justify-content:space-between;background:var(--night2);border:3px solid var(--line);border-radius:36px;padding:26px 44px;position:relative}
+  .row .nm{font-size:52px;font-weight:800;letter-spacing:-.02em}
+  .row .was{font-size:40px;color:var(--fog);text-decoration:line-through;text-decoration-color:var(--hot);text-decoration-thickness:5px;font-weight:700}
+  .row .now{font-size:118px;font-weight:900;letter-spacing:-.06em;line-height:1;color:var(--flame);font-variant-numeric:tabular-nums}
+  .row .now small{font-size:44px;color:var(--fog);letter-spacing:0}
+  .row .pct{position:absolute;right:34px;top:-28px;background:var(--flame);color:#fff;font-size:40px;font-weight:900;border-radius:16px;padding:2px 18px}
+  .today{display:flex;justify-content:center;gap:16px}
+  .today div{width:200px;border-radius:24px;padding:20px 0;text-align:center;font-size:46px;font-weight:900;background:var(--night2);border:3px solid var(--line);color:#5d6056}
+  .today div s{text-decoration-thickness:5px;text-decoration-color:var(--hot)}
+  .today div.on{background:var(--flame);border-color:var(--flame);color:#fff}
+  .film .bar{height:5px !important;box-shadow:none !important}
+  .row .pct{transform:none}
+</style>
+</head>
+<body>
+<script>
+const FORMATS = { reel: { w: 1080, h: 1920, layout: 1920 }, feed: { w: 1080, h: 1350, layout: 1350 }, square: { w: 1080, h: 1080, layout: 1350 }, wide: { w: 1920, h: 1080, layout: 1350 } };
+const TICK = 'CYBER MONDAY · DERNIER JOUR · FIN CE SOIR À MINUIT · -54 % À VIE · ';
+const FEATS = [
+  { n: '01', t: 'Devis', s: 'signés en ligne par vos clients', img: 'shot-devis.webp', from: 0.0, to: 0.18, badge: '✓ Signé par le client' },
+  { n: '02', t: 'Factures QR', s: 'et relances automatiques', img: 'shot-facture.png', from: 0.30, to: 0.62, badge: '✓ QR suisse prêt' },
+  { n: '03', t: 'Chantiers', s: 'planning, heures, rapports', img: 'shot-planning.jpg', mob: 'shot-heures.jpg', from: 0, to: 0, badge: 'Depuis le téléphone' },
+  { n: '04', t: 'Salaires & compta', s: 'prêts pour votre fiduciaire', img: 'shot-salaire.webp', from: 0.0, to: 0.12, badge: '✓ Fiche de salaire' },
+];
+function film(id, kind) {
+  const { w, h, layout } = FORMATS[kind];
+  document.write(`
+<section class="film ${kind}" id="${id}" data-h="${layout}" data-w="${w}" data-rh="${h}" style="width:${w}px;height:${h}px">
+ <div class="stage" style="height:${layout}px">
+  <div class="bgglow"></div>
+  
+
+  <div class="layer Z">
+    <div class="abs z-bg" style="inset:-1600px;background:var(--flame)"></div>
+    <div class="cx k z1">CYBER</div>
+    <div class="cx k z2 flame">MONDAY</div>
+    <div class="cx z-tag"><span class="tag" style="font-size:44px;padding:16px 40px">DERNIER JOUR · -54 % À VIE</span></div>
+  </div>
+
+  <div class="layer A">
+    <div class="cx a-tag" style="font-size:56px;font-weight:800;color:var(--fog)">Encore comme ça ?</div>
+    ${['Devis sur Word.', 'Factures sur Excel.', 'Heures sur WhatsApp.'].map((p) => `<div class="pain a-p"><b>${p}<i class="x"></i></b></div>`).join('')}
+  </div>
+
+  <div class="layer B">
+    <img class="logo b-logo" src="logo-on-dark.png">
+    <div class="cx k b-all">REMPLACE <span class="flame">TOUT.</span></div>
+    <div class="cx b-sub" style="font-weight:700;color:var(--fog)">Le logiciel suisse de gestion des PME</div>
+  </div>
+
+  ${FEATS.map((f, i) => `
+  <div class="layer F${i}">
+    
+    <div class="cx ftitle f-t">${f.t}</div>
+    <div class="cx fsub f-s">${f.s}</div>
+    <div class="shot f-shot"><img src="${f.img}"></div>
+    ${f.mob ? `<div class="mob f-mob"><img src="${f.mob}"></div>` : ''}
+    <div class="badge f-badge">${f.badge}</div>
+  </div>`).join('')}
+
+  <div class="layer C">
+    <div class="cx c-lbl" style="font-size:58px;font-weight:800;color:var(--paper)">Tout ça, <span class="flame">aujourd’hui seulement</span></div>
+    <div class="cx k c-pct flame">-54%</div>
+    <div class="cx c-life serif" style="font-size:170px">à vie.</div>
+  </div>
+
+  <div class="layer D">
+    <div class="cx d-lbl" style="font-size:48px;font-weight:800;color:var(--fog)">Par mois, prix bloqué à vie</div>
+    <div class="rows d-rows">
+      ${[['Entreprise','129.–','59','-54%','47','.20','-63%'],['Équipe','79.–','45','-43%','36','.–','-54%'],['Essentiel','39.–','25','-36%','20','.–','-49%']].map(([n,a,b,p,y,yc,yp])=>`<div class="row" data-m="${b}" data-y="${y}" data-yc="${yc}" data-p="${p}" data-yp="${yp}"><div><div class="nm">${n}</div><div class="was">CHF ${a}</div></div><div class="now"><span class="v">${b}</span><small>.–</small></div><div class="pct">${p}</div></div>`).join('')}
+    </div>
+    <div class="cx d-yr"><span class="tag" style="font-size:40px;letter-spacing:.06em;padding:16px 36px">PRIS À L’ANNÉE : ENCORE -20 %</span></div>
+  </div>
+
+  <div class="layer E">
+    <div class="cx k e1">DERNIER <span class="flame">JOUR.</span></div>
+    <div class="cx e-days today">${['VEN','SAM','DIM','LUN'].map((d,i)=>`<div class="${i===3?'on':''}">${i<3?`<s>${d}</s>`:d}</div>`).join('')}</div>
+    <div class="cx k e2">CE SOIR MINUIT,<br><span class="flame">C’EST FINI.</span></div>
+  </div>
+
+  <div class="layer I">
+    <img class="logo i-logo" src="logo-on-dark.png">
+    <div class="cx k i-cta">AVANT<br><span class="flame">MINUIT.</span></div>
+    <div class="arrow i-arrow">↓</div>
+    <div class="url i-url">cantia.ch/black-friday</div>
+    <div class="cx i-fine" style="font-size:36px;font-weight:700;color:var(--fog)">Satisfait ou remboursé 14 jours · Prix bloqué à vie</div>
+  </div>
+ </div>
+  
+  
+  <div class="bar"></div>
+  <div class="flash"></div>
+  
+</section>`);
+}
+film('x-reel', 'reel');
+film('x-feed', 'feed');
+film('x-square', 'square');
+film('x-wide', 'wide');
+</script>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const expoOut = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const backOut = (x) => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lin = (x) => x;
+const seg = (t, a, b, e = inOut) => e(clamp((t - a) / (b - a)));
+
+const FS = [3.8, 6.3, 8.8, 11.3]; // feature scenes, 2.5 s each
+const SHIFT = 2.0; // the BLACK FRIDAY opening (layer Z) comes before everything
+const L = { A: [0, 2.3], B: [2.3, 3.8], F0: [3.8, 6.3], F1: [6.3, 8.8], F2: [8.8, 11.3], F3: [11.3, 13.8], C: [13.8, 15.3], D: [15.3, 18.9], E: [18.9, 20.9], I: [20.9, 24.0] };
+const DUR = 24.0 + SHIFT;
+const HITS = [
+  [0.15, 'mid'], [0.55, 'mid'], [0.95, 'mid'], [1.5, 'big'],
+  [2.3, 'big'], [2.75, 'mid'],
+  ...FS.flatMap((a) => [[a, 'mid'], [a + 1.0, 'small']]),
+  [13.8, 'big'], [14.4, 'mid'], [15.3, 'mid'], [15.65, 'mid'], [16.0, 'mid'],
+  [16.9, 'mid'], [18.9, 'big'], [20.0, 'big'], [20.9, 'big'],
+];
+const SFX = [
+  ...HITS.map(([t, k]) => [t, k === 'big' ? 'hit' : k === 'mid' ? 'punch' : 'pop']),
+  [1.0, 'riser'], ...FS.map((a) => [a - 0.12, 'whoosh']),
+  ...[0, 1, 2, 3].map((i) => [17.7 + i * 0.18, 'pop']), ...Array.from({ length: 6 }, (_, i) => [18.0 + i * 0.08, 'tick']),
+  [18.5, 'alarm'], [18.9, 'alarm'], [20.6, 'pop'],
+];
+
+function vis(F, name, t) {
+  const [a, b] = L[name];
+  const el = F.querySelector('.' + name);
+  el.style.display = t >= a && t < b ? 'block' : 'none';
+  return el;
+}
+function shakeZ(T) { return shakeList(ZHITS, T); }
+function shakeAt(t) { return shakeList(HITS, t); }
+function shakeList(HITS, t) {
+  return { x: 0, y: 0, r: 0, f: 0 };
+  let x = 0, y = 0, r = 0, f = 0;
+  for (const [h, k] of HITS) {
+    const d = t - h;
+    if (d < 0 || d > 0.45) continue;
+    const amp = k === 'big' ? 28 : k === 'mid' ? 13 : 5;
+    const e = Math.exp(-d * 11);
+    x += Math.sin(d * 95) * amp * e; y += Math.cos(d * 77) * amp * 0.7 * e; r += Math.sin(d * 60) * (k === 'big' ? 1.1 : 0.4) * e;
+    f = Math.max(f, (k === 'big' ? 0.5 : k === 'mid' ? 0.18 : 0.06) * Math.exp(-d * 20));
+  }
+  return { x, y, r, f };
+}
+const pop = (e, t, a, from = 1.8, dur = 0.22) => { const k = seg(t, a, a + Math.max(0.45, dur * 2), expoOut); e.style.opacity = k; e.style.scale = String(lerp(1 + (from - 1) * 0.06, 1, k)); e.style.translate = `0 ${(1 - k) * 40}px`; return k; };
+
+const ZHITS = [[0.02, 'big'], [0.52, 'big'], [1.05, 'mid']];
+function frame(id, T) {
+  const F = document.getElementById(id);
+  const t = T - SHIFT;
+  const H = +F.dataset.h, C = H / 2, tall = H > 1500;
+  const S = F.querySelector('.stage');
+  const RW = +F.dataset.w, RH = +F.dataset.rh;
+  const sc = Math.min(1, RH / H, RW / 1080);
+  const ox = (RW - 1080 * sc) / 2, oy = (RH - H * sc) / 2;
+  const sh = T < SHIFT ? shakeZ(T) : shakeAt(t);
+  S.style.transformOrigin = '540px ' + C + 'px';
+  S.style.left = ox - 540 * (1 - sc) + 'px';
+  S.style.top = oy - C * (1 - sc) + 'px';
+  S.style.transform = `translate(${sh.x}px,${sh.y}px) rotate(${sh.r}deg) scale(${sc * (1 + sh.f * 0.06)})`;
+  F.querySelector('.flash').style.opacity = sh.f;
+
+  const chromeOn = t >= 2.3 && t < 20.9;
+  const bar = F.querySelector('.bar');
+  bar.style.top = RH - 10 + 'px';
+  bar.style.width = RW * (1 - clamp(T / DUR)) + 'px';
+
+  // Z · BLACK / FRIDAY slam, then the last-day pill
+  {
+    const el = F.querySelector('.Z');
+    el.style.display = T < SHIFT ? 'block' : 'none';
+    const bg = el.querySelector('.z-bg'), z1 = el.querySelector('.z1'), z2 = el.querySelector('.z2'), tg = el.querySelector('.z-tag');
+    const size = tall ? 228 : 210;
+    z1.style.fontSize = z2.style.fontSize = size + 'px';
+    bg.style.display = 'none';
+    z1.style.top = C - size * 1.15 + 'px'; z2.style.top = C - size * 0.18 + 'px';
+    const push = 1 + seg(T, 0, SHIFT, lin) * 0.03;
+    [[z1, 0.05], [z2, 0.35]].forEach(([z, a]) => {
+      const k = seg(T, a, a + 0.7, expoOut);
+      z.style.clipPath = `inset(0 0 ${(1 - k) * 100}% 0)`;
+      z.style.transform = `translateY(${(1 - k) * size * 0.5}px) scale(${push})`;
+    });
+    tg.style.top = C + size * 0.85 + 'px';
+    pop(tg, T, 0.9, 1.2, 0.3);
+  }
+  F.querySelector('.bgglow').style.opacity = 0.55;
+
+  // A · the pain: three tools crossed out
+  {
+    const el = vis(F, 'A', t);
+    const tag = el.querySelector('.a-tag');
+    tag.style.top = C - (tall ? 520 : 440) + 'px';
+    pop(tag, t, 0.0, 1.4);
+    const fs = tall ? 86 : 78;
+    el.querySelectorAll('.a-p').forEach((p, i) => {
+      p.style.fontSize = fs + 'px';
+      p.style.top = C - (tall ? 300 : 260) + i * (tall ? 190 : 165) + 'px';
+      const k = seg(t, 0.15 + i * 0.4, 0.3 + i * 0.4, expoOut);
+      p.style.opacity = k; p.style.transform = `translateY(${(1 - k) * 40}px)`;
+      const x = p.querySelector('.x');
+      x.style.transform = `scaleX(${seg(t, 1.5 + i * 0.08, 1.62 + i * 0.08, lin)})`;
+      p.style.color = t > 1.55 + i * 0.08 ? '#5d6056' : '#f6f4ec';
+    });
+  }
+
+  // B · Cantia replaces it all
+  {
+    const el = vis(F, 'B', t);
+    const lg = el.querySelector('.b-logo');
+    lg.style.height = (tall ? 130 : 110) + 'px';
+    lg.style.top = C - (tall ? 260 : 230) + 'px';
+    pop(lg, t, 2.3, 2.4, 0.2);
+    const all = el.querySelector('.b-all');
+    all.style.fontSize = (tall ? 124 : 116) + 'px';
+    all.style.top = C - 60 + 'px';
+    pop(all, t, 2.75, 2.2, 0.18);
+    const sub = el.querySelector('.b-sub');
+    sub.style.fontSize = (tall ? 46 : 40) + 'px';
+    sub.style.top = C + (tall ? 130 : 110) + 'px';
+    sub.style.opacity = seg(t, 3.05, 3.3);
+  }
+
+  // F0–F3 · the four real screens
+  FEATS.forEach((f, i) => {
+    const el = vis(F, 'F' + i, t);
+    const a = FS[i];
+    const top = tall ? 170 : 120;
+        const ti = el.querySelector('.f-t'); ti.style.fontSize = (tall ? 120 : 92) + 'px'; ti.style.top = top + 30 + 'px'; pop(ti, t, a, 2, 0.2);
+    const su = el.querySelector('.f-s'); su.style.fontSize = (tall ? 48 : 40) + 'px'; su.style.top = top + (tall ? 190 : 160) + 'px'; su.style.opacity = seg(t, a + 0.2, a + 0.4);
+    const shot = el.querySelector('.f-shot');
+    const sTop = top + (tall ? 290 : 235);
+    const sH = H - sTop - (tall ? 170 : 90);
+    shot.style.top = sTop + 'px'; shot.style.height = sH + 'px';
+    if (f.mob) { shot.style.left = '60px'; shot.style.right = '60px'; shot.style.height = (tall ? 720 : 560) + 'px'; }
+    const k = seg(t, a + 0.1, a + 0.6, expoOut);
+    shot.style.opacity = k;
+    shot.style.transform = `translateY(${(1 - k) * 120}px) scale(${lerp(0.96, 1, k) + seg(t, a + 0.6, a + 2.5, lin) * 0.02})`;
+    const img = shot.querySelector('img');
+    const iw = 1080 - 2 * (f.mob ? 60 : 90) - 12;
+    const ih = iw * img.naturalHeight / (img.naturalWidth || 1);
+    const room = Math.max(0, ih - (f.mob ? (tall ? 720 : 560) : sH));
+    img.style.transform = `translateY(${-room * lerp(f.from, f.to, seg(t, a + 0.5, a + 2.5, inOut))}px)`;
+    const mob = el.querySelector('.f-mob');
+    if (mob) {
+      mob.style.width = (tall ? 340 : 250) + 'px';
+      mob.style.right = '80px';
+      mob.style.top = sTop + (tall ? 420 : 250) + 'px';
+      const mk = seg(t, a + 0.45, a + 1.05, expoOut);
+      mob.style.transform = `translateY(${(1 - clamp(mk)) * 160}px)`; mob.style.opacity = clamp(mk);
+    }
+    const b = el.querySelector('.f-badge');
+    b.style.fontSize = (tall ? 50 : 42) + 'px';
+    b.style.left = '70px';
+    b.style.top = sTop + (f.mob ? (tall ? 760 : 520) : sH - (tall ? 60 : 40)) + 'px';
+    const bk = seg(t, a + 1.0, a + 1.5, expoOut);
+    b.style.opacity = clamp(bk * 3);
+    b.style.transform = `translateX(${(1 - clamp(bk)) * -60}px)`;
+  });
+
+  // C · -54 % à vie
+  {
+    const el = vis(F, 'C', t);
+    const pct = el.querySelector('.c-pct');
+    pct.style.fontSize = (tall ? 360 : 330) + 'px';
+    pct.style.top = C - (tall ? 200 : 180) + 'px';
+    const k = seg(t, 13.8, 14.02, expoOut);
+    pct.style.transform = `scale(${lerp(1.12, 1, k) + seg(t, 14.02, 15.3, lin) * 0.03})`; pct.style.opacity = k;
+    pct.style.textShadow = '0 0 80px rgba(255,91,31,.35)';
+    const lb = el.querySelector('.c-lbl'); lb.style.top = C - (tall ? 330 : 285) + 'px'; lb.style.opacity = seg(t, 13.9, 14.1);
+    const lf = el.querySelector('.c-life'); lf.style.top = C + (tall ? 180 : 150) + 'px';
+    const lk = seg(t, 14.3, 14.9, expoOut);
+    lf.style.opacity = clamp(lk * 3);
+    lf.style.transform = `translateY(${(1 - clamp(lk)) * 40}px)`;
+  }
+
+  // D · the three prices
+  {
+    const el = vis(F, 'D', t);
+    const rows = el.querySelector('.d-rows');
+    rows.style.gap = (tall ? 56 : 40) + 'px';
+    rows.style.top = C - (tall ? 380 : 330) + 'px';
+    const lb = el.querySelector('.d-lbl'); lb.style.top = C - (tall ? 500 : 430) + 'px'; lb.style.opacity = seg(t, 15.3, 15.5);
+    rows.querySelectorAll('.row').forEach((r, i) => {
+      const a = 15.3 + i * 0.3, k = seg(t, a, a + 0.7, expoOut);
+      r.style.opacity = k;
+      r.style.transform = `translateY(${(1 - k) * 60}px)`;
+      const p = r.querySelector('.pct'), pk = seg(t, a + 0.3, a + 0.8, expoOut);
+      const yr = t >= 16.9;
+      r.querySelector('.v').textContent = yr ? r.dataset.y : r.dataset.m;
+      r.querySelector('small').textContent = yr ? r.dataset.yc : '.–';
+      p.textContent = yr ? r.dataset.yp : r.dataset.p;
+      const flip = seg(t, 16.9 + i * 0.1, 17.4 + i * 0.1, expoOut);
+      r.querySelector('.now').style.opacity = t >= 16.9 ? clamp(flip) : 1;
+      r.style.borderColor = yr ? 'var(--flame)' : '';
+      p.style.opacity = clamp(pk);
+    });
+    lb.innerHTML = t >= 16.9 ? 'Par mois, <span class="flame">payé à l’année</span>' : 'Par mois, prix bloqué à vie';
+    const yb = el.querySelector('.d-yr');
+    yb.style.top = C + (tall ? 340 : 390) + 'px';
+    pop(yb, t, 16.75, 2.2, 0.2);
+  }
+
+  // E · last day
+  {
+    const el = vis(F, 'E', t);
+    const e1 = el.querySelector('.e1'); e1.style.fontSize = (tall ? 150 : 130) + 'px'; e1.style.top = C - (tall ? 420 : 380) + 'px'; pop(e1, t, 18.9, 2.4, 0.16);
+    const days = el.querySelector('.e-days'); days.style.top = C - (tall ? 200 : 190) + 'px';
+    days.querySelectorAll('div').forEach((d, i) => pop(d, t, 19.2 + i * 0.18, i === 3 ? 2 : 1.6, 0.18));
+    const e2 = el.querySelector('.e2'); e2.style.fontSize = (tall ? 110 : 96) + 'px'; e2.style.top = C + (tall ? 0 : -20) + 'px'; pop(e2, t, 20.0, 2.2, 0.16);
+  }
+  
+
+  // I · end card
+  {
+    const el = vis(F, 'I', t);
+    const y0 = C - (tall ? 540 : 470);
+    el.querySelector('.i-cta').style.fontSize = (tall ? 150 : 120) + 'px';
+    [['.i-logo', 20.9, y0], ['.i-cta', 21.0, y0 + 170], ['.i-arrow', 21.5, y0 + (tall ? 530 : 460)], ['.i-url', 21.6, y0 + (tall ? 660 : 580)], ['.i-fine', 21.9, y0 + (tall ? 830 : 740)]].forEach(([sel, a, y]) => {
+      const e = el.querySelector(sel); e.style.top = y + 'px'; pop(e, t, a, 1.6, 0.3);
+    });
+    
+    const u = el.querySelector('.i-url');
+    const pulse = (Math.max(0, t - 22.0) * 1.6) % 1;
+    u.style.boxShadow = `0 0 0 ${pulse * 40}px rgba(255,91,31,${0.55 * (1 - pulse)}), 0 20px 60px rgba(255,91,31,.5)`;
+  }
+}
+window.frame = frame;
+window.durations = { 'x-reel': DUR, 'x-feed': DUR, 'x-square': DUR, 'x-wide': DUR };
+window.sfx = SFX;
+window.music = true;
+</script>
+</body>
+</html>

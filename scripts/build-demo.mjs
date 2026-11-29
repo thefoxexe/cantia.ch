@@ -23,6 +23,12 @@ writeFileSync(path.join(outputDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n'
 for (const f of ['sitemap.xml', 'llms.txt']) rmSync(path.join(outputDir, f), { force: true });
 // Extra header for every page of the demo, on top of netlify.toml's.
 writeFileSync(path.join(outputDir, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n');
+// demo.cantia.ch/de and /it open the demo in that language; plain
+// demo.cantia.ch is French (lib/demo/fetch.ts).
+writeFileSync(
+  path.join(outputDir, '_redirects'),
+  ['fr', 'de', 'it'].flatMap((l) => [`/${l}  /?locale=${l}  302!`, `/${l}/  /?locale=${l}  302!`]).join('\n') + '\n',
+);
 // The pre-rendered pages carry the marketing site's titles and share tags
 // (any language): the demo has its own title, set again in the visitor's
 // language once the app starts (components/DemoBanner.tsx).

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Black Friday 2026, "last day" film (11 s): DERNIER JOUR slams in, a clock
+     runs to midnight, -54 %, the three prices, "demain c'est trop tard", end
+     card. Same engine as video.html: every layer is a function of time. */
+  .rows{position:absolute;left:70px;right:70px;display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;justify-content:space-between;background:var(--night2);border:3px solid var(--line);border-radius:36px;padding:26px 44px;position:relative}
+  .row .nm{font-size:52px;font-weight:800;letter-spacing:-.02em}
+  .row .was{font-size:40px;color:var(--fog);text-decoration:line-through;text-decoration-color:var(--hot);text-decoration-thickness:5px;font-weight:700}
+  .row .now{font-size:118px;font-weight:900;letter-spacing:-.06em;line-height:1;color:var(--flame);font-variant-numeric:tabular-nums}
+  .row .now small{font-size:44px;color:var(--fog);letter-spacing:0}
+  .row .pct{position:absolute;right:34px;top:-28px;background:var(--flame);color:#fff;font-size:40px;font-weight:900;border-radius:16px;padding:2px 18px}
+  .clock .u{width:270px}
+  .clock .u b{font-size:170px}
+  .today{display:flex;justify-content:center;gap:16px}
+  .today div{width:200px;border-radius:24px;padding:20px 0;text-align:center;font-size:46px;font-weight:900;background:var(--night2);border:3px solid var(--line);color:#5d6056}
+  .today div s{text-decoration-thickness:5px;text-decoration-color:var(--hot)}
+  .today div.on{background:var(--flame);border-color:var(--flame);color:#fff;box-shadow:0 0 60px rgba(255,91,31,.55)}
+</style>
+</head>
+<body>
+<script>
+const FORMATS = { reel: { w: 1080, h: 1920, layout: 1920 }, feed: { w: 1080, h: 1350, layout: 1350 }, square: { w: 1080, h: 1080, layout: 1350 }, wide: { w: 1920, h: 1080, layout: 1350 } };
+const TICK = 'DERNIER JOUR · FIN CE SOIR À MINUIT · -54 % À VIE · ';
+const CLOCK = () => `<div class="clock">${['HEURES','MIN','SEC'].map((u)=>`<div class="u"><b>23</b><span>${u}</span></div>`).join('')}</div>`;
+function film(id, kind) {
+  const { w, h, layout } = FORMATS[kind];
+  document.write(`
+<section class="film ${kind}" id="${id}" data-h="${layout}" data-w="${w}" data-rh="${h}" style="width:${w}px;height:${h}px">
+ <div class="stage" style="height:${layout}px">
+  <div class="bgglow"></div>
+  <div class="rays"></div>
+
+  <div class="layer A">
+    <div class="abs a-bg" style="inset:-1600px;background:var(--flame)"></div>
+    <div class="cx k a1">DERNIER</div>
+    <div class="cx k a2 flame">JOUR.</div>
+    <div class="cx a-days today">${['VEN','SAM','DIM','LUN'].map((d,i)=>`<div class="${i===3?'on':''}">${i<3?`<s>${d}</s>`:d}</div>`).join('')}</div>
+  </div>
+
+  <div class="layer B">
+    <div class="cx lbl b-lbl" style="color:var(--flame)">CE SOIR · LUNDI 30.11</div>
+    <div class="cx b-clock">${CLOCK()}</div>
+    <div class="cx k b-after">MINUIT, <span class="flame">C’EST FINI.</span></div>
+  </div>
+
+  <div class="layer C">
+    <div class="cx lbl c-lbl">ENCORE AUJOURD’HUI</div>
+    <div class="cx k c-pct flame">-54%</div>
+    <div class="cx c-life serif" style="font-size:170px">à vie.</div>
+  </div>
+
+  <div class="layer D">
+    <div class="cx lbl d-lbl">PAR MOIS · PRIX BLOQUÉ À VIE</div>
+    <div class="rows d-rows">
+      ${[['Entreprise','129.–','59','-54%'],['Équipe','79.–','45','-43%'],['Essentiel','39.–','25','-36%']].map(([n,a,b,p])=>`<div class="row"><div><div class="nm">${n}</div><div class="was">CHF ${a}</div></div><div class="now">${b}<small>.–</small></div><div class="pct">${p}</div></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="layer E">
+    <div class="cx k e1">DEMAIN,</div>
+    <div class="cx k e2 flame">C’EST TROP TARD.</div>
+  </div>
+
+  <div class="layer I">
+    <img class="logo i-logo" src="logo-on-dark.png">
+    <div class="cx k i-cta">DERNIÈRES<br><span class="flame">HEURES.</span></div>
+    <div class="arrow i-arrow">↓</div>
+    <div class="url i-url">cantia.ch/black-friday</div>
+    <div class="cx i-fine" style="font-size:36px;font-weight:700;color:var(--fog)">Fin ce soir à minuit · Satisfait ou remboursé 14 jours</div>
+  </div>
+ </div>
+  <div class="alarm"></div>
+  <div class="ticker"><div class="track">${Array(8).fill(`<span>${TICK}</span>`).join('')}</div></div>
+  <div class="bar"></div>
+  <div class="flash"></div>
+  <div class="grain"></div>
+</section>`);
+}
+film('l-reel', 'reel');
+film('l-feed', 'feed');
+film('l-square', 'square');
+film('l-wide', 'wide');
+</script>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const expoOut = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const backOut = (x) => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lin = (x) => x;
+const seg = (t, a, b, e = inOut) => e(clamp((t - a) / (b - a)));
+const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+
+const L = { A: [0, 2.2], B: [2.2, 4.6], C: [4.6, 6.0], D: [6.0, 8.0], E: [8.0, 9.0], I: [9.0, 11.5] };
+const DUR = 11.5;
+const MID = 3.6; // the clock reaches 00:00:00
+const HITS = [[0.05, 'big'], [0.45, 'big'], [1.0, 'mid'], [2.2, 'mid'], [MID, 'big'], [4.6, 'big'], [5.2, 'mid'], [6.0, 'mid'], [6.35, 'mid'], [6.7, 'mid'], [8.0, 'big'], [8.35, 'big'], [9.0, 'big']];
+const SFX = [
+  ...HITS.map(([t, k]) => [t, k === 'big' ? 'hit' : k === 'mid' ? 'punch' : 'pop']),
+  ...[0, 1, 2].map((i) => [1.25 + i * 0.18, 'pop']),
+  ...Array.from({ length: 10 }, (_, i) => [2.4 + i * 0.12, 'tick']), [2.9, 'riser'], [MID, 'alarm'], [MID + 0.4, 'alarm'], [MID + 0.8, 'alarm'],
+  [7.9, 'whoosh'], [10.2, 'pop'],
+];
+
+function vis(F, name, t) {
+  const [a, b] = L[name];
+  const el = F.querySelector('.' + name);
+  el.style.display = t >= a && t < b ? 'block' : 'none';
+  return el;
+}
+function shakeAt(t) {
+  let x = 0, y = 0, r = 0, f = 0;
+  for (const [h, k] of HITS) {
+    const d = t - h;
+    if (d < 0 || d > 0.45) continue;
+    const amp = k === 'big' ? 30 : k === 'mid' ? 16 : 7;
+    const e = Math.exp(-d * 11);
+    x += Math.sin(d * 95) * amp * e; y += Math.cos(d * 77) * amp * 0.7 * e; r += Math.sin(d * 60) * (k === 'big' ? 1.2 : 0.5) * e;
+    f = Math.max(f, (k === 'big' ? 0.55 : k === 'mid' ? 0.25 : 0.1) * Math.exp(-d * 20));
+  }
+  return { x, y, r, f };
+}
+
+function frame(id, t) {
+  const F = document.getElementById(id);
+  const H = +F.dataset.h, C = H / 2, tall = H > 1500;
+  const S = F.querySelector('.stage');
+  const RW = +F.dataset.w, RH = +F.dataset.rh;
+  const sc = Math.min(1, RH / H, RW / 1080);
+  const ox = (RW - 1080 * sc) / 2, oy = (RH - H * sc) / 2;
+  const sh = shakeAt(t);
+  S.style.transformOrigin = '540px ' + C + 'px';
+  S.style.left = ox - 540 * (1 - sc) + 'px';
+  S.style.top = oy - C * (1 - sc) + 'px';
+  S.style.transform = `translate(${sh.x}px,${sh.y}px) rotate(${sh.r}deg) scale(${sc * (1 + sh.f * 0.08)})`;
+  F.querySelector('.flash').style.opacity = sh.f;
+
+  const chromeOn = t >= 0.9 && t < 9.0;
+  const tr = F.querySelector('.track'), loop = tr.firstElementChild.offsetWidth || 1600;
+  tr.style.transform = `translateX(${-(t * 300) % loop}px)`;
+  F.querySelector('.ticker').style.transform = `translateY(${chromeOn ? 0 : -110}px)`;
+  const bar = F.querySelector('.bar');
+  bar.style.top = RH - 10 + 'px';
+  bar.style.width = RW * (1 - clamp(t / DUR)) + 'px';
+  const rays = F.querySelector('.rays');
+  rays.style.transform = `rotate(${t * 22}deg)`;
+  rays.style.opacity = (t >= 4.6 && t < 6.0) || t >= 9.0 ? 1 : 0;
+  F.querySelector('.bgglow').style.opacity = 0.55 + 0.45 * Math.abs(Math.sin(t * 4));
+
+  // A · DERNIER / JOUR. then Fri Sat Sun crossed out, Monday lit
+  {
+    const el = vis(F, 'A', t);
+    const bg = el.querySelector('.a-bg'), a1 = el.querySelector('.a1'), a2 = el.querySelector('.a2'), days = el.querySelector('.a-days');
+    const size = tall ? 250 : 220;
+    a1.style.fontSize = a2.style.fontSize = size + 'px';
+    const phase = t < 0.45 ? 0 : t < 1.0 ? 1 : 2;
+    bg.style.display = phase === 0 ? 'block' : 'none';
+    a1.style.color = phase === 0 ? '#070806' : '#f6f4ec';
+    a2.style.display = phase === 0 ? 'none' : 'block';
+    if (phase === 0) { a1.style.top = C - size * 0.45 + 'px'; a1.style.transform = `scale(${lerp(2.4, 1, seg(t, 0.05, 0.17, expoOut)) + t * 0.15})`; }
+    else {
+      const k = seg(t, 0.45, 0.6, expoOut);
+      const up = phase === 2 ? seg(t, 1.0, 1.2, expoOut) * (tall ? 180 : 150) : 0;
+      a1.style.top = C - size * 0.95 - up + 'px'; a2.style.top = C + size * 0.02 - up + 'px';
+      a1.style.transform = a2.style.transform = `scale(${lerp(1.6, 1, k)})`;
+      a2.style.textShadow = '0 0 60px rgba(255,91,31,.6)';
+    }
+    days.style.top = C + size * 1.1 - (tall ? 90 : 90) + 'px';
+    days.querySelectorAll('div').forEach((d, i) => {
+      const s = 1.0 + i * 0.18, k = seg(t, s, s + 0.18, backOut);
+      d.style.opacity = clamp(k * 3);
+      d.style.transform = `scale(${lerp(i === 3 ? 2 : 1.6, 1, clamp(k))})`;
+    });
+  }
+
+  // B · the clock runs to midnight
+  {
+    const el = vis(F, 'B', t);
+    const top = C - (tall ? 420 : 370);
+    const lb = el.querySelector('.b-lbl');
+    lb.style.top = top + 'px';
+    lb.style.opacity = Math.floor(t * 5) % 2 ? 0.45 : 1;
+    const ck = el.querySelector('.b-clock');
+    ck.style.top = top + 80 + 'px';
+    const k = seg(t, 2.2, 2.4, backOut);
+    ck.style.transform = `scale(${lerp(1.7, 1, clamp(k)) + (t > MID ? 0.06 * Math.exp(-(t - MID) * 6) : 0)})`;
+    const done = t >= MID;
+    const s = done ? 0 : 50 + Math.floor(seg(t, 2.25, MID, lin) * 10);
+    const v = done ? ['00', '00', '00'] : ['23', '59', pad(Math.min(59, s))];
+    ck.querySelectorAll('b').forEach((b, i) => (b.textContent = v[i]));
+    ck.querySelectorAll('.u').forEach((u, i) => u.classList.toggle('hot', done || i === 2));
+    const af = el.querySelector('.b-after');
+    af.style.fontSize = (tall ? 110 : 96) + 'px';
+    af.style.top = top + (tall ? 440 : 400) + 'px';
+    const ak = seg(t, MID, MID + 0.15, expoOut);
+    af.style.opacity = ak; af.style.transform = `scale(${lerp(2.2, 1, ak)})`;
+  }
+  F.querySelector('.alarm').style.opacity = t >= MID && t < 4.6 ? (Math.floor(t * 5) % 2 ? 0.15 : 1) : 0;
+
+  // C · -54 % à vie
+  {
+    const el = vis(F, 'C', t);
+    const pct = el.querySelector('.c-pct');
+    pct.style.fontSize = (tall ? 360 : 330) + 'px';
+    pct.style.top = C - (tall ? 200 : 180) + 'px';
+    const k = seg(t, 4.6, 4.82, expoOut);
+    pct.style.transform = `scale(${lerp(3.6, 1, k) + seg(t, 4.82, 6.0, lin) * 0.06})`;
+    pct.style.textShadow = `0 0 ${60 + 50 * Math.abs(Math.sin(t * 6))}px rgba(255,91,31,.6)`;
+    const lb = el.querySelector('.c-lbl');
+    lb.style.top = C - (tall ? 330 : 285) + 'px';
+    lb.style.opacity = seg(t, 4.7, 4.9);
+    const lf = el.querySelector('.c-life');
+    lf.style.top = C + (tall ? 180 : 150) + 'px';
+    const lk = seg(t, 5.2, 5.38, backOut);
+    lf.style.opacity = clamp(lk * 3);
+    lf.style.transform = `scale(${lerp(2.2, 1, clamp(lk))}) rotate(${lerp(-14, -4, clamp(lk))}deg)`;
+  }
+
+  // D · the three prices land one by one
+  {
+    const el = vis(F, 'D', t);
+    const rows = el.querySelector('.d-rows');
+    const gap = tall ? 56 : 40;
+    rows.style.gap = gap + 'px';
+    rows.style.top = C - (tall ? 380 : 330) + 'px';
+    const lb = el.querySelector('.d-lbl');
+    lb.style.top = C - (tall ? 500 : 430) + 'px';
+    lb.style.opacity = seg(t, 6.0, 6.2);
+    rows.querySelectorAll('.row').forEach((r, i) => {
+      const a = 6.0 + i * 0.35, k = seg(t, a, a + 0.22, expoOut);
+      r.style.opacity = k;
+      r.style.transform = `translateX(${(1 - k) * (i % 2 ? 1200 : -1200)}px) rotate(${(1 - k) * (i % 2 ? 8 : -8)}deg)`;
+      const p = r.querySelector('.pct'), pk = seg(t, a + 0.2, a + 0.42, backOut);
+      p.style.transform = `scale(${Math.max(0, pk)}) rotate(${lerp(-40, -6, clamp(pk))}deg)`;
+    });
+  }
+
+  // E · DEMAIN, / C'EST TROP TARD.
+  {
+    const el = vis(F, 'E', t);
+    const e1 = el.querySelector('.e1'), e2 = el.querySelector('.e2');
+    e1.style.fontSize = (tall ? 200 : 180) + 'px';
+    e2.style.fontSize = (tall ? 128 : 112) + 'px';
+    e1.style.top = C - (tall ? 230 : 200) + 'px';
+    e2.style.top = C + 10 + 'px';
+    const k1 = seg(t, 8.0, 8.14, expoOut), k2 = seg(t, 8.35, 8.49, expoOut);
+    e1.style.transform = `scale(${lerp(2.4, 1, k1)})`; e1.style.opacity = k1;
+    e2.style.transform = `scale(${lerp(2.4, 1, k2)})`; e2.style.opacity = k2;
+    e2.style.textShadow = '0 0 60px rgba(255,91,31,.6)';
+  }
+
+  // I · end card
+  {
+    const el = vis(F, 'I', t);
+    const y0 = C - (tall ? 540 : 470);
+    el.querySelector('.i-cta').style.fontSize = (tall ? 150 : 120) + 'px';
+    const items = [['.i-logo', 9.0, y0], ['.i-cta', 9.1, y0 + 170], ['.i-arrow', 9.6, y0 + (tall ? 530 : 460)], ['.i-url', 9.7, y0 + (tall ? 660 : 580)], ['.i-fine', 10.0, y0 + (tall ? 830 : 740)]];
+    items.forEach(([sel, a, y]) => {
+      const e = el.querySelector(sel), k = seg(t, a, a + 0.3, backOut);
+      e.style.top = y + 'px';
+      e.style.opacity = clamp(k * 3);
+      e.style.scale = String(lerp(1.6, 1, clamp(k)));
+    });
+    el.querySelector('.i-arrow').style.translate = `-50% ${Math.abs(Math.sin(t * 7)) * 26}px`;
+    const u = el.querySelector('.i-url');
+    const pulse = (Math.max(0, t - 10.1) * 1.6) % 1;
+    u.style.boxShadow = `0 0 0 ${pulse * 40}px rgba(255,91,31,${0.55 * (1 - pulse)}), 0 20px 60px rgba(255,91,31,.5)`;
+  }
+}
+window.frame = frame;
+window.durations = { 'l-reel': DUR, 'l-feed': DUR, 'l-square': DUR, 'l-wide': DUR };
+window.sfx = SFX;
+</script>
+</body>
+</html>
