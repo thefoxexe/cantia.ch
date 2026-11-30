@@ -406,7 +406,7 @@ function Band({ alt, children }: { alt?: boolean; children: React.ReactNode }) {
 // seconds fallen off, a crack across. 'ecran': one display at 00:00:00:00,
 // its glass shattered from an impact. 'palettes': a flip clock whose last
 // flaps came loose and fell.
-const TIMER_VARIANT = 'tombe';
+const TIMER_VARIANT = 'ecran';
 
 function crackSvg(svg: string): object {
   return Platform.OS === 'web' ? { backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' } : {};
@@ -414,23 +414,47 @@ function crackSvg(svg: string): object {
 
 function BrokenTimer({ variant, units, phone }: { variant: string; units: [string, string, string, string]; phone: boolean }) {
   if (variant === 'ecran') {
-    const w = phone ? 330 : 620;
-    const lines = [
-      '420,40 380,0', '420,40 470,0', '420,40 560,10', '420,40 620,70', '420,40 590,150', '420,40 470,170', '420,40 360,170',
-      '420,40 250,120', '420,40 120,60', '420,40 0,90', '250,120 230,170', '120,60 90,0', '560,10 620,0', '590,150 620,130',
+    // A refined display: bezel, glass sheen, the digits at zero, and
+    // hairline cracks from one impact.
+    const w = phone ? 340 : 640;
+    const h = phone ? 120 : 200;
+    const ix = 440;
+    const iy = 70;
+    const rays: [number, number, number][] = [
+      [470, 0, 0.55], [540, 0, 0.35], [640, 30, 0.5], [640, 120, 0.3], [600, 200, 0.45], [500, 200, 0.3], [410, 200, 0.5],
+      [300, 200, 0.3], [180, 140, 0.45], [0, 110, 0.35], [120, 0, 0.3], [330, 0, 0.45],
     ];
-    const rings = ['400,30 440,28 448,52 412,60 398,46', '380,16 470,12 488,64 430,82 372,70 360,40'];
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 170' preserveAspectRatio='none'>${lines.map((l) => `<polyline points='${l}' fill='none' stroke='rgba(255,255,255,0.55)' stroke-width='1.2'/>`).join('')}${rings.map((r) => `<polygon points='${r}' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='1'/>`).join('')}</svg>`;
+    const ring = (r: number) => Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 9) * Math.PI * 2 + r;
+      const rr = r * (0.85 + ((i * 37) % 10) / 33);
+      return `${Math.round(ix + Math.cos(a) * rr * 1.6)},${Math.round(iy + Math.sin(a) * rr)}`;
+    }).join(' ');
+    const svg =
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200' preserveAspectRatio='none'>` +
+      rays.map(([x, y, o], i) => {
+        const mx = Math.round((ix + x) / 2 + ((i % 3) - 1) * 14);
+        const my = Math.round((iy + y) / 2 + ((i % 2) ? 9 : -7));
+        return `<polyline points='${ix},${iy} ${mx},${my} ${x},${y}' fill='none' stroke='rgba(255,255,255,${o})' stroke-width='0.9'/>`;
+      }).join('') +
+      `<polygon points='${ring(12)}' fill='rgba(255,255,255,0.04)' stroke='rgba(255,255,255,0.45)' stroke-width='0.8'/>` +
+      `<polygon points='${ring(28)}' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='0.7'/>` +
+      `<polygon points='${ring(50)}' fill='none' stroke='rgba(255,255,255,0.12)' stroke-width='0.6'/>` +
+      `<circle cx='${ix}' cy='${iy}' r='2.5' fill='rgba(255,255,255,0.7)'/>` +
+      `</svg>`;
+    const digit = { fontSize: phone ? 46 : 84, fontVariant: ['tabular-nums'] as any };
     return (
       <View style={{ marginTop: phone ? 34 : 46, alignItems: 'center' }}>
-        <View style={[styles.screen, { width: w, height: phone ? 96 : 170, transform: [{ rotate: '-2deg' }] }]}>
-          <Text style={[sans, styles.screenDigits, { fontSize: phone ? 40 : 76, fontVariant: ['tabular-nums'] }]}>00:00:00:00</Text>
-          <View style={[StyleSheet.absoluteFill, crackSvg(svg)]} pointerEvents="none" />
-        </View>
-        <View style={{ flexDirection: 'row', width: w, justifyContent: 'space-around', marginTop: 10 }}>
-          {units.map((u) => (
-            <Text key={u} style={[sans, styles.cdUnit]}>{u.toUpperCase()}</Text>
-          ))}
+        <View style={[styles.bezel, { width: w + (phone ? 16 : 24), padding: phone ? 8 : 12 }]}>
+          <View style={[styles.screen, { width: w, height: h }]}>
+            <Text style={[sans, styles.screenDigits, digit]}>00:00:00:00</Text>
+            <View style={[styles.screenUnits, { paddingHorizontal: phone ? 18 : 44 }]}>
+              {units.map((u) => (
+                <Text key={u} style={[sans, styles.screenUnit, phone && { fontSize: 8, letterSpacing: 1.5 }]}>{u.toUpperCase()}</Text>
+              ))}
+            </View>
+            <View style={[StyleSheet.absoluteFill, styles.screenSheen]} pointerEvents="none" />
+            <View style={[StyleSheet.absoluteFill, crackSvg(svg)]} pointerEvents="none" />
+          </View>
         </View>
       </View>
     );
@@ -555,8 +579,12 @@ const styles = StyleSheet.create({
   stickyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: flame, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16 },
   stickyBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
   h1: { color: paper, fontWeight: '500', marginTop: 18 },
-  screen: { backgroundColor: '#0d0f0b', borderRadius: 18, borderWidth: 1, borderColor: nightLine, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...(Platform.OS === 'web' ? ({ boxShadow: '0 24px 60px rgba(0,0,0,0.55), inset 0 0 40px rgba(255,91,31,0.08)' } as object) : {}) },
-  screenDigits: { color: flame, fontWeight: '800', letterSpacing: 2, opacity: 0.8, ...(Platform.OS === 'web' ? ({ textShadow: '0 0 18px rgba(255,91,31,0.6)' } as object) : {}) },
+  bezel: { borderRadius: 26, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', ...(Platform.OS === 'web' ? ({ backgroundImage: 'linear-gradient(160deg, #2a2d26 0%, #121410 55%, #1b1d18 100%)', boxShadow: '0 40px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08)' } as object) : { backgroundColor: '#1b1d18' }) },
+  screen: { borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...(Platform.OS === 'web' ? ({ backgroundImage: 'radial-gradient(120% 140% at 50% 30%, #14110d 0%, #070806 70%)', boxShadow: 'inset 0 2px 14px rgba(0,0,0,0.9), inset 0 0 60px rgba(255,91,31,0.06)' } as object) : { backgroundColor: '#070806' }) },
+  screenDigits: { color: flame, fontWeight: '300', letterSpacing: 4, ...(Platform.OS === 'web' ? ({ textShadow: '0 0 6px rgba(255,91,31,0.9), 0 0 24px rgba(255,91,31,0.45)' } as object) : {}) },
+  screenUnits: { position: 'absolute', left: 0, right: 0, bottom: 12, flexDirection: 'row', justifyContent: 'space-between' },
+  screenUnit: { color: 'rgba(246,244,236,0.35)', fontSize: 9, fontWeight: '600', letterSpacing: 2.5 },
+  screenSheen: Platform.OS === 'web' ? ({ backgroundImage: 'linear-gradient(115deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 28%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 100%)' } as object) : {},
   flap: { backgroundColor: '#1d201a', borderWidth: 1, borderColor: nightLine, overflow: 'hidden', alignItems: 'center' },
   flapTop: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
   flapBottom: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12 },
