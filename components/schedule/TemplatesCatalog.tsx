@@ -5,15 +5,20 @@ import { confirm } from '../../lib/confirm';
 import { deleteTemplate, listTemplates, updateTemplate, type ScheduleTemplate } from '../../lib/schedule/api';
 import { fill } from '../../lib/schedule/copy';
 import { useScheduleCopy } from '../../lib/schedule/useCopy';
-import { templateStats, villaTemplate, type TemplateData } from '../../lib/schedule/templates';
+import { templateStats, type TemplateData } from '../../lib/schedule/templates';
+import { builtInTemplates } from '../../lib/schedule/tradeTemplates';
+import { useAuth } from '../../lib/auth-context';
 import { getAppLocale } from '../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../lib/theme';
 import { tradeColor } from './GanttView';
 
 // Catalogue › Plannings: the company's planning templates (saved from a
-// chantier), plus the built-in villa one, read only.
+// chantier), plus Cantia's built-in ones for the company's own trades,
+// read only.
 export function TemplatesCatalog({ organizationId, canManage, userId }: { organizationId: string; canManage: boolean; userId: string | null }) {
   const c = useScheduleCopy();
+  const { organization } = useAuth();
+  const builtIns = builtInTemplates(organization?.trade_specialties, getAppLocale());
   const [list, setList] = useState<ScheduleTemplate[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
@@ -110,7 +115,7 @@ export function TemplatesCatalog({ organizationId, canManage, userId }: { organi
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       {list && !list.length ? <Text style={styles.meta}>{c.noTemplates}</Text> : null}
       {(list ?? []).map((t) => card(t.id, t.name, t.description, t.data, t))}
-      {card('villa', c.createVilla, null, villaTemplate(getAppLocale()))}
+      {builtIns.map((tp) => card(`builtin-${tp.key}`, tp.title, null, tp.data))}
     </ScrollView>
   );
 }

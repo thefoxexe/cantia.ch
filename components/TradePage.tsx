@@ -13,7 +13,6 @@ import { authHref } from '../lib/appHost';
 import { getTradePage } from '../lib/tradeLandingPages';
 import { getPostByBase } from '../lib/blog';
 import { getAppLocale, useTranslation } from '../lib/translations';
-import { BlackFridayBox } from './site/BlackFridayPromo';
 import { localHref } from '../lib/site/localPaths';
 
 // One trade page (cantia.ch/charpentier, /de/zimmermann…): the trade's
@@ -164,9 +163,6 @@ export function TradePage({ slug }: { slug: string }) {
         </View>
         <View style={{ marginTop: 34 }}>
           <TextLink label={L.compare} href={`${pre}tarifs`} />
-        </View>
-        <View style={{ marginTop: 40 }}>
-          <BlackFridayBox source={`metier-${slug}`} />
         </View>
       </Section>
 

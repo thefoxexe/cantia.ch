@@ -9,7 +9,6 @@ import { PRICING_COPY, type PlanId } from '../../lib/site/pricing';
 import { sans, site } from '../../lib/siteTheme';
 import { authHref, planHref } from '../../lib/appHost';
 import { supabase } from '../../lib/supabase';
-import { BlackFridayBox } from './BlackFridayPromo';
 
 type PlanFigures = { monthly: number; yearly: number | null; members: number; storageMb: number; aiUses: number | null };
 
@@ -132,11 +131,6 @@ export function PricingPage() {
           </View>
         </Wrap>
       </View>
-
-      {/* Black Friday 2026 (lib/site/blackFriday.ts) */}
-      <Section style={{ paddingTop: 0 }}>
-        <BlackFridayBox source="tarifs" />
-      </Section>
 
       <Section white>
         <SectionHead eyebrow={c.compareEyebrow} plain={c.compareTitle} text={c.compareNote} />

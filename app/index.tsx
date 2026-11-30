@@ -17,7 +17,6 @@ import { HeroDevices } from '../components/site/HeroDevices';
 import { FaqItem } from '../components/site/FamilyPage';
 import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/site/sectors';
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
-import { BlackFridayBox } from '../components/site/BlackFridayPromo';
 import { BeforeAfter } from '../components/site/BeforeAfter';
 
 const HOME_FAQ = HOME_FAQ_JSON as Record<'fr' | 'de' | 'it', { eyebrow: string; title: string; items: { q: string; a: string }[] }>;
@@ -165,13 +164,6 @@ function LandingContent() {
             <View style={{ marginTop: 23 }}>
               <TextLink label={h.sectorLink} href={`${p}/metiers`} />
             </View>
-          </Wrap>
-        </View>
-
-        {/* Black Friday 2026, until 30 November at midnight (lib/site/blackFriday.ts) */}
-        <View style={[styles.section, { paddingTop: 0, paddingBottom: phone ? 53 : 86 }]}>
-          <Wrap>
-            <BlackFridayBox source="home" />
           </Wrap>
         </View>
 

@@ -75,6 +75,9 @@ export interface BlackFridayCopy {
   stickyEnds: string;
   endedEyebrow: string;
   endedTitle: string;
+  endedAccent: string;
+  endedTry: string;
+  endedStamp: string;
   endedText: string;
   endedCta: string;
 }
@@ -163,9 +166,12 @@ const fr: BlackFridayCopy = {
   saveVs: (n, o) => `CHF ${o}.– au lieu de ${n}.– par mois`,
   stickyCta: 'Bloquer mon prix',
   stickyEnds: 'Fin dans',
-  endedEyebrow: 'Black Friday 2026',
-  endedTitle: 'L’offre Black Friday est terminée.',
-  endedText: 'Merci aux entreprises qui en ont profité. Les tarifs habituels restent disponibles, avec 14 jours d’essai.',
+  endedEyebrow: 'Black Friday 2026 · terminé',
+  endedTitle: 'Le Black Friday',
+  endedAccent: 'est terminé.',
+  endedText: 'Le compte à rebours est arrivé à zéro le lundi 30 novembre à minuit. Merci aux entreprises qui en ont profité. Cantia reste disponible aux tarifs habituels, avec 14 jours d’essai gratuit.',
+  endedTry: 'Essayer Cantia 14 jours',
+  endedStamp: 'Temps écoulé',
   endedCta: 'Voir les tarifs',
 };
 
@@ -253,9 +259,12 @@ const de: BlackFridayCopy = {
   saveVs: (n, o) => `CHF ${o}.– statt ${n}.– pro Monat`,
   stickyCta: 'Preis sichern',
   stickyEnds: 'Ende in',
-  endedEyebrow: 'Black Friday 2026',
-  endedTitle: 'Das Black-Friday-Angebot ist beendet.',
-  endedText: 'Danke an alle Unternehmen, die mitgemacht haben. Die normalen Tarife sind weiterhin verfügbar, mit 14 Tagen Testphase.',
+  endedEyebrow: 'Black Friday 2026 · beendet',
+  endedTitle: 'Der Black Friday',
+  endedAccent: 'ist vorbei.',
+  endedText: 'Der Countdown ist am Montag, 30. November, um Mitternacht bei null angekommen. Danke an alle Unternehmen, die mitgemacht haben. Cantia gibt es weiterhin zu den normalen Tarifen, mit 14 Tagen kostenlosem Test.',
+  endedTry: 'Cantia 14 Tage testen',
+  endedStamp: 'Zeit abgelaufen',
   endedCta: 'Zu den Tarifen',
 };
 
@@ -343,9 +352,12 @@ const it: BlackFridayCopy = {
   saveVs: (n, o) => `CHF ${o}.– invece di ${n}.– al mese`,
   stickyCta: 'Blocco il prezzo',
   stickyEnds: 'Fine tra',
-  endedEyebrow: 'Black Friday 2026',
-  endedTitle: 'L’offerta Black Friday è terminata.',
-  endedText: 'Grazie alle imprese che ne hanno approfittato. Le tariffe abituali restano disponibili, con 14 giorni di prova.',
+  endedEyebrow: 'Black Friday 2026 · terminato',
+  endedTitle: 'Il Black Friday',
+  endedAccent: 'è finito.',
+  endedText: 'Il conto alla rovescia è arrivato a zero lunedì 30 novembre a mezzanotte. Grazie alle imprese che ne hanno approfittato. Cantia resta disponibile alle tariffe abituali, con 14 giorni di prova gratuita.',
+  endedTry: 'Provare Cantia 14 giorni',
+  endedStamp: 'Tempo scaduto',
   endedCta: 'Vedere le tariffe',
 };
 

@@ -23,7 +23,6 @@ import { blogHref } from '../lib/blog/triage';
 // Same name as the Article author in scripts/seo-routes.mjs (JSON-LD).
 const BLOG_AUTHOR = 'Bastien';
 import { getAppLocale, useTranslation } from '../lib/translations';
-import { BlackFridayBox } from './site/BlackFridayPromo';
 import { localHref } from '../lib/site/localPaths';
 
 const CATEGORY_ICON: Record<BlogPost['category'], keyof typeof Feather.glyphMap> = {
@@ -156,11 +155,6 @@ export function BlogArticle({ post }: { post: BlogPost }) {
         {post.blocks.map((block, i) => (
           <BlockRenderer key={i} block={block} sourceSlug={post.slug} category={post.category} />
         ))}
-
-        {/* Black Friday 2026 (lib/site/blackFriday.ts), until 30 November at midnight. */}
-        <View style={{ marginTop: 40 }}>
-          <BlackFridayBox source={`blog-${post.baseSlug ?? post.slug}`.slice(0, 70)} />
-        </View>
 
         {post.faq?.length ? (
           <View style={{ marginTop: 40 }}>

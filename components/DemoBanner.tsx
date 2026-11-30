@@ -6,7 +6,6 @@ import { IS_DEMO, onDemoBlocked } from '../lib/demo';
 import { getAppLocale } from '../lib/translations';
 import { sans } from '../lib/siteTheme';
 import { BF_ENDS_AT } from '../lib/site/blackFriday';
-import { BlackFridayPopup } from './site/BlackFridayPopup';
 
 // Calls to sign up for real in the read-only demo (demo.cantia.ch):
 // - a pill at the bottom, always there, with an « Essayer Cantia » button;
@@ -200,7 +199,6 @@ export function DemoBanner() {
           </Pressable>
         </Pressable>
       </Modal>
-      {bfLive ? <BlackFridayPopup /> : null}
     </>
   );
 }

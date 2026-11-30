@@ -65,7 +65,9 @@ export function BlackFridayPage() {
   const { left } = useCountdown();
   const figures = usePlanFigures();
   const [yearly, setYearly] = useState(false);
-  const ended = left === 0;
+  const preview = __DEV__ && Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('apercu') === 'fin';
+  const ended = left === 0 || preview;
+  const timerVariant = (Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('v')) || TIMER_VARIANT;
   const stack = width <= 900;
   const h1Size = phone ? 40 : tablet ? 56 : 72;
 
@@ -90,15 +92,26 @@ export function BlackFridayPage() {
   const signup = (plan: PlanId) => authHref('signup', { plan, billing: yearly ? 'year' : 'month', offer: BF_CODE, ref: 'black-friday' });
 
   if (ended) {
+    // The countdown, stopped at zero and broken: boxes knocked askew, the
+    // seconds fallen off, a crack across.
     return (
       <SitePage title={c.seoTitle} description={c.seoDescription}>
-        <View style={[styles.hero, { paddingVertical: phone ? 70 : 120 }]}>
+        <View style={[styles.hero, { paddingTop: phone ? 56 : 100, paddingBottom: phone ? 70 : 120 }]}>
+          <View style={styles.aurora} pointerEvents="none" />
+          <View style={styles.gridLines} pointerEvents="none" />
           <Wrap>
-            <Eyebrow color={flame}>{c.endedEyebrow}</Eyebrow>
-            <Headline level={1} plain={c.endedTitle} size={phone ? 36 : 54} color={paper} style={{ marginTop: 18 }} />
-            <Text style={[sans, styles.heroLead]}>{c.endedText}</Text>
-            <View style={{ marginTop: 28, alignSelf: 'flex-start' }}>
-              <Btn label={c.endedCta} href={`${p}/tarifs`} />
+            <View style={{ alignItems: 'center' }}>
+              <Eyebrow color={flame}>{c.endedEyebrow}</Eyebrow>
+              <BrokenTimer variant={timerVariant} units={c.units} phone={phone} />
+              <Text style={[sans, styles.brokenLabel]}>{c.endedStamp.toUpperCase()}</Text>
+              <Text role="heading" aria-level={1} style={[sans, styles.h1, { textAlign: 'center', marginTop: phone ? 34 : 44, fontSize: phone ? 40 : tablet ? 56 : 68, lineHeight: (phone ? 40 : tablet ? 56 : 68) * 1.06, letterSpacing: phone ? -1.4 : -2.6 }]}>
+                {c.endedTitle} <Text style={[serif, { color: flame }]}>{c.endedAccent}</Text>
+              </Text>
+              <Text style={[sans, styles.heroLead, { textAlign: 'center' }, phone && { fontSize: 14, lineHeight: 24 }]}>{c.endedText}</Text>
+              <View style={{ marginTop: 30, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+                <FlameBtn label={c.endedTry} href={authHref('signup', { ref: 'black-friday-fin' })} large={!phone} />
+                <FlameBtn label={c.endedCta} href={`${p}/tarifs`} large={!phone} ghost />
+              </View>
             </View>
           </Wrap>
         </View>
@@ -389,6 +402,106 @@ function Band({ alt, children }: { alt?: boolean; children: React.ReactNode }) {
 }
 
 // The flame button of the page: a link (sign-up) or an action (scroll).
+// The countdown once it reached zero. 'tombe': boxes knocked askew, the
+// seconds fallen off, a crack across. 'ecran': one display at 00:00:00:00,
+// its glass shattered from an impact. 'palettes': a flip clock whose last
+// flaps came loose and fell.
+const TIMER_VARIANT = 'ecran';
+
+function crackSvg(svg: string): object {
+  return Platform.OS === 'web' ? { backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' } : {};
+}
+
+function BrokenTimer({ variant, units, phone }: { variant: string; units: [string, string, string, string]; phone: boolean }) {
+  if (variant === 'ecran') {
+    // A refined display: bezel, glass sheen, the digits at zero, and
+    // hairline cracks from one impact.
+    const w = phone ? 340 : 640;
+    const h = phone ? 120 : 200;
+    const ix = 440;
+    const iy = 70;
+    const rays: [number, number, number][] = [
+      [470, 0, 0.55], [540, 0, 0.35], [640, 30, 0.5], [640, 120, 0.3], [600, 200, 0.45], [500, 200, 0.3], [410, 200, 0.5],
+      [300, 200, 0.3], [180, 140, 0.45], [0, 110, 0.35], [120, 0, 0.3], [330, 0, 0.45],
+    ];
+    const ring = (r: number) => Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 9) * Math.PI * 2 + r;
+      const rr = r * (0.85 + ((i * 37) % 10) / 33);
+      return `${Math.round(ix + Math.cos(a) * rr * 1.6)},${Math.round(iy + Math.sin(a) * rr)}`;
+    }).join(' ');
+    const svg =
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 200' preserveAspectRatio='none'>` +
+      rays.map(([x, y, o], i) => {
+        const mx = Math.round((ix + x) / 2 + ((i % 3) - 1) * 14);
+        const my = Math.round((iy + y) / 2 + ((i % 2) ? 9 : -7));
+        return `<polyline points='${ix},${iy} ${mx},${my} ${x},${y}' fill='none' stroke='rgba(255,255,255,${o})' stroke-width='0.9'/>`;
+      }).join('') +
+      `<polygon points='${ring(12)}' fill='rgba(255,255,255,0.04)' stroke='rgba(255,255,255,0.45)' stroke-width='0.8'/>` +
+      `<polygon points='${ring(28)}' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='0.7'/>` +
+      `<polygon points='${ring(50)}' fill='none' stroke='rgba(255,255,255,0.12)' stroke-width='0.6'/>` +
+      `<circle cx='${ix}' cy='${iy}' r='2.5' fill='rgba(255,255,255,0.7)'/>` +
+      `</svg>`;
+    const digit = { fontSize: phone ? 46 : 84, fontVariant: ['tabular-nums'] as any };
+    return (
+      <View style={{ marginTop: phone ? 34 : 46, alignItems: 'center' }}>
+        <View style={[styles.bezel, { width: w + (phone ? 16 : 24), padding: phone ? 8 : 12 }]}>
+          <View style={[styles.screen, { width: w, height: h }]}>
+            <Text style={[sans, styles.screenDigits, digit]}>00:00:00:00</Text>
+            <View style={[styles.screenUnits, { paddingHorizontal: phone ? 18 : 44 }]}>
+              {units.map((u) => (
+                <Text key={u} style={[sans, styles.screenUnit, phone && { fontSize: 8, letterSpacing: 1.5 }]}>{u.toUpperCase()}</Text>
+              ))}
+            </View>
+            <View style={[StyleSheet.absoluteFill, styles.screenSheen]} pointerEvents="none" />
+            <View style={[StyleSheet.absoluteFill, crackSvg(svg)]} pointerEvents="none" />
+          </View>
+        </View>
+      </View>
+    );
+  }
+  if (variant === 'palettes') {
+    const cardW = phone ? 70 : 116;
+    const half = phone ? 40 : 66;
+    const fs = phone ? 40 : 66;
+    return (
+      <View style={{ marginTop: phone ? 34 : 46, flexDirection: 'row', gap: phone ? 8 : 14, alignItems: 'flex-start' }}>
+        {units.map((u, i) => {
+          const loose = i === 3;
+          const flap = (top: boolean, extra?: object) => (
+            <View style={[styles.flap, { width: cardW, height: half }, top ? styles.flapTop : styles.flapBottom, extra]}>
+              <Text numberOfLines={1} style={[sans, styles.flapNum, { width: cardW, fontSize: fs, lineHeight: half * 2, top: top ? 0 : -half, fontVariant: ['tabular-nums'] }]}>00</Text>
+            </View>
+          );
+          return (
+            <View key={u} style={{ alignItems: 'center' }}>
+              <View style={loose ? { transform: [{ rotate: '6deg' }] } : undefined}>
+                {flap(true, loose ? { transform: [{ translateX: 6 }, { rotate: '-9deg' }] } : undefined)}
+                <View style={{ height: 3 }} />
+                {flap(false, loose ? { transform: [{ translateY: phone ? 26 : 44 }, { translateX: 10 }, { rotate: '24deg' }], borderColor: 'rgba(255,91,31,0.6)' } : i === 2 ? { transform: [{ rotate: '4deg' }, { translateY: 4 }] } : undefined)}
+              </View>
+              <Text style={[sans, styles.cdUnit, { marginTop: loose ? (phone ? 34 : 54) : 10 }]}>{u.toUpperCase()}</Text>
+            </View>
+          );
+        })}
+      </View>
+    );
+  }
+  const tilt = [-4, 3, -7, 16];
+  const drop = [0, 6, -4, 34];
+  const boxW = phone ? 72 : 118;
+  return (
+    <View style={[styles.brokenRow, { marginTop: phone ? 34 : 46, gap: phone ? 8 : 14 }]}>
+      {units.map((u, i) => (
+        <View key={u} style={[styles.brokenBox, { width: boxW, paddingVertical: phone ? 14 : 22, transform: [{ translateY: drop[i] }, { rotate: `${tilt[i]}deg` }] }, i === 3 && styles.brokenBoxFallen]}>
+          <Text style={[sans, styles.brokenNum, { fontSize: phone ? 34 : 60 }, { fontVariant: ['tabular-nums'] }]}>00</Text>
+          <Text style={[sans, styles.cdUnit]}>{u.toUpperCase()}</Text>
+        </View>
+      ))}
+      <View style={styles.crack} pointerEvents="none" />
+    </View>
+  );
+}
+
 function FlameBtn({ label, href, onPress, large, block, ghost }: { label: string; href?: string; onPress?: () => void; large?: boolean; block?: boolean; ghost?: boolean }) {
   const button = (
     <Hover
@@ -466,6 +579,22 @@ const styles = StyleSheet.create({
   stickyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: flame, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16 },
   stickyBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
   h1: { color: paper, fontWeight: '500', marginTop: 18 },
+  bezel: { borderRadius: 26, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', ...(Platform.OS === 'web' ? ({ backgroundImage: 'linear-gradient(160deg, #2a2d26 0%, #121410 55%, #1b1d18 100%)', boxShadow: '0 40px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08)' } as object) : { backgroundColor: '#1b1d18' }) },
+  screen: { borderRadius: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...(Platform.OS === 'web' ? ({ backgroundImage: 'radial-gradient(120% 140% at 50% 30%, #14110d 0%, #070806 70%)', boxShadow: 'inset 0 2px 14px rgba(0,0,0,0.9), inset 0 0 60px rgba(255,91,31,0.06)' } as object) : { backgroundColor: '#070806' }) },
+  screenDigits: { color: flame, fontWeight: '300', letterSpacing: 4, ...(Platform.OS === 'web' ? ({ textShadow: '0 0 6px rgba(255,91,31,0.9), 0 0 24px rgba(255,91,31,0.45)' } as object) : {}) },
+  screenUnits: { position: 'absolute', left: 0, right: 0, bottom: 12, flexDirection: 'row', justifyContent: 'space-between' },
+  screenUnit: { color: 'rgba(246,244,236,0.35)', fontSize: 9, fontWeight: '600', letterSpacing: 2.5 },
+  screenSheen: Platform.OS === 'web' ? ({ backgroundImage: 'linear-gradient(115deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 28%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 100%)' } as object) : {},
+  flap: { backgroundColor: '#1d201a', borderWidth: 1, borderColor: nightLine, overflow: 'hidden', alignItems: 'center' },
+  flapTop: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  flapBottom: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12 },
+  flapNum: { position: 'absolute', color: 'rgba(246,244,236,0.4)', fontWeight: '800', letterSpacing: -1, textAlign: 'center', width: '100%' },
+  brokenRow: { flexDirection: 'row', alignItems: 'flex-start', position: 'relative' },
+  brokenBox: { backgroundColor: '#1d201a', borderRadius: 16, alignItems: 'center', borderWidth: 1, borderColor: nightLine, ...(Platform.OS === 'web' ? ({ boxShadow: '0 18px 40px rgba(0,0,0,0.45)' } as object) : {}) },
+  brokenBoxFallen: { borderColor: 'rgba(255,91,31,0.55)', opacity: 0.85 },
+  brokenNum: { color: 'rgba(246,244,236,0.35)', fontWeight: '800', letterSpacing: -1 },
+  brokenLabel: { color: flame, fontSize: 12, fontWeight: '800', letterSpacing: 3, marginTop: 40 },
+  crack: { position: 'absolute', left: -12, right: -12, top: 0, bottom: 0, ...(Platform.OS === 'web' ? ({ backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 400 100\' preserveAspectRatio=\'none\'><polyline points=\'0,38 60,46 95,30 140,58 175,44 215,66 250,40 300,62 335,48 400,70\' fill=\'none\' stroke=\'%23ff5b1f\' stroke-width=\'2.5\' stroke-linejoin=\'bevel\'/><polyline points=\'140,58 150,80 146,100\' fill=\'none\' stroke=\'%23ff5b1f\' stroke-width=\'1.5\'/><polyline points=\'250,40 262,18 258,0\' fill=\'none\' stroke=\'%23ff5b1f\' stroke-width=\'1.5\'/></svg>').replace(/%2523/g, '%23')}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', filter: 'drop-shadow(0 0 6px rgba(255,91,31,0.7))' } as object) : {}) },
   heroLead: { color: fog, fontSize: 16, lineHeight: 28, marginTop: 22, maxWidth: 640 },
   reassure: { flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 22 },
   reassureItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
