@@ -67,6 +67,7 @@ export function BlackFridayPage() {
   const [yearly, setYearly] = useState(false);
   const preview = __DEV__ && Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('apercu') === 'fin';
   const ended = left === 0 || preview;
+  const timerVariant = (Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('v')) || TIMER_VARIANT;
   const stack = width <= 900;
   const h1Size = phone ? 40 : tablet ? 56 : 72;
 
@@ -93,9 +94,6 @@ export function BlackFridayPage() {
   if (ended) {
     // The countdown, stopped at zero and broken: boxes knocked askew, the
     // seconds fallen off, a crack across.
-    const tilt = [-4, 3, -7, 16];
-    const drop = [0, 6, -4, 34];
-    const boxW = phone ? 72 : 118;
     return (
       <SitePage title={c.seoTitle} description={c.seoDescription}>
         <View style={[styles.hero, { paddingTop: phone ? 56 : 100, paddingBottom: phone ? 70 : 120 }]}>
@@ -104,15 +102,7 @@ export function BlackFridayPage() {
           <Wrap>
             <View style={{ alignItems: 'center' }}>
               <Eyebrow color={flame}>{c.endedEyebrow}</Eyebrow>
-              <View style={[styles.brokenRow, { marginTop: phone ? 34 : 46, gap: phone ? 8 : 14 }]}>
-                {c.units.map((u, i) => (
-                  <View key={u} style={[styles.brokenBox, { width: boxW, paddingVertical: phone ? 14 : 22, transform: [{ translateY: drop[i] }, { rotate: `${tilt[i]}deg` }] }, i === 3 && styles.brokenBoxFallen]}>
-                    <Text style={[sans, styles.brokenNum, { fontSize: phone ? 34 : 60 }, { fontVariant: ['tabular-nums'] }]}>00</Text>
-                    <Text style={[sans, styles.cdUnit]}>{u.toUpperCase()}</Text>
-                  </View>
-                ))}
-                <View style={styles.crack} pointerEvents="none" />
-              </View>
+              <BrokenTimer variant={timerVariant} units={c.units} phone={phone} />
               <Text style={[sans, styles.brokenLabel]}>{c.endedStamp.toUpperCase()}</Text>
               <Text role="heading" aria-level={1} style={[sans, styles.h1, { textAlign: 'center', marginTop: phone ? 34 : 44, fontSize: phone ? 40 : tablet ? 56 : 68, lineHeight: (phone ? 40 : tablet ? 56 : 68) * 1.06, letterSpacing: phone ? -1.4 : -2.6 }]}>
                 {c.endedTitle} <Text style={[serif, { color: flame }]}>{c.endedAccent}</Text>
@@ -412,6 +402,82 @@ function Band({ alt, children }: { alt?: boolean; children: React.ReactNode }) {
 }
 
 // The flame button of the page: a link (sign-up) or an action (scroll).
+// The countdown once it reached zero. 'tombe': boxes knocked askew, the
+// seconds fallen off, a crack across. 'ecran': one display at 00:00:00:00,
+// its glass shattered from an impact. 'palettes': a flip clock whose last
+// flaps came loose and fell.
+const TIMER_VARIANT = 'tombe';
+
+function crackSvg(svg: string): object {
+  return Platform.OS === 'web' ? { backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' } : {};
+}
+
+function BrokenTimer({ variant, units, phone }: { variant: string; units: [string, string, string, string]; phone: boolean }) {
+  if (variant === 'ecran') {
+    const w = phone ? 330 : 620;
+    const lines = [
+      '420,40 380,0', '420,40 470,0', '420,40 560,10', '420,40 620,70', '420,40 590,150', '420,40 470,170', '420,40 360,170',
+      '420,40 250,120', '420,40 120,60', '420,40 0,90', '250,120 230,170', '120,60 90,0', '560,10 620,0', '590,150 620,130',
+    ];
+    const rings = ['400,30 440,28 448,52 412,60 398,46', '380,16 470,12 488,64 430,82 372,70 360,40'];
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 170' preserveAspectRatio='none'>${lines.map((l) => `<polyline points='${l}' fill='none' stroke='rgba(255,255,255,0.55)' stroke-width='1.2'/>`).join('')}${rings.map((r) => `<polygon points='${r}' fill='none' stroke='rgba(255,255,255,0.35)' stroke-width='1'/>`).join('')}</svg>`;
+    return (
+      <View style={{ marginTop: phone ? 34 : 46, alignItems: 'center' }}>
+        <View style={[styles.screen, { width: w, height: phone ? 96 : 170, transform: [{ rotate: '-2deg' }] }]}>
+          <Text style={[sans, styles.screenDigits, { fontSize: phone ? 40 : 76, fontVariant: ['tabular-nums'] }]}>00:00:00:00</Text>
+          <View style={[StyleSheet.absoluteFill, crackSvg(svg)]} pointerEvents="none" />
+        </View>
+        <View style={{ flexDirection: 'row', width: w, justifyContent: 'space-around', marginTop: 10 }}>
+          {units.map((u) => (
+            <Text key={u} style={[sans, styles.cdUnit]}>{u.toUpperCase()}</Text>
+          ))}
+        </View>
+      </View>
+    );
+  }
+  if (variant === 'palettes') {
+    const cardW = phone ? 70 : 116;
+    const half = phone ? 40 : 66;
+    const fs = phone ? 40 : 66;
+    return (
+      <View style={{ marginTop: phone ? 34 : 46, flexDirection: 'row', gap: phone ? 8 : 14, alignItems: 'flex-start' }}>
+        {units.map((u, i) => {
+          const loose = i === 3;
+          const flap = (top: boolean, extra?: object) => (
+            <View style={[styles.flap, { width: cardW, height: half }, top ? styles.flapTop : styles.flapBottom, extra]}>
+              <Text numberOfLines={1} style={[sans, styles.flapNum, { width: cardW, fontSize: fs, lineHeight: half * 2, top: top ? 0 : -half, fontVariant: ['tabular-nums'] }]}>00</Text>
+            </View>
+          );
+          return (
+            <View key={u} style={{ alignItems: 'center' }}>
+              <View style={loose ? { transform: [{ rotate: '6deg' }] } : undefined}>
+                {flap(true, loose ? { transform: [{ translateX: 6 }, { rotate: '-9deg' }] } : undefined)}
+                <View style={{ height: 3 }} />
+                {flap(false, loose ? { transform: [{ translateY: phone ? 26 : 44 }, { translateX: 10 }, { rotate: '24deg' }], borderColor: 'rgba(255,91,31,0.6)' } : i === 2 ? { transform: [{ rotate: '4deg' }, { translateY: 4 }] } : undefined)}
+              </View>
+              <Text style={[sans, styles.cdUnit, { marginTop: loose ? (phone ? 34 : 54) : 10 }]}>{u.toUpperCase()}</Text>
+            </View>
+          );
+        })}
+      </View>
+    );
+  }
+  const tilt = [-4, 3, -7, 16];
+  const drop = [0, 6, -4, 34];
+  const boxW = phone ? 72 : 118;
+  return (
+    <View style={[styles.brokenRow, { marginTop: phone ? 34 : 46, gap: phone ? 8 : 14 }]}>
+      {units.map((u, i) => (
+        <View key={u} style={[styles.brokenBox, { width: boxW, paddingVertical: phone ? 14 : 22, transform: [{ translateY: drop[i] }, { rotate: `${tilt[i]}deg` }] }, i === 3 && styles.brokenBoxFallen]}>
+          <Text style={[sans, styles.brokenNum, { fontSize: phone ? 34 : 60 }, { fontVariant: ['tabular-nums'] }]}>00</Text>
+          <Text style={[sans, styles.cdUnit]}>{u.toUpperCase()}</Text>
+        </View>
+      ))}
+      <View style={styles.crack} pointerEvents="none" />
+    </View>
+  );
+}
+
 function FlameBtn({ label, href, onPress, large, block, ghost }: { label: string; href?: string; onPress?: () => void; large?: boolean; block?: boolean; ghost?: boolean }) {
   const button = (
     <Hover
@@ -489,6 +555,12 @@ const styles = StyleSheet.create({
   stickyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: flame, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16 },
   stickyBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
   h1: { color: paper, fontWeight: '500', marginTop: 18 },
+  screen: { backgroundColor: '#0d0f0b', borderRadius: 18, borderWidth: 1, borderColor: nightLine, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...(Platform.OS === 'web' ? ({ boxShadow: '0 24px 60px rgba(0,0,0,0.55), inset 0 0 40px rgba(255,91,31,0.08)' } as object) : {}) },
+  screenDigits: { color: flame, fontWeight: '800', letterSpacing: 2, opacity: 0.8, ...(Platform.OS === 'web' ? ({ textShadow: '0 0 18px rgba(255,91,31,0.6)' } as object) : {}) },
+  flap: { backgroundColor: '#1d201a', borderWidth: 1, borderColor: nightLine, overflow: 'hidden', alignItems: 'center' },
+  flapTop: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
+  flapBottom: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12 },
+  flapNum: { position: 'absolute', color: 'rgba(246,244,236,0.4)', fontWeight: '800', letterSpacing: -1, textAlign: 'center', width: '100%' },
   brokenRow: { flexDirection: 'row', alignItems: 'flex-start', position: 'relative' },
   brokenBox: { backgroundColor: '#1d201a', borderRadius: 16, alignItems: 'center', borderWidth: 1, borderColor: nightLine, ...(Platform.OS === 'web' ? ({ boxShadow: '0 18px 40px rgba(0,0,0,0.45)' } as object) : {}) },
   brokenBoxFallen: { borderColor: 'rgba(255,91,31,0.55)', opacity: 0.85 },
