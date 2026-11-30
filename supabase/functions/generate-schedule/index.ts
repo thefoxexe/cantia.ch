@@ -136,14 +136,18 @@ Deno.serve(async (req: Request) => {
     // trades and follows the templates' steps and milestones.
     const models = typeof trade_templates === 'string' ? trade_templates.trim().slice(0, 6000) : '';
     const specialties = Array.isArray(org?.trade_specialties) ? (org!.trade_specialties as string[]).join(', ') : '';
+    const generalContractor = Array.isArray(org?.trade_specialties) && (org!.trade_specialties as string[]).includes('entrepriseGenerale');
     const lang = LANGUAGE[locale as string] ?? LANGUAGE.fr;
     const context = [
       `Langue de toutes les valeurs texte (noms, corps de métier, résumé, hypothèses) : ${lang}.`,
       org?.trade ? `Secteur de l'entreprise : ${org.trade}.` : null,
       specialties ? `Métiers que l'entreprise exécute elle-même (codes) : ${specialties}.` : null,
-      models
+      // A general contractor coordinates every trade: no restriction for it.
+      models && !generalContractor
         ? `L'entreprise n'exécute que ses propres métiers. Le planning ne contient que ses travaux à elle : les travaux des autres corps de métier n'y figurent pas comme tâches, au plus comme jalons dont ses travaux dépendent (ex. « Chape sèche », « Plâtrerie terminée »). Base-toi sur les modèles de planning de ses métiers ci-dessous (étapes, jalons, ordres de grandeur des durées), en les adaptant à la taille et aux particularités décrites :\n${models}`
-        : null,
+        : models
+          ? `Entreprise générale : elle coordonne tous les corps de métier. Base-toi sur ses modèles de planning ci-dessous (étapes, jalons, ordres de grandeur des durées), en les adaptant à la taille et aux particularités décrites :\n${models}`
+          : null,
       typeof canton === 'string' && canton ? `Canton du chantier : ${canton}.` : null,
       typeof start_date === 'string' && start_date ? `Début prévu du chantier : ${start_date} (tiens compte de la saison pour les travaux sensibles au gel).` : null,
     ]
