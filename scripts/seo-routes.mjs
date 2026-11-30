@@ -521,8 +521,8 @@ export const ROUTES = [
   {
     // Black Friday 2026 (lib/site/blackFriday.ts), until 30 November at midnight.
     path: 'black-friday',
-    title: 'Black Friday Cantia : jusqu’à -54 % à vie | Cantia',
-    description: 'Le premier Black Friday de Cantia : jusqu’à -54 % sur tous les plans, prix bloqué à vie. Jusqu’au lundi 30 novembre à minuit seulement.',
+    title: 'Black Friday Cantia 2026 : offre terminée | Cantia',
+    description: 'Le Black Friday de Cantia s’est terminé le lundi 30 novembre à minuit. Cantia reste disponible aux tarifs habituels, avec 14 jours d’essai gratuit.',
   },
   {
     path: 'plans/essentiel',
@@ -3623,8 +3623,8 @@ export const ROUTES = [
   },
   {
     path: 'de/black-friday',
-    title: 'Black Friday Cantia: bis zu -54 % lebenslang | Cantia',
-    description: 'Der erste Black Friday von Cantia: bis zu -54 % auf alle Pläne, Preis lebenslang garantiert. Nur bis Montag, 30. November, Mitternacht.',
+    title: 'Black Friday Cantia 2026: Angebot beendet | Cantia',
+    description: 'Der Black Friday von Cantia endete am Montag, 30. November, um Mitternacht. Cantia gibt es weiterhin zu den normalen Tarifen, mit 14 Tagen kostenlosem Test.',
   },
   {
     path: 'de/plans/essentiel',
@@ -3987,8 +3987,8 @@ export const ROUTES = [
   },
   {
     path: 'it/black-friday',
-    title: 'Black Friday Cantia: fino a -54 % a vita | Cantia',
-    description: 'Il primo Black Friday di Cantia: fino a -54 % su tutti i piani, prezzo bloccato a vita. Solo fino a lunedì 30 novembre a mezzanotte.',
+    title: 'Black Friday Cantia 2026: offerta terminata | Cantia',
+    description: 'Il Black Friday di Cantia si è concluso lunedì 30 novembre a mezzanotte. Cantia resta disponibile alle tariffe abituali, con 14 giorni di prova gratuita.',
   },
   {
     path: 'it/plans/essentiel',
