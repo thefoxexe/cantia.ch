@@ -247,7 +247,7 @@ export async function listAudit(scheduleId: string): Promise<AuditRow[]> {
 export async function proposeSchedule(
   organizationId: string,
   request: string,
-  opts: { locale: string; canton?: string | null; start?: string | null },
+  opts: { locale: string; canton?: string | null; start?: string | null; tradeTemplates?: string },
 ): Promise<{ plan: AiPlan | null; error: string | null }> {
   const { data, error } = await invokeFunction<{ plan: AiPlan }>('generate-schedule', {
     organization_id: organizationId,
@@ -255,6 +255,7 @@ export async function proposeSchedule(
     locale: opts.locale,
     canton: opts.canton ?? null,
     start_date: opts.start ?? null,
+    trade_templates: opts.tradeTemplates ?? null,
   });
   if (error || !data?.plan) return { plan: null, error: error ?? 'Aucune proposition' };
   return { plan: data.plan, error: null };

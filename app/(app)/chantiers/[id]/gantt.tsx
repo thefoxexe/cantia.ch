@@ -78,8 +78,7 @@ export default function ChantierGanttScreen() {
   const [error, setError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(today);
   const [creating, setCreating] = useState(false);
-  const [showOtherTemplates, setShowOtherTemplates] = useState(false);
-  // Cantia's own templates: those of the company's trades first.
+  // Cantia's templates for the company's own trades (none for other trades).
   const builtIns = useMemo(() => builtInTemplates(organization?.trade_specialties, getAppLocale()), [organization?.trade_specialties]);
   // after a bar snapped right after another line: offer to link them
   const [snapped, setSnapped] = useState<{ fromId: string; fromName: string; toId: string } | null>(null);
@@ -374,16 +373,12 @@ export default function ChantierGanttScreen() {
                   <DateField label={c.startDate} value={startDate} onChange={setStartDate} />
                 </View>
                 <Text style={kit.eyebrow}>{c.tradeTemplates}</Text>
-                <View style={{ gap: 6 }}>
-                  {builtIns.mine.map((tp) => builtInRow(tp))}
-                </View>
-                {showOtherTemplates ? (
-                  <>
-                    <Text style={kit.eyebrow}>{c.otherTemplates}</Text>
-                    <View style={{ gap: 6 }}>{builtIns.others.map((tp) => builtInRow(tp))}</View>
-                  </>
+                {builtIns.length ? (
+                  <View style={{ gap: 6 }}>{builtIns.map((tp) => builtInRow(tp))}</View>
                 ) : (
-                  <Btn icon="chevron-down" label={c.showOtherTemplates} variant="ghost" onPress={() => setShowOtherTemplates(true)} />
+                  <Pressable onPress={() => router.push('/compte/entreprise' as any)}>
+                    <Text style={[kit.hint, { color: colors.primary }]}>{c.noTradeTemplates}</Text>
+                  </Pressable>
                 )}
                 <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
                   <Btn label={c.createEmpty} icon="plus" variant="secondary" disabled={creating || !organization} onPress={() => create('empty')} />

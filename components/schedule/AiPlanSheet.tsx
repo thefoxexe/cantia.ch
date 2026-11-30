@@ -4,6 +4,8 @@ import { Feather } from '@expo/vector-icons';
 import { Btn, Chip, Sheet, kit } from '../admin/ledger/kit';
 import { fill, type ScheduleCopy } from '../../lib/schedule/copy';
 import { proposeSchedule } from '../../lib/schedule/api';
+import { builtInTemplates, templatesForAi } from '../../lib/schedule/tradeTemplates';
+import { useAuth } from '../../lib/auth-context';
 import { aiPlanToTemplate, type AiPlan } from '../../lib/schedule/ai';
 import { templateStats, type TemplateData } from '../../lib/schedule/templates';
 import { getAppLocale } from '../../lib/translations';
@@ -32,6 +34,7 @@ export function AiPlanSheet({
   onClose: () => void;
   onApply: (data: TemplateData) => Promise<string | null>;
 }) {
+  const { organization } = useAuth();
   const [request, setRequest] = useState('');
   const [busy, setBusy] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -63,7 +66,9 @@ export function AiPlanSheet({
     if (!request.trim() || busy) return;
     setBusy(true);
     setError(null);
-    const { plan, error: e } = await proposeSchedule(organizationId, request.trim(), { locale: getAppLocale(), canton, start });
+    // The company's own trade templates: the AI stays within its trades and follows them.
+    const tradeTemplates = templatesForAi(builtInTemplates(organization?.trade_specialties, getAppLocale()));
+    const { plan, error: e } = await proposeSchedule(organizationId, request.trim(), { locale: getAppLocale(), canton, start, tradeTemplates });
     setBusy(false);
     if (e || !plan) {
       // supabase-js's own wording when the function isn't reachable (not

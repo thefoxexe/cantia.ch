@@ -584,16 +584,27 @@ function build(t: Tpl, lang: string): BuiltInTemplate {
 
 const VILLA_TITLE: L = ['Construction d’une villa', 'Bau eines Einfamilienhauses', 'Costruzione di una villa'];
 
-// Every built-in template, in the company's language: those of its trades
-// first (`mine`), then the others. A company without building trades
-// (or none ticked) gets the villa first.
-export function builtInTemplates(specialties: string[] | null | undefined, lang: string): { mine: BuiltInTemplate[]; others: BuiltInTemplate[] } {
-  const villa: BuiltInTemplate = { key: 'villa', title: VILLA_TITLE[idx(lang)], data: villaTemplate(lang) };
+// The built-in templates of the company's own trades only, in its
+// language: an electrician gets the electrical ones, never masonry. The
+// villa (and the renovation) belong to general contractors. No trade
+// ticked: none, the company is asked to tick its trades first.
+export function builtInTemplates(specialties: string[] | null | undefined, lang: string): BuiltInTemplate[] {
   const ticked = new Set(specialties ?? []);
-  const all = TPLS.map((t) => ({ t, b: build(t, lang) }));
-  const mine = all.filter(({ t }) => t.specialties.some((s) => ticked.has(s))).map(({ b }) => b);
-  const others = all.filter(({ t }) => !t.specialties.some((s) => ticked.has(s))).map(({ b }) => b);
-  if (ticked.has('entrepriseGenerale') || !mine.length) mine.unshift(villa);
-  else others.unshift(villa);
-  return { mine, others };
+  const mine = TPLS.filter((t) => t.specialties.some((s) => ticked.has(s))).map((t) => build(t, lang));
+  if (ticked.has('entrepriseGenerale')) mine.unshift({ key: 'villa', title: VILLA_TITLE[idx(lang)], data: villaTemplate(lang) });
+  return mine;
+}
+
+// The same templates as short text, sent with "Proposer avec l'IA" so the
+// proposal stays within the company's trades and follows its models.
+export function templatesForAi(list: BuiltInTemplate[]): string {
+  return list
+    .map((t) => {
+      const lines = t.data.items
+        .filter((i) => i.kind !== 'phase')
+        .map((i) => `- ${i.name}${i.trade ? ` (${i.trade})` : ''}${i.kind === 'milestone' ? ' [jalon]' : ` ${i.duration} j`}`);
+      return `${t.title} :\n${lines.join('\n')}`;
+    })
+    .join('\n\n')
+    .slice(0, 6000);
 }

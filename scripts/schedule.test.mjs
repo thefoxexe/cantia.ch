@@ -296,12 +296,13 @@ test('AI plan with SIA phases: official names in each language, CFC groups as su
   assert.equal(toTpl(plan, 'it').items.find((i) => i.name.startsWith('52 ')).name, '52 Esecuzione dell’opera');
 });
 
-test('built-in trade templates: valid links, every task planned, trades first for the company', async () => {
-  const { builtInTemplates } = await import('../lib/schedule/tradeTemplates.ts');
+test('built-in trade templates: only the company trades, valid links, every task planned', async () => {
+  const { builtInTemplates, templatesForAi } = await import('../lib/schedule/tradeTemplates.ts');
   const { planTemplate } = await import('../lib/schedule/templates.ts');
+  const { SECTORS } = await import('../lib/trades.ts');
+  const every = SECTORS[0].specialties;
   for (const lang of ['fr', 'de', 'it']) {
-    const { mine, others } = builtInTemplates([], lang);
-    const all = [...mine, ...others];
+    const all = builtInTemplates(every, lang);
     assert.equal(all.length, 23);
     assert.equal(new Set(all.map((t) => t.key)).size, all.length);
     for (const t of all) {
@@ -309,11 +310,13 @@ test('built-in trade templates: valid links, every task planned, trades first fo
       assert.equal(keys.size, t.data.items.length, `${t.key}: duplicate key`);
       for (const [a, b] of t.data.links) assert.ok(keys.has(a) && keys.has(b), `${t.key}: link ${a}→${b}`);
       for (const i of t.data.items) assert.ok(i.name && (i.kind === 'phase' || i.trade), `${t.key}/${i.key}: name or trade missing (${lang})`);
-      const lines = planTemplate(t.data, '2026-12-07');
-      for (const l of lines) if (l.kind !== 'phase') assert.ok(l.start_date && l.end_date, `${t.key}/${l.key} not planned`);
+      for (const l of planTemplate(t.data, '2026-12-07')) if (l.kind !== 'phase') assert.ok(l.start_date && l.end_date, `${t.key}/${l.key} not planned`);
     }
   }
-  const alpteq = builtInTemplates(['entrepriseGenerale', 'electricite', 'sanitaire', 'chauffage', 'ventilation'], 'fr');
-  assert.deepEqual(alpteq.mine.map((t) => t.key), ['villa', 'electricite', 'photovoltaique', 'sanitaire', 'chauffage', 'ventilation', 'renovation']);
-  assert.equal(builtInTemplates(['carrelage'], 'de').mine[0].title, 'Platten- und Bodenbeläge');
+  assert.deepEqual(builtInTemplates(['entrepriseGenerale', 'electricite', 'sanitaire', 'chauffage', 'ventilation'], 'fr').map((t) => t.key), ['villa', 'electricite', 'photovoltaique', 'sanitaire', 'chauffage', 'ventilation', 'renovation']);
+  assert.deepEqual(builtInTemplates(['electricite'], 'fr').map((t) => t.key), ['electricite', 'photovoltaique']);
+  assert.deepEqual(builtInTemplates([], 'fr'), []);
+  assert.deepEqual(builtInTemplates(null, 'fr'), []);
+  assert.equal(builtInTemplates(['carrelage'], 'de')[0].title, 'Platten- und Bodenbeläge');
+  assert.match(templatesForAi(builtInTemplates(['sanitaire'], 'fr')), /Essai de pression \(Sanitaire\) \[jalon\]/);
 });

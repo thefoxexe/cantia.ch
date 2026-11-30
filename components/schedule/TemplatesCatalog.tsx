@@ -13,8 +13,8 @@ import { colors, fontSize, radius, spacing } from '../../lib/theme';
 import { tradeColor } from './GanttView';
 
 // Catalogue › Plannings: the company's planning templates (saved from a
-// chantier), plus Cantia's built-in ones (those of the company's trades
-// first), read only.
+// chantier), plus Cantia's built-in ones for the company's own trades,
+// read only.
 export function TemplatesCatalog({ organizationId, canManage, userId }: { organizationId: string; canManage: boolean; userId: string | null }) {
   const c = useScheduleCopy();
   const { organization } = useAuth();
@@ -115,7 +115,7 @@ export function TemplatesCatalog({ organizationId, canManage, userId }: { organi
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       {list && !list.length ? <Text style={styles.meta}>{c.noTemplates}</Text> : null}
       {(list ?? []).map((t) => card(t.id, t.name, t.description, t.data, t))}
-      {[...builtIns.mine, ...builtIns.others].map((tp) => card(`builtin-${tp.key}`, tp.title, null, tp.data))}
+      {builtIns.map((tp) => card(`builtin-${tp.key}`, tp.title, null, tp.data))}
     </ScrollView>
   );
 }

@@ -65,7 +65,8 @@ export function BlackFridayPage() {
   const { left } = useCountdown();
   const figures = usePlanFigures();
   const [yearly, setYearly] = useState(false);
-  const ended = left === 0;
+  const preview = __DEV__ && Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('apercu') === 'fin';
+  const ended = left === 0 || preview;
   const stack = width <= 900;
   const h1Size = phone ? 40 : tablet ? 56 : 72;
 
@@ -92,13 +93,30 @@ export function BlackFridayPage() {
   if (ended) {
     return (
       <SitePage title={c.seoTitle} description={c.seoDescription}>
-        <View style={[styles.hero, { paddingVertical: phone ? 70 : 120 }]}>
+        <View style={[styles.hero, { paddingTop: phone ? 56 : 110, paddingBottom: phone ? 64 : 120 }]}>
+          <View style={styles.aurora} pointerEvents="none" />
+          <View style={styles.gridLines} pointerEvents="none" />
           <Wrap>
-            <Eyebrow color={flame}>{c.endedEyebrow}</Eyebrow>
-            <Headline level={1} plain={c.endedTitle} size={phone ? 36 : 54} color={paper} style={{ marginTop: 18 }} />
-            <Text style={[sans, styles.heroLead]}>{c.endedText}</Text>
-            <View style={{ marginTop: 28, alignSelf: 'flex-start' }}>
-              <Btn label={c.endedCta} href={`${p}/tarifs`} />
+            <View style={[stack ? { gap: 44 } : { flexDirection: 'row', gap: 70, alignItems: 'center' }]}>
+              <View style={stack ? undefined : { flex: 1.3 }}>
+                <Eyebrow color={flame}>{c.endedEyebrow}</Eyebrow>
+                <Text role="heading" aria-level={1} style={[sans, styles.h1, { fontSize: phone ? 38 : tablet ? 52 : 64, lineHeight: (phone ? 38 : tablet ? 52 : 64) * 1.06, letterSpacing: phone ? -1.4 : -2.6 }]}>
+                  {c.endedTitle} <Text style={[serif, { color: flame }]}>{c.endedAccent}</Text>
+                </Text>
+                <Text style={[sans, styles.heroLead, phone && { fontSize: 14, lineHeight: 24 }]}>{c.endedText}</Text>
+                <View style={{ marginTop: 30, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+                  <FlameBtn label={c.endedTry} href={authHref('signup', { ref: 'black-friday-fin' })} large={!phone} />
+                  <FlameBtn label={c.endedCta} href={`${p}/tarifs`} large={!phone} ghost />
+                </View>
+              </View>
+              <View style={[styles.endedCard, stack ? { alignSelf: 'stretch' } : { flex: 1 }]}>
+                <Text style={[sans, styles.endedPct, phone && { fontSize: 96, lineHeight: 100 }]}>-54%</Text>
+                <View style={styles.endedSlash} pointerEvents="none" />
+                <View style={styles.endedStamp}>
+                  <Text style={[sans, styles.endedStampText]}>{c.endedStamp.toUpperCase()}</Text>
+                </View>
+                <Text style={[sans, styles.endedDate]}>30.11.2026 · 23:59</Text>
+              </View>
             </View>
           </Wrap>
         </View>
@@ -466,6 +484,12 @@ const styles = StyleSheet.create({
   stickyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: flame, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16 },
   stickyBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
   h1: { color: paper, fontWeight: '500', marginTop: 18 },
+  endedCard: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 28, paddingVertical: 44, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  endedPct: { color: 'rgba(246,244,236,0.16)', fontSize: 132, lineHeight: 136, fontWeight: '800', letterSpacing: -6 },
+  endedSlash: { position: 'absolute', left: '12%', right: '12%', top: '44%', height: 6, borderRadius: 3, backgroundColor: flame, transform: [{ rotate: '-12deg' }] },
+  endedStamp: { marginTop: 18, borderWidth: 2, borderColor: flame, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 8, transform: [{ rotate: '-4deg' }] },
+  endedStampText: { color: flame, fontSize: 14, fontWeight: '800', letterSpacing: 4 },
+  endedDate: { color: fog, fontSize: 13, marginTop: 16, letterSpacing: 1 },
   heroLead: { color: fog, fontSize: 16, lineHeight: 28, marginTop: 22, maxWidth: 640 },
   reassure: { flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 22 },
   reassureItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

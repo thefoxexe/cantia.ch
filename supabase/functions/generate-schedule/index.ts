@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { request, organization_id, locale, canton, start_date } = await req.json();
+    const { request, organization_id, locale, canton, start_date, trade_templates } = await req.json();
     const text = typeof request === 'string' ? request.trim().slice(0, MAX_REQUEST_CHARS) : '';
     if (!text) return json({ error: 'Décrivez le chantier ou l’ouvrage' }, 400);
     if (!organization_id) return json({ error: 'organization_id requis' }, 400);
@@ -130,11 +130,20 @@ Deno.serve(async (req: Request) => {
     if (quotaError) return json({ error: 'Accès refusé' }, 403);
     if (!allowed) return json({ error: "Quota d'utilisations IA mensuel atteint sur votre plan. Passez à un plan supérieur pour continuer." }, 403);
 
-    const { data: org } = await userClient.from('organizations').select('trade').eq('id', organization_id).maybeSingle();
+    const { data: org } = await userClient.from('organizations').select('trade, trade_specialties').eq('id', organization_id).maybeSingle();
+    // The company's own trades and Cantia's templates for them
+    // (lib/schedule/tradeTemplates.ts): the proposal stays within these
+    // trades and follows the templates' steps and milestones.
+    const models = typeof trade_templates === 'string' ? trade_templates.trim().slice(0, 6000) : '';
+    const specialties = Array.isArray(org?.trade_specialties) ? (org!.trade_specialties as string[]).join(', ') : '';
     const lang = LANGUAGE[locale as string] ?? LANGUAGE.fr;
     const context = [
       `Langue de toutes les valeurs texte (noms, corps de métier, résumé, hypothèses) : ${lang}.`,
-      org?.trade ? `Corps de métier principal de l'entreprise : ${org.trade}.` : null,
+      org?.trade ? `Secteur de l'entreprise : ${org.trade}.` : null,
+      specialties ? `Métiers que l'entreprise exécute elle-même (codes) : ${specialties}.` : null,
+      models
+        ? `L'entreprise n'exécute que ses propres métiers. Le planning ne contient que ses travaux à elle : les travaux des autres corps de métier n'y figurent pas comme tâches, au plus comme jalons dont ses travaux dépendent (ex. « Chape sèche », « Plâtrerie terminée »). Base-toi sur les modèles de planning de ses métiers ci-dessous (étapes, jalons, ordres de grandeur des durées), en les adaptant à la taille et aux particularités décrites :\n${models}`
+        : null,
       typeof canton === 'string' && canton ? `Canton du chantier : ${canton}.` : null,
       typeof start_date === 'string' && start_date ? `Début prévu du chantier : ${start_date} (tiens compte de la saison pour les travaux sensibles au gel).` : null,
     ]
