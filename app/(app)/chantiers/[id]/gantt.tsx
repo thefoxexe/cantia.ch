@@ -20,6 +20,7 @@ import { fill, shortDate } from '../../../../lib/schedule/copy';
 import { useScheduleCopy } from '../../../../lib/schedule/useCopy';
 import { buildSchedulePdf } from '../../../../lib/schedule/pdf';
 import { templateStats, toTemplate, type TemplateData } from '../../../../lib/schedule/templates';
+import { builtInTemplates, type BuiltInTemplate } from '../../../../lib/schedule/tradeTemplates';
 import { templateToImportPlan } from '../../../../lib/schedule/ai';
 import { cantonFromAddress, workCalendar, type CalendarSettings, type Canton } from '../../../../lib/schedule/holidays';
 import { ScheduleCalendarSheet } from '../../../../components/schedule/ScheduleCalendarSheet';
@@ -77,6 +78,9 @@ export default function ChantierGanttScreen() {
   const [error, setError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(today);
   const [creating, setCreating] = useState(false);
+  const [showOtherTemplates, setShowOtherTemplates] = useState(false);
+  // Cantia's own templates: those of the company's trades first.
+  const builtIns = useMemo(() => builtInTemplates(organization?.trade_specialties, getAppLocale()), [organization?.trade_specialties]);
   // after a bar snapped right after another line: offer to link them
   const [snapped, setSnapped] = useState<{ fromId: string; fromName: string; toId: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -332,6 +336,20 @@ export default function ChantierGanttScreen() {
     </View>
   );
 
+  const builtInRow = (tp: BuiltInTemplate) => {
+    const st = templateStats(tp.data);
+    return (
+      <Pressable key={tp.key} disabled={creating || !organization} onPress={() => create(tp.data)} style={styles.tplRow}>
+        <Feather name="layers" size={16} color={colors.primary} />
+        <View style={{ flex: 1 }}>
+          <Text style={[kit.body, { fontWeight: '700' }]}>{tp.title}</Text>
+          <Text style={kit.hint}>{fill(c.templateStats, { p: st.phases, t: st.tasks + st.milestones, d: st.days })}</Text>
+        </View>
+        <Feather name="arrow-right" size={16} color={colors.textMuted} />
+      </Pressable>
+    );
+  };
+
   async function create(tpl: Parameters<typeof createSchedule>[2]) {
     if (!organization || !id) return;
     setCreating(true);
@@ -355,17 +373,20 @@ export default function ChantierGanttScreen() {
                 <View style={{ maxWidth: 260 }}>
                   <DateField label={c.startDate} value={startDate} onChange={setStartDate} />
                 </View>
+                <Text style={kit.eyebrow}>{c.tradeTemplates}</Text>
+                <View style={{ gap: 6 }}>
+                  {builtIns.mine.map((tp) => builtInRow(tp))}
+                </View>
+                {showOtherTemplates ? (
+                  <>
+                    <Text style={kit.eyebrow}>{c.otherTemplates}</Text>
+                    <View style={{ gap: 6 }}>{builtIns.others.map((tp) => builtInRow(tp))}</View>
+                  </>
+                ) : (
+                  <Btn icon="chevron-down" label={c.showOtherTemplates} variant="ghost" onPress={() => setShowOtherTemplates(true)} />
+                )}
                 <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
-                  {(['villa', 'empty'] as const).map((tpl) => (
-                    <Btn
-                      key={tpl}
-                      label={tpl === 'villa' ? c.createVilla : c.createEmpty}
-                      icon={tpl === 'villa' ? 'layers' : 'plus'}
-                      variant={tpl === 'villa' ? 'primary' : 'secondary'}
-                      disabled={creating || !organization}
-                      onPress={() => create(tpl)}
-                    />
-                  ))}
+                  <Btn label={c.createEmpty} icon="plus" variant="secondary" disabled={creating || !organization} onPress={() => create('empty')} />
                 </View>
                 <Btn icon="zap" label={c.aiPropose} variant="secondary" disabled={creating || !organization} onPress={() => setAiOpen(true)} />
                 <Btn icon="upload" label={c.importFile} variant="ghost" disabled={creating || !organization} onPress={() => setImportOpen(true)} />

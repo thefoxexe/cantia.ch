@@ -295,3 +295,25 @@ test('AI plan with SIA phases: official names in each language, CFC groups as su
   assert.equal(toTpl(plan, 'de').items[0].name, '33 Bewilligungsverfahren, Auflageprojekt');
   assert.equal(toTpl(plan, 'it').items.find((i) => i.name.startsWith('52 ')).name, '52 Esecuzione dell’opera');
 });
+
+test('built-in trade templates: valid links, every task planned, trades first for the company', async () => {
+  const { builtInTemplates } = await import('../lib/schedule/tradeTemplates.ts');
+  const { planTemplate } = await import('../lib/schedule/templates.ts');
+  for (const lang of ['fr', 'de', 'it']) {
+    const { mine, others } = builtInTemplates([], lang);
+    const all = [...mine, ...others];
+    assert.equal(all.length, 23);
+    assert.equal(new Set(all.map((t) => t.key)).size, all.length);
+    for (const t of all) {
+      const keys = new Set(t.data.items.map((i) => i.key));
+      assert.equal(keys.size, t.data.items.length, `${t.key}: duplicate key`);
+      for (const [a, b] of t.data.links) assert.ok(keys.has(a) && keys.has(b), `${t.key}: link ${a}→${b}`);
+      for (const i of t.data.items) assert.ok(i.name && (i.kind === 'phase' || i.trade), `${t.key}/${i.key}: name or trade missing (${lang})`);
+      const lines = planTemplate(t.data, '2026-12-07');
+      for (const l of lines) if (l.kind !== 'phase') assert.ok(l.start_date && l.end_date, `${t.key}/${l.key} not planned`);
+    }
+  }
+  const alpteq = builtInTemplates(['entrepriseGenerale', 'electricite', 'sanitaire', 'chauffage', 'ventilation'], 'fr');
+  assert.deepEqual(alpteq.mine.map((t) => t.key), ['villa', 'electricite', 'photovoltaique', 'sanitaire', 'chauffage', 'ventilation', 'renovation']);
+  assert.equal(builtInTemplates(['carrelage'], 'de').mine[0].title, 'Platten- und Bodenbeläge');
+});
