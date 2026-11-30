@@ -167,11 +167,11 @@ const fr: BlackFridayCopy = {
   stickyCta: 'Bloquer mon prix',
   stickyEnds: 'Fin dans',
   endedEyebrow: 'Black Friday 2026 · terminé',
-  endedTitle: 'Malheureusement, le Black Friday',
-  endedAccent: 'est passé.',
-  endedText: 'L’offre s’est terminée le lundi 30 novembre à minuit. Merci aux entreprises qui en ont profité. Vous pouvez toujours essayer Cantia gratuitement pendant 14 jours, aux tarifs habituels.',
+  endedTitle: 'Le Black Friday',
+  endedAccent: 'est terminé.',
+  endedText: 'Le compte à rebours est arrivé à zéro le lundi 30 novembre à minuit. Merci aux entreprises qui en ont profité. Cantia reste disponible aux tarifs habituels, avec 14 jours d’essai gratuit.',
   endedTry: 'Essayer Cantia 14 jours',
-  endedStamp: 'Terminé',
+  endedStamp: 'Temps écoulé',
   endedCta: 'Voir les tarifs',
 };
 
@@ -260,11 +260,11 @@ const de: BlackFridayCopy = {
   stickyCta: 'Preis sichern',
   stickyEnds: 'Ende in',
   endedEyebrow: 'Black Friday 2026 · beendet',
-  endedTitle: 'Leider ist der Black Friday',
-  endedAccent: 'vorbei.',
-  endedText: 'Das Angebot endete am Montag, 30. November, um Mitternacht. Danke an alle Unternehmen, die mitgemacht haben. Sie können Cantia weiterhin 14 Tage kostenlos testen, zu den normalen Tarifen.',
+  endedTitle: 'Der Black Friday',
+  endedAccent: 'ist vorbei.',
+  endedText: 'Der Countdown ist am Montag, 30. November, um Mitternacht bei null angekommen. Danke an alle Unternehmen, die mitgemacht haben. Cantia gibt es weiterhin zu den normalen Tarifen, mit 14 Tagen kostenlosem Test.',
   endedTry: 'Cantia 14 Tage testen',
-  endedStamp: 'Beendet',
+  endedStamp: 'Zeit abgelaufen',
   endedCta: 'Zu den Tarifen',
 };
 
@@ -353,11 +353,11 @@ const it: BlackFridayCopy = {
   stickyCta: 'Blocco il prezzo',
   stickyEnds: 'Fine tra',
   endedEyebrow: 'Black Friday 2026 · terminato',
-  endedTitle: 'Purtroppo il Black Friday',
+  endedTitle: 'Il Black Friday',
   endedAccent: 'è finito.',
-  endedText: 'L’offerta si è conclusa lunedì 30 novembre a mezzanotte. Grazie alle imprese che ne hanno approfittato. Potete sempre provare Cantia gratuitamente per 14 giorni, alle tariffe abituali.',
+  endedText: 'Il conto alla rovescia è arrivato a zero lunedì 30 novembre a mezzanotte. Grazie alle imprese che ne hanno approfittato. Cantia resta disponibile alle tariffe abituali, con 14 giorni di prova gratuita.',
   endedTry: 'Provare Cantia 14 giorni',
-  endedStamp: 'Terminato',
+  endedStamp: 'Tempo scaduto',
   endedCta: 'Vedere le tariffe',
 };
 

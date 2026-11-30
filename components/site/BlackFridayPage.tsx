@@ -91,31 +91,36 @@ export function BlackFridayPage() {
   const signup = (plan: PlanId) => authHref('signup', { plan, billing: yearly ? 'year' : 'month', offer: BF_CODE, ref: 'black-friday' });
 
   if (ended) {
+    // The countdown, stopped at zero and broken: boxes knocked askew, the
+    // seconds fallen off, a crack across.
+    const tilt = [-4, 3, -7, 16];
+    const drop = [0, 6, -4, 34];
+    const boxW = phone ? 72 : 118;
     return (
       <SitePage title={c.seoTitle} description={c.seoDescription}>
-        <View style={[styles.hero, { paddingTop: phone ? 56 : 110, paddingBottom: phone ? 64 : 120 }]}>
+        <View style={[styles.hero, { paddingTop: phone ? 56 : 100, paddingBottom: phone ? 70 : 120 }]}>
           <View style={styles.aurora} pointerEvents="none" />
           <View style={styles.gridLines} pointerEvents="none" />
           <Wrap>
-            <View style={[stack ? { gap: 44 } : { flexDirection: 'row', gap: 70, alignItems: 'center' }]}>
-              <View style={stack ? undefined : { flex: 1.3 }}>
-                <Eyebrow color={flame}>{c.endedEyebrow}</Eyebrow>
-                <Text role="heading" aria-level={1} style={[sans, styles.h1, { fontSize: phone ? 38 : tablet ? 52 : 64, lineHeight: (phone ? 38 : tablet ? 52 : 64) * 1.06, letterSpacing: phone ? -1.4 : -2.6 }]}>
-                  {c.endedTitle} <Text style={[serif, { color: flame }]}>{c.endedAccent}</Text>
-                </Text>
-                <Text style={[sans, styles.heroLead, phone && { fontSize: 14, lineHeight: 24 }]}>{c.endedText}</Text>
-                <View style={{ marginTop: 30, flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-                  <FlameBtn label={c.endedTry} href={authHref('signup', { ref: 'black-friday-fin' })} large={!phone} />
-                  <FlameBtn label={c.endedCta} href={`${p}/tarifs`} large={!phone} ghost />
-                </View>
+            <View style={{ alignItems: 'center' }}>
+              <Eyebrow color={flame}>{c.endedEyebrow}</Eyebrow>
+              <View style={[styles.brokenRow, { marginTop: phone ? 34 : 46, gap: phone ? 8 : 14 }]}>
+                {c.units.map((u, i) => (
+                  <View key={u} style={[styles.brokenBox, { width: boxW, paddingVertical: phone ? 14 : 22, transform: [{ translateY: drop[i] }, { rotate: `${tilt[i]}deg` }] }, i === 3 && styles.brokenBoxFallen]}>
+                    <Text style={[sans, styles.brokenNum, { fontSize: phone ? 34 : 60 }, { fontVariant: ['tabular-nums'] }]}>00</Text>
+                    <Text style={[sans, styles.cdUnit]}>{u.toUpperCase()}</Text>
+                  </View>
+                ))}
+                <View style={styles.crack} pointerEvents="none" />
               </View>
-              <View style={[styles.endedCard, stack ? { alignSelf: 'stretch' } : { flex: 1 }]}>
-                <Text style={[sans, styles.endedPct, phone && { fontSize: 96, lineHeight: 100 }]}>-54%</Text>
-                <View style={styles.endedSlash} pointerEvents="none" />
-                <View style={styles.endedStamp}>
-                  <Text style={[sans, styles.endedStampText]}>{c.endedStamp.toUpperCase()}</Text>
-                </View>
-                <Text style={[sans, styles.endedDate]}>30.11.2026 · 23:59</Text>
+              <Text style={[sans, styles.brokenLabel]}>{c.endedStamp.toUpperCase()}</Text>
+              <Text role="heading" aria-level={1} style={[sans, styles.h1, { textAlign: 'center', marginTop: phone ? 34 : 44, fontSize: phone ? 40 : tablet ? 56 : 68, lineHeight: (phone ? 40 : tablet ? 56 : 68) * 1.06, letterSpacing: phone ? -1.4 : -2.6 }]}>
+                {c.endedTitle} <Text style={[serif, { color: flame }]}>{c.endedAccent}</Text>
+              </Text>
+              <Text style={[sans, styles.heroLead, { textAlign: 'center' }, phone && { fontSize: 14, lineHeight: 24 }]}>{c.endedText}</Text>
+              <View style={{ marginTop: 30, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
+                <FlameBtn label={c.endedTry} href={authHref('signup', { ref: 'black-friday-fin' })} large={!phone} />
+                <FlameBtn label={c.endedCta} href={`${p}/tarifs`} large={!phone} ghost />
               </View>
             </View>
           </Wrap>
@@ -484,12 +489,12 @@ const styles = StyleSheet.create({
   stickyBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: flame, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16 },
   stickyBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
   h1: { color: paper, fontWeight: '500', marginTop: 18 },
-  endedCard: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 28, paddingVertical: 44, paddingHorizontal: 28, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  endedPct: { color: 'rgba(246,244,236,0.16)', fontSize: 132, lineHeight: 136, fontWeight: '800', letterSpacing: -6 },
-  endedSlash: { position: 'absolute', left: '12%', right: '12%', top: '44%', height: 6, borderRadius: 3, backgroundColor: flame, transform: [{ rotate: '-12deg' }] },
-  endedStamp: { marginTop: 18, borderWidth: 2, borderColor: flame, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 8, transform: [{ rotate: '-4deg' }] },
-  endedStampText: { color: flame, fontSize: 14, fontWeight: '800', letterSpacing: 4 },
-  endedDate: { color: fog, fontSize: 13, marginTop: 16, letterSpacing: 1 },
+  brokenRow: { flexDirection: 'row', alignItems: 'flex-start', position: 'relative' },
+  brokenBox: { backgroundColor: '#1d201a', borderRadius: 16, alignItems: 'center', borderWidth: 1, borderColor: nightLine, ...(Platform.OS === 'web' ? ({ boxShadow: '0 18px 40px rgba(0,0,0,0.45)' } as object) : {}) },
+  brokenBoxFallen: { borderColor: 'rgba(255,91,31,0.55)', opacity: 0.85 },
+  brokenNum: { color: 'rgba(246,244,236,0.35)', fontWeight: '800', letterSpacing: -1 },
+  brokenLabel: { color: flame, fontSize: 12, fontWeight: '800', letterSpacing: 3, marginTop: 40 },
+  crack: { position: 'absolute', left: -12, right: -12, top: 0, bottom: 0, ...(Platform.OS === 'web' ? ({ backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 400 100\' preserveAspectRatio=\'none\'><polyline points=\'0,38 60,46 95,30 140,58 175,44 215,66 250,40 300,62 335,48 400,70\' fill=\'none\' stroke=\'%23ff5b1f\' stroke-width=\'2.5\' stroke-linejoin=\'bevel\'/><polyline points=\'140,58 150,80 146,100\' fill=\'none\' stroke=\'%23ff5b1f\' stroke-width=\'1.5\'/><polyline points=\'250,40 262,18 258,0\' fill=\'none\' stroke=\'%23ff5b1f\' stroke-width=\'1.5\'/></svg>').replace(/%2523/g, '%23')}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat', filter: 'drop-shadow(0 0 6px rgba(255,91,31,0.7))' } as object) : {}) },
   heroLead: { color: fog, fontSize: 16, lineHeight: 28, marginTop: 22, maxWidth: 640 },
   reassure: { flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 22 },
   reassureItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
