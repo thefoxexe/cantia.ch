@@ -83,8 +83,8 @@ export interface BlackFridayCopy {
 }
 
 const fr: BlackFridayCopy = {
-  seoTitle: 'Black Friday Cantia : jusqu’à -54 % à vie | Cantia',
-  seoDescription: 'Le premier Black Friday de Cantia : jusqu’à -54 % sur tous les plans, prix bloqué à vie. Jusqu’au lundi 30 novembre à minuit seulement.',
+  seoTitle: 'Black Friday Cantia 2026 : offre terminée | Cantia',
+  seoDescription: 'Le Black Friday de Cantia s’est terminé le lundi 30 novembre à minuit. Cantia reste disponible aux tarifs habituels, avec 14 jours d’essai gratuit.',
   ribbon: 'Black Friday · Jusqu’à -54 % à vie · Fin lundi à minuit',
   eyebrow: 'Black Friday · 27 – 30 novembre',
   h1Plain: 'Le premier Black Friday de Cantia.',
@@ -176,8 +176,8 @@ const fr: BlackFridayCopy = {
 };
 
 const de: BlackFridayCopy = {
-  seoTitle: 'Black Friday Cantia: bis zu -54 % lebenslang | Cantia',
-  seoDescription: 'Der erste Black Friday von Cantia: bis zu -54 % auf alle Pläne, Preis lebenslang garantiert. Nur bis Montag, 30. November, Mitternacht.',
+  seoTitle: 'Black Friday Cantia 2026: Angebot beendet | Cantia',
+  seoDescription: 'Der Black Friday von Cantia endete am Montag, 30. November, um Mitternacht. Cantia gibt es weiterhin zu den normalen Tarifen, mit 14 Tagen kostenlosem Test.',
   ribbon: 'Black Friday · Bis zu -54 % lebenslang · Ende Montag um Mitternacht',
   eyebrow: 'Black Friday · 27. – 30. November',
   h1Plain: 'Der erste Black Friday von Cantia.',
@@ -269,8 +269,8 @@ const de: BlackFridayCopy = {
 };
 
 const it: BlackFridayCopy = {
-  seoTitle: 'Black Friday Cantia: fino a -54 % a vita | Cantia',
-  seoDescription: 'Il primo Black Friday di Cantia: fino a -54 % su tutti i piani, prezzo bloccato a vita. Solo fino a lunedì 30 novembre a mezzanotte.',
+  seoTitle: 'Black Friday Cantia 2026: offerta terminata | Cantia',
+  seoDescription: 'Il Black Friday di Cantia si è concluso lunedì 30 novembre a mezzanotte. Cantia resta disponibile alle tariffe abituali, con 14 giorni di prova gratuita.',
   ribbon: 'Black Friday · Fino a -54 % a vita · Fine lunedì a mezzanotte',
   eyebrow: 'Black Friday · 27 – 30 novembre',
   h1Plain: 'Il primo Black Friday di Cantia.',

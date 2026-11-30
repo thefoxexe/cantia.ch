@@ -31,7 +31,9 @@ function chf(n: number): string {
 
 // Time left, computed in the browser only (the static export has no clock).
 function useCountdown(): { left: number | null } {
-  const [left, setLeft] = useState<number | null>(null);
+  // Already over when the page is built (static export) or opened: the
+  // ended page from the first paint, no flash of the offer.
+  const [left, setLeft] = useState<number | null>(() => (Date.now() >= BF_ENDS_AT ? 0 : null));
   useEffect(() => {
     const tick = () => setLeft(Math.max(0, BF_ENDS_AT - Date.now()));
     tick();
