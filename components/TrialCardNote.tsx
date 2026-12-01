@@ -1,5 +1,4 @@
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
 import { Button } from './ui';
 import { useTranslation } from '../lib/translations';
 import { colors, fontSize, radius, spacing } from '../lib/theme';
@@ -24,27 +23,21 @@ export function TrialCardNote({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const points: { icon: React.ComponentProps<typeof Feather>['name']; title: string; text: string }[] = [
-    { icon: 'credit-card', title: t('trialCard.todayTitle'), text: t('trialCard.todayText', { date: firstCharge }) },
-    { icon: 'calendar', title: t('trialCard.trialTitle', { count: trialDays }), text: t('trialCard.trialText') },
-    { icon: 'heart', title: t('trialCard.refundTitle'), text: t('trialCard.refundText') },
+  const points: { title: string; text: string }[] = [
+    { title: t('trialCard.todayTitle'), text: t('trialCard.todayText', { date: firstCharge }) },
+    { title: t('trialCard.trialTitle', { count: trialDays }), text: t('trialCard.trialText') },
+    { title: t('trialCard.refundTitle'), text: t('trialCard.refundText') },
   ];
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('trialCard.back')}>
         <Pressable style={styles.card} onPress={() => {}}>
-          <View style={styles.badge}>
-            <Feather name="shield" size={14} color={colors.primaryDark} />
-            <Text style={styles.badgeText}>{t('trialCard.badge')}</Text>
-          </View>
+          <Text style={styles.eyebrow}>{t('trialCard.badge').toUpperCase()}</Text>
           <Text style={styles.title}>{t('trialCard.title')}</Text>
           <Text style={styles.lead}>{t('trialCard.lead')}</Text>
           <View style={styles.points}>
             {points.map((p) => (
               <View key={p.title} style={styles.point}>
-                <View style={styles.pointIcon}>
-                  <Feather name={p.icon} size={15} color={colors.primary} />
-                </View>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.pointTitle}>{p.title}</Text>
                   <Text style={styles.pointText}>{p.text}</Text>
@@ -66,7 +59,6 @@ export function TrialCardNote({
             </Pressable>
           </View>
           <View style={styles.secure}>
-            <Feather name="lock" size={12} color={colors.textMuted} />
             <Text style={styles.secureText}>{t('trialCard.secure')}</Text>
           </View>
         </Pressable>
@@ -78,13 +70,11 @@ export function TrialCardNote({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(20,18,14,0.55)', alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   card: { width: '100%', maxWidth: 480, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: colors.primarySoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  badgeText: { fontSize: fontSize.xs, fontWeight: '700', color: colors.primaryDark },
+  eyebrow: { fontSize: fontSize.xs, fontWeight: '700', letterSpacing: 1.2, color: colors.primary },
   title: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
   lead: { fontSize: fontSize.md, lineHeight: 23, color: colors.text },
   points: { gap: spacing.md, marginTop: 4 },
-  point: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
-  pointIcon: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  point: { flexDirection: 'row', borderLeftWidth: 2, borderLeftColor: colors.primary, paddingLeft: spacing.md },
   pointTitle: { fontSize: fontSize.sm, fontWeight: '700', color: colors.text },
   pointText: { fontSize: fontSize.sm, lineHeight: 19, color: colors.textMuted },
   contact: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 4 },
