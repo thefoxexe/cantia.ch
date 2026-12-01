@@ -104,6 +104,7 @@ const fr: PricingCopy = {
   faqTitle: 'Avant de commencer.',
   faq: [
     { q: 'Que comprend l’essai ?', a: 'Choisissez votre formule lors de l’inscription et découvrez Cantia pendant 14 jours. Une carte bancaire est requise. Consultez les conditions de la formule avant de confirmer.' },
+    { q: 'Pourquoi une carte bancaire pour un essai gratuit ?', a: 'Votre carte est vérifiée par Stripe, notre partenaire de paiement, uniquement pour éviter les faux comptes. Rien n’est débité pendant les 14 jours d’essai, et vous résiliez en deux clics depuis votre compte. Si vous oubliez d’annuler, écrivez-nous à info@cantia.ch : nous vous remboursons entièrement. C’est déjà arrivé, et nous l’avons fait.' },
     { q: 'Comment fonctionne la facturation annuelle ?', a: 'Le prix affiché est un équivalent mensuel. Le montant annuel complet est facturé une fois par an et apparaît sous le prix après sélection du mode annuel.' },
     { q: 'Quelles limites s’appliquent à l’assistant ?', a: 'Les quotas mensuels sont de 150, 600 et 2’000 utilisations selon la formule. Les quotas de soumissions, en bêta, sont distincts.' },
     { q: 'Puis-je utiliser Cantia sans Bexio ?', a: 'Oui. Cantia fonctionne de façon autonome. L’intégration Bexio est destinée aux entreprises qui l’utilisent déjà.' },
@@ -175,6 +176,7 @@ const de: PricingCopy = {
   faqTitle: 'Bevor Sie starten.',
   faq: [
     { q: 'Was umfasst die Testphase?', a: 'Wählen Sie bei der Registrierung Ihr Abo und lernen Sie Cantia 14 Tage lang kennen. Eine Kreditkarte ist erforderlich. Prüfen Sie die Bedingungen des Abos vor der Bestätigung.' },
+    { q: 'Warum eine Kreditkarte für eine kostenlose Testphase?', a: 'Ihre Karte wird von Stripe, unserem Zahlungspartner, nur geprüft, um gefälschte Konten zu verhindern. Während der 14 Tage Testphase wird nichts belastet, und Sie kündigen mit zwei Klicks in Ihrem Konto. Falls Sie vergessen zu kündigen, schreiben Sie uns an info@cantia.ch: Wir erstatten den ganzen Betrag. Das ist schon vorgekommen, und wir haben es getan.' },
     { q: 'Wie funktioniert die jährliche Abrechnung?', a: 'Der angezeigte Preis ist ein Monatsäquivalent. Der volle Jahresbetrag wird einmal pro Jahr verrechnet und erscheint nach Wahl der jährlichen Abrechnung unter dem Preis.' },
     { q: 'Welche Grenzen gelten für den Assistenten?', a: 'Die Monatskontingente betragen je nach Abo 150, 600 und 2’000 Nutzungen. Die Kontingente für Ausschreibungen (Beta) sind separat.' },
     { q: 'Kann ich Cantia ohne Bexio nutzen?', a: 'Ja. Cantia funktioniert eigenständig. Die Bexio-Integration richtet sich an Unternehmen, die Bexio bereits nutzen.' },
@@ -246,6 +248,7 @@ const it: PricingCopy = {
   faqTitle: 'Prima di iniziare.',
   faq: [
     { q: 'Cosa comprende la prova?', a: 'Scegliete il piano all’iscrizione e scoprite Cantia per 14 giorni. È richiesta una carta di credito. Consultate le condizioni del piano prima di confermare.' },
+    { q: 'Perché una carta per una prova gratuita?', a: 'La vostra carta viene verificata da Stripe, il nostro partner di pagamento, solo per evitare account falsi. Durante i 14 giorni di prova non viene addebitato nulla, e disdite in due clic dal vostro account. Se dimenticate di disdire, scriveteci a info@cantia.ch: vi rimborsiamo l’intero importo. È già successo, e l’abbiamo fatto.' },
     { q: 'Come funziona la fatturazione annuale?', a: 'Il prezzo indicato è un equivalente mensile. L’importo annuale completo è fatturato una volta all’anno e appare sotto il prezzo dopo aver scelto la modalità annuale.' },
     { q: 'Quali limiti valgono per l’assistente?', a: 'Le quote mensili sono di 150, 600 e 2’000 utilizzi secondo il piano. Le quote dei capitolati, in beta, sono separate.' },
     { q: 'Posso usare Cantia senza Bexio?', a: 'Sì. Cantia funziona in modo autonomo. L’integrazione Bexio è pensata per le aziende che la usano già.' },

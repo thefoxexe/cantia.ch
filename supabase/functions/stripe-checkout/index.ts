@@ -188,6 +188,10 @@ Deno.serve(async (req: Request) => {
       },
       success_url,
       cancel_url,
+      // With a free trial, a line under the pay button: nothing charged
+      // today, cancel in two clicks, refund if forgotten (same promise as
+      // components/TrialCardNote.tsx and the FAQ).
+      ...(trialDays !== null ? { custom_text: { submit: { message: trialNote(stripeLocale, trialDays) } } } : {}),
       // An offer price is already the discount: no promotion code on top.
       allow_promotion_codes: !priceOfferCode,
       locale: stripeLocale,
@@ -207,6 +211,12 @@ Deno.serve(async (req: Request) => {
     return json({ error: String(err instanceof Error ? err.message : err) }, 500);
   }
 });
+
+function trialNote(locale: string, days: number): string {
+  if (locale === 'de') return `Heute wird nichts belastet. Ihre ${days} Tage Testphase sind kostenlos und mit zwei Klicks in Ihrem Cantia-Konto kündbar. Vergessen zu kündigen? Schreiben Sie an info@cantia.ch, wir erstatten den ganzen Betrag.`;
+  if (locale === 'it') return `Oggi non viene addebitato nulla. I vostri ${days} giorni di prova sono gratuiti e si disdicono in due clic dal vostro account Cantia. Dimenticato di disdire? Scrivete a info@cantia.ch, vi rimborsiamo l’intero importo.`;
+  return `Rien n’est débité aujourd’hui. Vos ${days} jours d’essai sont gratuits et résiliables en deux clics depuis votre compte Cantia. Oublié d’annuler ? Écrivez à info@cantia.ch, nous vous remboursons entièrement.`;
+}
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
