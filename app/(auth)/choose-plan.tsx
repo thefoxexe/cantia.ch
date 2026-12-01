@@ -15,6 +15,7 @@ import { clearPlanIntent, readPlanIntent } from '../../lib/planIntent';
 import { colors, fontSize, radius, spacing } from '../../lib/theme';
 import type { Plan } from '../../lib/types';
 import { displayType } from '../../lib/marketingTheme';
+import { TrialCardNote } from '../../components/TrialCardNote';
 
 export default function ChoosePlanScreen() {
   const { t } = useTranslation();
@@ -84,6 +85,17 @@ export default function ChoosePlanScreen() {
     });
   }, [offerCode]);
   const priceOfferEndsAt = Object.values(offerPrices)[0]?.endsAt ?? null;
+  // A first subscription starts with a free trial (14 days, or the welcome
+  // offer's length): before Stripe asks for the card, a short note explains
+  // why (components/TrialCardNote.tsx). Not for an offer price (paid at
+  // once) nor for a company that already had a subscription (no new trial).
+  const trialApplies = !priceOfferEndsAt && !organization?.stripe_subscription_id && !organization?.subscription_status;
+  const trialDays = offerDays ?? 14;
+  const firstCharge = (() => {
+    const d = new Date(Date.now() + trialDays * 86400000);
+    return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  })();
+  const [pending, setPending] = useState<{ planId: string; interval?: 'month' | 'year' } | null>(null);
 
   // A link like /choose-plan?code=MORINA2026 (sent to one client) opens
   // straight on their personal plan, as if they had typed the code.
@@ -110,8 +122,12 @@ export default function ChoosePlanScreen() {
     setCustomPlan(data as Plan);
   }
 
-  async function choosePlan(planId: string, intervalOverride?: 'month' | 'year') {
+  async function choosePlan(planId: string, intervalOverride?: 'month' | 'year', noteRead = false) {
     if (!organization || busyPlan) return;
+    if (trialApplies && !noteRead) {
+      setPending({ planId, interval: intervalOverride });
+      return;
+    }
     setError(null);
     setBusyPlan(planId);
 
@@ -314,6 +330,14 @@ export default function ChoosePlanScreen() {
           ) : null}
         </View>
         )}
+        <TrialCardNote
+          visible={!!pending}
+          trialDays={trialDays}
+          firstCharge={firstCharge}
+          busy={!!busyPlan}
+          onClose={() => setPending(null)}
+          onContinue={() => pending && choosePlan(pending.planId, pending.interval, true)}
+        />
       </OnboardingShell>
   );
 }
