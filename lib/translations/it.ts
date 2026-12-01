@@ -2870,7 +2870,7 @@ export const it: TranslationDict = {
     refundText: 'Scriveteci e vi rimborsiamo l’intero importo. È già successo, e l’abbiamo fatto.',
     contact: 'Una domanda prima di iniziare?',
     sign: 'Il team Cantia',
-    continue: 'Continuare verso il pagamento sicuro',
+    continue: 'Vedere i piani',
     back: 'Tornare ai piani',
     secure: 'Pagamento sicuro con Stripe',
   },

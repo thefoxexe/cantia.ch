@@ -2848,7 +2848,7 @@ export const fr = {
     refundText: 'Écrivez-nous et nous vous remboursons entièrement. C’est déjà arrivé, et nous l’avons fait.',
     contact: 'Une question avant de commencer\u00a0?',
     sign: 'L’équipe Cantia',
-    continue: 'Continuer vers le paiement sécurisé',
+    continue: 'Voir les formules',
     back: 'Retour aux formules',
     secure: 'Paiement sécurisé par Stripe',
   },

@@ -3,23 +3,19 @@ import { Button } from './ui';
 import { useTranslation } from '../lib/translations';
 import { colors, fontSize, radius, spacing } from '../lib/theme';
 
-// Shown on « Choisir votre plan » when someone picks a plan that starts
-// with a free trial, right before Stripe asks for a card: why a card,
-// nothing charged today, cancel in two clicks, refund if forgotten.
-// Signed by the team. Tapping outside or « Retour » closes it.
+// Shown on arriving at « Choisir votre plan » when the subscription starts
+// with a free trial: why Stripe will ask for a card, nothing charged
+// today, cancel in two clicks, refund if forgotten. Signed by the team.
+// The button or a tap outside closes it.
 export function TrialCardNote({
   visible,
   trialDays,
   firstCharge,
-  busy,
-  onContinue,
   onClose,
 }: {
   visible: boolean;
   trialDays: number;
   firstCharge: string;
-  busy?: boolean;
-  onContinue: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -53,10 +49,7 @@ export function TrialCardNote({
           </Text>
           <Text style={styles.sign}>{t('trialCard.sign')}</Text>
           <View style={styles.actions}>
-            <Button title={t('trialCard.continue')} onPress={onContinue} loading={busy} disabled={busy} />
-            <Pressable onPress={onClose} hitSlop={8} style={styles.back}>
-              <Text style={styles.backText}>{t('trialCard.back')}</Text>
-            </Pressable>
+            <Button title={t('trialCard.continue')} onPress={onClose} />
           </View>
           <View style={styles.secure}>
             <Text style={styles.secureText}>{t('trialCard.secure')}</Text>
@@ -81,8 +74,6 @@ const styles = StyleSheet.create({
   link: { color: colors.primary, fontWeight: '700' },
   sign: { fontSize: fontSize.sm, fontWeight: '700', color: colors.text },
   actions: { gap: spacing.sm, marginTop: spacing.sm },
-  back: { alignSelf: 'center', paddingVertical: 4 },
-  backText: { fontSize: fontSize.sm, color: colors.textMuted, fontWeight: '600' },
   secure: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   secureText: { fontSize: fontSize.xs, color: colors.textMuted },
 });

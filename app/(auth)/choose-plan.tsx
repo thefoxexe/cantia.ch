@@ -86,8 +86,8 @@ export default function ChoosePlanScreen() {
   }, [offerCode]);
   const priceOfferEndsAt = Object.values(offerPrices)[0]?.endsAt ?? null;
   // A first subscription starts with a free trial (14 days, or the welcome
-  // offer's length): before Stripe asks for the card, a short note explains
-  // why (components/TrialCardNote.tsx). Not for an offer price (paid at
+  // offer's length): on arriving at the plans, a short note explains why
+  // Stripe will ask for a card (components/TrialCardNote.tsx), once per visit. Not for an offer price (paid at
   // once) nor for a company that already had a subscription (no new trial).
   const trialApplies = !priceOfferEndsAt && !organization?.stripe_subscription_id && !organization?.subscription_status;
   const trialDays = offerDays ?? 14;
@@ -95,7 +95,17 @@ export default function ChoosePlanScreen() {
     const d = new Date(Date.now() + trialDays * 86400000);
     return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
   })();
-  const [pending, setPending] = useState<{ planId: string; interval?: 'month' | 'year' } | null>(null);
+  const [noteOpen, setNoteOpen] = useState(false);
+  useEffect(() => {
+    if (!organization || !trialApplies) return;
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('cantia:trial-note')) return;
+      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('cantia:trial-note', '1');
+    } catch {
+      // Storage blocked: shown on each visit.
+    }
+    setNoteOpen(true);
+  }, [organization?.id, trialApplies]);
 
   // A link like /choose-plan?code=MORINA2026 (sent to one client) opens
   // straight on their personal plan, as if they had typed the code.
@@ -122,12 +132,8 @@ export default function ChoosePlanScreen() {
     setCustomPlan(data as Plan);
   }
 
-  async function choosePlan(planId: string, intervalOverride?: 'month' | 'year', noteRead = false) {
+  async function choosePlan(planId: string, intervalOverride?: 'month' | 'year') {
     if (!organization || busyPlan) return;
-    if (trialApplies && !noteRead) {
-      setPending({ planId, interval: intervalOverride });
-      return;
-    }
     setError(null);
     setBusyPlan(planId);
 
@@ -330,14 +336,7 @@ export default function ChoosePlanScreen() {
           ) : null}
         </View>
         )}
-        <TrialCardNote
-          visible={!!pending}
-          trialDays={trialDays}
-          firstCharge={firstCharge}
-          busy={!!busyPlan}
-          onClose={() => setPending(null)}
-          onContinue={() => pending && choosePlan(pending.planId, pending.interval, true)}
-        />
+        <TrialCardNote visible={noteOpen} trialDays={trialDays} firstCharge={firstCharge} onClose={() => setNoteOpen(false)} />
       </OnboardingShell>
   );
 }
