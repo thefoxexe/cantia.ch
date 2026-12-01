@@ -2862,7 +2862,7 @@ export const de: TranslationDict = {
     refundText: 'Schreiben Sie uns, und wir erstatten den ganzen Betrag. Das ist schon vorgekommen, und wir haben es getan.',
     contact: 'Eine Frage, bevor Sie starten?',
     sign: 'Ihr Cantia-Team',
-    continue: 'Weiter zur sicheren Zahlung',
+    continue: 'Zu den Abos',
     back: 'Zurück zu den Abos',
     secure: 'Sichere Zahlung über Stripe',
   },
