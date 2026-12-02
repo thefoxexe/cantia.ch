@@ -421,9 +421,22 @@ export default function CreateOrganizationScreen() {
           const { path } = await uploadToOrgBucket(orgId, `branding/logo-${Date.now()}.${ext}`, uri, contentType);
           if (path) updates.logo_url = path;
         }
-        await supabase.from('organizations').update(updates).eq('id', orgId);
+        // Tried twice (a dropped connection must not lose the answers), then
+        // without the colour, which is the only field a database rule can
+        // refuse (organizations_branding_requires_plan).
+        const write = (u: Record<string, string | null>) => supabase.from('organizations').update(u).eq('id', orgId);
+        let { error: profileError } = await write(updates);
+        if (profileError) ({ error: profileError } = await write(updates));
+        if (profileError && updates.brand_color) {
+          const { brand_color: _color, ...rest } = updates;
+          ({ error: profileError } = await write(rest));
+        }
+        if (profileError) console.error('[onboarding] profile not saved:', profileError.message);
         // Separate write: VAT registration (grant from migration 20261002090000).
-        if (vatLiable !== null) await supabase.from('organizations').update({ vat_liable: vatLiable }).eq('id', orgId);
+        if (vatLiable !== null) {
+          const { error: vatError } = await supabase.from('organizations').update({ vat_liable: vatLiable }).eq('id', orgId);
+          if (vatError) await supabase.from('organizations').update({ vat_liable: vatLiable }).eq('id', orgId);
+        }
       },
     );
     setLoading(false);
