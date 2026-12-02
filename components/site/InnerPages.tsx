@@ -19,6 +19,7 @@ import { useTranslation } from '../../lib/translations';
 import { SurMesureContactForm } from '../SurMesureContactForm';
 import { ContactForm } from '../ContactForm';
 import { HeroDevices } from './HeroDevices';
+import { BrandLockup } from '../brand/Logo';
 
 type IconName = React.ComponentProps<typeof Feather>['name'];
 const HOME = { fr: 'Accueil', de: 'Startseite', it: 'Home' } as const;
@@ -293,11 +294,21 @@ export function AboutPage() {
       </Section>
       <Section>
         <SectionHead eyebrow={c.ecoEyebrow} plain={c.ecoTitle} text={c.ecoText} />
-        <Grid cols={2}>
+        <View style={[styles.ecoRow, phone && { flexDirection: 'column' }]}>
           {c.eco.map((e, i) => (
-            <Card key={e.label} icon={(['book', 'users'] as IconName[])[i]} label={e.label} title={e.title} text={e.text} link={<TextLink label={e.link} href={e.href} />} />
+            <View key={e.label} style={[styles.ecoCard, !phone && { flex: 1 }]}>
+              {/* The official lockups of the two products (components/brand/Logo.tsx). */}
+              <View style={styles.ecoLogo}>
+                <BrandLockup height={phone ? 26 : 30} product={i === 0 ? 'Accounting' : 'Partners'} />
+              </View>
+              <Text style={[sans, styles.cardTitle, { fontSize: 20, marginTop: 22, marginBottom: 8 }]}>{e.title}</Text>
+              <Text style={[sans, styles.cardText, { flex: 1 }]}>{e.text}</Text>
+              <View style={{ marginTop: 20 }}>
+                <TextLink label={e.link} href={e.href} />
+              </View>
+            </View>
           ))}
-        </Grid>
+        </View>
       </Section>
     </SitePage>
   );
@@ -536,6 +547,9 @@ export function ContactPage() {
 }
 
 const styles = StyleSheet.create({
+  ecoRow: { flexDirection: 'row', gap: 20 },
+  ecoCard: { backgroundColor: site.white, borderWidth: 1, borderColor: site.line, borderRadius: 18, padding: 30, ...paperShadow },
+  ecoLogo: { paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: site.line, alignItems: 'flex-start' },
   ncReassure: { fontSize: 11.5, color: site.muted, marginTop: 16, lineHeight: 18 },
   ncTable: { borderWidth: 1, borderColor: site.line, borderRadius: 8, overflow: 'hidden', backgroundColor: site.white, maxWidth: 860 },
   ncRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: site.line },
