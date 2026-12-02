@@ -10,6 +10,7 @@ import { UnsavedChangesBar } from '../../../components/UnsavedChangesBar';
 import { UnsavedChangesModal } from '../../../components/UnsavedChangesModal';
 import { useUnsavedChanges } from '../../../lib/useUnsavedChanges';
 import { useTranslation } from '../../../lib/translations';
+import { DocSettingsTabs } from '../../../components/DocSettingsTabs';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { DocumentNumbering } from '../../../components/DocumentNumbering';
 import { documentOptionsReady } from '../../../lib/documentOptions';
@@ -71,14 +72,9 @@ export default function DevisSettingsScreen() {
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3 }}>
         <Container>
           <PageHeader title={t('devisSettings.title')} backTo="/(app)/compte" onBeforeBack={confirmBeforeBack} />
+          <DocSettingsTabs active="content" onBeforeLeave={(go) => confirmBeforeBack().then((ok) => ok && go())} />
           <Text style={styles.intro}>{t('devisSettings.intro')}</Text>
 
-          {/* The look of the documents lives on its own page: say where. */}
-          <Pressable onPress={() => router.push('/(app)/compte/apparence' as any)} style={({ pressed }) => [styles.lookLink, pressed && { opacity: 0.7 }]}>
-            <Feather name="droplet" size={16} color={colors.primary} />
-            <Text style={styles.lookLinkText}>{t('devisSettings.lookShortcut')}</Text>
-            <Feather name="chevron-right" size={16} color={colors.textMuted} />
-          </Pressable>
 
           <View style={styles.sectionHeader}>
             <View style={styles.sectionIcon}>
