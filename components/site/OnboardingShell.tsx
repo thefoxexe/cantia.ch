@@ -17,12 +17,13 @@ const STEPS = {
   it: ['Azienda', 'Documenti', 'Piano', 'Strumenti'],
 } as const;
 const OUT = { fr: 'Se déconnecter', de: 'Abmelden', it: 'Esci' } as const;
-const STEP_OF = { fr: 'Étape {n} sur 4', de: 'Schritt {n} von 4', it: 'Passo {n} di 4' } as const;
 
 // Frame of every screen a new member goes through before the app
 // (app/(auth)/onboarding/*, choose-plan): the site's ground and typeface, the
 // logo, where they are in the steps, and a way out.
-export const OnboardingShell = forwardRef<ScrollView, { step?: 1 | 2 | 3 | 4; children: ReactNode; contentContainerStyle?: StyleProp<ViewStyle> }>(function OnboardingShell({ step, children, contentContainerStyle }, ref) {
+// `progress` (0 to 1) fills the current step's segment of the bar under the
+// header, question after question; one-screen steps leave it full.
+export const OnboardingShell = forwardRef<ScrollView, { step?: 1 | 2 | 3 | 4; progress?: number; children: ReactNode; contentContainerStyle?: StyleProp<ViewStyle> }>(function OnboardingShell({ step, progress = 1, children, contentContainerStyle }, ref) {
   useSiteFontScope();
   const { session, signOut } = useAuth();
   const { width } = useWindowDimensions();
@@ -50,8 +51,6 @@ export const OnboardingShell = forwardRef<ScrollView, { step?: 1 | 2 | 3 | 4; ch
               );
             })}
           </View>
-        ) : step ? (
-          <Text style={[sans, styles.stepOf]}>{STEP_OF[locale].replace('{n}', String(step))}</Text>
         ) : (
           <View />
         )}
@@ -64,6 +63,15 @@ export const OnboardingShell = forwardRef<ScrollView, { step?: 1 | 2 | 3 | 4; ch
           <View style={{ width: 40 }} />
         )}
       </View>
+      {step ? (
+        <View style={styles.track}>
+          {[1, 2, 3, 4].map((n) => (
+            <View key={n} style={styles.segment}>
+              <View style={[styles.segmentFill, { width: `${(n < step ? 1 : n === step ? Math.max(0, Math.min(1, progress)) : 0) * 100}%` }]} />
+            </View>
+          ))}
+        </View>
+      ) : null}
       <ScrollView ref={ref} style={{ flex: 1 }} contentContainerStyle={[{ flexGrow: 1, paddingTop: phone ? 26 : 48, paddingBottom: 60, paddingHorizontal: phone ? 18 : 32 }, contentContainerStyle]} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
@@ -86,7 +94,9 @@ const styles = StyleSheet.create({
   stepDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: '#cfd1c4', alignItems: 'center', justifyContent: 'center', backgroundColor: site.white },
   stepNum: { fontSize: 10, color: site.muted, fontWeight: '600' },
   stepLabel: { fontSize: 12, color: site.muted },
-  stepOf: { fontSize: 11, color: site.muted },
+  track: { flexDirection: 'row', gap: 4, paddingHorizontal: 4, paddingTop: 4 },
+  segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: '#e3e4d9', overflow: 'hidden' },
+  segmentFill: { height: 4, borderRadius: 2, backgroundColor: site.copper },
   out: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 6, borderWidth: 1, borderColor: site.line, backgroundColor: site.white },
   outText: { fontSize: 12, color: site.ink },
 });
