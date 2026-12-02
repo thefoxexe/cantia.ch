@@ -45,7 +45,8 @@ const WORK_TERM_OF: Record<string, WorkTerm> = {
 const DEFAULT_COLOR = '#1F3D3A';
 
 type Step = 'name' | 'trades' | 'source' | 'logo' | 'address' | 'contact' | 'vat' | 'recap';
-const STEPS: Step[] = ['name', 'trades', 'source', 'logo', 'address', 'contact', 'vat', 'recap'];
+// The colour comes last, once the website is known (it can be analysed).
+const STEPS: Step[] = ['name', 'trades', 'source', 'address', 'contact', 'vat', 'logo', 'recap'];
 
 const COPY = {
   fr: {
@@ -82,6 +83,8 @@ const COPY = {
     contactHint: 'Affiché sur vos devis et factures.',
     email: 'E-mail professionnel',
     phone: 'Téléphone',
+    website: 'Site web (facultatif)',
+    websiteHint: 'Il permet de reprendre les couleurs de votre site à l’étape suivante.',
     contactRequired: 'Indiquez l’e-mail et le téléphone.',
     vatQ: 'La TVA',
     vatHint: 'Pour calculer la TVA juste sur vos documents.',
@@ -136,6 +139,8 @@ const COPY = {
     contactHint: 'Erscheint auf Ihren Offerten und Rechnungen.',
     email: 'Geschäftliche E-Mail',
     phone: 'Telefon',
+    website: 'Website (optional)',
+    websiteHint: 'Damit lassen sich im nächsten Schritt die Farben Ihrer Website übernehmen.',
     contactRequired: 'Geben Sie E-Mail und Telefon an.',
     vatQ: 'Die MWST',
     vatHint: 'Damit die MWST auf Ihren Dokumenten stimmt.',
@@ -190,6 +195,8 @@ const COPY = {
     contactHint: 'Compare su preventivi e fatture.',
     email: 'E-mail professionale',
     phone: 'Telefono',
+    website: 'Sito web (facoltativo)',
+    websiteHint: 'Permette di riprendere i colori del suo sito al passo successivo.',
     contactRequired: 'Indichi e-mail e telefono.',
     vatQ: 'L’IVA',
     vatHint: 'Per calcolare l’IVA giusta sui documenti.',
@@ -573,6 +580,8 @@ export default function CreateOrganizationScreen() {
           <Text style={styles.subtitle}>{c.contactHint}</Text>
           <Field label={c.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" placeholder="info@entreprise.ch" />
           <Field label={c.phone} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+41 21 000 00 00" />
+          <Field label={c.website} value={website} onChangeText={setWebsite} keyboardType="url" autoCapitalize="none" placeholder="www.entreprise.ch" />
+          <Text style={styles.hint}>{c.websiteHint}</Text>
         </>
       ) : null}
 
@@ -590,7 +599,7 @@ export default function CreateOrganizationScreen() {
                 if (fromRecap) {
                   setFromRecap(false);
                   go('recap');
-                } else go('recap');
+                } else go('logo');
               }
             }}
             ide={ide}
@@ -620,7 +629,7 @@ export default function CreateOrganizationScreen() {
               }
             />
             <RecapRow label={c.rAddress} value={`${street.trim()}, ${postalCode.trim()} ${locality.trim()}`} onEdit={() => edit('address')} editLabel={c.edit} />
-            <RecapRow label={c.rContact} value={`${email.trim()} · ${phone.trim()}`} onEdit={() => edit('contact')} editLabel={c.edit} />
+            <RecapRow label={c.rContact} value={[email.trim(), phone.trim(), website.trim()].filter(Boolean).join(' · ')} onEdit={() => edit('contact')} editLabel={c.edit} />
             <RecapRow label={c.rVat} value={vatLiable ? c.rVatYes.replace('{ide}', ide.trim()) : c.rVatNo} onEdit={() => edit('vat')} editLabel={c.edit} last />
           </View>
         </>
@@ -633,7 +642,7 @@ export default function CreateOrganizationScreen() {
       ) : (
         <View style={styles.footer}>
           {step === 'logo' && !fromRecap ? (
-            <Pressable onPress={() => go('address')} hitSlop={8}>
+            <Pressable onPress={() => go('recap')} hitSlop={8}>
               <Text style={styles.skip}>{c.skip}</Text>
             </Pressable>
           ) : (
