@@ -19,8 +19,6 @@ import { useTranslation } from '../../lib/translations';
 import { SurMesureContactForm } from '../SurMesureContactForm';
 import { ContactForm } from '../ContactForm';
 import { HeroDevices } from './HeroDevices';
-import { NEW_COMPANY_COPY } from '../../lib/site/newCompany';
-import { TrialRequestForm } from './TrialRequestForm';
 
 type IconName = React.ComponentProps<typeof Feather>['name'];
 const HOME = { fr: 'Accueil', de: 'Startseite', it: 'Home' } as const;
@@ -213,129 +211,6 @@ export function SurMesurePage() {
       <Section>
         <Faq eyebrow={L.faqEyebrow} title={L.faqTitle} items={c.faq} />
       </Section>
-    </SitePage>
-  );
-}
-
-// ─── Nouvelle entreprise ─────────────────────────────────────────────────────
-
-// cantia.ch/nouvelle-entreprise: 3 months of trial for new companies, asked
-// for with the form of the page (lib/site/newCompany.ts, TrialRequestForm).
-export function NewCompanyPage() {
-  const locale = useSiteLocale();
-  const c = NEW_COMPANY_COPY[locale];
-  const L = SITE_PAGES[locale].labels;
-  const p = usePrefix();
-  const { phone, h2Size } = useSiteLayout();
-  const shot = EXPORTS[locale].app.dash;
-  // The buttons go down to the request form of the page.
-  const toForm = () => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') document.getElementById('demande-3-mois')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  return (
-    <SitePage title={c.seoTitle} description={c.seoDescription} cta={false}>
-      <PageHero
-        crumb={c.crumb}
-        eyebrow={c.eyebrow}
-        plain={c.h1Plain}
-        accent={c.h1Accent}
-        lead={c.lead}
-        visual={<ScreenShot source={shot.source} ratio={shot.ratio} alt={c.shotAlt} />}
-      >
-        <Actions>
-          <View>
-            <Btn label={c.cta} href="#demande-3-mois" onPress={toForm} small={phone} />
-          </View>
-          <View>
-            <TextLink label={c.howCta} href="#comment-ca-marche" size={phone ? 11 : 12} />
-          </View>
-        </Actions>
-        <Text style={[sans, styles.ncReassure]}>{c.reassurance}</Text>
-      </PageHero>
-
-      <Section white>
-        <SectionHead eyebrow={c.cardsEyebrow} plain={c.cardsPlain} accent={c.cardsAccent} />
-        <Grid>
-          {c.cards.map((k, i) => (
-            <Card key={k.title} icon={(['file-text', 'clock', 'percent'] as IconName[])[i]} title={k.title} text={k.text} />
-          ))}
-        </Grid>
-      </Section>
-
-      <Section>
-        <SectionHead eyebrow={c.timelineEyebrow} plain={c.timelineTitle} />
-        <Timeline items={c.timeline} highlight={0} phone={phone} />
-      </Section>
-
-      <Section white>
-        <View nativeID="comment-ca-marche">
-          <SectionHead eyebrow={c.stepsEyebrow} plain={c.stepsTitle} />
-          <Steps items={c.steps} />
-        </View>
-      </Section>
-
-      <Section>
-        <SectionHead eyebrow={c.compareEyebrow} plain={c.compareTitle} />
-        <View style={styles.ncTable}>
-          <View style={[styles.ncRow, styles.ncHead]}>
-            <Text style={[sans, styles.ncCell, styles.ncLabel]} />
-            {c.compareCols.map((col, i) => (
-              <Text key={col} style={[sans, styles.ncCell, styles.ncTh, i === 1 && { color: site.copper }]}>
-                {col}
-              </Text>
-            ))}
-          </View>
-          {c.compareRows.map((r) => (
-            <View key={r.label} style={[styles.ncRow, phone && { flexWrap: 'wrap' }]}>
-              <Text style={[sans, styles.ncCell, styles.ncLabel, phone && { width: '100%', paddingBottom: 0 }]}>{r.label}</Text>
-              {r.values.map((v, i) => (
-                <Text key={i} style={[sans, styles.ncCell, i === 1 && { color: site.ink, fontWeight: '500' }]}>
-                  {v}
-                </Text>
-              ))}
-            </View>
-          ))}
-        </View>
-      </Section>
-
-      <Section white>
-        <View nativeID="demande-3-mois" style={[styles.split, phone ? { flexDirection: 'column', gap: 29, alignItems: 'stretch' } : { gap: 60, alignItems: 'flex-start' }]}>
-          <View style={phone ? undefined : { flex: 0.8 }}>
-            <Eyebrow>{c.formEyebrow}</Eyebrow>
-            <Headline plain={c.formPlain} accent={c.formAccent} size={h2Size} style={{ marginTop: 15, marginBottom: 22 }} />
-            <Text style={[sans, styles.copy]}>{c.formText}</Text>
-          </View>
-          <View style={phone ? undefined : { flex: 1.2 }}>
-            <TrialRequestForm locale={locale} />
-          </View>
-        </View>
-      </Section>
-
-      <Section>
-        <SectionHead eyebrow={c.guideEyebrow} plain={c.guideTitle} />
-        <View style={styles.ncGuide}>
-          {c.guide.map((g) => (
-            <View key={g.href} style={[styles.ncGuideItem, !phone && { width: '31.5%' }]}>
-              <TextLink label={g.label} href={g.href} size={12} />
-            </View>
-          ))}
-        </View>
-      </Section>
-
-      <Section white>
-        <Faq eyebrow={L.faqEyebrow} title={L.faqTitle} items={c.faq} />
-      </Section>
-
-      <View style={styles.ncFinal}>
-        <Wrap>
-          <Headline plain={c.finalTitle} size={phone ? 30 : 38} color="#f4f3e9" />
-          <Text style={[sans, { fontSize: 13, color: '#b2b9a7', marginTop: 14, lineHeight: 22, maxWidth: 620 }]}>{c.finalText}</Text>
-          <View style={{ marginTop: 24, alignSelf: 'flex-start' }}>
-            <Btn label={c.cta} href="#demande-3-mois" onPress={toForm} small={phone} />
-          </View>
-        </Wrap>
-      </View>
     </SitePage>
   );
 }

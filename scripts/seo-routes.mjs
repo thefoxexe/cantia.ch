@@ -46,24 +46,6 @@ function offerRoute(locale) {
   return { title: field('seoTitle'), description: field('seoDescription'), faq };
 }
 
-// Title, description and FAQ of the new-company offer, read from the copy
-// the page shows (lib/site/newCompany.ts).
-const NEW_COMPANY_SRC = readFileSync(new URL('../lib/site/newCompany.ts', import.meta.url), 'utf8');
-const QUOTED = `(?:"((?:[^"\\\\]|\\\\.)*)"|'((?:[^'\\\\]|\\\\.)*)')`;
-const unquote = (m, i) => m[i] ?? m[i + 1] ?? '';
-function newCompanyRoute(locale) {
-  const start = NEW_COMPANY_SRC.indexOf(`  ${locale}: {\n    seoTitle:`);
-  const block = NEW_COMPANY_SRC.slice(start, start + 20000);
-  const field = (name) => {
-    const m = block.match(new RegExp(`\\n    ${name}:\\s*${QUOTED}`));
-    return m ? unquote(m, 1) : '';
-  };
-  const from = block.indexOf('\n    faq: [');
-  const faqBlock = block.slice(from, block.indexOf('\n    ],', from));
-  const faq = [...faqBlock.matchAll(new RegExp(`q: ${QUOTED}, a: ${QUOTED}`, 'g'))].map((m) => ({ q: unquote(m, 1), a: unquote(m, 3) }));
-  return { title: `${field('seoTitle')} | Cantia`, description: field('seoDescription'), faq };
-}
-
 const HOME = {
   path: '',
   title: 'Logiciel de gestion de projets et chantiers en Suisse | Cantia',
@@ -513,11 +495,6 @@ export const ROUTES = [
       { q: "Combien coûte un développement ?", a: "Le coût dépend du périmètre. Un échange permet de cadrer la demande, puis un devis est proposé avant tout engagement." },
       { q: "Est-ce qu’une intégration est toujours possible ?", a: "Cela dépend notamment des accès et moyens proposés par le logiciel concerné. La faisabilité est étudiée avant de confirmer le développement." },
     ],
-  },
-  {
-    // The offer for new companies (lib/site/newCompany.ts); title, description and FAQ as the page shows them.
-    path: 'nouvelle-entreprise',
-    ...newCompanyRoute('fr'),
   },
   {
     // Black Friday 2026 (lib/site/blackFriday.ts), until 30 November at midnight.
@@ -3618,11 +3595,6 @@ export const ROUTES = [
     ],
   },
   {
-    // The offer for new companies (lib/site/newCompany.ts); title, description and FAQ as the page shows them.
-    path: 'de/neues-unternehmen',
-    ...newCompanyRoute('de'),
-  },
-  {
     path: 'de/black-friday',
     title: 'Black Friday Cantia 2026: Angebot beendet | Cantia',
     description: 'Der Black Friday von Cantia endete am Montag, 30. November, um Mitternacht. Cantia gibt es weiterhin zu den normalen Tarifen, mit 14 Tagen kostenlosem Test.',
@@ -3982,11 +3954,6 @@ export const ROUTES = [
       { q: "Quanto costa uno sviluppo?", a: "Il costo dipende dal perimetro. Uno scambio permette di inquadrare la richiesta, poi viene proposto un preventivo prima di ogni impegno." },
       { q: "Un’integrazione è sempre possibile?", a: "Dipende in particolare dagli accessi e dai mezzi offerti dal software in questione. La fattibilità è studiata prima di confermare lo sviluppo." },
     ],
-  },
-  {
-    // The offer for new companies (lib/site/newCompany.ts); title, description and FAQ as the page shows them.
-    path: 'it/nuova-impresa',
-    ...newCompanyRoute('it'),
   },
   {
     path: 'it/black-friday',
@@ -5047,7 +5014,6 @@ export function localeAndBareOf(routePath) {
 // (French path → path in the language), like lib/site/localPaths.ts.
 const LOCAL_PAGES = {
   'solutions/devis': { de: 'offerte-erstellen', it: 'creare-preventivo' },
-  'nouvelle-entreprise': { de: 'neues-unternehmen', it: 'nuova-impresa' },
 };
 // Trade pages with an address in their own language (lib/site/tradeSlugs.json).
 for (const [locale, slugs] of Object.entries(LOCAL_TRADE_SLUGS)) {
