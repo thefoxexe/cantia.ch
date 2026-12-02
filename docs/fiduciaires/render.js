@@ -9,6 +9,8 @@ const path = require('path');
   await p.evaluate(() => document.fonts.ready);
   await p.waitForFunction(() => [...document.images].every((i) => i.complete));
   await p.pdf({ path: path.join(__dirname, 'cantia-accounting-guide-fiduciaire.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
+  // The copy offered on accounting.cantia.ch (components/accounting/AccountingLanding.tsx).
+  require('fs').copyFileSync(path.join(__dirname, 'cantia-accounting-guide-fiduciaire.pdf'), path.join(__dirname, '../../public/cantia-accounting-guide-fiduciaire.pdf'));
   console.log('pdf ok');
   await b.close();
 })();

@@ -212,7 +212,7 @@ const fr = {
   },
   partnerTab: {
     title: 'Programme partenaire',
-    inactiveText: 'Recommandez Cantia à vos nouveaux mandants et recevez 25 % de commission pendant leurs 12 premiers mois.',
+    inactiveText: 'Recommandez Cantia à vos nouveaux mandants et recevez 20 % de commission pendant leurs 12 premiers mois.',
     activate: 'Activer Cantia Partners',
     activeText: 'Vos invitations de nouveaux mandants incluent automatiquement votre code partenaire.',
     brought: 'Clients apportés',
@@ -452,7 +452,7 @@ const de: AccCopy = {
   },
   partnerTab: {
     title: 'Partnerprogramm',
-    inactiveText: 'Empfehlen Sie Cantia Ihren neuen Mandanten und erhalten Sie in den ersten 12 Monaten 25 % Provision.',
+    inactiveText: 'Empfehlen Sie Cantia Ihren neuen Mandanten und erhalten Sie in den ersten 12 Monaten 20 % Provision.',
     activate: 'Cantia Partners aktivieren',
     activeText: 'Ihre Einladungen an neue Mandanten enthalten automatisch Ihren Partnercode.',
     brought: 'Gebrachte Kunden',
@@ -682,7 +682,7 @@ const it: AccCopy = {
   },
   partnerTab: {
     title: 'Programma partner',
-    inactiveText: 'Consigli Cantia ai suoi nuovi mandanti e riceva il 25 % di commissione durante i loro primi 12 mesi.',
+    inactiveText: 'Consigli Cantia ai suoi nuovi mandanti e riceva il 20 % di commissione durante i loro primi 12 mesi.',
     activate: 'Attivare Cantia Partners',
     activeText: 'I suoi inviti ai nuovi mandanti includono automaticamente il suo codice partner.',
     brought: 'Clienti portati',

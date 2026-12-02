@@ -120,6 +120,7 @@ export function AccountingLanding() {
       <Clients z={z} />
       <RealFiles wide={layout.wide} />
       <Free z={z} />
+      <Partner z={z} />
       <Band id="questions">
         <View style={styles.faq}>
           <Eyebrow>{z.faq.eyebrow}</Eyebrow>
@@ -258,6 +259,37 @@ function Free({ z }: { z: Z }) {
   );
 }
 
+// Cantia Partners for fiduciaries (20 % for 12 months, 20261202120000) and
+// the fiduciary guide (docs/fiduciaires, public/).
+const GUIDE_URL = '/cantia-accounting-guide-fiduciaire.pdf';
+function Partner({ z }: { z: Z }) {
+  const { phone, wide } = useLayout();
+  return (
+    <Band>
+      <View style={[styles.split, { alignItems: 'stretch' }, !wide && { flexDirection: 'column', gap: 18 }]}>
+        <View style={[styles.partnerCard, wide && { flex: 1.2 }]}>
+          <Eyebrow>{z.partner.eyebrow}</Eyebrow>
+          <Text style={[sans, styles.partnerTitle, phone && { fontSize: 22, lineHeight: 28 }]}>{z.partner.title}</Text>
+          <Text style={[sans, styles.copy, { marginTop: 12 }]}>{z.partner.text}</Text>
+          <View style={styles.rateRow}>
+            <Text style={[serif, styles.rate]}>{z.partner.rate}</Text>
+            <Text style={[sans, styles.rateNote]}>{z.partner.rateNote}</Text>
+          </View>
+        </View>
+        <View style={[styles.partnerCard, styles.guideCard, wide && { flex: 1 }]}>
+          <Feather name="book-open" size={22} color={site.copper} />
+          <Text style={[sans, styles.partnerTitle, { marginTop: 14 }, phone && { fontSize: 20, lineHeight: 26 }]}>{z.partner.guideTitle}</Text>
+          <Text style={[sans, styles.copy, { marginTop: 10 }]}>{z.partner.guideText}</Text>
+          <View style={{ marginTop: 22, alignSelf: 'flex-start' }}>
+            <Btn label={z.partner.guideCta} href={GUIDE_URL} small={phone} external />
+          </View>
+          {z.partner.guideNote ? <Text style={[sans, styles.rateNote, { marginTop: 10 }]}>{z.partner.guideNote}</Text> : null}
+        </View>
+      </View>
+    </Band>
+  );
+}
+
 function Final({ z }: { z: Z }) {
   const { phone, wide, gutter } = useLayout();
   return (
@@ -301,6 +333,12 @@ const styles = StyleSheet.create({
   formatsLabel: { fontSize: 11, color: site.muted },
   format: { fontSize: 15, color: site.ink, letterSpacing: -0.2 },
   zero: { alignItems: 'center' },
+  partnerCard: { backgroundColor: '#fffefa', borderWidth: 1, borderColor: '#dfe0d7', borderRadius: 18, padding: 28 },
+  guideCard: { backgroundColor: '#f6efe6', borderColor: '#e6d6c4' },
+  partnerTitle: { fontSize: 26, lineHeight: 32, fontWeight: '500', color: '#252921', letterSpacing: -0.6, marginTop: 14 },
+  rateRow: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginTop: 22 },
+  rate: { fontSize: 64, lineHeight: 70, color: '#a65d36' },
+  rateNote: { fontSize: 13, color: '#666a61' },
   zeroCur: { fontSize: 12, color: site.muted, letterSpacing: 1 },
   zeroNum: { fontSize: 150, lineHeight: 160, color: site.copper },
   zeroNote: { fontSize: 12, color: site.muted },

@@ -11,6 +11,7 @@ export interface AccZipCopy {
   uses: { eyebrow: string; plain: string; accent: string; text: string; items: [string, string][] };
   clients: { eyebrow: string; plain: string; accent: string; text: string; items: { label: string; title: string; text: string }[]; formatsLabel: string };
   free: { eyebrow: string; plain: string; accent: string; text: string; cta: string; currency: string; note: string };
+  partner: { eyebrow: string; title: string; text: string; rate: string; rateNote: string; guideTitle: string; guideText: string; guideCta: string; guideNote: string };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
   final: { plain: string; accent: string; text: string; cta: string };
 }
@@ -62,6 +63,17 @@ const fr: AccZipCopy = {
     cta: 'Ouvrir mon espace',
     currency: 'CHF',
     note: 'pour les fiduciaires',
+  },
+  partner: {
+    eyebrow: 'Cantia Partners',
+    title: 'Vos mandants sur Cantia, une commission pour vous.',
+    text: 'Activez le programme depuis votre espace, en un clic. Chaque mandant que vous invitez et qui devient client vous rapporte une part de son abonnement.',
+    rate: '20 %',
+    rateNote: 'pendant 12 mois',
+    guideTitle: 'Le guide de la fiduciaire',
+    guideText: 'Votre espace, vos mandants, le travail au quotidien et la rémunération, expliqués en quelques pages.',
+    guideCta: 'Télécharger le guide (PDF)',
+    guideNote: '',
   },
   faq: {
     eyebrow: 'Les réponses utiles',
@@ -123,6 +135,17 @@ const de: AccZipCopy = {
     currency: 'CHF',
     note: 'für Treuhänder',
   },
+  partner: {
+    eyebrow: 'Cantia Partners',
+    title: 'Ihre Mandanten auf Cantia, eine Provision für Sie.',
+    text: 'Aktivieren Sie das Programm mit einem Klick in Ihrem Bereich. Jeder eingeladene Mandant, der Kunde wird, bringt Ihnen einen Anteil seines Abos.',
+    rate: '20 %',
+    rateNote: 'während 12 Monaten',
+    guideTitle: 'Der Leitfaden für Treuhänder',
+    guideText: 'Ihr Bereich, Ihre Mandanten, der Alltag und die Vergütung, auf wenigen Seiten erklärt.',
+    guideCta: 'Leitfaden herunterladen (PDF)',
+    guideNote: 'Derzeit auf Französisch.',
+  },
   faq: {
     eyebrow: 'Die wichtigsten Antworten',
     title: 'Bevor Sie beginnen.',
@@ -182,6 +205,17 @@ const it: AccZipCopy = {
     cta: 'Aprire il mio spazio',
     currency: 'CHF',
     note: 'per le fiduciarie',
+  },
+  partner: {
+    eyebrow: 'Cantia Partners',
+    title: 'I vostri mandanti su Cantia, una commissione per voi.',
+    text: 'Attivate il programma con un clic dal vostro spazio. Ogni mandante invitato che diventa cliente vi porta una parte del suo abbonamento.',
+    rate: '20 %',
+    rateNote: 'per 12 mesi',
+    guideTitle: 'La guida per le fiduciarie',
+    guideText: 'Il vostro spazio, i mandanti, il lavoro quotidiano e la remunerazione, spiegati in poche pagine.',
+    guideCta: 'Scaricare la guida (PDF)',
+    guideNote: 'Per ora in francese.',
   },
   faq: {
     eyebrow: 'Le risposte utili',
