@@ -53,7 +53,6 @@ const COPY = {
     back: 'Retour',
     next: 'Continuer',
     skip: 'Passer cette étape',
-    of: '{n} sur {t}',
     nameQ: 'Comment s’appelle votre entreprise ?',
     nameHint: 'Tel qu’il figurera sur vos devis et vos factures.',
     namePh: 'Ex. Menuiserie Rochat Sàrl',
@@ -113,7 +112,6 @@ const COPY = {
     back: 'Zurück',
     next: 'Weiter',
     skip: 'Diesen Schritt überspringen',
-    of: '{n} von {t}',
     nameQ: 'Wie heisst Ihr Unternehmen?',
     nameHint: 'So, wie es auf Ihren Offerten und Rechnungen stehen soll.',
     namePh: 'z. B. Schreinerei Rochat GmbH',
@@ -173,7 +171,6 @@ const COPY = {
     back: 'Indietro',
     next: 'Continuare',
     skip: 'Saltare questo passo',
-    of: '{n} di {t}',
     nameQ: 'Come si chiama la sua azienda?',
     nameHint: 'Come comparirà su preventivi e fatture.',
     namePh: 'Es. Falegnameria Rochat Sagl',
@@ -300,7 +297,10 @@ export default function CreateOrganizationScreen() {
 
   const index = STEPS.indexOf(step);
   // Stepper: the company (name to VAT), then its documents (logo, colour).
-  const shellStep = index <= STEPS.indexOf('vat') ? 1 : 2;
+  const companyCount = STEPS.indexOf('vat') + 1;
+  const shellStep = index < companyCount ? 1 : 2;
+  // Each question lengthens the bar of its part (company, then documents).
+  const shellProgress = shellStep === 1 ? (index + 1) / companyCount : (index - companyCount + 1) / (STEPS.length - companyCount);
 
   function go(next: Step) {
     setError(null);
@@ -434,17 +434,11 @@ export default function CreateOrganizationScreen() {
   const tradeNames = specialties.map((k) => String(t(`specialties.${k}` as any)));
 
   return (
-    <OnboardingShell ref={scrollRef} step={shellStep} contentContainerStyle={styles.container}>
-      <View style={styles.topRow}>
-        <Pressable onPress={back} style={styles.backLink} hitSlop={8}>
-          <Feather name="arrow-left" size={16} color={colors.textMuted} />
-          <Text style={styles.backLinkText}>{c.back}</Text>
-        </Pressable>
-        <Text style={styles.counter}>{c.of.replace('{n}', String(index + 1)).replace('{t}', String(STEPS.length))}</Text>
-      </View>
-      <View style={styles.progress}>
-        <View style={[styles.progressFill, { width: `${((index + 1) / STEPS.length) * 100}%` }]} />
-      </View>
+    <OnboardingShell ref={scrollRef} step={shellStep} progress={shellProgress} contentContainerStyle={styles.container}>
+      <Pressable onPress={back} style={[styles.backLink, { marginBottom: spacing.lg }]} hitSlop={8}>
+        <Feather name="arrow-left" size={16} color={colors.textMuted} />
+        <Text style={styles.backLinkText}>{c.back}</Text>
+      </Pressable>
 
       {step === 'name' ? (
         <>
