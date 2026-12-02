@@ -63,7 +63,7 @@ const COPY = {
     search: 'Rechercher un métier (ex. électricien, fiduciaire, coiffure)',
     noMatch: 'Aucun métier ne correspond. Choisissez le secteur le plus proche ci-dessous.',
     changeSector: 'Changer de secteur',
-    browse: 'Parcourir les secteurs',
+    browse: 'Ou choisir dans la liste des secteurs',
     tradesRequired: 'Choisissez au moins votre secteur.',
     sourceQ: 'Comment nous avez-vous connus ?',
     sourceLabels: { google: 'Recherche Google', ia: 'Intelligence artificielle', bouche_a_oreille: 'Recommandation', reseaux_sociaux: 'Réseaux sociaux', autre: 'Autre' } as Record<Source, string>,
@@ -123,7 +123,7 @@ const COPY = {
     search: 'Beruf suchen (z. B. Elektriker, Treuhand, Coiffeur)',
     noMatch: 'Kein Beruf gefunden. Wählen Sie unten die passendste Branche.',
     changeSector: 'Branche wechseln',
-    browse: 'Branchen durchblättern',
+    browse: 'Oder aus der Liste der Branchen wählen',
     tradesRequired: 'Wählen Sie mindestens Ihre Branche.',
     sourceQ: 'Wie haben Sie uns gefunden?',
     sourceLabels: { google: 'Google-Suche', ia: 'Künstliche Intelligenz', bouche_a_oreille: 'Empfehlung', reseaux_sociaux: 'Soziale Netzwerke', autre: 'Anderes' } as Record<Source, string>,
@@ -183,7 +183,7 @@ const COPY = {
     search: 'Cercare un mestiere (es. elettricista, fiduciaria, parrucchiere)',
     noMatch: 'Nessun mestiere corrisponde. Scelga qui sotto il settore più vicino.',
     changeSector: 'Cambiare settore',
-    browse: 'Sfogliare i settori',
+    browse: 'Oppure scegliere dalla lista dei settori',
     tradesRequired: 'Scelga almeno il settore.',
     sourceQ: 'Come ci ha conosciuti?',
     sourceLabels: { google: 'Ricerca Google', ia: 'Intelligenza artificiale', bouche_a_oreille: 'Raccomandazione', reseaux_sociaux: 'Social network', autre: 'Altro' } as Record<Source, string>,
@@ -256,14 +256,7 @@ function SourceMark({ source }: { source: Source }) {
   if (source === 'ia') return <AiMark />;
   if (source === 'bouche_a_oreille') return <Feather name="users" size={17} color="#A65D36" />;
   if (source === 'autre') return <Feather name="more-horizontal" size={17} color={colors.textMuted} />;
-  if (source === 'reseaux_sociaux')
-    return (
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        <Feather name="linkedin" size={15} color="#0A66C2" />
-        <Feather name="instagram" size={15} color="#C13584" />
-        <Feather name="facebook" size={15} color="#1877F2" />
-      </View>
-    );
+  if (source === 'reseaux_sociaux') return <Feather name="share-2" size={17} color="#0A66C2" />;
   return null;
 }
 

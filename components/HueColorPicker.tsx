@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from 'react-native';
+import { Platform, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getAppLocale } from '../lib/translations';
 import { colors, fontSize, radius, spacing } from '../lib/theme';
@@ -93,29 +93,24 @@ export function HueColorPicker({ value, onChange, disabled }: { value: string; o
   const c = COPY[l === 'de' || l === 'it' ? l : 'fr'];
   const valid = HEX_RE.test(value);
   const [hsl, setHsl] = useState(() => hexToHsl(valid ? value : '#1F3D3A'));
-  const [hexText, setHexText] = useState(value);
-  const [hexFocused, setHexFocused] = useState(false);
 
-  // Follow a colour set from outside (logo, site, typed code) without
-  // losing the hue of a grey picked here.
+  // Follow a colour set from outside (logo, website analysis).
   useEffect(() => {
     if (!HEX_RE.test(value)) return;
     if (hslToHex(hsl.h, hsl.s, hsl.l) !== value.toUpperCase()) setHsl(hexToHsl(value));
-    if (!hexFocused) setHexText(value.toUpperCase());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
-  function set(next: { h: number; s: number; l: number }) {
+  // Hue only (December 2026): sliding keeps a colour that prints well on a
+  // white page, neither washed out nor too dark.
+  function setHue(v: number) {
+    const next = { h: v * 360, s: Math.min(0.72, Math.max(0.45, hsl.s)), l: Math.min(0.44, Math.max(0.3, hsl.l)) };
     setHsl(next);
-    const hex = hslToHex(next.h, next.s, next.l);
-    if (!hexFocused) setHexText(hex);
-    onChange(hex);
+    onChange(hslToHex(next.h, next.s, next.l));
   }
 
   const current = hslToHex(hsl.h, hsl.s, hsl.l);
-  const hueStops = [0, 60, 120, 180, 240, 300, 360].map((h) => hslToHex(h % 360, Math.max(0.55, hsl.s), 0.5));
-  const satStops = [hslToHex(hsl.h, 0, hsl.l), hslToHex(hsl.h, 1, hsl.l)];
-  const lightStops = [hslToHex(hsl.h, hsl.s, 0.08), hslToHex(hsl.h, hsl.s, 0.5), hslToHex(hsl.h, hsl.s, 0.94)];
+  const hueStops = [0, 60, 120, 180, 240, 300, 360].map((h) => hslToHex(h % 360, 0.6, 0.42));
 
   return (
     <View style={styles.wrap}>
@@ -123,34 +118,10 @@ export function HueColorPicker({ value, onChange, disabled }: { value: string; o
         <View style={[styles.swatch, { backgroundColor: valid ? value : current }]}>
           <Text style={[styles.swatchText, { color: textOn(valid ? value : current) }]}>Aa</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 140, gap: 4 }}>
-          <Text style={styles.barLabel}>{c.hex}</Text>
-          <TextInput
-            value={hexText}
-            editable={!disabled}
-            onFocus={() => setHexFocused(true)}
-            onChangeText={(v) => {
-              setHexText(v);
-              const n = `#${v.trim().replace(/^#*/, '')}`.toUpperCase();
-              if (HEX_RE.test(n)) {
-                setHsl(hexToHsl(n));
-                onChange(n);
-              }
-            }}
-            onBlur={() => {
-              setHexFocused(false);
-              setHexText(valid ? value.toUpperCase() : current);
-            }}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            maxLength={7}
-            style={styles.hexInput}
-          />
+        <View style={{ flex: 1, minWidth: 160 }}>
+          <Bar label={c.hue} value={hsl.h / 360} stops={hueStops} disabled={disabled} onChange={setHue} />
         </View>
       </View>
-      <Bar label={c.hue} value={hsl.h / 360} stops={hueStops} disabled={disabled} onChange={(v) => set({ ...hsl, h: v * 360, s: hsl.s < 0.08 ? 0.55 : hsl.s })} />
-      <Bar label={c.sat} value={hsl.s} stops={satStops} disabled={disabled} onChange={(v) => set({ ...hsl, s: v })} />
-      <Bar label={c.light} value={(hsl.l - 0.08) / 0.86} stops={lightStops} disabled={disabled} onChange={(v) => set({ ...hsl, l: 0.08 + v * 0.86 })} />
     </View>
   );
 }
