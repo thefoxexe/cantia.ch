@@ -232,28 +232,6 @@ export function BrandColorPicker({
         ) : null}
       </View>
 
-      {/* What it looks like on a quote */}
-      <View style={styles.previewCard}>
-        <Text style={styles.previewLabel}>{c.preview}</Text>
-        <View style={styles.doc}>
-          <View style={[styles.docBand, { backgroundColor: valid ? value : colors.border }]}>
-            <Text style={[styles.docCompany, { color: textOn(valid ? value : '#ffffff') }]} numberOfLines={1}>
-              {companyName || 'Votre entreprise'}
-            </Text>
-            <Text style={[styles.docTitle, { color: textOn(valid ? value : '#ffffff') }]}>{c.quote} 2026-014</Text>
-          </View>
-          <View style={styles.docBody}>
-            <View style={[styles.docLine, { width: '70%' }]} />
-            <View style={[styles.docLine, { width: '55%' }]} />
-            <View style={[styles.docLine, { width: '62%' }]} />
-            <View style={styles.docTotal}>
-              <Text style={styles.docTotalLabel}>{c.total}</Text>
-              <Text style={[styles.docTotalValue, { color: valid ? value : colors.text }]}>CHF 12’480.00</Text>
-            </View>
-          </View>
-        </View>
-        <Text style={styles.hexBadge}>{valid ? value.toUpperCase() : '—'}</Text>
-      </View>
     </View>
   );
 }

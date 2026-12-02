@@ -12,9 +12,9 @@ const LOGO = require('../../assets/brand/logo.png');
 // (what appears on its documents), the plan (with the 14-day trial), then
 // the tools shown in the menu.
 const STEPS = {
-  fr: ['Entreprise', 'Profil', 'Formule', 'Outils'],
-  de: ['Unternehmen', 'Profil', 'Abo', 'Werkzeuge'],
-  it: ['Azienda', 'Profilo', 'Piano', 'Strumenti'],
+  fr: ['Entreprise', 'Documents', 'Formule', 'Outils'],
+  de: ['Unternehmen', 'Dokumente', 'Abo', 'Werkzeuge'],
+  it: ['Azienda', 'Documenti', 'Piano', 'Strumenti'],
 } as const;
 const OUT = { fr: 'Se déconnecter', de: 'Abmelden', it: 'Esci' } as const;
 const STEP_OF = { fr: 'Étape {n} sur 4', de: 'Schritt {n} von 4', it: 'Passo {n} di 4' } as const;

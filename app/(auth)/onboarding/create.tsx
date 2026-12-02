@@ -31,7 +31,7 @@ import type { WorkTerm } from '../../../lib/vocabulary';
 // No IBAN here: it is asked for with the first invoice.
 
 // Same values as public.set_acquisition_source (migration 20261103200000).
-const SOURCES = ['google', 'ia', 'bouche_a_oreille', 'fiduciaire', 'reseaux_sociaux', 'publicite', 'autre'] as const;
+const SOURCES = ['google', 'ia', 'bouche_a_oreille', 'reseaux_sociaux', 'autre'] as const;
 type Source = (typeof SOURCES)[number];
 
 // What the company calls its jobs, from its sector; changed later in
@@ -59,20 +59,24 @@ const COPY = {
     namePh: 'Ex. Menuiserie Rochat Sàrl',
     nameRequired: 'Indiquez le nom de l’entreprise.',
     tradesQ: 'Que fait votre entreprise ?',
-    tradesHint: 'Cherchez votre métier ou choisissez votre secteur. Plusieurs métiers possibles.',
+    tradesHint: 'Cherchez votre métier ou parcourez les secteurs. Pour en ajouter un autre, cherchez à nouveau.',
     search: 'Rechercher un métier (ex. électricien, fiduciaire, coiffure)',
     noMatch: 'Aucun métier ne correspond. Choisissez le secteur le plus proche ci-dessous.',
     changeSector: 'Changer de secteur',
+    browse: 'Parcourir les secteurs',
     tradesRequired: 'Choisissez au moins votre secteur.',
     sourceQ: 'Comment nous avez-vous connus ?',
+    sourceLabels: { google: 'Recherche Google', ia: 'Intelligence artificielle', bouche_a_oreille: 'Recommandation', reseaux_sociaux: 'Réseaux sociaux', autre: 'Autre' } as Record<Source, string>,
+    sourcePh: 'Sélectionnez une réponse',
+    yourTrades: 'Vos métiers',
     sourceHint: 'Une réponse suffit.',
     sourceDetail: 'Précisez (facultatif)',
     sourceRequired: 'Choisissez une réponse.',
-    logoQ: 'Votre logo et votre couleur',
-    logoHint: 'Ils habillent vos devis, factures et rapports. Vous pouvez passer et les ajouter plus tard.',
+    logoQ: 'Vos devis et factures',
+    logoHint: 'Le logo et la couleur qui figureront sur vos documents. Facultatif : vous pouvez passer cette étape.',
     addLogo: 'Ajouter le logo',
     changeLogo: 'Changer le logo',
-    colorLabel: 'Couleur de vos documents',
+    colorLabel: 'Couleur',
     addressQ: 'Où se trouve votre entreprise ?',
     addressHint: 'L’adresse figure sur vos documents et sur les factures QR.',
     street: 'Rue et numéro',
@@ -115,20 +119,24 @@ const COPY = {
     namePh: 'z. B. Schreinerei Rochat GmbH',
     nameRequired: 'Geben Sie den Namen des Unternehmens an.',
     tradesQ: 'Was macht Ihr Unternehmen?',
-    tradesHint: 'Suchen Sie Ihren Beruf oder wählen Sie Ihre Branche. Mehrere Berufe möglich.',
+    tradesHint: 'Suchen Sie Ihren Beruf oder blättern Sie in den Branchen. Für einen weiteren einfach erneut suchen.',
     search: 'Beruf suchen (z. B. Elektriker, Treuhand, Coiffeur)',
     noMatch: 'Kein Beruf gefunden. Wählen Sie unten die passendste Branche.',
     changeSector: 'Branche wechseln',
+    browse: 'Branchen durchblättern',
     tradesRequired: 'Wählen Sie mindestens Ihre Branche.',
     sourceQ: 'Wie haben Sie uns gefunden?',
+    sourceLabels: { google: 'Google-Suche', ia: 'Künstliche Intelligenz', bouche_a_oreille: 'Empfehlung', reseaux_sociaux: 'Soziale Netzwerke', autre: 'Anderes' } as Record<Source, string>,
+    sourcePh: 'Antwort auswählen',
+    yourTrades: 'Ihre Berufe',
     sourceHint: 'Eine Antwort genügt.',
     sourceDetail: 'Genauer (optional)',
     sourceRequired: 'Wählen Sie eine Antwort.',
-    logoQ: 'Ihr Logo und Ihre Farbe',
-    logoHint: 'Sie gestalten Ihre Offerten, Rechnungen und Rapporte. Sie können diesen Schritt überspringen.',
+    logoQ: 'Ihre Offerten und Rechnungen',
+    logoHint: 'Logo und Farbe, die auf Ihren Dokumenten erscheinen. Optional: Sie können diesen Schritt überspringen.',
     addLogo: 'Logo hinzufügen',
     changeLogo: 'Logo ändern',
-    colorLabel: 'Farbe Ihrer Dokumente',
+    colorLabel: 'Farbe',
     addressQ: 'Wo befindet sich Ihr Unternehmen?',
     addressHint: 'Die Adresse steht auf Ihren Dokumenten und QR-Rechnungen.',
     street: 'Strasse und Nummer',
@@ -171,20 +179,24 @@ const COPY = {
     namePh: 'Es. Falegnameria Rochat Sagl',
     nameRequired: 'Indichi il nome dell’azienda.',
     tradesQ: 'Di cosa si occupa la sua azienda?',
-    tradesHint: 'Cerchi il suo mestiere o scelga il settore. Più mestieri possibili.',
+    tradesHint: 'Cerchi il suo mestiere o sfogli i settori. Per aggiungerne un altro, cerchi di nuovo.',
     search: 'Cercare un mestiere (es. elettricista, fiduciaria, parrucchiere)',
     noMatch: 'Nessun mestiere corrisponde. Scelga qui sotto il settore più vicino.',
     changeSector: 'Cambiare settore',
+    browse: 'Sfogliare i settori',
     tradesRequired: 'Scelga almeno il settore.',
     sourceQ: 'Come ci ha conosciuti?',
+    sourceLabels: { google: 'Ricerca Google', ia: 'Intelligenza artificiale', bouche_a_oreille: 'Raccomandazione', reseaux_sociaux: 'Social network', autre: 'Altro' } as Record<Source, string>,
+    sourcePh: 'Selezioni una risposta',
+    yourTrades: 'I suoi mestieri',
     sourceHint: 'Basta una risposta.',
     sourceDetail: 'Precisare (facoltativo)',
     sourceRequired: 'Scelga una risposta.',
-    logoQ: 'Il suo logo e il suo colore',
-    logoHint: 'Vestono preventivi, fatture e rapporti. Può saltare e aggiungerli più tardi.',
+    logoQ: 'I suoi preventivi e fatture',
+    logoHint: 'Il logo e il colore che compariranno sui documenti. Facoltativo: può saltare questo passo.',
     addLogo: 'Aggiungere il logo',
     changeLogo: 'Cambiare il logo',
-    colorLabel: 'Colore dei documenti',
+    colorLabel: 'Colore',
     addressQ: 'Dove si trova la sua azienda?',
     addressHint: 'L’indirizzo compare sui documenti e sulle fatture QR.',
     street: 'Via e numero',
@@ -242,6 +254,8 @@ function AiMark() {
 function SourceMark({ source }: { source: Source }) {
   if (source === 'google') return <GoogleMark />;
   if (source === 'ia') return <AiMark />;
+  if (source === 'bouche_a_oreille') return <Feather name="users" size={17} color="#A65D36" />;
+  if (source === 'autre') return <Feather name="more-horizontal" size={17} color={colors.textMuted} />;
   if (source === 'reseaux_sociaux')
     return (
       <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -273,6 +287,12 @@ export default function CreateOrganizationScreen() {
   const [query, setQuery] = useState('');
   const [source, setSource] = useState<Source | null>(null);
   const [sourceDetail, setSourceDetail] = useState('');
+  const [sourceOpen, setSourceOpen] = useState(false);
+  // Sector unfolded in the list (no search).
+  const [openSector, setOpenSector] = useState<string | null>(null);
+  const [browse, setBrowse] = useState(false);
+  // Locality filled from the NPA (replaced when the NPA changes).
+  const [localityAuto, setLocalityAuto] = useState(true);
   const [logo, setLogo] = useState<{ uri: string; mimeType?: string | null } | null>(null);
   const [logoColors, setLogoColors] = useState<string[]>([]);
   const [color, setColor] = useState(DEFAULT_COLOR);
@@ -286,7 +306,8 @@ export default function CreateOrganizationScreen() {
   const [ide, setIde] = useState('');
 
   const index = STEPS.indexOf(step);
-  const shellStep = index <= STEPS.indexOf('source') ? 1 : 2;
+  // Stepper: the company (name to VAT), then its documents (logo, colour).
+  const shellStep = index <= STEPS.indexOf('vat') ? 1 : 2;
 
   function go(next: Step) {
     setError(null);
@@ -358,13 +379,26 @@ export default function CreateOrganizationScreen() {
     return out.slice(0, 12);
   }, [query, t]);
 
-  function toggleTrade(s: Sector, key: string) {
-    if (sector?.key !== s.key) {
+  // A trade is added by tapping it, removed with its cross; the company's
+  // sector is the one of the first trade.
+  function addTrade(s: Sector, key: string | null) {
+    setQuery('');
+    setOpenSector(null);
+    setBrowse(false);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+    if (!key) {
       setSector(s);
-      setSpecialties([key]);
+      setSpecialties([]);
       return;
     }
-    setSpecialties((prev) => (prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]));
+    if (!sector || !specialties.length) setSector(s);
+    setSpecialties((prev) => (prev.includes(key) ? prev : [...prev, key]));
+  }
+
+  function removeTrade(key: string | null) {
+    const rest = key ? specialties.filter((k) => k !== key) : [];
+    setSpecialties(rest);
+    if (!rest.length) setSector(null);
   }
 
   async function create() {
@@ -431,6 +465,23 @@ export default function CreateOrganizationScreen() {
         <>
           <Text style={styles.title}>{c.tradesQ}</Text>
           <Text style={styles.subtitle}>{c.tradesHint}</Text>
+
+          {sector ? (
+            <View style={{ marginBottom: spacing.md }}>
+              <Text style={styles.label}>{c.yourTrades}</Text>
+              <View style={styles.chips}>
+                {(specialties.length ? specialties : [null]).map((k) => (
+                  <View key={k ?? 'sector'} style={[styles.chip, styles.chipOn]}>
+                    <Text style={[styles.chipText, styles.chipTextOn]}>{k ? t(`specialties.${k}` as any) : t(`sectors.${sector.key}` as any)}</Text>
+                    <Pressable onPress={() => removeTrade(k)} hitSlop={8}>
+                      <Feather name="x" size={14} color={colors.primary} />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
           <View style={styles.search}>
             <Feather name="search" size={16} color={colors.textMuted} />
             <TextInput value={query} onChangeText={setQuery} placeholder={c.search} placeholderTextColor={colors.textMuted} style={styles.searchInput} />
@@ -442,56 +493,57 @@ export default function CreateOrganizationScreen() {
           </View>
 
           {query.trim() ? (
-            matches.length ? (
+            matches.filter((m) => !specialties.includes(m.key)).length ? (
               <View style={styles.list}>
-                {matches.map((m) => {
-                  const on = sector?.key === m.sector.key && specialties.includes(m.key);
-                  return (
-                    <Pressable key={`${m.sector.key}-${m.key}`} onPress={() => toggleTrade(m.sector, m.key)} style={({ hovered }: any) => [styles.row, (on || hovered) && styles.rowOn]}>
+                {matches
+                  .filter((m) => !specialties.includes(m.key))
+                  .map((m) => (
+                    <Pressable key={`${m.sector.key}-${m.key}`} onPress={() => addTrade(m.sector, m.key)} style={({ hovered }: any) => [styles.row, hovered && styles.rowOn]}>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.rowText}>{m.label}</Text>
                         <Text style={styles.rowSub}>{t(`sectors.${m.sector.key}` as any)}</Text>
                       </View>
-                      <View style={[styles.check, on && styles.checkOn]}>{on ? <Feather name="check" size={13} color="#fff" /> : null}</View>
+                      <Feather name="plus" size={16} color={colors.primary} />
                     </Pressable>
-                  );
-                })}
+                  ))}
               </View>
             ) : (
               <Text style={styles.hint}>{c.noMatch}</Text>
             )
           ) : null}
 
-          {sector && !query.trim() ? (
-            <View style={{ gap: spacing.sm }}>
-              <View style={styles.sectorHead}>
-                <Text style={styles.sectorName}>{t(`sectors.${sector.key}` as any)}</Text>
-                <Pressable onPress={() => { setSector(null); setSpecialties([]); }} hitSlop={8}>
-                  <Text style={styles.link}>{c.changeSector}</Text>
-                </Pressable>
-              </View>
-              <View style={styles.chips}>
-                {sector.specialties.map((k) => {
-                  const on = specialties.includes(k);
-                  return (
-                    <Pressable key={k} onPress={() => toggleTrade(sector, k)} style={[styles.chip, on && styles.chipOn]}>
-                      {on ? <Feather name="check" size={13} color={colors.primary} /> : null}
-                      <Text style={[styles.chipText, on && styles.chipTextOn]}>{t(`specialties.${k}` as any)}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+          {!query.trim() && sector && !browse ? (
+            <Pressable onPress={() => setBrowse(true)} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+              <Text style={styles.link}>{c.browse}</Text>
+            </Pressable>
           ) : null}
 
-          {!sector && (!query.trim() || !matches.length) ? (
-            <View style={styles.list}>
-              {SECTORS.map((s) => (
-                <Pressable key={s.key} onPress={() => { setSector(s); setSpecialties([]); setQuery(''); }} style={({ hovered }: any) => [styles.row, hovered && styles.rowOn]}>
-                  <Text style={[styles.rowText, { flex: 1 }]}>{t(`sectors.${s.key}` as any)}</Text>
-                  <Feather name="chevron-right" size={16} color={colors.textMuted} />
-                </Pressable>
-              ))}
+          {(!query.trim() && (!sector || browse)) || (query.trim() && !matches.length) ? (
+            <View style={[styles.list, query.trim() ? { marginTop: spacing.sm } : null]}>
+              {SECTORS.map((s) => {
+                const open = openSector === s.key;
+                return (
+                  <View key={s.key}>
+                    <Pressable
+                      onPress={() => (s.specialties.length ? setOpenSector(open ? null : s.key) : addTrade(s, null))}
+                      style={({ hovered }: any) => [styles.row, (open || hovered) && styles.rowOn]}
+                    >
+                      <Text style={[styles.rowText, { flex: 1, fontWeight: open ? '600' : '400' }]}>{t(`sectors.${s.key}` as any)}</Text>
+                      <Feather name={s.specialties.length ? (open ? 'chevron-up' : 'chevron-down') : 'plus'} size={16} color={colors.textMuted} />
+                    </Pressable>
+                    {open
+                      ? s.specialties
+                          .filter((k) => !specialties.includes(k))
+                          .map((k) => (
+                            <Pressable key={k} onPress={() => addTrade(s, k)} style={({ hovered }: any) => [styles.row, styles.subRow, hovered && styles.rowOn]}>
+                              <Text style={[styles.rowText, { flex: 1 }]}>{t(`specialties.${k}` as any)}</Text>
+                              <Feather name="plus" size={16} color={colors.primary} />
+                            </Pressable>
+                          ))
+                      : null}
+                  </View>
+                );
+              })}
             </View>
           ) : null}
         </>
@@ -501,21 +553,41 @@ export default function CreateOrganizationScreen() {
         <>
           <Text style={styles.title}>{c.sourceQ}</Text>
           <Text style={styles.subtitle}>{c.sourceHint}</Text>
-          <View style={styles.list}>
-            {SOURCES.map((key) => {
-              const on = source === key;
-              return (
-                <Pressable key={key} onPress={() => setSource(key)} style={({ hovered }: any) => [styles.row, (on || hovered) && styles.rowOn]}>
+          <Pressable onPress={() => setSourceOpen((o) => !o)} style={[styles.select, sourceOpen && styles.selectOpen]}>
+            {source ? (
+              <>
+                <View style={styles.markBox}>
+                  <SourceMark source={source} />
+                </View>
+                <Text style={[styles.rowText, { flex: 1 }]}>{c.sourceLabels[source]}</Text>
+              </>
+            ) : (
+              <Text style={[styles.rowText, { flex: 1, color: colors.textMuted }]}>{c.sourcePh}</Text>
+            )}
+            <Feather name={sourceOpen ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
+          </Pressable>
+          {sourceOpen ? (
+            <View style={[styles.list, styles.menu]}>
+              {SOURCES.map((key) => (
+                <Pressable
+                  key={key}
+                  onPress={() => {
+                    setSource(key);
+                    setSourceOpen(false);
+                    setError(null);
+                  }}
+                  style={({ hovered }: any) => [styles.row, (source === key || hovered) && styles.rowOn]}
+                >
                   <View style={styles.markBox}>
                     <SourceMark source={key} />
                   </View>
-                  <Text style={[styles.rowText, { flex: 1 }]}>{t(`authOnboardingCreate.sources.${key}`)}</Text>
-                  <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>
+                  <Text style={[styles.rowText, { flex: 1 }]}>{c.sourceLabels[key]}</Text>
+                  {source === key ? <Feather name="check" size={16} color={colors.primary} /> : null}
                 </Pressable>
-              );
-            })}
-          </View>
-          {source === 'autre' || source === 'reseaux_sociaux' || source === 'publicite' ? (
+              ))}
+            </View>
+          ) : null}
+          {!sourceOpen && (source === 'autre' || source === 'reseaux_sociaux') ? (
             <View style={{ marginTop: spacing.md }}>
               <Field label={c.sourceDetail} value={sourceDetail} onChangeText={setSourceDetail} placeholder={c.sourceDetail} />
             </View>
@@ -561,14 +633,25 @@ export default function CreateOrganizationScreen() {
                 onChangeText={(v) => {
                   setPostalCode(v);
                   const match = localityForNpa(v);
-                  if (match && !locality.trim()) setLocality(match);
+                  if (match && (localityAuto || !locality.trim())) {
+                    setLocality(match);
+                    setLocalityAuto(true);
+                  }
                 }}
                 keyboardType="number-pad"
                 placeholder="1800"
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Field label={c.locality} value={locality} onChangeText={setLocality} placeholder="Vevey" />
+              <Field
+                label={c.locality}
+                value={locality}
+                onChangeText={(v) => {
+                  setLocality(v);
+                  setLocalityAuto(false);
+                }}
+                placeholder="Vevey"
+              />
             </View>
           </View>
         </>
@@ -615,7 +698,7 @@ export default function CreateOrganizationScreen() {
           <View style={styles.recap}>
             <RecapRow label={c.rName} value={name.trim()} onEdit={() => edit('name')} editLabel={c.edit} />
             <RecapRow label={c.rTrades} value={[sector ? String(t(`sectors.${sector.key}` as any)) : '', tradeNames.join(', ')].filter(Boolean).join(' · ')} onEdit={() => edit('trades')} editLabel={c.edit} />
-            <RecapRow label={c.rSource} value={source ? String(t(`authOnboardingCreate.sources.${source}`)) : ''} onEdit={() => edit('source')} editLabel={c.edit} />
+            <RecapRow label={c.rSource} value={source ? c.sourceLabels[source] : ''} onEdit={() => edit('source')} editLabel={c.edit} />
             <RecapRow
               label={c.rLogo}
               value={logo ? '' : c.rNoLogo}
@@ -673,7 +756,8 @@ function RecapRow({ label, value, onEdit, editLabel, extra, last }: { label: str
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  // Centred on the screen, not stuck to the top.
+  container: { flexGrow: 1, maxWidth: 560, width: '100%', alignSelf: 'center', justifyContent: 'center', paddingBottom: spacing.xxxl },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
   backLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   backLinkText: { fontSize: fontSize.sm, color: colors.textMuted, fontWeight: '600' },
@@ -702,6 +786,10 @@ const styles = StyleSheet.create({
   rowText: { fontSize: fontSize.md, color: colors.text },
   rowSub: { fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 },
   markBox: { width: 46, alignItems: 'flex-start' },
+  subRow: { paddingLeft: spacing.xl, backgroundColor: colors.bg },
+  select: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, paddingHorizontal: spacing.md, paddingVertical: 14 },
+  selectOpen: { borderColor: colors.primary },
+  menu: { marginTop: spacing.xs },
   check: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
