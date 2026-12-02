@@ -8,20 +8,21 @@ import { useSiteFontScope } from './Primitives';
 
 const LOGO = require('../../assets/brand/logo.png');
 
-// The three steps between the account and the app: the company, the plan
-// (with the 14-day trial), then the company profile.
+// The four steps between the account and the app: the company, its profile
+// (what appears on its documents), the plan (with the 14-day trial), then
+// the tools shown in the menu.
 const STEPS = {
-  fr: ['Entreprise', 'Formule', 'Profil'],
-  de: ['Unternehmen', 'Abo', 'Profil'],
-  it: ['Azienda', 'Piano', 'Profilo'],
+  fr: ['Entreprise', 'Documents', 'Formule', 'Outils'],
+  de: ['Unternehmen', 'Dokumente', 'Abo', 'Werkzeuge'],
+  it: ['Azienda', 'Documenti', 'Piano', 'Strumenti'],
 } as const;
 const OUT = { fr: 'Se déconnecter', de: 'Abmelden', it: 'Esci' } as const;
-const STEP_OF = { fr: 'Étape {n} sur 3', de: 'Schritt {n} von 3', it: 'Passo {n} di 3' } as const;
+const STEP_OF = { fr: 'Étape {n} sur 4', de: 'Schritt {n} von 4', it: 'Passo {n} di 4' } as const;
 
 // Frame of every screen a new member goes through before the app
 // (app/(auth)/onboarding/*, choose-plan): the site's ground and typeface, the
 // logo, where they are in the steps, and a way out.
-export const OnboardingShell = forwardRef<ScrollView, { step?: 1 | 2 | 3; children: ReactNode; contentContainerStyle?: StyleProp<ViewStyle> }>(function OnboardingShell({ step, children, contentContainerStyle }, ref) {
+export const OnboardingShell = forwardRef<ScrollView, { step?: 1 | 2 | 3 | 4; children: ReactNode; contentContainerStyle?: StyleProp<ViewStyle> }>(function OnboardingShell({ step, children, contentContainerStyle }, ref) {
   useSiteFontScope();
   const { session, signOut } = useAuth();
   const { width } = useWindowDimensions();

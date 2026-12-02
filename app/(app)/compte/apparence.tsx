@@ -1,24 +1,22 @@
 import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
-import { getSignedUrl, uploadToOrgBucket } from '../../../lib/api/storage';
-import { assetFileInfo, normalizeImageOrientation } from '../../../lib/imageAsset';
+import { getSignedUrl } from '../../../lib/api/storage';
 import { suggestBrandColorFromImage } from '../../../lib/colorFromImage';
 import { BrandColorPicker } from '../../../components/BrandColorPicker';
 import { HueColorPicker } from '../../../components/HueColorPicker';
 import { DocumentModelThumb, type DocumentModelId } from '../../../components/DocumentModelThumb';
 import { Button, Card, Container, Field, PageHeader, AppScreen } from '../../../components/ui';
-import { showSavedCheckmark } from '../../../components/SaveConfirmation';
 import { UnsavedChangesBar } from '../../../components/UnsavedChangesBar';
 import { RelatedSettings, SettingsSection } from '../../../components/SettingsSection';
 import { UnsavedChangesModal } from '../../../components/UnsavedChangesModal';
 import { useUnsavedChanges } from '../../../lib/useUnsavedChanges';
 import { HEX_COLOR_RE, LOGO_PLACEMENTS } from '../../../components/PdfTemplatePicker';
 import { useTranslation } from '../../../lib/translations';
+import { DocSettingsTabs } from '../../../components/DocSettingsTabs';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { downloadWindowTestPage, type WindowTestTexts } from '../../../lib/pdf/windowTestPage';
 import { documentOptionsReady } from '../../../lib/documentOptions';
@@ -80,7 +78,12 @@ export default function ApparenceScreen() {
     setOffsetX(String(organization.client_address_offset_x_mm ?? 0));
     setOffsetY(String(organization.client_address_offset_y_mm ?? 0));
     setOffsetError(null);
-    if (organization.logo_url) setLogoUrl(await getSignedUrl(organization.logo_url));
+    if (organization.logo_url) {
+      const signed = await getSignedUrl(organization.logo_url);
+      setLogoUrl(signed);
+      // The logo's own colour, offered first in the colour picker.
+      if (signed) suggestBrandColorFromImage(signed).then((c) => c && setLogoColors([c])).catch(() => {});
+    }
     setAccentColor(organization.brand_accent_color ?? DEFAULT_ACCENT);
     const { data: plan } = await supabase.from('plans').select('has_customization').eq('id', organization.plan_id).maybeSingle();
     setHasCustomization(plan?.has_customization ?? true);
@@ -151,31 +154,6 @@ export default function ApparenceScreen() {
     refreshOrganization();
   }
 
-  async function pickLogo() {
-    if (!organization || !isAdmin) return;
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) return;
-    const result = await ImagePicker.launchImageLibraryAsync({ quality: 0.8 });
-    if (result.canceled || !result.assets?.length) return;
-    const asset = result.assets[0];
-    const raw = assetFileInfo(asset);
-    const { uri, ext, contentType } = await normalizeImageOrientation(asset.uri, raw.contentType);
-    const subPath = `branding/logo-${Date.now()}.${ext}`;
-    const { path } = await uploadToOrgBucket(organization.id, subPath, uri, contentType);
-    if (path) {
-      await supabase.from('organizations').update({ logo_url: path }).eq('id', organization.id);
-      await refreshOrganization();
-      const url = await getSignedUrl(path);
-      setLogoUrl(url);
-      const suggested = await suggestBrandColorFromImage(uri);
-      if (suggested) {
-        setLogoColors([suggested]);
-        withDirty(setBrandColor)(suggested);
-      }
-      showSavedCheckmark();
-    }
-  }
-
   const previewColor = HEX_COLOR_RE.test(brandColor.trim()) ? brandColor.trim() : colors.border;
   const thumbBrand = HEX_COLOR_RE.test(brandColor.trim()) ? brandColor.trim() : '#1F3D3A';
   const thumbAccent = HEX_COLOR_RE.test(accentColor.trim()) ? accentColor.trim() : DEFAULT_ACCENT;
@@ -184,7 +162,8 @@ export default function ApparenceScreen() {
     <AppScreen>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3 }}>
         <Container>
-          <PageHeader title={t('apparence.title')} backTo="/(app)/compte" onBeforeBack={confirmBeforeBack} />
+          <PageHeader title={t('devisSettings.title')} backTo="/(app)/compte" onBeforeBack={confirmBeforeBack} />
+          <DocSettingsTabs active="look" onBeforeLeave={(go) => confirmBeforeBack().then((ok) => ok && go())} />
 
           <Text style={styles.introText}>{t('apparence.intro')}</Text>
 
@@ -204,8 +183,9 @@ export default function ApparenceScreen() {
           </Card>
 
           <SettingsSection icon="image" title={t('apparence.sections.logo.title')} hint={t('apparence.sections.logo.hint')}>
+            {/* The logo belongs to the company's identity (Paramètres › Entreprise). */}
             <View style={styles.logoRow}>
-              <Pressable onPress={pickLogo} disabled={!isAdmin} style={styles.logoInlineWrap}>
+              <View style={styles.logoInlineWrap}>
                 {logoUrl ? (
                   <Image source={{ uri: logoUrl }} style={styles.logoPreviewSmall} />
                 ) : (
@@ -213,12 +193,17 @@ export default function ApparenceScreen() {
                     <Feather name="image" size={16} color={colors.textMuted} />
                   </View>
                 )}
-              </Pressable>
-              {isAdmin ? (
-                <Button title={logoUrl ? t('apparence.changeLogo') : t('apparence.chooseLogo')} variant="secondary" icon="upload" onPress={pickLogo} />
-              ) : null}
+              </View>
+              <View style={{ flex: 1, minWidth: 180, gap: spacing.xs }}>
+                <Text style={styles.hint}>{t('apparence.logoInCompany')}</Text>
+                {isAdmin ? (
+                  <Pressable onPress={() => router.push('/(app)/compte/entreprise' as any)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4 }, pressed && { opacity: 0.7 }]}>
+                    <Text style={{ color: colors.primary, fontWeight: '600', fontSize: fontSize.sm }}>{t('apparence.logoInCompanyCta')}</Text>
+                    <Feather name="chevron-right" size={14} color={colors.primary} />
+                  </Pressable>
+                ) : null}
+              </View>
             </View>
-            <Text style={styles.hint}>{t('apparence.logoFormatHint')}</Text>
             {hasCustomization !== false ? (
               <>
                 <Text style={styles.fieldLabel}>{t('apparence.logoPlacementTitle')}</Text>
@@ -255,15 +240,6 @@ export default function ApparenceScreen() {
             </Card>
           ) : (
             <SettingsSection icon="droplet" title={t('apparence.sections.color.title')} hint={t('apparence.sections.color.hint')}>
-              <Field
-                label={t('apparence.websiteLabel')}
-                value={website}
-                onChangeText={withDirty(setWebsite)}
-                editable={isAdmin}
-                autoCapitalize="none"
-                keyboardType="url"
-                placeholder={t('apparence.websitePlaceholder')}
-              />
               <BrandColorPicker
                 value={brandColor}
                 onChange={withDirty(setBrandColor)}
@@ -271,6 +247,13 @@ export default function ApparenceScreen() {
                 logoColors={logoColors}
                 companyName={organization?.name}
                 disabled={!isAdmin}
+                onAddWebsite={async (site) => {
+                  // The company's website, the same one as in Entreprise.
+                  if (!organization) return;
+                  setWebsite(site);
+                  await supabase.from('organizations').update({ website: site }).eq('id', organization.id);
+                  await refreshOrganization();
+                }}
               />
             </SettingsSection>
           )}

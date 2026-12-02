@@ -179,12 +179,23 @@ export default function ChoosePlanScreen() {
   }
 
   return (
-    <OnboardingShell step={2} contentContainerStyle={styles.scroll}>
+    <OnboardingShell step={3} contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
           <Text style={styles.title}>{customPlan ? t('authChoosePlan.customPlanTitle', { name: customPlan.name }) : t('authChoosePlan.title')}</Text>
           <Text style={styles.subtitle}>
             {customPlan ? t('authChoosePlan.customPlanSubtitle') : t('authChoosePlan.subtitle', { name: organization?.name ?? '' })}
           </Text>
+          {trialApplies ? (
+            <View style={styles.trialLine}>
+              <Feather name="shield" size={15} color={colors.primary} style={{ marginTop: 2 }} />
+              <Text style={styles.trialLineText}>
+                {t('authChoosePlan.trialLine', { date: firstCharge })}{' '}
+                <Text style={styles.trialWhy} onPress={() => setNoteOpen(true)}>
+                  {t('authChoosePlan.trialWhy')}
+                </Text>
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -638,6 +649,20 @@ const styles = StyleSheet.create({
     color: colors.text,
     backgroundColor: colors.surface,
   },
+  trialLine: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+    alignSelf: 'center',
+    maxWidth: 620,
+    marginTop: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+  },
+  trialLineText: { flex: 1, fontSize: fontSize.sm, lineHeight: 20, color: colors.text },
+  trialWhy: { color: colors.primary, fontWeight: '600', textDecorationLine: 'underline' },
   card: {
     width: 280,
     gap: spacing.xs,

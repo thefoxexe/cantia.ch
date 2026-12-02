@@ -83,34 +83,45 @@ const ITEMS = {
 export default function CompteIndexScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { organization, canManagePayroll, canViewFinances } = useAuth();
+  const { organization, role, canManagePayroll, canViewFinances } = useAuth();
   const { width } = useWindowDimensions();
   const wide = width >= 1100;
   const [query, setQuery] = useState('');
   const scrollRef = useRef<ScrollView>(null);
   const sectionY = useRef<Record<string, number>>({});
 
-  // RH & Salaires only means something once payroll is on the org's plan
-  // and this member may touch it; the fiduciary and the automations follow
-  // the finance permission, like their pages.
+  // Two kinds of settings: the member's own (Mon compte) and the company's.
+  // A plain member (role 'member') sees only their own account, help and
+  // the deletion of their own account; the company's settings are for the
+  // owner and admins. A member granted payroll or the finances still sees
+  // that page (RH & Salaires, Fiduciaire, Automatisations), like the pages
+  // themselves allow.
   const sections = useMemo(() => {
+    const manager = role === 'owner' || role === 'admin';
     const payroll = canManagePayroll && isModuleEnabled(organization?.enabled_modules, 'payroll');
     const raw: MenuSection[] = [
       { id: 'account', titleKey: 'compteMenu.secAccount', descriptionKey: 'compteMenu.secAccountDesc', items: [ITEMS.profil, ITEMS.application, ITEMS.notifications] },
-      { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.devis, ITEMS.emails, ITEMS.import] },
-      { id: 'team', titleKey: 'compteMenu.secTeam', descriptionKey: 'compteMenu.secTeamDesc', items: [ITEMS.equipe, ...(payroll ? [ITEMS.rh] : [])] },
-      { id: 'billing', titleKey: 'compteMenu.secBilling', descriptionKey: 'compteMenu.secBillingDesc', items: [ITEMS.facturation, ITEMS.stockage, ...(canViewFinances ? [ITEMS.fiduciaire] : [])] },
-      { id: 'tools', titleKey: 'compteMenu.secTools', descriptionKey: 'compteMenu.secToolsDesc', items: [ITEMS.modules, ITEMS.integrations, ...(canViewFinances ? [ITEMS.automatisations] : [])] },
+      ...(manager
+        ? [
+            { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.emails, ITEMS.import] },
+            { id: 'team', titleKey: 'compteMenu.secTeam', descriptionKey: 'compteMenu.secTeamDesc', items: [ITEMS.equipe, ...(payroll ? [ITEMS.rh] : [])] },
+            { id: 'billing', titleKey: 'compteMenu.secBilling', descriptionKey: 'compteMenu.secBillingDesc', items: [ITEMS.facturation, ITEMS.stockage, ...(canViewFinances ? [ITEMS.fiduciaire] : [])] },
+            { id: 'tools', titleKey: 'compteMenu.secTools', descriptionKey: 'compteMenu.secToolsDesc', items: [ITEMS.modules, ITEMS.integrations, ...(canViewFinances ? [ITEMS.automatisations] : [])] },
+          ]
+        : [
+            // What a member was granted, if anything.
+            { id: 'granted', titleKey: 'compteMenu.secGranted', descriptionKey: 'compteMenu.secGrantedDesc', items: [...(payroll ? [ITEMS.rh] : []), ...(canViewFinances ? [ITEMS.fiduciaire, ITEMS.automatisations] : [])] },
+          ]),
       { id: 'help', titleKey: 'compteMenu.secHelp', descriptionKey: 'compteMenu.secHelpDesc', items: [ITEMS.aide, ITEMS.partenaires] },
-      { id: 'danger', titleKey: 'compteMenu.secDanger', descriptionKey: 'compteMenu.secDangerDesc', danger: true, items: [ITEMS.danger, ITEMS.entrepriseDanger] },
-    ];
+      { id: 'danger', titleKey: 'compteMenu.secDanger', descriptionKey: 'compteMenu.secDangerDesc', danger: true, items: [ITEMS.danger, ...(manager ? [ITEMS.entrepriseDanger] : [])] },
+    ].filter((sec) => sec.items.length > 0);
     return raw.map((sec) => ({
       ...sec,
       title: t(sec.titleKey as any),
       description: t(sec.descriptionKey as any),
       items: sec.items.map((item) => ({ ...item, label: t(`compteMenu.${item.key}.label`), description: t(`compteMenu.${item.key}.description`) })),
     }));
-  }, [canManagePayroll, canViewFinances, organization?.enabled_modules, t]);
+  }, [role, canManagePayroll, canViewFinances, organization?.enabled_modules, t]);
 
   const q = query.trim().toLowerCase();
   const matches = (item: { label: string; description: string }) => !q || item.label.toLowerCase().includes(q) || item.description.toLowerCase().includes(q);

@@ -88,6 +88,7 @@ export function SiteFooter({ languageSwitcher }: { languageSwitcher?: React.Reac
                 ))}
               </View>
             </View>
+            <TrustpilotBadge locale={locale} />
           </View>
           {columns.map((col) => (
             <View key={col.title} style={[phone ? { width: '100%' } : { flex: 1 }]}>
@@ -137,6 +138,26 @@ function BottomLink({ label, href }: FooterLink) {
 }
 
 // Payment methods actually accepted at checkout (Stripe, CHF subscriptions):
+// Our Trustpilot page: a small badge that invites visitors to leave a
+// review. Swap in Trustpilot's own TrustBox widget once the business
+// account is set up (it then shows the score and the number of reviews).
+const TRUSTPILOT_URL = 'https://fr.trustpilot.com/review/cantia.ch';
+const TRUSTPILOT_CTA = { fr: 'Donnez votre avis', de: 'Ihre Bewertung', it: 'La vostra recensione' } as const;
+function TrustpilotBadge({ locale }: { locale: 'fr' | 'de' | 'it' }) {
+  const url = locale === 'de' ? TRUSTPILOT_URL.replace('fr.', 'de.') : locale === 'it' ? TRUSTPILOT_URL.replace('fr.', 'it.') : TRUSTPILOT_URL;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Trustpilot · ${TRUSTPILOT_CTA[locale]}`} style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 22, display: 'inline-flex' } as any}>
+      <Hover base={styles.trust} hover={{ borderColor: '#00B67A' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <SiteImage source={{ uri: '/reviews/trustpilot-star.svg' }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
+          <Text style={[sans, styles.trustName]}>Trustpilot</Text>
+        </View>
+        <Text style={[sans, styles.trustCta]}>{TRUSTPILOT_CTA[locale]} →</Text>
+      </Hover>
+    </a>
+  );
+}
+
 // Visa, Mastercard, Apple Pay, Google Pay and Klarna (checked in Stripe).
 // TWINT is pending approval: add it here once it is live at checkout (the
 // checkout also needs a Stripe API version that supports recurring TWINT).
@@ -151,6 +172,9 @@ const PAYMENT_METHODS = [
 
 const styles = StyleSheet.create({
   payments: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  trust: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: site.line, backgroundColor: '#ffffff', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12 },
+  trustName: { fontSize: 13, fontWeight: '700', color: '#191919', letterSpacing: -0.2 },
+  trustCta: { fontSize: 11, color: '#6b7360' },
   payment: { width: 38, height: 24 },
   footer: { paddingTop: 47, paddingBottom: 22, backgroundColor: site.bg, borderTopWidth: 1, borderTopColor: site.line },
   grid: { flexDirection: 'row', gap: 40 },

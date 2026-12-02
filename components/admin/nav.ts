@@ -34,7 +34,6 @@ export const NAV_GROUPS: { title: string | null; items: NavItem[] }[] = [
   {
     title: 'Croissance',
     items: [
-      { href: '/(admin)/registre', label: 'Prospection', icon: 'send', desc: 'Les nouvelles entreprises du registre du commerce, les e-mails de bienvenue et les demandes de 3 mois.', count: (a) => a.outreach_drafts + a.outreach_failed + a.trial_requests, urgent: true },
       { href: '/(admin)/trafic', label: 'Trafic', icon: 'compass', desc: 'D’où viennent les visites et les inscriptions.' },
       { href: '/(admin)/blog-leads', label: 'Blog & leads', icon: 'download', desc: 'Les e-mails captés et ce que rapporte chaque article.' },
     ],
@@ -75,7 +74,7 @@ export const NAV_GROUP_OF: Record<string, string> = Object.fromEntries(
 );
 // Phone: the four pages opened most often sit in a bar at the bottom, the
 // rest is one tap away under « Plus ».
-export const TAB_HREFS = ['/(admin)', '/(admin)/organizations', '/(admin)/subscriptions', '/(admin)/registre'];
+export const TAB_HREFS = ['/(admin)', '/(admin)/organizations', '/(admin)/subscriptions'];
 export const TAB_LABEL: Record<string, string> = { '/(admin)': 'Accueil', '/(admin)/subscriptions': 'Abonnés' };
 
 export function activeHrefFor(pathname: string): string | null {

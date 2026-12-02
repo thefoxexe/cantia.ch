@@ -201,7 +201,7 @@ const fr: InnerCopy = {
     ecoText: 'Votre fiduciaire et ceux qui vous recommandent Cantia ont aussi leur espace.',
     eco: [
       { label: 'Cantia Accounting', title: 'La gestion des fiduciaires.', text: 'Un espace gratuit pour suivre la comptabilité des mandants : pièces, imports, TVA, bouclement et signatures, à partir des données de leur Cantia.', link: 'Découvrir Accounting', href: 'https://accounting.cantia.ch' },
-      { label: 'Cantia Partners', title: 'Le programme partenaire.', text: 'Fiduciaires, intégrateurs, agences et associations recommandent Cantia à leurs clients. Les conditions sont fixées avec chaque partenaire.', link: 'Découvrir le programme', href: 'https://partners.cantia.ch' },
+      { label: 'Cantia Partners', title: 'Le programme partenaire.', text: 'Fiduciaires, intégrateurs, agences et associations recommandent Cantia à leurs clients. Une fiduciaire touche 20 % de l’abonnement de chaque client recommandé pendant 12 mois.', link: 'Découvrir le programme', href: 'https://partners.cantia.ch' },
     ],
   },
   app: {
@@ -391,7 +391,7 @@ const de: InnerCopy = {
     ecoText: 'Ihre Treuhand und wer Cantia empfiehlt, haben ebenfalls ihren Bereich.',
     eco: [
       { label: 'Cantia Accounting', title: 'Die Verwaltung für Treuhänder.', text: 'Ein kostenloser Bereich, um die Buchhaltung der Mandanten zu begleiten: Belege, Importe, MWST, Abschluss und Unterschriften, aus den Daten ihres Cantia.', link: 'Accounting entdecken', href: 'https://accounting.cantia.ch/de' },
-      { label: 'Cantia Partners', title: 'Das Partnerprogramm.', text: 'Treuhänder, Integratoren, Agenturen und Verbände empfehlen Cantia ihren Kunden. Die Bedingungen werden mit jedem Partner festgelegt.', link: 'Das Programm entdecken', href: 'https://partners.cantia.ch/de' },
+      { label: 'Cantia Partners', title: 'Das Partnerprogramm.', text: 'Treuhänder, Integratoren, Agenturen und Verbände empfehlen Cantia ihren Kunden. Eine Treuhand erhält während 12 Monaten 20 % des Abos jedes empfohlenen Kunden.', link: 'Das Programm entdecken', href: 'https://partners.cantia.ch/de' },
     ],
   },
   app: {
@@ -581,7 +581,7 @@ const it: InnerCopy = {
     ecoText: 'La vostra fiduciaria e chi vi raccomanda Cantia hanno anch’essi il loro spazio.',
     eco: [
       { label: 'Cantia Accounting', title: 'La gestione delle fiduciarie.', text: 'Uno spazio gratuito per seguire la contabilità dei mandanti: giustificativi, importazioni, IVA, chiusura e firme, a partire dai dati del loro Cantia.', link: 'Scoprire Accounting', href: 'https://accounting.cantia.ch/it' },
-      { label: 'Cantia Partners', title: 'Il programma partner.', text: 'Fiduciarie, integratori, agenzie e associazioni raccomandano Cantia ai loro clienti. Le condizioni sono definite con ogni partner.', link: 'Scoprire il programma', href: 'https://partners.cantia.ch/it' },
+      { label: 'Cantia Partners', title: 'Il programma partner.', text: 'Fiduciarie, integratori, agenzie e associazioni raccomandano Cantia ai loro clienti. Una fiduciaria riceve il 20 % dell’abbonamento di ogni cliente raccomandato per 12 mesi.', link: 'Scoprire il programma', href: 'https://partners.cantia.ch/it' },
     ],
   },
   app: {

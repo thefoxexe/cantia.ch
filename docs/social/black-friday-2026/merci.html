@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Thank-you visuals after Black Friday 2026: Instagram story (9:16) and
+     Instagram / LinkedIn post (4:5). Rendered by render_merci.js. */
+  :root{--night:#070806;--flame:#ff5b1f;--paper:#f6f4ec;--fog:#9da293}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000;font-family:'DM Sans',sans-serif}
+  .card{position:relative;overflow:hidden;color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+        background:radial-gradient(70% 55% at 78% 22%,rgba(255,91,31,.22),rgba(255,91,31,0) 70%),radial-gradient(60% 45% at 10% 100%,rgba(255,91,31,.12),rgba(255,91,31,0) 70%),var(--night);margin-bottom:40px}
+  .card::before{content:'';position:absolute;inset:0;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:72px 72px;
+        -webkit-mask:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 75%);mask:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 75%)}
+  .inner{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 110px}
+  .eyebrow{font-weight:800;letter-spacing:.32em;color:var(--flame)}
+  .merci{font-family:'DM Serif Display',serif;font-style:italic;color:var(--flame);line-height:.9;letter-spacing:-.02em;text-shadow:0 0 80px rgba(255,91,31,.35)}
+  .lead{font-weight:500;letter-spacing:-.02em;line-height:1.18;color:var(--paper)}
+  .rule{width:90px;height:3px;border-radius:2px;background:var(--flame);opacity:.8}
+  .sub{color:var(--fog);font-weight:500;line-height:1.4}
+  .logo{position:absolute;left:50%;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<!-- Post 4:5 (Instagram and LinkedIn) -->
+<section class="card" data-out="posts/merci-1080x1350.png" style="width:1080px;height:1350px">
+  <div class="inner" style="margin-top:-60px">
+    <div class="eyebrow" style="font-size:26px">BLACK FRIDAY 2026</div>
+    <div class="merci" style="font-size:290px;margin-top:40px">Merci.</div>
+    <div class="lead" style="font-size:58px;margin-top:54px;max-width:820px">À toutes les entreprises qui ont rejoint Cantia pendant le Black&nbsp;Friday.</div>
+    <div class="rule" style="margin-top:56px"></div>
+    <div class="sub" style="font-size:32px;margin-top:40px">Votre prix est bloqué à vie.<br>On s’occupe du reste.</div>
+  </div>
+  <img class="logo" src="logo-on-dark.png" style="height:56px;bottom:84px">
+</section>
+
+<!-- Story 9:16 (Instagram); the upper area stays free for a sticker -->
+<section class="card" data-out="stories/merci-1080x1920.png" style="width:1080px;height:1920px">
+  <div class="inner" style="margin-top:40px">
+    <div class="eyebrow" style="font-size:30px">BLACK FRIDAY 2026</div>
+    <div class="merci" style="font-size:330px;margin-top:50px">Merci.</div>
+    <div class="lead" style="font-size:66px;margin-top:70px;max-width:860px">À toutes les entreprises qui ont rejoint Cantia pendant le Black&nbsp;Friday.</div>
+    <div class="rule" style="margin-top:70px"></div>
+    <div class="sub" style="font-size:38px;margin-top:50px">Votre prix est bloqué à vie.<br>On s’occupe du reste.</div>
+  </div>
+  <img class="logo" src="logo-on-dark.png" style="height:64px;bottom:200px">
+</section>
+
+</body>
+</html>

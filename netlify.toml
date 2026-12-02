@@ -148,6 +148,38 @@
   to = "/liens"
   status = 301
 
+# The new-company offer page (3 months offered) was removed with the
+# automatic prospecting (December 2026): its old addresses go to the home page.
+[[redirects]]
+  from = "/nouvelle-entreprise"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/de/neues-unternehmen"
+  to = "/de"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/de/nouvelle-entreprise"
+  to = "/de"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/it/nuova-impresa"
+  to = "/it"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/it/nouvelle-entreprise"
+  to = "/it"
+  status = 301
+  force = true
+
 # cantia.ch/demo: the read-only demo (scripts/build-demo.mjs), in the visitor's language.
 [[redirects]]
   from = "/demo"
@@ -292,11 +324,6 @@
 [[redirects]]
   from = "/sur-mesure"
   to = "/sur-mesure.html"
-  status = 200
-
-[[redirects]]
-  from = "/nouvelle-entreprise"
-  to = "/nouvelle-entreprise.html"
   status = 200
 
 [[redirects]]
@@ -717,11 +744,6 @@
 [[redirects]]
   from = "/de/sur-mesure"
   to = "/de/sur-mesure.html"
-  status = 200
-
-[[redirects]]
-  from = "/de/neues-unternehmen"
-  to = "/de/neues-unternehmen.html"
   status = 200
 
 [[redirects]]
@@ -1157,11 +1179,6 @@
 [[redirects]]
   from = "/it/sur-mesure"
   to = "/it/sur-mesure.html"
-  status = 200
-
-[[redirects]]
-  from = "/it/nuova-impresa"
-  to = "/it/nuova-impresa.html"
   status = 200
 
 [[redirects]]
@@ -4531,12 +4548,6 @@
   force = true
 
 [[redirects]]
-  from = "/de/nouvelle-entreprise"
-  to = "/de/neues-unternehmen"
-  status = 301
-  force = true
-
-[[redirects]]
   from = "/de/parqueteur"
   to = "/de/parkettleger"
   status = 301
@@ -6447,12 +6458,6 @@
 [[redirects]]
   from = "/it/menuisier"
   to = "/it/falegname"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "/it/nouvelle-entreprise"
-  to = "/it/nuova-impresa"
   status = 301
   force = true
 

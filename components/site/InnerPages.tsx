@@ -19,8 +19,7 @@ import { useTranslation } from '../../lib/translations';
 import { SurMesureContactForm } from '../SurMesureContactForm';
 import { ContactForm } from '../ContactForm';
 import { HeroDevices } from './HeroDevices';
-import { NEW_COMPANY_COPY } from '../../lib/site/newCompany';
-import { TrialRequestForm } from './TrialRequestForm';
+import { BrandLockup } from '../brand/Logo';
 
 type IconName = React.ComponentProps<typeof Feather>['name'];
 const HOME = { fr: 'Accueil', de: 'Startseite', it: 'Home' } as const;
@@ -217,129 +216,6 @@ export function SurMesurePage() {
   );
 }
 
-// ─── Nouvelle entreprise ─────────────────────────────────────────────────────
-
-// cantia.ch/nouvelle-entreprise: 3 months of trial for new companies, asked
-// for with the form of the page (lib/site/newCompany.ts, TrialRequestForm).
-export function NewCompanyPage() {
-  const locale = useSiteLocale();
-  const c = NEW_COMPANY_COPY[locale];
-  const L = SITE_PAGES[locale].labels;
-  const p = usePrefix();
-  const { phone, h2Size } = useSiteLayout();
-  const shot = EXPORTS[locale].app.dash;
-  // The buttons go down to the request form of the page.
-  const toForm = () => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') document.getElementById('demande-3-mois')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  return (
-    <SitePage title={c.seoTitle} description={c.seoDescription} cta={false}>
-      <PageHero
-        crumb={c.crumb}
-        eyebrow={c.eyebrow}
-        plain={c.h1Plain}
-        accent={c.h1Accent}
-        lead={c.lead}
-        visual={<ScreenShot source={shot.source} ratio={shot.ratio} alt={c.shotAlt} />}
-      >
-        <Actions>
-          <View>
-            <Btn label={c.cta} href="#demande-3-mois" onPress={toForm} small={phone} />
-          </View>
-          <View>
-            <TextLink label={c.howCta} href="#comment-ca-marche" size={phone ? 11 : 12} />
-          </View>
-        </Actions>
-        <Text style={[sans, styles.ncReassure]}>{c.reassurance}</Text>
-      </PageHero>
-
-      <Section white>
-        <SectionHead eyebrow={c.cardsEyebrow} plain={c.cardsPlain} accent={c.cardsAccent} />
-        <Grid>
-          {c.cards.map((k, i) => (
-            <Card key={k.title} icon={(['file-text', 'clock', 'percent'] as IconName[])[i]} title={k.title} text={k.text} />
-          ))}
-        </Grid>
-      </Section>
-
-      <Section>
-        <SectionHead eyebrow={c.timelineEyebrow} plain={c.timelineTitle} />
-        <Timeline items={c.timeline} highlight={0} phone={phone} />
-      </Section>
-
-      <Section white>
-        <View nativeID="comment-ca-marche">
-          <SectionHead eyebrow={c.stepsEyebrow} plain={c.stepsTitle} />
-          <Steps items={c.steps} />
-        </View>
-      </Section>
-
-      <Section>
-        <SectionHead eyebrow={c.compareEyebrow} plain={c.compareTitle} />
-        <View style={styles.ncTable}>
-          <View style={[styles.ncRow, styles.ncHead]}>
-            <Text style={[sans, styles.ncCell, styles.ncLabel]} />
-            {c.compareCols.map((col, i) => (
-              <Text key={col} style={[sans, styles.ncCell, styles.ncTh, i === 1 && { color: site.copper }]}>
-                {col}
-              </Text>
-            ))}
-          </View>
-          {c.compareRows.map((r) => (
-            <View key={r.label} style={[styles.ncRow, phone && { flexWrap: 'wrap' }]}>
-              <Text style={[sans, styles.ncCell, styles.ncLabel, phone && { width: '100%', paddingBottom: 0 }]}>{r.label}</Text>
-              {r.values.map((v, i) => (
-                <Text key={i} style={[sans, styles.ncCell, i === 1 && { color: site.ink, fontWeight: '500' }]}>
-                  {v}
-                </Text>
-              ))}
-            </View>
-          ))}
-        </View>
-      </Section>
-
-      <Section white>
-        <View nativeID="demande-3-mois" style={[styles.split, phone ? { flexDirection: 'column', gap: 29, alignItems: 'stretch' } : { gap: 60, alignItems: 'flex-start' }]}>
-          <View style={phone ? undefined : { flex: 0.8 }}>
-            <Eyebrow>{c.formEyebrow}</Eyebrow>
-            <Headline plain={c.formPlain} accent={c.formAccent} size={h2Size} style={{ marginTop: 15, marginBottom: 22 }} />
-            <Text style={[sans, styles.copy]}>{c.formText}</Text>
-          </View>
-          <View style={phone ? undefined : { flex: 1.2 }}>
-            <TrialRequestForm locale={locale} />
-          </View>
-        </View>
-      </Section>
-
-      <Section>
-        <SectionHead eyebrow={c.guideEyebrow} plain={c.guideTitle} />
-        <View style={styles.ncGuide}>
-          {c.guide.map((g) => (
-            <View key={g.href} style={[styles.ncGuideItem, !phone && { width: '31.5%' }]}>
-              <TextLink label={g.label} href={g.href} size={12} />
-            </View>
-          ))}
-        </View>
-      </Section>
-
-      <Section white>
-        <Faq eyebrow={L.faqEyebrow} title={L.faqTitle} items={c.faq} />
-      </Section>
-
-      <View style={styles.ncFinal}>
-        <Wrap>
-          <Headline plain={c.finalTitle} size={phone ? 30 : 38} color="#f4f3e9" />
-          <Text style={[sans, { fontSize: 13, color: '#b2b9a7', marginTop: 14, lineHeight: 22, maxWidth: 620 }]}>{c.finalText}</Text>
-          <View style={{ marginTop: 24, alignSelf: 'flex-start' }}>
-            <Btn label={c.cta} href="#demande-3-mois" onPress={toForm} small={phone} />
-          </View>
-        </Wrap>
-      </View>
-    </SitePage>
-  );
-}
-
 // ─── À propos ───────────────────────────────────────────────────────────────
 
 // A chronological frieze: a line with one mark per step, across on a
@@ -418,11 +294,21 @@ export function AboutPage() {
       </Section>
       <Section>
         <SectionHead eyebrow={c.ecoEyebrow} plain={c.ecoTitle} text={c.ecoText} />
-        <Grid cols={2}>
+        <View style={[styles.ecoRow, phone && { flexDirection: 'column' }]}>
           {c.eco.map((e, i) => (
-            <Card key={e.label} icon={(['book', 'users'] as IconName[])[i]} label={e.label} title={e.title} text={e.text} link={<TextLink label={e.link} href={e.href} />} />
+            <View key={e.label} style={[styles.ecoCard, !phone && { flex: 1 }]}>
+              {/* The official lockups of the two products (components/brand/Logo.tsx). */}
+              <View style={styles.ecoLogo}>
+                <BrandLockup height={phone ? 26 : 30} product={i === 0 ? 'Accounting' : 'Partners'} />
+              </View>
+              <Text style={[sans, styles.cardTitle, { fontSize: 20, marginTop: 22, marginBottom: 8 }]}>{e.title}</Text>
+              <Text style={[sans, styles.cardText, { flex: 1 }]}>{e.text}</Text>
+              <View style={{ marginTop: 20 }}>
+                <TextLink label={e.link} href={e.href} />
+              </View>
+            </View>
           ))}
-        </Grid>
+        </View>
       </Section>
     </SitePage>
   );
@@ -661,6 +547,9 @@ export function ContactPage() {
 }
 
 const styles = StyleSheet.create({
+  ecoRow: { flexDirection: 'row', gap: 20 },
+  ecoCard: { backgroundColor: site.white, borderWidth: 1, borderColor: site.line, borderRadius: 18, padding: 30, ...paperShadow },
+  ecoLogo: { paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: site.line, alignItems: 'flex-start' },
   ncReassure: { fontSize: 11.5, color: site.muted, marginTop: 16, lineHeight: 18 },
   ncTable: { borderWidth: 1, borderColor: site.line, borderRadius: 8, overflow: 'hidden', backgroundColor: site.white, maxWidth: 860 },
   ncRow: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: site.line },

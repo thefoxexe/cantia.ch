@@ -1,3 +1,5 @@
+import { ALL_NPA } from './swissPostalCodesAll';
+
 // Best-effort NPA → localité lookup for the most common Swiss postal codes,
 // used to auto-suggest the locality as soon as a 4-digit NPA is typed
 // (everywhere the app collects a structured address). This is a
@@ -93,5 +95,7 @@ const NPA_TO_LOCALITY: Record<string, string> = {
 export function localityForNpa(npa: string): string | null {
   const trimmed = npa.trim();
   if (!/^\d{4}$/.test(trimmed)) return null;
-  return NPA_TO_LOCALITY[trimmed] ?? null;
+  // The hand-written list first (spellings chosen for the app), then every
+  // other Swiss postal code.
+  return NPA_TO_LOCALITY[trimmed] ?? ALL_NPA[trimmed] ?? null;
 }

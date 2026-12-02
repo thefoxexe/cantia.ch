@@ -90,6 +90,7 @@ interface AuthContextValue {
     workTerm?: WorkTerm,
     specialties?: string[],
     acquisition?: { source: string; detail?: string | null } | null,
+    afterCreate?: (orgId: string) => Promise<void>,
   ) => Promise<{ error: string | null }>;
   resetPassword: (email: string) => Promise<{ error: string | null }>;
   updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
@@ -474,6 +475,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       workTerm: WorkTerm = 'chantier',
       specialties: string[] = [],
       acquisition: { source: string; detail?: string | null } | null = null,
+      // The company profile typed during the onboarding (address, logo…),
+      // written before the organization is loaded: the plan screen comes
+      // next as soon as it is.
+      afterCreate?: (orgId: string) => Promise<void>,
     ) => {
       // Attribution was captured (if any) back on cantia.ch's first pageview
       // and survives the domain jump to app.cantia.ch via a shared cookie —
@@ -554,6 +559,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           p_detail: acquisition.detail ?? null,
         });
         if (acqError) console.warn('[signup] acquisition source not recorded:', acqError.message);
+      }
+      if (afterCreate && orgId) {
+        try {
+          await afterCreate(orgId);
+        } catch (e) {
+          console.warn('[signup] profile not fully saved:', e);
+        }
       }
       if (session?.user) await loadOrganization(session.user.id);
       return { error: null };

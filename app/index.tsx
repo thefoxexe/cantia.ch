@@ -4,7 +4,7 @@ import { Link, Redirect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { MarketingFooter, MarketingNav } from '../components/MarketingChrome';
 import { MarketingHead } from '../components/MarketingHead';
-import { Btn, Eyebrow, Hover, Headline, KeywordH1, TextLink, Wrap, useSiteFontScope } from '../components/site/Primitives';
+import { Btn, Eyebrow, Hover, Headline, TextLink, Wrap, useSiteFontScope } from '../components/site/Primitives';
 import { FAMILY_ICONS, localePrefix, useSiteLocale } from '../components/site/SiteNav';
 import { PhoneShot, SectionHead, SiteCta } from '../components/site/Sections';
 import { ModuleMockup } from '../components/solutions/ModuleMockup';
@@ -58,7 +58,7 @@ function LandingContent() {
       <MarketingNav />
       <ScrollView style={{ flex: 1 }}>
         {/* Hero */}
-        {/* The hero fills the first screen: content centred, trust line at the bottom. */}
+        {/* The hero fills the first screen, content centred. */}
         <View
           style={{
             paddingTop: phone ? 40 : tablet ? 48 : 56,
@@ -76,9 +76,7 @@ function LandingContent() {
           <Wrap style={{ flex: 1, justifyContent: 'space-between' }}>
             <View style={[styles.heroTop, { flex: 1, alignItems: 'center' }, phone ? { flexDirection: 'column', alignItems: 'stretch', gap: 28 } : { gap: tablet ? 25 : 80 }]}>
               <View style={phone ? undefined : { flex: tablet ? 0.9 : 0.95, minWidth: 0 }}>
-                {/* The H1 carries what the page is about; the slogan below keeps its look as an H2. */}
-                <KeywordH1>{h.h1}</KeywordH1>
-                <Headline level={1} semanticLevel={2} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} style={{ marginTop: phone ? 20 : 23, marginBottom: phone ? 22 : 28 }} />
+                <Headline level={1} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} style={{ marginBottom: phone ? 22 : 28 }} />
                 <Text style={[sans, styles.lead, { fontSize: phone || tablet ? (tablet ? 13 : 14) : 15 }]}>
                   <Text style={{ color: site.ink, fontWeight: '500' }}>{h.leadStrong}</Text> {h.lead}
                 </Text>
@@ -99,14 +97,6 @@ function LandingContent() {
               </View>
             </View>
 
-            <View style={[styles.trust, phone && styles.trustPhone]}>
-              {h.trust.map((item, i) => (
-                <View key={item} style={styles.trustItem}>
-                  <Feather name={(['map-pin', 'grid', 'globe'] as const)[i]} size={phone ? 12 : 14} color={site.copper} />
-                  <Text style={[sans, styles.trustText, phone && { fontSize: 11 }]}>{item}</Text>
-                </View>
-              ))}
-            </View>
           </Wrap>
         </View>
 
@@ -229,7 +219,6 @@ function Families({ phone, narrow }: { phone: boolean; narrow: boolean }) {
                 <>
                   <View style={styles.familyTop}>
                     <Feather name={FAMILY_ICONS[f.key]} size={18} color={site.copper} />
-                    <Text style={[sans, styles.familyNum]}>{String(i + 1).padStart(2, '0')}</Text>
                   </View>
                   <Text style={[sans, styles.familyName, narrow && { fontSize: 16 }]}>{f.name}</Text>
                   <Text style={[sans, styles.familyText]}>{f.text}</Text>
@@ -291,16 +280,11 @@ const styles = StyleSheet.create({
   stage: { backgroundColor: site.stage, borderWidth: 1, borderColor: site.stageBorder, overflow: 'hidden', position: 'relative' },
   stageTag: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   stageTagText: { fontSize: 9, color: '#8c705a', letterSpacing: 0.7, flexShrink: 1 },
-  trust: { flexDirection: 'row', justifyContent: 'center', gap: 55, paddingVertical: 24 },
-  trustPhone: { flexDirection: 'column', alignItems: 'flex-start', gap: 11, paddingVertical: 22 },
-  trustItem: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  trustText: { fontSize: 10, color: '#7a7d72' },
   section: {},
   families: { borderWidth: 1, borderColor: site.line, borderRadius: 9, overflow: 'hidden' },
   family: { paddingVertical: 25, borderColor: site.line, alignItems: 'flex-start' },
   familyPhone: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 20, borderColor: site.line },
   familyTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', alignSelf: 'stretch', marginBottom: 26 },
-  familyNum: { fontSize: 9, color: '#9b9d92' },
   familyName: { fontSize: 17, fontWeight: '600', letterSpacing: -0.5, color: site.ink, marginBottom: 9 },
   familyText: { fontSize: 11, lineHeight: 20, color: site.muted, marginBottom: 22 },
   sectionBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 30, marginTop: 23 },

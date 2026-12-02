@@ -18,6 +18,7 @@ import { SectorPicker } from '../../../components/SectorPicker';
 import { localityForNpa } from '../../../lib/swissPostalCodes';
 import { WORK_TERMS, workTermText, type WorkTerm } from '../../../lib/vocabulary';
 import { SwissAddressField } from '../../../components/SwissAddressField';
+import { CompanyLogo } from '../../../components/CompanyLogo';
 
 type IconName = keyof typeof Feather.glyphMap;
 
@@ -168,6 +169,9 @@ export default function EntrepriseScreen() {
           <SectionHeader icon="briefcase" title={t('entreprise.identityTitle')} />
           <Card style={styles.card}>
             <Field label={t('entreprise.nameLabel')} value={name} onChangeText={withDirty(setName)} editable={isAdmin} />
+            <View style={{ marginBottom: spacing.md }}>
+              <CompanyLogo editable={isAdmin} />
+            </View>
             <SectorPicker
               trade={trade}
               specialties={specialties}

@@ -12,6 +12,7 @@ import { sendDevisEmail } from '../../../lib/api/devis';
 import { backfillDocumentClientContact } from '../../../lib/api/clients';
 import { translateEmailMessage } from '../../../lib/api/ai';
 import { convertDevisToFacture, listFacturesForDevis } from '../../../lib/api/factures';
+import { useIbanGate } from '../../../components/IbanRequiredModal';
 import { publicDevisUrl } from '../../../lib/api/publicPortal';
 import { createTrameFromDevis } from '../../../lib/api/trames';
 import { getDevisBexioMapping, getIntegration, pushClientToBexio, pushDevisToBexio, type BexioSyncDirection } from '../../../lib/api/integrations';
@@ -45,6 +46,7 @@ export default function DevisDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { organization, role, user } = useAuth();
+  const { ensureIban, ibanModal } = useIbanGate();
   const isAdmin = role === 'owner' || role === 'admin';
   const [devis, setDevis] = useState<Devis | null>(null);
   const [items, setItems] = useState<DevisItem[]>([]);
@@ -159,6 +161,7 @@ export default function DevisDetailScreen() {
       generateDevisPdf(id);
     }
     if (status === 'accepted' && !relatedFactures.some((f) => !f.is_deposit)) {
+      await ensureIban();
       setConverting(true);
       setError(null);
       const { id: newId, error: rpcError } = await convertDevisToFacture(id);
@@ -403,6 +406,7 @@ export default function DevisDetailScreen() {
 
   return (
     <AppScreen>
+      {ibanModal}
       <ScrollView contentContainerStyle={styles.scroll}>
       <Container>
         <Card>

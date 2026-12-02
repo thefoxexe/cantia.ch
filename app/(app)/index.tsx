@@ -11,6 +11,7 @@ import { addressQueryFor, describeWeatherCode, fetchWeatherFor, type WeatherNow 
 import { listPlanningAssignments, type PlanningAssignmentWithNames } from '../../lib/api/planning';
 import { Button, Card, AppScreen, HeaderAction } from '../../components/ui';
 import { FeatureHint } from '../../components/FeatureHint';
+import { GettingStarted } from '../../components/GettingStarted';
 import { useTranslation } from '../../lib/translations';
 import { applyWorkTerm } from '../../lib/vocabulary';
 import { breakpoints, colors, fontSize, radius, spacing } from '../../lib/theme';
@@ -629,6 +630,8 @@ export default function DashboardScreen() {
             {isAdmin ? <Feather name="chevron-right" size={16} color={colors.accent} /> : null}
           </Pressable>
         ) : null}
+
+        <GettingStarted />
 
         <FeatureHint id="dashboard-welcome" icon="compass" title={t('dashboard.welcomeTitle')} text={t('dashboard.welcomeText')} />
 

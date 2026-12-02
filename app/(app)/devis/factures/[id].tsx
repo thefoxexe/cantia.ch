@@ -32,6 +32,7 @@ import { defaultFactureEmailMessage } from '../../../../lib/emailDefaults';
 import { getAppLocale, useTranslation } from '../../../../lib/translations';
 import type { Facture, FactureItem, FacturePayment, FactureStatus, Plan, Project } from '../../../../lib/types';
 import { formatChf as fmtChf } from '../../../../lib/tenders/numbers';
+import { useIbanGate } from '../../../../components/IbanRequiredModal';
 
 const DEPOSIT_PRESETS = [20, 30, 50];
 
@@ -68,6 +69,7 @@ export default function FactureDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { role, organization } = useAuth();
+  const { ensureIban, ibanModal } = useIbanGate();
   const isAdmin = role === 'owner' || role === 'admin';
   const [facture, setFacture] = useState<Facture | null>(null);
   const [items, setItems] = useState<FactureItem[]>([]);
@@ -437,6 +439,7 @@ export default function FactureDetailScreen() {
         return;
       }
     }
+    await ensureIban();
     setBusy(true);
     setDepositError(null);
     const { id: newId, error: rpcError } = await convertDevisToFacture(facture.devis_id, percent, amount);
@@ -554,6 +557,7 @@ export default function FactureDetailScreen() {
 
   return (
     <AppScreen>
+      {ibanModal}
       <ScrollView contentContainerStyle={styles.scroll}>
       <Container>
         <Card>
