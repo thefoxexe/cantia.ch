@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { suggestBrandColorsFromWebsite } from '../lib/api/brandColors';
 import { HEX_COLOR_RE } from './PdfTemplatePicker';
@@ -19,8 +19,13 @@ const COPY = {
     presets: 'Couleurs prêtes',
     website: 'Depuis mon site',
     custom: 'Sur mesure',
-    analyze: 'Analyser mon site',
+    analyze: 'Analyser depuis votre site web',
     analyzing: 'Analyse du site…',
+    addSiteTitle: 'Adresse de votre site web',
+    addSiteHint: 'Elle est enregistrée avec les informations de l’entreprise et sert partout où Cantia l’affiche.',
+    addSiteGo: 'Ajouter et analyser',
+    cancel: 'Annuler',
+    siteOf: 'Site : {{site}}',
     analyzeHint: 'Cantia ouvre votre site et en extrait les couleurs principales. Cliquez sur « Analyser mon site » pour lancer la recherche.',
     noWebsite: 'Indiquez d’abord l’adresse de votre site web.',
     found: 'Couleurs trouvées sur {{site}} : choisissez la vôtre.',
@@ -38,8 +43,13 @@ const COPY = {
     presets: 'Fertige Farben',
     website: 'Von meiner Website',
     custom: 'Individuell',
-    analyze: 'Meine Website analysieren',
+    analyze: 'Von Ihrer Website übernehmen',
     analyzing: 'Website wird analysiert…',
+    addSiteTitle: 'Adresse Ihrer Website',
+    addSiteHint: 'Sie wird bei den Angaben des Unternehmens gespeichert und überall verwendet, wo Cantia sie anzeigt.',
+    addSiteGo: 'Hinzufügen und analysieren',
+    cancel: 'Abbrechen',
+    siteOf: 'Website: {{site}}',
     analyzeHint: 'Cantia öffnet Ihre Website und liest die Hauptfarben aus. Klicken Sie auf «Meine Website analysieren», um die Suche zu starten.',
     noWebsite: 'Geben Sie zuerst die Adresse Ihrer Website an.',
     found: 'Auf {{site}} gefundene Farben: Wählen Sie Ihre.',
@@ -57,8 +67,13 @@ const COPY = {
     presets: 'Colori pronti',
     website: 'Dal mio sito',
     custom: 'Su misura',
-    analyze: 'Analizza il mio sito',
+    analyze: 'Analizzare dal vostro sito web',
     analyzing: 'Analisi del sito…',
+    addSiteTitle: 'Indirizzo del vostro sito web',
+    addSiteHint: 'Viene salvato con le informazioni dell’azienda e usato ovunque Cantia lo mostri.',
+    addSiteGo: 'Aggiungere e analizzare',
+    cancel: 'Annullare',
+    siteOf: 'Sito: {{site}}',
     analyzeHint: 'Cantia apre il vostro sito e ne estrae i colori principali. Cliccate su «Analizza il mio sito» per avviare la ricerca.',
     noWebsite: 'Indicate prima l’indirizzo del vostro sito.',
     found: 'Colori trovati su {{site}}: scegliete il vostro.',
@@ -94,10 +109,15 @@ export function BrandColorPicker({
   logoColors = [],
   companyName,
   disabled,
+  onAddWebsite,
 }: {
   value: string;
   onChange: (hex: string) => void;
   website: string;
+  // Called when the company has no website yet and one is typed here: the
+  // caller stores it on the company (organizations.website), then the site
+  // is analysed at once.
+  onAddWebsite?: (site: string) => Promise<void> | void;
   logoColors?: string[];
   companyName?: string;
   disabled?: boolean;
@@ -108,18 +128,36 @@ export function BrandColorPicker({
   const [siteColors, setSiteColors] = useState<string[] | null>(null);
   const [analyzedSite, setAnalyzedSite] = useState('');
 
+  const [asking, setAsking] = useState(false);
+  const [draftSite, setDraftSite] = useState('');
+
   const valid = HEX_COLOR_RE.test(value);
   const site = website.trim();
 
-  async function analyze() {
-    if (!site || analyzing) return;
+  async function analyze(target = site) {
+    if (!target || analyzing) return;
     setAnalyzing(true);
     setSiteColors(null);
-    const found = await suggestBrandColorsFromWebsite(site);
+    const found = await suggestBrandColorsFromWebsite(target);
     setAnalyzing(false);
-    setAnalyzedSite(site.replace(/^https?:\/\//, '').replace(/\/$/, ''));
+    setAnalyzedSite(target.replace(/^https?:\/\//, '').replace(/\/$/, ''));
     setSiteColors(found);
     if (found.length) onChange(found[0].toUpperCase());
+  }
+
+  // No website yet: the button looks off, and a tap asks for the address.
+  function onAnalyzePress() {
+    if (disabled) return;
+    if (site) analyze();
+    else setAsking(true);
+  }
+
+  async function addSite() {
+    const v = draftSite.trim();
+    if (!v) return;
+    await onAddWebsite?.(v);
+    setAsking(false);
+    analyze(v);
   }
 
   const pick = (hex: string) => !disabled && onChange(hex.toUpperCase());
@@ -145,28 +183,54 @@ export function BrandColorPicker({
         <HueColorPicker value={value} onChange={(hex) => !disabled && onChange(hex)} disabled={disabled} />
       </View>
 
-      {logoColors.length || site ? (
-        <View style={styles.suggest}>
-          <Text style={styles.suggestLabel}>{c.suggestions}</Text>
+      <View style={styles.suggest}>
+        <View style={styles.siteRow}>
+          <Pressable
+            onPress={onAnalyzePress}
+            disabled={analyzing || disabled}
+            style={({ hovered }: any) => [styles.analyzeBtn, !site && styles.analyzeBtnOff, hovered && site && { borderColor: colors.text }]}
+            accessibilityRole="button"
+          >
+            {analyzing ? <ActivityIndicator size="small" color={colors.text} /> : <Feather name="globe" size={15} color={site ? colors.text : colors.textMuted} />}
+            <Text style={[styles.analyzeText, !site && { color: colors.textMuted }]}>{analyzing ? c.analyzing : c.analyze}</Text>
+          </Pressable>
+          {siteColors?.length ? siteColors.map((h) => swatch(h, 28)) : null}
           {logoColors.length ? (
             <View style={styles.logoRow}>
               <Text style={styles.small}>{c.fromLogo}</Text>
-              {logoColors.map((h) => swatch(h, 26))}
+              {logoColors.map((h) => swatch(h, 28))}
             </View>
           ) : null}
-          {site ? (
-            <View style={styles.siteRow}>
-              <Pressable onPress={analyze} disabled={analyzing || disabled} style={styles.analyzeBtn}>
-                {analyzing ? <ActivityIndicator size="small" color={colors.text} /> : <Feather name="globe" size={14} color={colors.text} />}
-                <Text style={styles.analyzeText}>{analyzing ? c.analyzing : c.analyze}</Text>
-              </Pressable>
-              {siteColors?.length ? siteColors.map((h) => swatch(h, 26)) : null}
-            </View>
-          ) : null}
-          {siteColors && !siteColors.length ? <Text style={[styles.small, { color: colors.warning }]}>{c.noneFound}</Text> : null}
-          {siteColors?.length ? <Text style={styles.small}>{c.found.replace('{{site}}', analyzedSite)}</Text> : null}
         </View>
-      ) : null}
+        {site && !siteColors ? <Text style={styles.small}>{c.siteOf.replace('{{site}}', site.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</Text> : null}
+        {siteColors && !siteColors.length ? <Text style={[styles.small, { color: colors.warning }]}>{c.noneFound}</Text> : null}
+        {siteColors?.length ? <Text style={styles.small}>{c.found.replace('{{site}}', analyzedSite)}</Text> : null}
+        {asking ? (
+          <View style={styles.askBox}>
+            <Text style={styles.askTitle}>{c.addSiteTitle}</Text>
+            <TextInput
+              value={draftSite}
+              onChangeText={setDraftSite}
+              placeholder="www.entreprise.ch"
+              placeholderTextColor={colors.textMuted}
+              autoCapitalize="none"
+              keyboardType="url"
+              autoFocus
+              onSubmitEditing={addSite}
+              style={styles.askInput}
+            />
+            <Text style={styles.small}>{c.addSiteHint}</Text>
+            <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: 4 }}>
+              <Pressable onPress={addSite} disabled={!draftSite.trim()} style={[styles.askGo, !draftSite.trim() && { opacity: 0.5 }]}>
+                <Text style={styles.askGoText}>{c.addSiteGo}</Text>
+              </Pressable>
+              <Pressable onPress={() => setAsking(false)} style={styles.askCancel}>
+                <Text style={styles.analyzeText}>{c.cancel}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+      </View>
 
       {/* What it looks like on a quote */}
       <View style={styles.previewCard}>
@@ -211,8 +275,15 @@ const styles = StyleSheet.create({
   siteRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   siteChip: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, paddingHorizontal: 10, paddingVertical: 8, borderRadius: radius.sm, backgroundColor: colors.bg, maxWidth: '100%' },
   siteText: { fontSize: fontSize.sm, color: colors.text, flexShrink: 1 },
-  analyzeBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  analyzeText: { fontSize: fontSize.xs, fontWeight: '700', color: colors.text },
+  analyzeBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  analyzeText: { fontSize: fontSize.sm, fontWeight: '600', color: colors.text },
+  analyzeBtnOff: { backgroundColor: colors.surfaceAlt, borderStyle: 'dashed' },
+  askBox: { gap: 6, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg },
+  askTitle: { fontSize: fontSize.sm, fontWeight: '600', color: colors.text },
+  askInput: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 9, fontSize: fontSize.md, color: colors.text, backgroundColor: colors.surface },
+  askGo: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.sm, backgroundColor: colors.primary },
+  askGoText: { color: '#fff', fontWeight: '600', fontSize: fontSize.sm },
+  askCancel: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border },
   suggest: { gap: spacing.sm },
   suggestLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.textMuted },
   customRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },

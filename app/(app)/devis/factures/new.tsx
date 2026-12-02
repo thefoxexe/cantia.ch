@@ -20,6 +20,7 @@ import { useDictation } from '../../../../lib/useDictation';
 import { getAppLocale, useTranslation } from '../../../../lib/translations';
 import type { DevisTrameItem, Project } from '../../../../lib/types';
 import { formatChf as fmtChf } from '../../../../lib/tenders/numbers';
+import { IbanRequiredModal } from '../../../../components/IbanRequiredModal';
 
 interface PriceMismatch {
   catalogItemId: string;
@@ -52,6 +53,8 @@ function emptyLine(): Line {
 export default function NewFactureScreen() {
   const { t } = useTranslation();
   const { organization, user } = useAuth();
+  // First invoice without an IBAN: ask for it (not asked in onboarding).
+  const [askIban, setAskIban] = useState(() => !organization?.iban);
   const { duplicateFromId, editId, voiceClientName, voiceClientId, voiceClientEmail, voiceClientAddress, voiceProjectId, voiceProjectName, voiceLines } = useLocalSearchParams<{
     duplicateFromId?: string;
     editId?: string;
@@ -525,6 +528,7 @@ export default function NewFactureScreen() {
 
   return (
     <AppScreen>
+      <IbanRequiredModal visible={askIban} onSaved={() => setAskIban(false)} onCancel={() => setAskIban(false)} />
       <ScrollView contentContainerStyle={[{ padding: spacing.xl }, !isDesktop && styles.scrollWithBar]}>
         <View style={isDesktop ? styles.layoutDesktop : undefined}>
         <View style={[styles.content, isDesktop && styles.contentDesktop]}>

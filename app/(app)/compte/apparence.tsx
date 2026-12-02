@@ -240,15 +240,6 @@ export default function ApparenceScreen() {
             </Card>
           ) : (
             <SettingsSection icon="droplet" title={t('apparence.sections.color.title')} hint={t('apparence.sections.color.hint')}>
-              <Field
-                label={t('apparence.websiteLabel')}
-                value={website}
-                onChangeText={withDirty(setWebsite)}
-                editable={isAdmin}
-                autoCapitalize="none"
-                keyboardType="url"
-                placeholder={t('apparence.websitePlaceholder')}
-              />
               <BrandColorPicker
                 value={brandColor}
                 onChange={withDirty(setBrandColor)}
@@ -256,6 +247,13 @@ export default function ApparenceScreen() {
                 logoColors={logoColors}
                 companyName={organization?.name}
                 disabled={!isAdmin}
+                onAddWebsite={async (site) => {
+                  // The company's website, the same one as in Entreprise.
+                  if (!organization) return;
+                  setWebsite(site);
+                  await supabase.from('organizations').update({ website: site }).eq('id', organization.id);
+                  await refreshOrganization();
+                }}
               />
             </SettingsSection>
           )}
