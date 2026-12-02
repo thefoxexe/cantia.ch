@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cantia Accounting · Guide de la fiduciaire</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Cantia Accounting, user guide for fiduciaries (A4, rendered to PDF by
+     render.js). Every statement follows the app as built: accounting
+     migrations, lib/accounting copy, accounting-mailer. */
+  @page { size: A4; margin: 0; }
+  :root { --ink:#252921; --muted:#666a61; --copper:#a65d36; --rust:#8d4b2b; --clay:#f1e4d6; --line:#dfe0d7; --paper:#fffefa; --bg:#f6f4ef; --night:#16120e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; background: var(--paper); }
+  .page:last-child { page-break-after: auto; }
+  .body { padding: 26mm 22mm 24mm; }
+  .head { position: absolute; top: 11mm; left: 22mm; right: 22mm; display: flex; justify-content: space-between; align-items: center; font-size: 8pt; color: var(--muted); letter-spacing: .04em; }
+  .head img { height: 4.2mm; }
+  .foot { position: absolute; bottom: 10mm; left: 22mm; right: 22mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted); border-top: 0.3mm solid var(--line); padding-top: 3mm; }
+  h1 { font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; }
+  .chapter { display: flex; align-items: baseline; gap: 4mm; margin-bottom: 6mm; }
+  .chapter .num { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 30pt; color: var(--copper); line-height: 1; }
+  .chapter h2 { font-size: 20pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  h3 { font-size: 12pt; font-weight: 700; margin: 6mm 0 2mm; letter-spacing: -.01em; }
+  p { margin: 0 0 3mm; }
+  .lead { font-size: 11.5pt; color: var(--ink); margin-bottom: 6mm; }
+  .muted { color: var(--muted); }
+  .eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--copper); }
+  .steps { display: flex; flex-direction: column; gap: 3.2mm; margin: 4mm 0; }
+  .step { display: flex; gap: 4mm; align-items: flex-start; }
+  .step .n { flex: none; width: 7.5mm; height: 7.5mm; border-radius: 50%; background: var(--copper); color: #fff; font-weight: 700; font-size: 9.5pt; display: flex; align-items: center; justify-content: center; margin-top: .4mm; }
+  .step b { display: block; }
+  .ui { font-weight: 700; color: var(--rust); white-space: nowrap; }
+  .note { border-left: 1mm solid var(--copper); background: var(--clay); padding: 3.5mm 5mm; border-radius: 0 2mm 2mm 0; margin: 5mm 0; font-size: 10pt; }
+  .note .t { font-weight: 700; display: block; margin-bottom: 1mm; }
+  .card { border: 0.3mm solid var(--line); border-radius: 3mm; padding: 5mm; background: #fff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 3mm 0 4mm; }
+  th { text-align: left; font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 2mm 3mm; border-bottom: 0.4mm solid var(--ink); }
+  td { padding: 2.4mm 3mm; border-bottom: 0.3mm solid var(--line); vertical-align: top; }
+  td.c { text-align: center; }
+  .yes { color: var(--copper); font-weight: 700; }
+  .flow { display: grid; grid-template-columns: 1fr 9mm 1fr; align-items: center; gap: 0; margin: 4mm 0 2mm; }
+  .box { border: 0.3mm solid var(--line); border-radius: 3mm; padding: 4mm; background: #fff; font-size: 9.5pt; }
+  .box.hl { border-color: var(--copper); background: #fff7f1; }
+  .box b { display: block; margin-bottom: 1mm; font-size: 10pt; }
+  .arrow { text-align: center; color: var(--copper); font-size: 14pt; }
+  .branch { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 3mm; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--copper); border: 0.3mm solid var(--copper); border-radius: 9mm; padding: .5mm 2.5mm; margin-bottom: 2mm; }
+  .toc { margin-top: 4mm; }
+  .toc div { display: flex; align-items: baseline; gap: 3mm; padding: 2.6mm 0; border-bottom: 0.3mm solid var(--line); font-size: 11pt; }
+  .toc .n { font-family: 'DM Serif Display', serif; font-style: italic; color: var(--copper); width: 8mm; font-size: 13pt; }
+  .toc .p { margin-left: auto; color: var(--muted); font-size: 9.5pt; }
+  .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0; }
+  .kpi div { background: var(--night); color: #f6f4ec; border-radius: 3mm; padding: 5mm; }
+  .kpi b { display: block; font-size: 20pt; color: #ff8a4c; font-weight: 700; letter-spacing: -.02em; }
+  .kpi span { font-size: 8.5pt; color: #c9c4b8; }
+  ul.dash { list-style: none; margin: 2mm 0 3mm; }
+  ul.dash li { padding-left: 5mm; position: relative; margin-bottom: 1.6mm; }
+  ul.dash li::before { content: ''; position: absolute; left: 0; top: 2.4mm; width: 2.4mm; height: .5mm; background: var(--copper); }
+  .faq dt { font-weight: 700; margin-top: 4mm; }
+  .faq dd { margin: 1mm 0 0; color: #3b3f36; }
+
+  /* Cover */
+  .cover { background: var(--night); color: #f6f4ec; }
+  .cover::before { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 50% at 85% 18%, rgba(166,93,54,.45), rgba(166,93,54,0) 70%), radial-gradient(50% 40% at 0% 100%, rgba(166,93,54,.25), rgba(166,93,54,0) 70%); }
+  .cover .inner { position: absolute; inset: 0; padding: 24mm 22mm; display: flex; flex-direction: column; }
+  .cover img { height: 9mm; align-self: flex-start; }
+  .cover .eyebrow { color: #ff8a4c; margin-top: auto; }
+  .cover h1 { font-size: 54pt; line-height: .98; margin-top: 5mm; color: #fff; }
+  .cover h1 span { color: #ff8a4c; }
+  .cover .sub { font-size: 14pt; color: #d8d3c7; margin-top: 7mm; max-width: 140mm; line-height: 1.45; }
+  .cover .meta { margin-top: 22mm; display: flex; justify-content: space-between; font-size: 9pt; color: #a8a396; border-top: 0.3mm solid rgba(255,255,255,.15); padding-top: 4mm; }
+  .back { background: var(--night); color: #f6f4ec; }
+  .back .inner { position: absolute; inset: 0; padding: 0 22mm; display: flex; flex-direction: column; justify-content: center; }
+  .back h1 { font-size: 34pt; color: #fff; line-height: 1.05; }
+  .back h1 span { color: #ff8a4c; }
+  .back .contact { margin-top: 12mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .back .contact div { border: 0.3mm solid rgba(255,255,255,.15); border-radius: 3mm; padding: 5mm; }
+  .back .contact small { display: block; color: #a8a396; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1.5mm; }
+  .back .contact b { font-size: 12pt; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Cover -->
+<section class="page cover">
+  <div class="inner">
+    <img src="logo-on-dark.png" alt="Cantia">
+    <div class="eyebrow">Cantia Accounting · Guide de la fiduciaire</div>
+    <h1>Tous vos mandants,<br><span>au même endroit.</span></h1>
+    <div class="sub">Comment créer votre espace, ajouter vos clients, travailler avec eux au quotidien et être rémunéré pour ceux que vous amenez sur Cantia.</div>
+    <div class="meta"><span>Gratuit pour les fiduciaires · accounting.cantia.ch</span><span>Version 1.0 · décembre 2026</span></div>
+  </div>
+</section>
+
+<!-- 2 · In short + contents -->
+<section class="page">
+  <div class="head"><img src="logo.png" alt="Cantia"><span>Guide de la fiduciaire</span></div>
+  <div class="body">
+    <div class="eyebrow">En bref</div>
+    <h1 style="font-size:28pt;margin:3mm 0 5mm;line-height:1.1">Cantia Accounting, c’est quoi&nbsp;?</h1>
+    <p class="lead">Cantia est le logiciel suisse de gestion des PME : devis, factures QR, chantiers, heures, salaires et comptabilité. <b>Cantia Accounting</b> est l’espace réservé aux fiduciaires, pour suivre ces entreprises, et aussi vos clients qui utilisent un autre logiciel.</p>
+    <div class="grid2">
+      <div class="card"><div class="eyebrow">Pour vous</div><p style="margin-top:2mm"><b>Gratuit</b>, sans carte bancaire. Vos clients paient leur propre abonnement Cantia.</p></div>
+      <div class="card"><div class="eyebrow">Vos mandants</div><p style="margin-top:2mm">Ceux qui sont <b>sur Cantia</b> vous ouvrent leurs données en un clic. Les autres, vous les suivez <b>hors Cantia</b>.</p></div>
+      <div class="card"><div class="eyebrow">Au quotidien</div><p style="margin-top:2mm">Demandes de pièces, signatures en ligne, écritures proposées, échéances et temps passé.</p></div>
+      <div class="card"><div class="eyebrow">Rémunération</div><p style="margin-top:2mm"><b>25 % de commission</b> pendant 12 mois sur chaque client que vous amenez sur Cantia.</p></div>
+    </div>
+    <h3 style="margin-top:9mm">Sommaire</h3>
+    <div class="toc">
+      <div><span class="n">1</span>Créer votre espace<span class="p">3</span></div>
+      <div><span class="n">2</span>Votre équipe<span class="p">3</span></div>
+      <div><span class="n">3</span>Ajouter vos mandants<span class="p">4</span></div>
+      <div><span class="n">4</span>Ce que vous voyez<span class="p">5</span></div>
+      <div><span class="n">5</span>Travailler au quotidien<span class="p">6</span></div>
+      <div><span class="n">6</span>Le programme partenaire<span class="p">7</span></div>
+      <div><span class="n">7</span>Confidentialité et sécurité<span class="p">8</span></div>
+      <div><span class="n">8</span>Questions fréquentes<span class="p">8</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Cantia Accounting · Guide de la fiduciaire</span><span>2</span></div>
+</section>
+
+<!-- 3 · Space + team -->
+<section class="page">
+  <div class="head"><img src="logo.png" alt="Cantia"><span>Guide de la fiduciaire</span></div>
+  <div class="body">
+    <div class="chapter"><span class="num">1</span><h2>Créer votre espace</h2></div>
+    <p class="lead">Quelques minutes suffisent. Vous utilisez le même compte que pour Cantia, avec votre e-mail ou Google.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>Rendez-vous sur accounting.cantia.ch</b>Créez votre compte, ou connectez-vous si vous en avez déjà un.</div></div>
+      <div class="step"><span class="n">2</span><div><b>Choisissez <span class="ui">Créer mon cabinet</span></b>Vous ouvrez l’espace de votre fiduciaire et vous en êtes le propriétaire. Gratuit, sans carte bancaire.</div></div>
+      <div class="step"><span class="n">3</span><div><b>Ou <span class="ui">Rejoindre mon cabinet</span></b>Si votre bureau utilise déjà Cantia, cherchez-le par son nom ou sa ville : un responsable accepte votre demande.</div></div>
+      <div class="step"><span class="n">4</span><div><b>Complétez la fiche <span class="ui">Fiduciaire</span></b>Coordonnées, langue des e-mails envoyés à vos clients et tarif horaire par défaut.</div></div>
+    </div>
+
+    <div class="chapter" style="margin-top:10mm"><span class="num">2</span><h2>Votre équipe</h2></div>
+    <p>Dans l’onglet <span class="ui">Équipe</span>, invitez vos collaborateurs par e-mail. Chacun reçoit son invitation, valable 30 jours, et se connecte avec sa propre adresse.</p>
+    <table>
+      <tr><th>Rôle</th><th>Ce qu’il peut faire</th></tr>
+      <tr><td><b>Propriétaire</b></td><td>Tout, y compris la fiche du cabinet et l’équipe. C’est la personne qui a créé l’espace.</td></tr>
+      <tr><td><b>Administrateur</b></td><td>Invite et retire des collaborateurs, change leur rôle, gère les mandants.</td></tr>
+      <tr><td><b>Collaborateur</b></td><td>Travaille sur les dossiers des mandants.</td></tr>
+    </table>
+    <div class="note"><span class="t">Un responsable par dossier</span>Pour chaque mandant hors Cantia et chaque travail (bouclement, décompte TVA…), vous désignez un collaborateur responsable. Le <span class="ui">Journal des accès</span> garde la trace de qui a fait quoi.</div>
+  </div>
+  <div class="foot"><span>Cantia Accounting · Guide de la fiduciaire</span><span>3</span></div>
+</section>
+
+<!-- 4 · Adding clients -->
+<section class="page">
+  <div class="head"><img src="logo.png" alt="Cantia"><span>Guide de la fiduciaire</span></div>
+  <div class="body">
+    <div class="chapter"><span class="num">3</span><h2>Ajouter vos mandants</h2></div>
+    <p class="lead">Deux façons, que vous pouvez combiner : inviter votre client par e-mail, ou le suivre hors Cantia.</p>
+
+    <h3>A · Inviter un client par e-mail</h3>
+    <p>Dans <span class="ui">Mandants › Ajouter un mandant</span>, saisissez l’e-mail du responsable de l’entreprise. Cantia vérifie automatiquement s’il est déjà inscrit.</p>
+    <div class="flow">
+      <div class="box hl"><b>Vous saisissez l’e-mail</b>du responsable, le nom de l’entreprise et, si vous voulez, le nom du contact.</div>
+      <div class="arrow">→</div>
+      <div class="box"><b>Cantia vérifie</b>si cette adresse correspond à une entreprise déjà inscrite sur Cantia.</div>
+    </div>
+    <div class="branch">
+      <div class="box"><span class="tag">Déjà sur Cantia</span><b>Une demande d’accès</b>Votre client la reçoit dans Cantia (Paramètres › Fiduciaire). Il accepte, choisit ce que vous voyez, et le dossier s’ouvre chez vous. Statut : <i>En attente du client</i>, puis <i>Accès actif</i>.</div>
+      <div class="box"><span class="tag">Pas encore sur Cantia</span><b>Une invitation à rejoindre Cantia</b>Il reçoit l’e-mail « [Votre fiduciaire] vous invite à utiliser Cantia ». Il crée son compte et profite de l’essai gratuit, puis accepte votre accès. Rien n’est partagé avant son accord.</div>
+    </div>
+    <div class="note"><span class="t">Votre code partenaire est inclus</span>Si vous avez activé le programme partenaire (chapitre 6), chaque invitation à un nouveau client contient votre code. S’il devient client payant, vous touchez votre commission, sans rien faire de plus.</div>
+
+    <h3>B · Ajouter un mandant hors Cantia</h3>
+    <p>Pour vos clients sur Abacus, Banana, WinBiz, Bexio, Crésus ou Excel : <span class="ui">Mandant hors Cantia</span>. Vous saisissez sa fiche (nom, IDE, logiciel, méthode TVA, salaires, bouclement, responsable, tarif horaire) et vous suivez au même endroit :</p>
+    <ul class="dash">
+      <li>ses échéances, ses travaux et votre temps passé ;</li>
+      <li>sa comptabilité : plan comptable et écritures importés, TVA, bouclement, avec un historique complet ;</li>
+      <li>ses pièces, qu’il vous envoie par un <b>lien privé</b>, sans créer de compte, et ses documents à signer.</li>
+    </ul>
+    <p class="muted">À tout moment, le bouton <span class="ui">Lui proposer Cantia</span> lui envoie l’invitation décrite plus haut.</p>
+  </div>
+  <div class="foot"><span>Cantia Accounting · Guide de la fiduciaire</span><span>4</span></div>
+</section>
+
+<!-- 5 · What you see -->
+<section class="page">
+  <div class="head"><img src="logo.png" alt="Cantia"><span>Guide de la fiduciaire</span></div>
+  <div class="body">
+    <div class="chapter"><span class="num">4</span><h2>Ce que vous voyez</h2></div>
+    <p class="lead">C’est votre client qui décide. L’accès est en lecture seule : vous consultez, vous ne modifiez rien dans son entreprise.</p>
+    <table>
+      <tr><th>Partie</th><th class="c">Accès standard</th><th class="c">Sur décision du client</th></tr>
+      <tr><td>Factures</td><td class="c yes">✓</td><td class="c"></td></tr>
+      <tr><td>Paiements</td><td class="c yes">✓</td><td class="c"></td></tr>
+      <tr><td>Clients de l’entreprise</td><td class="c yes">✓</td><td class="c"></td></tr>
+      <tr><td>Comptabilité et justificatifs</td><td class="c yes">✓</td><td class="c"></td></tr>
+      <tr><td>Téléchargements (PDF des factures, justificatifs)</td><td class="c yes">✓</td><td class="c"></td></tr>
+      <tr><td>Exports (écritures, balance, feuille TVA en CSV)</td><td class="c yes">✓</td><td class="c"></td></tr>
+      <tr><td>Devis</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>Heures</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>Salaires</td><td class="c"></td><td class="c yes">✓</td></tr>
+      <tr><td>Proposer des écritures</td><td class="c"></td><td class="c yes">✓</td></tr>
+    </table>
+    <h3>Dans chaque dossier</h3>
+    <p>Un résumé (facturé, encaissé, à encaisser, en retard, résultat), le compte de résultat, le bilan, la TVA par code et les exports, sur le mois, le trimestre, l’année ou l’année précédente. Votre <span class="ui">Tableau de bord</span> réunit tous vos mandants : accès actifs, invitations en attente, documents récents et factures en retard.</p>
+    <div class="note"><span class="t">Jamais visibles</span>Photos de chantier, planning, notes internes, géolocalisation et rapports de l’entreprise ne sont jamais partagés avec la fiduciaire.</div>
+  </div>
+  <div class="foot"><span>Cantia Accounting · Guide de la fiduciaire</span><span>5</span></div>
+</section>
+
+<!-- 6 · Daily work -->
+<section class="page">
+  <div class="head"><img src="logo.png" alt="Cantia"><span>Guide de la fiduciaire</span></div>
+  <div class="body">
+    <div class="chapter"><span class="num">5</span><h2>Travailler au quotidien</h2></div>
+    <p class="lead">Fini les pièces envoyées par e-mail et les fichiers perdus : tout passe par Cantia.</p>
+    <div class="grid2">
+      <div class="card"><div class="eyebrow">Demandes de pièces</div><p style="margin-top:2mm">Vous demandez des documents avec une échéance. Le client les ajoute et vous les envoie depuis Cantia (ou son lien privé), sans e-mail.</p></div>
+      <div class="card"><div class="eyebrow">Signatures</div><p style="margin-top:2mm">Vous soumettez un document à signer. Le client le lit, signe en ligne ou refuse en expliquant pourquoi. Nom, date et empreinte du document sont conservés.</p></div>
+      <div class="card"><div class="eyebrow">Écritures proposées</div><p style="margin-top:2mm">Vous proposez des corrections. Elles n’entrent dans la comptabilité du client <b>que s’il les accepte</b>.</p></div>
+      <div class="card"><div class="eyebrow">Travaux</div><p style="margin-top:2mm">Bouclements, décomptes TVA, salaires de fin d’année : chaque travail suit des étapes, avec un responsable et une échéance.</p></div>
+      <div class="card"><div class="eyebrow">Temps</div><p style="margin-top:2mm">Vous saisissez le temps passé par mandant, avec votre tarif horaire.</p></div>
+      <div class="card"><div class="eyebrow">Documents</div><p style="margin-top:2mm">Factures, justificatifs et pièces envoyées par tous vos mandants, au même endroit.</p></div>
+    </div>
+    <div class="note"><span class="t">Fin d’un mandat</span>Dans le dossier du client, <span class="ui">Mettre fin au mandat</span> coupe votre accès. Le client peut aussi le faire de son côté à tout moment.</div>
+  </div>
+  <div class="foot"><span>Cantia Accounting · Guide de la fiduciaire</span><span>6</span></div>
+</section>
+
+<!-- 7 · Partner programme -->
+<section class="page">
+  <div class="head"><img src="logo.png" alt="Cantia"><span>Guide de la fiduciaire</span></div>
+  <div class="body">
+    <div class="chapter"><span class="num">6</span><h2>Le programme partenaire</h2></div>
+    <p class="lead">Recommandez Cantia à vos mandants : vous êtes rémunéré pour chaque entreprise qui devient cliente.</p>
+    <div class="kpi">
+      <div><b>25 %</b><span>de ce que paie le client</span></div>
+      <div><b>12 mois</b><span>à partir de son premier paiement</span></div>
+      <div><b>0 CHF</b><span>pour activer le programme</span></div>
+    </div>
+    <h3>Comment ça marche</h3>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><b>Activez le programme</b>Dans l’onglet <span class="ui">Programme partenaire</span>, en un clic. Votre code partenaire est créé.</div></div>
+      <div class="step"><span class="n">2</span><div><b>Invitez vos mandants</b>Chaque invitation à un client qui n’est pas encore sur Cantia contient automatiquement votre code. Vous pouvez aussi partager votre lien partenaire où vous voulez.</div></div>
+      <div class="step"><span class="n">3</span><div><b>Le client s’abonne</b>Dès son premier paiement, vous touchez 25 % de ce qu’il paie, pendant 12 mois.</div></div>
+      <div class="step"><span class="n">4</span><div><b>Suivez vos commissions</b>Clients amenés, commissions et versements sont visibles dans votre espace partenaire.</div></div>
+    </div>
+    <h3>Un exemple</h3>
+    <table>
+      <tr><th>Mandants amenés</th><th>Plan</th><th>Prix mensuel</th><th>Votre commission sur 12 mois</th></tr>
+      <tr><td>5</td><td>Essentiel</td><td>CHF 39.–</td><td><b>CHF 585.–</b></td></tr>
+      <tr><td>10</td><td>Équipe</td><td>CHF 79.–</td><td><b>CHF 2’370.–</b></td></tr>
+      <tr><td>10</td><td>Entreprise</td><td>CHF 129.–</td><td><b>CHF 3’870.–</b></td></tr>
+    </table>
+    <p class="muted" style="font-size:9pt">Exemple indicatif, sur la base des prix mensuels publics. Le calcul se fait sur les montants réellement payés par vos clients. Pour un réseau important de mandants, contactez-nous : les conditions peuvent être adaptées.</p>
+  </div>
+  <div class="foot"><span>Cantia Accounting · Guide de la fiduciaire</span><span>7</span></div>
+</section>
+
+<!-- 8 · Privacy + FAQ -->
+<section class="page">
+  <div class="head"><img src="logo.png" alt="Cantia"><span>Guide de la fiduciaire</span></div>
+  <div class="body">
+    <div class="chapter"><span class="num">7</span><h2>Confidentialité et sécurité</h2></div>
+    <ul class="dash">
+      <li><b>Rien sans l’accord du client.</b> Aucune donnée n’est visible tant que votre accès n’est pas actif.</li>
+      <li><b>Lecture seule</b>, limitée aux parties que le client a ouvertes.</li>
+      <li><b>Révocation immédiate</b> : dès que le client coupe l’accès, plus rien n’est visible.</li>
+      <li><b>Tout est journalisé</b> : invitations, acceptations, droits modifiés, collaborateurs ajoutés, dossiers consultés.</li>
+      <li><b>Données hébergées en Suisse</b>, à Zurich, conformément à la loi fédérale sur la protection des données (nLPD).</li>
+    </ul>
+
+    <div class="chapter" style="margin-top:9mm"><span class="num">8</span><h2>Questions fréquentes</h2></div>
+    <dl class="faq">
+      <dt>Combien coûte Cantia Accounting pour la fiduciaire&nbsp;?</dt>
+      <dd>Rien. L’espace fiduciaire est gratuit, sans carte bancaire. Vos clients paient leur abonnement Cantia.</dd>
+      <dt>Puis-je modifier la comptabilité de mon client&nbsp;?</dt>
+      <dd>Non, pour un client sur Cantia l’accès est en lecture seule : vous lui proposez des écritures, il les accepte. Pour un mandant hors Cantia, vous tenez ses livres vous-même, avec un historique complet.</dd>
+      <dt>Mon client utilise un autre logiciel. Puis-je quand même le suivre&nbsp;?</dt>
+      <dd>Oui, comme mandant hors Cantia : échéances, travaux, temps, pièces par lien privé et comptabilité importée.</dd>
+      <dt>Combien de clients puis-je inviter&nbsp;?</dt>
+      <dd>Jusqu’à 40 invitations par jour. Une invitation reste valable 30 jours et peut être renvoyée.</dd>
+      <dt>Que se passe-t-il si un client me retire l’accès&nbsp;?</dt>
+      <dd>Vous ne voyez plus ses données Cantia, immédiatement. Vous pouvez continuer à le suivre comme mandant hors Cantia.</dd>
+    </dl>
+  </div>
+  <div class="foot"><span>Cantia Accounting · Guide de la fiduciaire</span><span>8</span></div>
+</section>
+
+<!-- 9 · Back cover -->
+<section class="page back">
+  <div class="inner">
+    <div class="eyebrow" style="color:#ff8a4c">Pour commencer</div>
+    <h1 style="margin-top:4mm">Ouvrez votre espace<br><span>en quelques minutes.</span></h1>
+    <div class="contact">
+      <div><small>Espace fiduciaire</small><b>accounting.cantia.ch</b></div>
+      <div><small>Une question</small><b>info@cantia.ch</b></div>
+      <div><small>Téléphone</small><b>+41 78 450 14 57</b></div>
+      <div><small>Le logiciel de vos clients</small><b>cantia.ch</b></div>
+    </div>
+    <img src="logo-on-dark.png" alt="Cantia" style="height:8mm;margin-top:24mm;align-self:flex-start">
+  </div>
+</section>
+
+</body>
+</html>
