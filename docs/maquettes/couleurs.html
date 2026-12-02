@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Proposal: Paramètres › Devis & factures › Modèle et couleurs, simplified. */
+  .grid{display:grid;grid-template-columns:560px 1fr;gap:40px;align-items:start}
+  .paper{background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(37,41,33,.12);aspect-ratio:210/297;padding:34px 34px;position:relative;font-size:9px;color:#33362f}
+  .paper .hd{display:flex;justify-content:space-between;align-items:flex-start}
+  .paper .logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;letter-spacing:.02em}
+  .paper .logo i{width:22px;height:22px;border-radius:5px;background:var(--c)}
+  .paper .from{text-align:right;color:#777;line-height:1.5}
+  .paper .to{margin-top:34px;line-height:1.55}
+  .paper h4{margin-top:30px;font-size:19px;color:var(--c);letter-spacing:-.01em}
+  .paper .meta{color:#777;margin-top:4px}
+  .paper table{width:100%;border-collapse:collapse;margin-top:20px}
+  .paper th{background:var(--c);color:#fff;text-align:left;padding:7px 8px;font-size:8.5px}
+  .paper td{padding:7px 8px;border-bottom:1px solid #eee}
+  .paper td.r,.paper th.r{text-align:right}
+  .paper .tot{margin-left:auto;width:46%;margin-top:14px}
+  .paper .tot div{display:flex;justify-content:space-between;padding:5px 8px}
+  .paper .tot .big{background:var(--tint);color:var(--c);font-weight:800;font-size:11px;border-radius:4px}
+  .paper .ft{position:absolute;left:34px;right:34px;bottom:24px;border-top:2px solid var(--c);padding-top:7px;color:#888;display:flex;justify-content:space-between}
+  .sec{padding:24px 26px;border-bottom:1px solid var(--border)}
+  .sec:last-child{border-bottom:0}
+  .sec h3{font-size:16px;margin-bottom:4px}
+  .sw{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .sw span{width:44px;height:44px;border-radius:50%;display:block;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .sw span.on{outline:2.5px solid var(--text);outline-offset:3px}
+  .sw small{display:block;font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
+  .row{display:flex;gap:28px;align-items:flex-start}
+  .models{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .models div{border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;font-size:12.5px}
+  .models div.on{border:2px solid var(--primary);background:var(--soft);font-weight:600}
+  .models i{display:block;height:84px;border-radius:4px;background:#fff;margin-bottom:7px;position:relative;overflow:hidden;box-shadow:0 0 0 1px #eee}
+  .models i::before{content:'';position:absolute;left:8px;right:8px;top:30px;height:8px;background:#A65D36;border-radius:1px}
+  .m2 i::before{left:0;right:auto;width:22px;top:0;bottom:0;height:auto}
+  .m3 i::before{top:0;left:0;right:0;height:22px}
+  .m4 i::before{height:2px;top:24px}
+  .side{display:flex;flex-direction:column;gap:18px}
+  .changes{padding:22px 26px}
+  .changes h3{font-size:15px;margin-bottom:12px}
+  .changes ul{list-style:none;display:grid;gap:9px}
+  .changes li{font-size:13.5px;line-height:1.45;display:flex;gap:10px}
+  .changes li b{min-width:72px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding-top:2px}
+  .k-out{color:#AB3327}.k-in{color:#4E6B45}.k-same{color:var(--muted)}
+  .hexlink{font-size:13px;color:var(--primary);font-weight:600;margin-top:14px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Proposition · Paramètres › Devis &amp; factures</div>
+      <h1>Les couleurs, <em>en un seul choix.</em></h1>
+      <p class="lead">Aujourd’hui, il faut un site web, une couleur principale avec un code HEX, des curseurs Teinte et Intensité, puis une deuxième couleur d’accent. Proposition : on choisit une couleur, on voit le devis changer tout de suite, et Cantia s’occupe du reste.</p>
+    </div>
+    <img src="logo.png" alt="Cantia">
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="paper" style="--c:#2F4A6D;--tint:#E8EDF3">
+        <div class="hd">
+          <div class="logo"><i></i>Menuiserie Rochat</div>
+          <div class="from">Menuiserie Rochat Sàrl<br>Rue du Lac 14, 1800 Vevey<br>021 921 00 00</div>
+        </div>
+        <div class="to">Madame Claire Favre<br>Chemin des Vignes 3<br>1095 Lutry</div>
+        <h4>Devis D-2026-0142</h4>
+        <div class="meta">Vevey, le 2 décembre 2026 · Valable 30 jours</div>
+        <table>
+          <tr><th>Désignation</th><th class="r">Qté</th><th class="r">Prix</th><th class="r">Total</th></tr>
+          <tr><td>Agencement de cuisine, chêne massif</td><td class="r">1</td><td class="r">8’400.00</td><td class="r">8’400.00</td></tr>
+          <tr><td>Pose et ajustements</td><td class="r">16 h</td><td class="r">95.00</td><td class="r">1’520.00</td></tr>
+          <tr><td>Plan de travail, découpes</td><td class="r">1</td><td class="r">1’180.00</td><td class="r">1’180.00</td></tr>
+        </table>
+        <div class="tot">
+          <div><span>Sous-total</span><span>11’100.00</span></div>
+          <div><span>TVA 8,1 %</span><span>899.10</span></div>
+          <div class="big"><span>Total CHF</span><span>11’999.10</span></div>
+        </div>
+        <div class="ft"><span>IBAN CH93 0076 2011 6238 5295 7</span><span>CHE-123.456.789 TVA</span></div>
+      </div>
+      <p class="hint" style="text-align:center;margin-top:14px">L’aperçu suit chaque clic : c’est le vrai document, pas une vignette.</p>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="sec">
+          <h3>Couleur</h3>
+          <p class="hint">Utilisée pour le titre, l’en-tête du tableau et le total. Le ton clair du total est calculé automatiquement.</p>
+          <div class="row" style="margin-top:6px">
+            <div>
+              <div class="sw"><div><span style="background:#2F4A6D" class="on"></span><small>Votre logo</small></div></div>
+            </div>
+            <div style="border-left:1px solid var(--border);padding-left:28px">
+              <div class="sw">
+                <div><span style="background:#A65D36"></span><small>Cuivre</small></div>
+                <div><span style="background:#1F3D3A"></span><small>Sapin</small></div>
+                <div><span style="background:#3F5D7D"></span><small>Ardoise</small></div>
+                <div><span style="background:#7A2E2E"></span><small>Bordeaux</small></div>
+                <div><span style="background:#5C7A5C"></span><small>Mousse</small></div>
+                <div><span style="background:#6B4E8E"></span><small>Prune</small></div>
+                <div><span style="background:#B8862F"></span><small>Ocre</small></div>
+                <div><span style="background:#2B2B2B"></span><small>Graphite</small></div>
+              </div>
+            </div>
+          </div>
+          <span class="hexlink">Autre couleur (code de votre charte) ›</span>
+        </div>
+        <div class="sec">
+          <h3>Modèle</h3>
+          <div class="models">
+            <div class="on"><i></i>Classique</div>
+            <div class="m2"><i></i>Angle</div>
+            <div class="m3"><i></i>Prestige</div>
+            <div class="m4"><i></i>Épuré</div>
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Logo</h3>
+          <div style="display:flex;gap:8px;margin-top:10px"><span class="chip on">Gauche</span><span class="chip">Centré</span><span class="chip">Droite</span></div>
+          <p class="hint" style="margin-top:10px">Le logo lui-même se change dans Entreprise › Identité.</p>
+        </div>
+      </div>
+
+      <div class="card changes">
+        <h3>Ce qui change</h3>
+        <ul>
+          <li><b class="k-out">Retiré</b><span>Le champ « Site web » pour analyser les couleurs, les curseurs Teinte et Intensité, la deuxième couleur d’accent.</span></li>
+          <li><b class="k-in">Nouveau</b><span>La couleur du logo proposée en premier, 8 couleurs testées pour rester lisibles à l’impression, l’aperçu du vrai devis à côté.</span></li>
+          <li><b class="k-in">Gardé</b><span>Le code HEX pour ceux qui ont une charte, caché derrière « Autre couleur ».</span></li>
+          <li><b class="k-same">Ensuite</b><span>Adresse du client (fenêtre d’enveloppe) et pied de page restent dans le même onglet, plus bas, repliés par défaut.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

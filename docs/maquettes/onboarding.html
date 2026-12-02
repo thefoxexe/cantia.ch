@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* Proposal: the onboarding of a new company, in 4 steps. */
+  .flow{display:grid;grid-template-columns:1fr 1fr;gap:34px 34px;margin-top:8px}
+  .step{display:flex;flex-direction:column;gap:14px}
+  .cap{display:flex;gap:14px;align-items:flex-start}
+  .cap .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .cap h3{font-size:19px;letter-spacing:-.01em}
+  .cap p{font-size:13.5px;color:var(--muted);line-height:1.5;margin-top:3px;max-width:600px}
+  .win{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 34px rgba(37,41,33,.08);overflow:hidden;height:510px;display:flex;flex-direction:column}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--bg)}
+  .bar img{height:15px}
+  .prog{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+  .prog span{display:flex;align-items:center;gap:6px}
+  .prog i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700;background:#fff}
+  .prog .done i{background:var(--primary);border-color:var(--primary);color:#fff}
+  .prog .cur{color:var(--text);font-weight:700}
+  .prog .cur i{border-color:var(--primary);color:var(--primary)}
+  .prog em{width:18px;height:1.5px;background:var(--border)}
+  .body{padding:26px 34px;flex:1;display:flex;flex-direction:column}
+  .body h2{font-size:23px;letter-spacing:-.02em}
+  .body .sub{font-size:13.5px;color:var(--muted);margin:5px 0 18px}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{border:1px solid var(--border);border-radius:11px;padding:14px 16px;font-size:13px}
+  .opt.on{border:2px solid var(--primary);background:var(--soft)}
+  .opt b{display:block;font-size:14px;margin-bottom:3px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chips .chip{font-size:12px;padding:6px 11px}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .plan{border:1px solid var(--border);border-radius:12px;padding:16px;font-size:12.5px;color:var(--muted)}
+  .plan.on{border:2px solid var(--primary)}
+  .plan b{display:block;color:var(--text);font-size:15px}
+  .plan .p{color:var(--text);font-size:22px;font-weight:700;margin:8px 0 2px;letter-spacing:-.02em}
+  .mini{display:grid;grid-template-columns:1fr 200px;gap:20px}
+  .doc{background:#fff;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:14px;font-size:7px;color:#555;height:236px;position:relative}
+  .doc .l{display:flex;align-items:center;gap:5px;font-weight:800;font-size:9px;color:#222}
+  .doc .l i{width:13px;height:13px;border-radius:3px;background:#2F4A6D}
+  .doc h5{color:#2F4A6D;font-size:11px;margin-top:40px}
+  .doc .t{margin-top:10px;height:12px;background:#2F4A6D;border-radius:1px}
+  .doc .r{height:9px;border-bottom:1px solid #eee}
+  .doc .tot{position:absolute;right:14px;bottom:30px;width:70px;height:13px;background:#E8EDF3;border-radius:2px}
+  .sw{display:flex;gap:7px}
+  .sw span{width:22px;height:22px;border-radius:50%}
+  .sw span.on{outline:2px solid var(--text);outline-offset:2px}
+  .fields{display:grid;gap:9px}
+  .fields .field{padding:8px 11px;font-size:12.5px}
+  .mods{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .mod{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-size:13px}
+  .mod small{display:block;color:var(--muted);font-size:11.5px}
+  .tog{width:32px;height:18px;border-radius:9px;background:var(--border);position:relative;flex:none}
+  .tog::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+  .tog.on{background:var(--primary)}
+  .tog.on::after{left:16px}
+  .arrive{margin-top:34px;display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:start}
+  .check{padding:22px 24px}
+  .check h3{font-size:16px}
+  .check .item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13.5px}
+  .check .item:last-child{border-bottom:0}
+  .check .box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);flex:none}
+  .check .box.ok{background:var(--primary);border-color:var(--primary)}
+  .check .item span:last-child{margin-left:auto;color:var(--primary);font-weight:600;font-size:12.5px}
+  .compare{padding:22px 26px}
+  .compare h3{font-size:16px;margin-bottom:12px}
+  .compare table{width:100%;border-collapse:collapse;font-size:13px}
+  .compare th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--text)}
+  .compare td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Proposition · Premiers pas d’une nouvelle entreprise</div>
+      <h1>Quatre étapes, <em>une page chacune.</em></h1>
+      <p class="lead">Après l’inscription et la vérification de l’e-mail, la même barre suit le visiteur jusqu’au bout : Entreprise, Formule, Documents, Outils. Chaque étape tient sur un écran, sans défilement, et ne demande que ce qui sert tout de suite.</p>
+    </div>
+    <img src="logo.png" alt="Cantia">
+  </div>
+
+  <div class="flow">
+    <!-- 1 -->
+    <div class="step">
+      <div class="cap"><div class="n">1</div><div><h3>Entreprise</h3><p>Créer ou rejoindre, sur le même écran. Le nom, les métiers et comment il nous a connus. Le vocabulaire (chantiers, projets, mandats) se déduit du secteur au lieu d’être une question.</p></div></div>
+      <div class="win">
+        <div class="bar"><img src="logo.png"><div class="prog"><span class="cur"><i>1</i>Entreprise</span><em></em><span><i>2</i>Formule</span><em></em><span><i>3</i>Documents</span><em></em><span><i>4</i>Outils</span></div></div>
+        <div class="body">
+          <h2>Votre entreprise</h2>
+          <div class="sub">Première fois sur Cantia, ou votre entreprise l’utilise déjà ?</div>
+          <div class="two" style="margin-bottom:16px">
+            <div class="opt on"><b>Créer mon entreprise</b>Je suis le premier de l’équipe.</div>
+            <div class="opt"><b>Rejoindre mon entreprise</b>Un collègue l’utilise déjà.</div>
+          </div>
+          <div class="label">Nom de l’entreprise</div>
+          <div class="field" style="margin-bottom:14px">Menuiserie Rochat Sàrl</div>
+          <div class="label">Vos métiers</div>
+          <div class="chips" style="margin-bottom:14px"><span class="chip on">Menuiserie</span><span class="chip on">Cuisines / agencement</span><span class="chip">Charpente</span><span class="chip">Plâtrerie / peinture</span><span class="chip">+ 30 autres</span></div>
+          <div class="label">Comment nous avez-vous connu ?</div>
+          <div class="chips"><span class="chip">Bouche-à-oreille</span><span class="chip on">Google</span><span class="chip">Ma fiduciaire</span><span class="chip">Réseaux sociaux</span><span class="chip">Autre</span></div>
+          <div class="foot"><span></span><span class="btn">Continuer →</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="step">
+      <div class="cap"><div class="n">2</div><div><h3>Formule</h3><p>Le choix du plan, avec la note sur la carte bancaire déjà en place. Le paiement Stripe s’ouvre ensuite et ramène directement à l’étape 3.</p></div></div>
+      <div class="win">
+        <div class="bar"><img src="logo.png"><div class="prog"><span class="done"><i>✓</i>Entreprise</span><em></em><span class="cur"><i>2</i>Formule</span><em></em><span><i>3</i>Documents</span><em></em><span><i>4</i>Outils</span></div></div>
+        <div class="body">
+          <h2>Choisissez votre formule</h2>
+          <div class="sub">14 jours gratuits. Aucun montant n’est prélevé avant la fin de l’essai.</div>
+          <div class="plans">
+            <div class="plan"><b>Essentiel</b><div class="p">CHF 39.–</div>par mois<br><br>Devis, factures QR, rapports, comptabilité</div>
+            <div class="plan on"><b>Équipe</b><div class="p">CHF 79.–</div>par mois<br><br>+ planning, heures, salaires, rentabilité</div>
+            <div class="plan"><b>Entreprise</b><div class="p">CHF 129.–</div>par mois<br><br>+ suivi des devis et relances, soumissions</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:16px"><span class="chip on">Mensuel</span><span class="chip">Annuel −20 %</span></div>
+          <div class="foot"><span class="hint">Paiement sécurisé par Stripe</span><span class="btn">Démarrer l’essai →</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="step">
+      <div class="cap"><div class="n">3</div><div><h3>Documents</h3><p>Tout ce qui apparaît sur un devis, avec l’aperçu à côté : logo, couleur (celle du logo proposée d’office), adresse, contact, TVA. L’IBAN peut attendre : il est redemandé à la première facture.</p></div></div>
+      <div class="win">
+        <div class="bar"><img src="logo.png"><div class="prog"><span class="done"><i>✓</i>Entreprise</span><em></em><span class="done"><i>✓</i>Formule</span><em></em><span class="cur"><i>3</i>Documents</span><em></em><span><i>4</i>Outils</span></div></div>
+        <div class="body">
+          <h2>Vos devis et factures</h2>
+          <div class="sub">Ce que vos clients verront. Tout reste modifiable.</div>
+          <div class="mini">
+            <div class="fields">
+              <div style="display:flex;gap:10px;align-items:center"><span class="btn ghost" style="padding:7px 12px;font-size:12.5px">Ajouter le logo</span><div class="sw"><span style="background:#2F4A6D" class="on"></span><span style="background:#A65D36"></span><span style="background:#1F3D3A"></span><span style="background:#7A2E2E"></span><span style="background:#2B2B2B"></span></div></div>
+              <div class="field">Rue du Lac 14, 1800 Vevey</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><div class="field">021 921 00 00</div><div class="field">info@rochat.ch</div></div>
+              <div style="font-size:12.5px;margin-top:2px">Assujettie à la TVA ? <span class="chip on" style="padding:4px 10px;margin-left:6px">Oui</span> <span class="chip" style="padding:4px 10px">Non</span></div>
+              <div class="field">CHE-123.456.789</div>
+              <div class="field ph">IBAN (facultatif, plus tard)</div>
+            </div>
+            <div class="doc"><div class="l"><i></i>Menuiserie Rochat</div><h5>Devis D-0001</h5><div class="t"></div><div class="r"></div><div class="r"></div><div class="r"></div><div class="tot"></div></div>
+          </div>
+          <div class="foot"><span class="hint">← Retour</span><span class="btn">Continuer →</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="step">
+      <div class="cap"><div class="n">4</div><div><h3>Outils</h3><p>Les modules déjà cochés selon les métiers et la formule choisis. On décoche ce qui ne sert pas. Le récapitulatif disparaît : on arrive directement dans Cantia.</p></div></div>
+      <div class="win">
+        <div class="bar"><img src="logo.png"><div class="prog"><span class="done"><i>✓</i>Entreprise</span><em></em><span class="done"><i>✓</i>Formule</span><em></em><span class="done"><i>✓</i>Documents</span><em></em><span class="cur"><i>4</i>Outils</span></div></div>
+        <div class="body">
+          <h2>Ce qui apparaît dans votre menu</h2>
+          <div class="sub">Préparé pour une menuiserie. Modifiable à tout moment.</div>
+          <div class="mods">
+            <div class="mod"><div>Devis et factures<small>Toujours inclus</small></div><span class="tog on"></span></div>
+            <div class="mod"><div>Chantiers<small>Rapports, photos, documents</small></div><span class="tog on"></span></div>
+            <div class="mod"><div>Planning<small>Équipe et chantiers</small></div><span class="tog on"></span></div>
+            <div class="mod"><div>Heures et frais<small>Saisie sur le téléphone</small></div><span class="tog on"></span></div>
+            <div class="mod"><div>Salaires<small>Fiches et décomptes</small></div><span class="tog"></span></div>
+            <div class="mod"><div>Soumissions CAN<small>Formule Entreprise</small></div><span class="tog"></span></div>
+            <div class="mod"><div>Trésorerie<small>Prévision à 90 jours</small></div><span class="tog on"></span></div>
+            <div class="mod"><div>Boîte mail<small>Réponses des clients</small></div><span class="tog"></span></div>
+          </div>
+          <div class="foot"><span class="hint">← Retour</span><span class="btn">Entrer dans Cantia →</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrive">
+    <div class="card check">
+      <h3>À l’arrivée : « Pour bien démarrer » sur l’accueil</h3>
+      <p class="hint" style="margin:4px 0 8px">Une petite liste qui remplace le récapitulatif, se coche toute seule et se ferme quand elle est finie.</p>
+      <div class="item"><span class="box ok"></span>Profil de l’entreprise complété<span></span></div>
+      <div class="item"><span class="box"></span>Créer votre premier devis<span>Commencer</span></div>
+      <div class="item"><span class="box"></span>Ajouter l’IBAN pour les factures QR<span>Ajouter</span></div>
+      <div class="item"><span class="box"></span>Inviter votre équipe<span>Inviter</span></div>
+      <div class="item"><span class="box"></span>Importer vos clients (Excel)<span>Importer</span></div>
+    </div>
+    <div class="card compare">
+      <h3>Aujourd’hui → proposé</h3>
+      <table>
+        <tr><th>Aujourd’hui</th><th>Proposé</th></tr>
+        <tr><td>6 écrans après l’e-mail, numérotation qui change en route</td><td>4 étapes, la même barre du début à la fin</td></tr>
+        <tr><td>Un écran « profil » d’une quinzaine de champs, avec analyse du site web et code couleur</td><td>Documents sur un écran, aperçu du devis, couleur du logo proposée</td></tr>
+        <tr><td>Question sur le vocabulaire (chantiers, projets…)</td><td>Déduit du secteur, modifiable dans Entreprise</td></tr>
+        <tr><td>Modules puis outils des chantiers sur deux blocs</td><td>Un seul écran, cochés d’office selon le métier</td></tr>
+        <tr><td>Récapitulatif avant d’entrer</td><td>Entrée directe et liste « Pour bien démarrer »</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
