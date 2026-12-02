@@ -1,0 +1,88 @@
+  /* Cantia Accounting, guide for fiduciaries (A4, rendered to PDF by
+     render.js). Every statement follows the app as built: accounting
+     migrations, lib/accounting copy, accounting-mailer. Commission:
+     20 % for 12 months (20261202120000_fiduciary_partner_rate.sql). */
+  @page { size: A4; margin: 0; }
+  :root { --ink:#252921; --muted:#666a61; --copper:#a65d36; --line:#dfe0d7; --soft:#f6f4ef; --paper:#ffffff; --cover:#f6f4ef; --clay:#e9d7c5; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; background: var(--paper); }
+  .page:last-child { page-break-after: auto; }
+  .body { padding: 30mm 24mm 26mm; }
+  .head { position: absolute; top: 12mm; left: 24mm; right: 24mm; display: flex; justify-content: space-between; align-items: center; font-size: 7.8pt; color: var(--muted); padding-bottom: 3mm; border-bottom: 0.25mm solid var(--line); }
+  .head img { height: 4mm; }
+  .foot { position: absolute; bottom: 11mm; left: 24mm; right: 24mm; display: flex; justify-content: space-between; font-size: 7.8pt; color: var(--muted); }
+  .kicker { font-size: 8pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--copper); }
+  h1.chap { font-size: 21pt; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin: 2mm 0 5mm; }
+  h3 { font-size: 11.5pt; font-weight: 700; margin: 6.5mm 0 2mm; letter-spacing: -.01em; }
+  p { margin: 0 0 3mm; }
+  .intro { font-size: 11pt; color: #3a3e35; margin-bottom: 6mm; max-width: 150mm; }
+  .muted { color: var(--muted); }
+  b, strong { font-weight: 700; }
+  .ui { font-weight: 700; }
+  ol.steps { list-style: none; counter-reset: s; margin: 3mm 0 4mm; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 3.5mm 11mm; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; border: 0.35mm solid var(--copper); color: var(--copper); font-weight: 700; font-size: 8.5pt; display: flex; align-items: center; justify-content: center; }
+  ul.list { margin: 1mm 0 3mm 4.5mm; }
+  ul.list li { margin-bottom: 1.2mm; padding-left: 1mm; }
+  ul.list li::marker { color: var(--copper); }
+  .aside { background: var(--soft); border-radius: 2mm; padding: 4mm 5mm; margin: 5mm 0; font-size: 9.6pt; }
+  .aside b.t { display: block; margin-bottom: .8mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.4pt; margin: 3mm 0 4mm; }
+  th { text-align: left; font-size: 7.6pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 2mm 3mm; border-bottom: 0.35mm solid var(--ink); }
+  td { padding: 2.3mm 3mm; border-bottom: 0.25mm solid var(--line); vertical-align: top; }
+  td.c, th.c { text-align: center; }
+  .dot { display: inline-block; width: 2.3mm; height: 2.3mm; border-radius: 50%; background: var(--copper); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .col h3 { margin-top: 0; }
+
+  /* Screen illustration */
+  .screen { border: 0.3mm solid #d9d9cf; border-radius: 2.5mm; overflow: hidden; margin: 4mm 0 2mm; font-size: 8pt; box-shadow: 0 1.5mm 5mm rgba(0,0,0,.06); }
+  .screen .bar { background: #f3f2ec; padding: 2mm 3.5mm; display: flex; align-items: center; gap: 1.4mm; border-bottom: 0.25mm solid #e1e1d8; }
+  .screen .bar i { width: 2mm; height: 2mm; border-radius: 50%; background: #d6d4cb; display: inline-block; }
+  .screen .bar span { margin-left: 3mm; color: var(--muted); font-size: 7.4pt; }
+  .screen .in { display: grid; grid-template-columns: 34mm 1fr; min-height: 44mm; }
+  .screen nav { background: #faf9f5; border-right: 0.25mm solid #e9e8e1; padding: 3mm; }
+  .screen nav div { padding: 1.3mm 2mm; border-radius: 1.2mm; color: #4a4e45; }
+  .screen nav div.on { background: #efe4d9; color: var(--copper); font-weight: 700; }
+  .screen main { padding: 3mm 4mm; }
+  .screen main .t { font-weight: 700; font-size: 9pt; margin-bottom: 2mm; display: flex; justify-content: space-between; }
+  .screen main .t em { font-style: normal; background: var(--copper); color: #fff; border-radius: 1.2mm; padding: .4mm 2.2mm; font-size: 7.2pt; }
+  .screen table { margin: 0; font-size: 7.6pt; }
+  .screen th { font-size: 6.4pt; padding: 1.3mm 2mm; border-bottom: 0.25mm solid #cfcfc6; }
+  .screen td { padding: 1.5mm 2mm; }
+  .pill { display: inline-block; border-radius: 9mm; padding: .2mm 2mm; font-size: 6.8pt; font-weight: 700; }
+  .pill.ok { background: #f3e6d6; color: #8d4b2b; }
+  .pill.wait { background: #f3e6d6; color: #8d4b2b; }
+  .pill.ext { background: #ebebe5; color: #55594f; }
+  .cap { font-size: 8pt; color: var(--muted); }
+
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 3mm 0; }
+  .flow > div { border: 0.3mm solid var(--line); border-radius: 2mm; padding: 4mm; font-size: 9.4pt; }
+  .flow .lab { font-size: 7.6pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--copper); margin-bottom: 1.5mm; }
+
+  .figure { display: flex; gap: 8mm; margin: 5mm 0; padding: 5mm 0; border-top: 0.35mm solid var(--ink); border-bottom: 0.25mm solid var(--line); }
+  .figure div b { display: block; font-size: 22pt; letter-spacing: -.02em; line-height: 1.1; }
+  .figure div span { font-size: 8.6pt; color: var(--muted); }
+
+  /* Cover and back */
+  .cover { background: var(--cover); color: var(--ink); }
+  .cover::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9mm; background: var(--copper); }
+  .cover .in { position: absolute; inset: 0; padding: 26mm 24mm 31mm; display: flex; flex-direction: column; }
+  .cover img { height: 8mm; align-self: flex-start; }
+  .cover .rule { width: 18mm; height: 0.8mm; background: var(--copper); margin-top: auto; }
+  .cover .k { margin-top: 6mm; font-size: 9pt; letter-spacing: .14em; text-transform: uppercase; color: var(--copper); font-weight: 700; }
+  .cover h1 { font-size: 40pt; line-height: 1.05; letter-spacing: -.03em; font-weight: 700; margin-top: 4mm; color: var(--ink); }
+  .cover h1 em { display: block; font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; color: var(--copper); letter-spacing: -.01em; }
+  .cover .sub { font-size: 12pt; color: var(--muted); margin-top: 6mm; max-width: 135mm; line-height: 1.5; }
+  .cover .meta { margin-top: 26mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--muted); border-top: 0.25mm solid var(--line); padding-top: 4mm; }
+  .back { background: var(--copper); color: #fff; }
+  .back .in { position: absolute; inset: 0; padding: 0 24mm; display: flex; flex-direction: column; justify-content: center; }
+  .back h2 { font-size: 26pt; letter-spacing: -.02em; line-height: 1.15; color: #fff; }
+  .back p { color: #f6e9dd; margin-top: 4mm; max-width: 130mm; }
+  .back .grid { margin-top: 12mm; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 0.25mm solid rgba(255,255,255,.3); }
+  .back .grid div { padding: 4.5mm 0; border-bottom: 0.25mm solid rgba(255,255,255,.3); }
+  .back .grid small { display: block; color: #f0d9c6; font-size: 7.6pt; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1mm; }
+  .back .grid b { font-size: 11.5pt; }
+  .back .mark { margin-top: 22mm; align-self: flex-start; background: #fff; border-radius: 2mm; padding: 3mm 4mm; }
+  .back .mark img { height: 6mm; display: block; }

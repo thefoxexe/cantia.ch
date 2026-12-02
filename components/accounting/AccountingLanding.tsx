@@ -120,7 +120,7 @@ export function AccountingLanding() {
       <Clients z={z} />
       <RealFiles wide={layout.wide} />
       <Free z={z} />
-      <Partner z={z} />
+      <Partner z={z} locale={locale as ZipLocale} />
       <Band id="questions">
         <View style={styles.faq}>
           <Eyebrow>{z.faq.eyebrow}</Eyebrow>
@@ -261,8 +261,13 @@ function Free({ z }: { z: Z }) {
 
 // Cantia Partners for fiduciaries (20 % for 12 months, 20261202120000) and
 // the fiduciary guide (docs/fiduciaires, public/).
-const GUIDE_URL = '/cantia-accounting-guide-fiduciaire.pdf';
-function Partner({ z }: { z: Z }) {
+// The guide in the language of the page (docs/fiduciaires/render.js).
+const GUIDE_URL: Record<ZipLocale, string> = {
+  fr: '/cantia-accounting-guide-fiduciaire.pdf',
+  de: '/cantia-accounting-leitfaden-treuhand.pdf',
+  it: '/cantia-accounting-guida-fiduciaria.pdf',
+};
+function Partner({ z, locale }: { z: Z; locale: ZipLocale }) {
   const { phone, wide } = useLayout();
   return (
     <Band>
@@ -281,7 +286,7 @@ function Partner({ z }: { z: Z }) {
           <Text style={[sans, styles.partnerTitle, { marginTop: 14 }, phone && { fontSize: 20, lineHeight: 26 }]}>{z.partner.guideTitle}</Text>
           <Text style={[sans, styles.copy, { marginTop: 10 }]}>{z.partner.guideText}</Text>
           <View style={{ marginTop: 22, alignSelf: 'flex-start' }}>
-            <Btn label={z.partner.guideCta} href={GUIDE_URL} small={phone} external />
+            <Btn label={z.partner.guideCta} href={GUIDE_URL[locale] ?? GUIDE_URL.fr} small={phone} external />
           </View>
           {z.partner.guideNote ? <Text style={[sans, styles.rateNote, { marginTop: 10 }]}>{z.partner.guideNote}</Text> : null}
         </View>
