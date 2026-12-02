@@ -633,8 +633,6 @@ export default function DashboardScreen() {
 
         <GettingStarted />
 
-        <FeatureHint id="dashboard-welcome" icon="compass" title={t('dashboard.welcomeTitle')} text={t('dashboard.welcomeText')} />
-
         {!wide ? (
           <View style={styles.quickRow}>
             {canCreateProjects ? <Button title={c.newProject} icon="plus" onPress={() => router.push('/(app)/chantiers/new')} style={{ flexGrow: 1 }} /> : null}
