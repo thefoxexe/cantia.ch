@@ -10,7 +10,8 @@ import { colors, fontSize, radius, spacing } from '../lib/theme';
 
 // « Pour bien démarrer » on the home page, for owners and admins: four
 // steps, ticked from the data itself (no manual checking). Hidden once all
-// four are done, or when closed.
+// four are done, or for good once closed: the choice is kept on the user
+// (auth metadata, every device), and on the device for an instant answer.
 
 const COPY = {
   fr: {
@@ -57,7 +58,7 @@ const COPY = {
 const STORAGE_KEY = 'opus:getting-started-closed:';
 
 export function GettingStarted() {
-  const { organization, role } = useAuth();
+  const { organization, role, user } = useAuth();
   const router = useRouter();
   const l = getAppLocale();
   const c = COPY[l === 'de' || l === 'it' ? l : 'fr'];
@@ -70,9 +71,10 @@ export function GettingStarted() {
     useCallback(() => {
       if (!orgId || !manager) return;
       let alive = true;
+      const closedOnAccount = ((user?.user_metadata?.getting_started_closed as string[] | undefined) ?? []).includes(orgId);
       AsyncStorage.getItem(STORAGE_KEY + orgId)
-        .then((v) => alive && setClosed(!!v))
-        .catch(() => alive && setClosed(false));
+        .then((v) => alive && setClosed(closedOnAccount || !!v))
+        .catch(() => alive && setClosed(closedOnAccount));
       Promise.all([
         supabase.from('devis').select('id', { count: 'exact', head: true }).eq('organization_id', orgId),
         supabase.from('organization_members').select('id', { count: 'exact', head: true }).eq('organization_id', orgId),
@@ -84,7 +86,7 @@ export function GettingStarted() {
       return () => {
         alive = false;
       };
-    }, [orgId, manager]),
+    }, [orgId, manager, user]),
   );
 
   if (!organization || !manager || closed || !state) return null;
@@ -101,7 +103,10 @@ export function GettingStarted() {
 
   function close() {
     setClosed(true);
-    if (orgId) AsyncStorage.setItem(STORAGE_KEY + orgId, '1').catch(() => {});
+    if (!orgId) return;
+    AsyncStorage.setItem(STORAGE_KEY + orgId, '1').catch(() => {});
+    const prev = (user?.user_metadata?.getting_started_closed as string[] | undefined) ?? [];
+    if (!prev.includes(orgId)) supabase.auth.updateUser({ data: { getting_started_closed: [...prev, orgId] } }).catch(() => {});
   }
 
   return (
