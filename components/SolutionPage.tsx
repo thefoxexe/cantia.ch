@@ -153,7 +153,6 @@ export function SolutionPage({
           <View style={[styles.points, (phone || pdf) && { flexDirection: 'column', gap: pdf ? 0 : 30 }, pdf && !phone && !tablet && { flex: 1 }]}>
             {doc.points.map((pt, i) => (
               <View key={pt.title} style={[styles.point, !phone && !pdf && { flex: 1 }]}>
-                <Text style={[serif, styles.pointNum]}>{String(i + 1).padStart(2, '0')}</Text>
                 <Text style={[sans, styles.pointTitle]}>{pt.title}</Text>
                 <Text style={[sans, styles.cardText]}>{pt.text}</Text>
               </View>
@@ -172,7 +171,6 @@ export function SolutionPage({
           <View style={[styles.steps, phone && { flexDirection: 'column', gap: 10 }]}>
             {steps.map((s, i) => (
               <View key={s.title} style={[styles.step, phone ? styles.stepPhone : { flex: 1 }]}>
-                <Text style={[serif, styles.stepNum, phone && { fontSize: 28, width: 40 }]}>{String(i + 1).padStart(2, '0')}</Text>
                 <View style={phone ? { flex: 1 } : undefined}>
                   <Text style={[sans, styles.stepTitle, phone && { marginTop: 4 }]}>{s.title}</Text>
                   <Text style={[sans, styles.stepText]}>{s.text}</Text>

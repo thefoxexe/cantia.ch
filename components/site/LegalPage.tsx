@@ -29,7 +29,6 @@ export function LegalPage({ ns, seoKey, sections }: { ns: string; seoKey: Parame
             <View style={styles.list}>
               {sections.map((key, i) => (
                 <View key={key} style={[styles.item, phone && { flexDirection: 'column', gap: 8 }]}>
-                  <Text style={[sans, styles.num]}>{String(i + 1).padStart(2, '0')}</Text>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text role="heading" aria-level={2} style={[sans, styles.h2]}>
                       {t(`${ns}.${key}Title`)}

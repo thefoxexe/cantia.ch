@@ -94,7 +94,6 @@ export function DocumentShowcase({ dict, hrefFor }: { dict: Dict['documents']; h
             onPress={() => setCurrent(i)}
             style={({ hovered }: any) => [styles.tab, hovered && styles.tabHover, i === current && styles.tabActive]}
           >
-            <Text style={[styles.tabNum, i === current && styles.tabTextActive]}>{String(i + 1).padStart(2, '0')}</Text>
             <Text style={[styles.tabText, i === current && styles.tabTextActive]}>{d.tab}</Text>
           </Pressable>
         ))}

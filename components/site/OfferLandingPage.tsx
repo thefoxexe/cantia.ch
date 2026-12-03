@@ -150,7 +150,7 @@ export function OfferLandingPage({ locale }: { locale: OfferLocale }) {
 
       {/* Related articles */}
       <Section>
-        <Eyebrow>{c.relatedTitle}</Eyebrow>
+        <Eyebrow label>{c.relatedTitle}</Eyebrow>
         <View style={[styles.grid, { marginTop: 20 }, phone && { flexDirection: 'column', gap: 10 }]}>
           {c.related.map((r) => (
             <Link key={r.href} href={r.href as any} asChild>
