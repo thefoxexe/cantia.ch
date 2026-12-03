@@ -62,13 +62,6 @@ export function FamilyPage({ family }: { family: FamilyKey }) {
                   <TextLink label={L.compare} href={`${p}/tarifs`} size={phone ? 11 : 12} />
                 </View>
               </View>
-              <View style={styles.tagRow}>
-                {f.tags.map((t) => (
-                  <Text key={t} style={[sans, styles.tag, phone && { fontSize: 8 }]}>
-                    {t}
-                  </Text>
-                ))}
-              </View>
             </View>
             <View style={phone ? undefined : { flex: 0.8, minWidth: 0 }}>
               <HeroVisual family={family} labels={L} />

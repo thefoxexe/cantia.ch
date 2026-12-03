@@ -83,8 +83,18 @@ export function Headline({
   const plain = nbsp(rawPlain);
   const accent = rawAccent === undefined ? undefined : nbsp(rawAccent);
   const tracking = level === 1 ? -size * 0.055 : -size * 0.045;
+  // Section titles read as one plain sentence (December 2026): the copper
+  // serif second line is kept for the page title only.
+  if (level !== 1) {
+    return (
+      <Text role="heading" aria-level={semanticLevel ?? level} style={[sans, { color, fontSize: size, lineHeight: size * 1.13, letterSpacing: tracking, fontWeight: '400' }, style]}>
+        {accent ? `${plain} ${accent}` : plain}
+      </Text>
+    );
+  }
   return (
-    <Text role="heading" aria-level={semanticLevel ?? level} style={[sans, { color, fontSize: size, lineHeight: size * (level === 1 ? 1.02 : 1.13), letterSpacing: tracking, fontWeight: level === 1 ? '500' : '400' }, style]}>
+    // The page title is the H1 now that the keyword line above it is gone.
+    <Text role="heading" aria-level={1} style={[sans, { color, fontSize: size, lineHeight: size * (level === 1 ? 1.02 : 1.13), letterSpacing: tracking, fontWeight: level === 1 ? '500' : '400' }, style]}>
       {plain}
       {accent ? (
         <>
@@ -103,7 +113,13 @@ export function keywordOf(seoTitle: string): string {
 
 // The page's H1 when the big title is a slogan: a short line in the eyebrow's
 // place carrying what the page is about (« Logiciel de gestion de chantier… »).
-export function KeywordH1({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
+// Not shown any more (December 2026): it looked like a label above the
+// title. The page title below becomes the H1.
+export function KeywordH1(_props: { children: string; style?: StyleProp<TextStyle> }) {
+  return null;
+}
+
+function KeywordH1Unused({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
   const { width } = useWindowDimensions();
   const phone = width <= 760;
   return (

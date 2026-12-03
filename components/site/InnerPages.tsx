@@ -414,7 +414,6 @@ export function AppPage() {
             <TextLink label={c.choose} href={`${p}/tarifs`} size={phone ? 11 : 12} />
           </View>
         </Actions>
-        <Tags items={c.tags} />
       </PageHero>
 
       <Section white>
