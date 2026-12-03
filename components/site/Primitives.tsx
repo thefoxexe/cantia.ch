@@ -44,12 +44,12 @@ export function Wrap({ children, style }: { children: React.ReactNode; style?: S
   return <View style={[{ width: '100%', maxWidth: site.maxWidth, marginHorizontal: 'auto', paddingHorizontal: gutter(width) }, style]}>{children}</View>;
 }
 
-export function Eyebrow({ children, color = site.copper, style }: { children: string; color?: string; style?: StyleProp<TextStyle> }) {
-  const { width } = useWindowDimensions();
-  const phone = width <= 760;
-  return (
-    <Text style={[sans, styles.eyebrow, { color, fontSize: phone ? 8 : 10, letterSpacing: phone ? 1.2 : 1.65 }, style]}>{children.toUpperCase()}</Text>
-  );
+// The small uppercase label above titles was removed from the whole site
+// (December 2026): it is one of the marks of a generated page. Only a label
+// that is the sole title of a block (`label`) is still shown, in plain text.
+export function Eyebrow({ children, color = site.ink, style, label }: { children: string; color?: string; style?: StyleProp<TextStyle>; label?: boolean }) {
+  if (!label) return null;
+  return <Text style={[sans, styles.blockLabel, { color }, style]}>{children}</Text>;
 }
 
 // A headline in two parts: the plain sans line and the copper serif accent
@@ -83,8 +83,18 @@ export function Headline({
   const plain = nbsp(rawPlain);
   const accent = rawAccent === undefined ? undefined : nbsp(rawAccent);
   const tracking = level === 1 ? -size * 0.055 : -size * 0.045;
+  // Section titles read as one plain sentence (December 2026): the copper
+  // serif second line is kept for the page title only.
+  if (level !== 1) {
+    return (
+      <Text role="heading" aria-level={semanticLevel ?? level} style={[sans, { color, fontSize: size, lineHeight: size * 1.13, letterSpacing: tracking, fontWeight: '400' }, style]}>
+        {accent ? `${plain} ${accent}` : plain}
+      </Text>
+    );
+  }
   return (
-    <Text role="heading" aria-level={semanticLevel ?? level} style={[sans, { color, fontSize: size, lineHeight: size * (level === 1 ? 1.02 : 1.13), letterSpacing: tracking, fontWeight: level === 1 ? '500' : '400' }, style]}>
+    // The page title is the H1 now that the keyword line above it is gone.
+    <Text role="heading" aria-level={1} style={[sans, { color, fontSize: size, lineHeight: size * (level === 1 ? 1.02 : 1.13), letterSpacing: tracking, fontWeight: level === 1 ? '500' : '400' }, style]}>
       {plain}
       {accent ? (
         <>
@@ -103,7 +113,13 @@ export function keywordOf(seoTitle: string): string {
 
 // The page's H1 when the big title is a slogan: a short line in the eyebrow's
 // place carrying what the page is about (« Logiciel de gestion de chantier… »).
-export function KeywordH1({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
+// Not shown any more (December 2026): it looked like a label above the
+// title. The page title below becomes the H1.
+export function KeywordH1(_props: { children: string; style?: StyleProp<TextStyle> }) {
+  return null;
+}
+
+function KeywordH1Unused({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
   const { width } = useWindowDimensions();
   const phone = width <= 760;
   return (
@@ -165,6 +181,7 @@ export function Micro({ children, color = site.muted, style }: { children: strin
 }
 
 const styles = StyleSheet.create({
+  blockLabel: { fontSize: 15, fontWeight: '600', letterSpacing: -0.2 },
   eyebrow: { fontWeight: '600' },
   keywordH1: { color: site.copper, fontWeight: '600', letterSpacing: 0.1, maxWidth: 560 },
   btn: {

@@ -106,7 +106,6 @@ function Steps({ items }: { items: { title: string; text: string }[] }) {
     <View style={[styles.steps, phone && { flexDirection: 'column', gap: 10 }]}>
       {items.map((s, i) => (
         <View key={s.title} style={[styles.step, phone ? { flexDirection: 'row', gap: 12, paddingVertical: 18 } : { flex: 1 }]}>
-          <Text style={[serif, styles.stepNum, phone && { fontSize: 28, width: 40 }]}>{String(i + 1).padStart(2, '0')}</Text>
           <View style={phone ? { flex: 1 } : undefined}>
             <Text style={[sans, styles.stepTitle, phone && { marginTop: 4 }]}>{s.title}</Text>
             <Text style={[sans, styles.stepText]}>{s.text}</Text>
@@ -280,7 +279,6 @@ export function AboutPage() {
           {families.map((f, i) => (
             <Link key={f.key} href={href(f.slug) as any} asChild>
               <Hover accessibilityRole="link" base={[styles.aboutStep, !phone && { flex: 1 }]} hover={{ borderTopColor: site.copper }}>
-                <Text style={[serif, styles.aboutStepNum]}>{String(i + 1).padStart(2, '0')}</Text>
                 <Text style={[sans, styles.cardTitle, { fontSize: 18, marginTop: 0, marginBottom: 0 }]}>{f.name}</Text>
                 <Text style={[sans, styles.cardText]}>{c.how[i]}</Text>
               </Hover>
@@ -416,7 +414,6 @@ export function AppPage() {
             <TextLink label={c.choose} href={`${p}/tarifs`} size={phone ? 11 : 12} />
           </View>
         </Actions>
-        <Tags items={c.tags} />
       </PageHero>
 
       <Section white>

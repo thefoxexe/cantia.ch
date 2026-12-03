@@ -37,7 +37,6 @@ export default function ToolsHubPage() {
                     <>
                       <View style={styles.cardTop}>
                         <Feather name={t.icon as any} size={19} color={site.copper} />
-                        <Text style={[sans, styles.num]}>{String(i + 1).padStart(2, '0')}</Text>
                       </View>
                       <Text style={[sans, styles.title]}>{t.title}</Text>
                       <Text style={[sans, styles.text]}>{t.text}</Text>

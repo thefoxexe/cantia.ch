@@ -67,7 +67,6 @@ export function StoryShowcase({ dict, hrefFor }: { dict: Dict['stories']; hrefFo
             onPress={() => advance(i, true)}
             style={({ hovered }: any) => [styles.tab, hovered && styles.tabHover, i === current && styles.tabActive]}
           >
-            <Text style={[styles.tabNum, i === current && styles.tabTextActive]}>{String(i + 1).padStart(2, '0')}</Text>
             <Text style={[styles.tabText, i === current && styles.tabTextActive]}>{c.tab}</Text>
           </Pressable>
         ))}
@@ -118,7 +117,7 @@ export function StoryShowcase({ dict, hrefFor }: { dict: Dict['stories']; hrefFo
             <Feather name={userPaused ? 'play' : 'pause'} size={14} color={colors.text} />
           </Pressable>
         </View>
-        <Text style={styles.counter}>{String(current + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</Text>
+        <Text style={styles.counter}>{current + 1} / {total}</Text>
         <View style={styles.progressTrack}>
           <Animated.View style={[styles.progressFill, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
         </View>

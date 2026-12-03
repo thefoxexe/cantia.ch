@@ -143,7 +143,6 @@ export function PartnersLanding() {
         <View style={[styles.grid, phone && { flexDirection: 'column', gap: 20 }]}>
           {c.kinds.items.map((k, i) => (
             <View key={k.name} style={[styles.card, !phone && { flex: 1 }]}>
-              <Text style={[serif, styles.index]}>{String(i + 1).padStart(2, '0')}</Text>
               <Text style={[sans, styles.cardTitle]}>{k.name}</Text>
               <Text style={[sans, styles.who]}>{k.who.toUpperCase()}</Text>
               <Text style={[sans, styles.label]}>{c.kinds.you}</Text>
@@ -168,7 +167,6 @@ export function PartnersLanding() {
           <View style={[wide ? { flex: 1.2 } : undefined, { gap: 0 }]}>
             {c.commitments.items.map((it, i) => (
               <View key={it.title} style={[styles.promise, i === c.commitments.items.length - 1 && { borderBottomWidth: 1 }]}>
-                <Text style={[serif, styles.promiseNum]}>{String(i + 1).padStart(2, '0')}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={[sans, styles.promiseTitle]}>{it.title}</Text>
                   <Text style={[sans, styles.cardText]}>{it.text}</Text>
@@ -206,7 +204,6 @@ export function PartnersLanding() {
         <View style={[styles.grid, phone && { flexDirection: 'column', gap: 10 }]}>
           {c.process.items.map((s, i) => (
             <View key={s.title} style={[styles.step, !phone && { flex: 1 }]}>
-              <Text style={[serif, styles.stepNum]}>{String(i + 1).padStart(2, '0')}</Text>
               <Text style={[sans, styles.stepTitle]}>{s.title}</Text>
               <Text style={[sans, styles.cardText]}>{s.text}</Text>
             </View>

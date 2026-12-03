@@ -192,7 +192,6 @@ function Uses({ z }: { z: Z }) {
       <View style={[styles.grid, { marginTop: phone ? 34 : 50 }]}>
         {z.uses.items.map(([title, text], i) => (
           <View key={title} style={[styles.use, { width: cols === 1 ? '100%' : cols === 2 ? '47.5%' : '31%' }]}>
-            <Text style={[sans, styles.useNum]}>{String(i + 1).padStart(2, '0')}</Text>
             <Text style={[sans, styles.useTitle]}>{title}</Text>
             <Text style={[sans, styles.useText]}>{text}</Text>
           </View>

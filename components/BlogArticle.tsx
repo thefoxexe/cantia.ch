@@ -158,7 +158,7 @@ export function BlogArticle({ post }: { post: BlogPost }) {
 
         {post.faq?.length ? (
           <View style={{ marginTop: 40 }}>
-            <Eyebrow>{t('blogArticlePage.faqEyebrow')}</Eyebrow>
+            <Eyebrow label>{t('blogArticlePage.faqEyebrow')}</Eyebrow>
             <View style={{ marginTop: 18 }}>
               {post.faq.map((f, i) => (
                 <FaqItem key={f.question} q={f.question} a={f.answer} last={i === post.faq!.length - 1} />

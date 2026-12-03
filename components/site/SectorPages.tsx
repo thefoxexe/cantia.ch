@@ -252,7 +252,6 @@ export function SectorPage({ sector }: { sector: SectorKey }) {
         <View style={[styles.steps, (phone || width <= 900) && { flexDirection: 'column', gap: 0 }]}>
           {c.scenario.map((st, i) => (
             <View key={st.title} style={[styles.step, !(phone || width <= 900) && { flex: 1 }]}>
-              <Text style={[serif, styles.stepNum]}>{String(i + 1).padStart(2, '0')}</Text>
               <Text style={[sans, styles.stepTitle]}>{st.title}</Text>
               <Text style={[sans, styles.body]}>{st.text}</Text>
             </View>
@@ -276,7 +275,7 @@ export function SectorPage({ sector }: { sector: SectorKey }) {
 
       {/* The other sectors */}
       <Section white>
-        <Eyebrow>{ui.otherEyebrow}</Eyebrow>
+        <Eyebrow label>{ui.otherEyebrow}</Eyebrow>
         <View style={[styles.others, phone && { flexDirection: 'column' }]}>
           {SECTOR_KEYS.filter((k) => k !== sector).map((k) => {
             const o = SECTORS_COPY[locale][k];
@@ -395,7 +394,6 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
         <View style={[styles.steps, (phone || width <= 900) && { flexDirection: 'column', gap: 0 }]}>
           {t.scenario.map((st, i) => (
             <View key={st.title} style={[styles.step, !(phone || width <= 900) && { flex: 1 }]}>
-              <Text style={[serif, styles.stepNum]}>{String(i + 1).padStart(2, '0')}</Text>
               <Text style={[sans, styles.stepTitle]}>{st.title}</Text>
               <Text style={[sans, styles.body]}>{st.text}</Text>
             </View>
@@ -414,7 +412,7 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
       </Section>
 
       <Section white>
-        <Eyebrow>{sub.siblings}</Eyebrow>
+        <Eyebrow label>{sub.siblings}</Eyebrow>
         <View style={[styles.chips, { marginTop: 18 }]}>
           {siblings.map((o) => (
             <Link key={o.slug} href={`${sectorUrl}/${o.slug}` as any} asChild>

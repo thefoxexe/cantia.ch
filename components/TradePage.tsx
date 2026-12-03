@@ -169,7 +169,7 @@ export function TradePage({ slug }: { slug: string }) {
       {/* Reading */}
       {relatedPosts.length ? (
         <Section white>
-          <Eyebrow style={{ marginBottom: 22 }}>{t('tradePage.furtherReadingEyebrow')}</Eyebrow>
+          <Eyebrow label style={{ marginBottom: 22 }}>{t('tradePage.furtherReadingEyebrow')}</Eyebrow>
           {relatedPosts.map((post, i) => (
             <Link key={post!.slug} href={`${pre}blog/${post!.slug}` as any} asChild>
               <Hover accessibilityRole="link" base={[styles.postRow, i === relatedPosts.length - 1 && { borderBottomWidth: 1 }]} hover={{ opacity: 0.75 }}>
@@ -195,7 +195,7 @@ export function TradePage({ slug }: { slug: string }) {
       {/* Other trades */}
       {related.length ? (
         <Section white={!!relatedPosts.length}>
-          <Eyebrow>{t('tradePage.seeAlsoEyebrow')}</Eyebrow>
+          <Eyebrow label>{t('tradePage.seeAlsoEyebrow')}</Eyebrow>
           <View style={styles.chips}>
             {related.map((r) => (
               <Link key={r.slug} href={localHref(`${pre}${r.slug}`) as any} asChild>
