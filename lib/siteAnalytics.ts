@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { isMarketingHost } from './appHost';
 import { startSessionReplay, stopSessionReplay } from './sessionReplay';
+import { setHeyCatchConsent, trackHeyCatch } from './heycatch';
 
 // Self-hosted pageview logging for the marketing site — no third-party
 // script, no ad-tracking cookie. The visitor id is a random UUID kept in
@@ -131,6 +132,7 @@ export function setCookieConsent(value: CookieConsent): void {
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
   if (value === 'accepted') void startSessionReplay();
   else stopSessionReplay();
+  setHeyCatchConsent(value === 'accepted');
   if (value === 'accepted') {
     gtag?.('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
     // GA4 is only configured once the visitor has accepted (app/+html.tsx
@@ -418,6 +420,10 @@ export function trackConversion(name: string, params: Record<string, unknown> = 
   if (typeof window === 'undefined') return;
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
   gtag?.('event', name, params);
+  // The outcomes only the browser sees, also to HeyCatch (clicks and
+  // pageviews it captures on its own).
+  const heycatchName = ({ sign_up: 'signup_completed', trial_start: 'trial_started', generate_lead: 'contact_form_sent' } as Record<string, string>)[name];
+  if (heycatchName) trackHeyCatch(heycatchName);
 }
 
 let conversionTrackingInstalled = false;
