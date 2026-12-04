@@ -11,7 +11,6 @@ import { applyLocaleFromUrlParam, AVAILABLE_LOCALES, getAppLocale, i18next, rest
 import { setWorkTerm, type WorkTerm } from './vocabulary';
 import { getStoredAttribution, getStoredFiduciaryInvite, getStoredOrigin, getStoredReferral } from './siteAnalytics';
 import { readPlanIntent } from './planIntent';
-import { identifyHeyCatch, resetHeyCatch, trackHeyCatch } from './heycatch';
 import type { Organization, OrgRole } from './types';
 
 // Required for web only: lets the popup opened by signInWithGoogle() close
@@ -266,13 +265,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => listener.subscription.unsubscribe();
   }, [loadOrganization]);
 
-  // HeyCatch: the person behind the events, once per signed-in user.
-  const heycatchUser = session?.user;
-  useEffect(() => {
-    if (heycatchUser) identifyHeyCatch(heycatchUser);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [heycatchUser?.id]);
-
   // On web, a tab left open in the background (e.g. while working in
   // another app) still counts as "active" per AppState — it just tracks
   // document.visibilitychange, not real engagement. That let last_seen_at
@@ -451,7 +443,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithMicrosoft = useCallback(() => signInWithOAuthProvider('azure', 'Microsoft'), [signInWithOAuthProvider]);
 
   const signOut = useCallback(async () => {
-    resetHeyCatch();
     await supabase.auth.signOut();
   }, []);
 
@@ -523,7 +514,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         p_referrer: referrer,
       });
       if (error) return { error: error.message };
-      trackHeyCatch('company_created', { trade, source: acquisition?.source ?? null });
       // Second chance if the trigger could not use the metadata (update
       // refused, older session): the server ignores it when the company is
       // already attributed. Failing here never blocks the signup.

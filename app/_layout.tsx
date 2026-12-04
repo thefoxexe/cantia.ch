@@ -18,15 +18,10 @@ import { DemoBanner } from '../components/DemoBanner';
 import { CookieBanner } from '../components/CookieBanner';
 import { getCookieConsent } from '../lib/siteAnalytics';
 import { onRouteChange, startSessionReplay } from '../lib/sessionReplay';
-import { initHeyCatch } from '../lib/heycatch';
 import { holdHydrationViewport, ssrViewport } from '../lib/hydrationViewport';
 import '../lib/pwaInstall';
 import { useFonts } from 'expo-font';
 import { savePlanIntent } from '../lib/planIntent';
-
-// HeyCatch starts before the first screen, so the landing pageview and a
-// Stripe return (trial_started) are seen. Captures only after consent.
-if (typeof window !== 'undefined') initHeyCatch(getCookieConsent() === 'accepted');
 
 // An offer link (Black Friday e-mail: app.cantia.ch/login?offer=BF2026) is
 // kept as soon as the app opens, before any redirect to the login or the
