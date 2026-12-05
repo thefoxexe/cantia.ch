@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Btn, Eyebrow, Headline, KeywordH1, Hover, TextLink, Wrap } from './site/Primitives';
-import { Breadcrumbs, Section, SectionHead, SitePage, useSiteLayout } from './site/Sections';
+import { Breadcrumbs, ScreenShot, Section, SectionHead, SitePage, useSiteLayout } from './site/Sections';
 import { LaptopShot } from './site/Laptop';
 import { APP_SCREENS } from './site/appScreens';
 import { SECTOR_SLUGS, SECTOR_UI, SECTORS_COPY, type SectorKey } from '../lib/site/sectors';
@@ -23,7 +23,7 @@ export function TradePage({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const locale = getAppLocale() as 'fr' | 'de' | 'it';
   const trade = getTradePage(slug, locale)!;
-  const { phone, tablet: tabletOnly, width, h2Size  } = useSiteLayout();
+  const { phone, tablet: tabletOnly, h2Size } = useSiteLayout();
   // Stacked layouts collapse on phones too, not only on tablets.
   const tablet = phone || tabletOnly;
   const L = SITE_PAGES[locale]?.labels ?? SITE_PAGES.fr.labels;
@@ -49,8 +49,6 @@ export function TradePage({ slug }: { slug: string }) {
   const related = (trade.relatedTrades ?? []).map((s) => getTradePage(s, locale)).filter((p): p is NonNullable<typeof p> => !!p);
   const relatedPosts = (trade.relatedBlogSlugs ?? []).map((s) => getPostByBase(s, locale)).filter((p) => !!p);
   const pre = locale === 'fr' ? '/' : `/${locale}/`;
-  const cols = phone ? 1 : width <= 900 ? 2 : 3;
-  const cellW = cols === 1 ? '100%' : cols === 2 ? '47%' : '30.5%';
   const h1 = phone ? 38 : tablet ? 44 : 52;
 
   return (
@@ -71,13 +69,13 @@ export function TradePage({ slug }: { slug: string }) {
               {/* H1: what the page is about, from its SEO title (« Logiciel de gestion pour électriciens en Suisse »). */}
               <KeywordH1>{trade.seo.title.replace(/\s*\|\s*Cantia$/, '')}</KeywordH1>
               <Headline level={1} semanticLevel={2} plain={trade.hero.title} size={h1} style={{ marginTop: 17, marginBottom: 21, letterSpacing: phone ? -1.6 : -2.4, lineHeight: h1 * 1.08 }} />
-              <Text style={[sans, styles.leadText, phone && { fontSize: 13, lineHeight: 24 }]}>{trade.hero.subtitle}</Text>
+              <Text style={[sans, styles.leadText, phone && { fontSize: 16, lineHeight: 26 }]}>{trade.hero.subtitle}</Text>
               <View style={[styles.actions, { gap: phone ? 23 : 25 }]}>
                 <View>
                   <Btn label={t('tradePage.ctaTrial')} href={authHref('signup')} small={phone} />
                 </View>
                 <View>
-                  <TextLink label={L.compare} href={`${pre}tarifs`} size={phone ? 11 : 12} />
+                  <TextLink label={L.compare} href={`${pre}tarifs`} size={phone ? 13 : 14} />
                 </View>
               </View>
               <Text style={[sans, styles.trust]}>{t('tradePage.heroTrust')}</Text>
@@ -117,14 +115,19 @@ export function TradePage({ slug }: { slug: string }) {
       {/* Uses */}
       <Section>
         <SectionHead eyebrow={t('tradePage.usagesEyebrow')} plain={t('tradePage.usagesTitle', { trade: forTrade })} />
-        <View style={styles.grid}>
-          {trade.usages.map((u) => (
-            <View key={u.title} style={[styles.card, { width: cellW }]}>
-              <Feather name={u.icon} size={18} color={site.copper} />
-              <Text style={[sans, styles.cardTitle]}>{u.title}</Text>
-              <Text style={[sans, styles.body]}>{u.text}</Text>
-            </View>
-          ))}
+        {/* A real screen, readable, next to the uses (no card grid). */}
+        <View style={[styles.usesRow, tablet ? { flexDirection: 'column', gap: 28 } : { gap: 56 }]}>
+          <View style={tablet ? undefined : { flex: 1.3, minWidth: 0 }}>
+            <ScreenShot source={APP_SCREENS[locale].planning} ratio={0.625} alt={`${capitalize(trade.tradeName)} · Cantia`} />
+          </View>
+          <View style={tablet ? undefined : { flex: 1, minWidth: 0 }}>
+            {trade.usages.map((u, i) => (
+              <View key={u.title} style={[styles.useRow, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
+                <Text style={[sans, styles.useTitle]}>{u.title}</Text>
+                <Text style={[sans, styles.body]}>{u.text}</Text>
+              </View>
+            ))}
+          </View>
         </View>
         {/* A day with Cantia */}
         <View style={[styles.scenario, phone && { padding: 24 }]}>
@@ -154,9 +157,8 @@ export function TradePage({ slug }: { slug: string }) {
         <SectionHead eyebrow={t('tradePage.secondaryEyebrow')} plain={L.toolsEyebrow + '.'} />
         <View style={styles.grid}>
           {SECONDARY.map((f) => (
-            <View key={f.title} style={[styles.card, { width: cellW }]}>
-              <Feather name={f.icon} size={17} color={site.copper} />
-              <Text style={[sans, styles.cardTitle, { fontSize: 16 }]}>{f.title}</Text>
+            <View key={f.title} style={[styles.useRow, { width: phone ? '100%' : '47%' }]}>
+              <Text style={[sans, styles.useTitle]}>{f.title}</Text>
               <Text style={[sans, styles.body]}>{f.text}</Text>
             </View>
           ))}
@@ -205,7 +207,7 @@ export function TradePage({ slug }: { slug: string }) {
               </Link>
             ))}
             <View style={{ justifyContent: 'center', marginLeft: 6 }}>
-              <TextLink label={t('tradePage.seeAlsoAllTrades')} href={`${pre}metiers/${SECTOR_SLUGS[sectorKey]}`} size={12} />
+              <TextLink label={t('tradePage.seeAlsoAllTrades')} href={`${pre}metiers/${SECTOR_SLUGS[sectorKey]}`} size={14} />
             </View>
           </View>
         </Section>
@@ -216,7 +218,7 @@ export function TradePage({ slug }: { slug: string }) {
         <Wrap style={phone ? undefined : styles.ctaRow}>
           <View style={phone ? undefined : { flex: 1, maxWidth: 720 }}>
             <Headline plain={t(general ? 'tradePage.generalClosingTitle' : 'tradePage.closingTitle')} size={phone ? 30 : 36} color="#f4f3e9" />
-            <Text style={[sans, { fontSize: 12, color: '#b2b9a7', marginTop: 15 }]}>{t('tradePage.closingText')}</Text>
+            <Text style={[sans, { fontSize: 15, lineHeight: 23, color: '#c3c9b8', marginTop: 15 }]}>{t('tradePage.closingText')}</Text>
           </View>
           <View style={phone ? { marginTop: 22 } : undefined}>
             <Btn label={t('tradePage.closingCta')} href={authHref('signup')} tone="sand" />
@@ -243,28 +245,31 @@ function genderedFor(tradeName: string): string {
 
 const styles = StyleSheet.create({
   lead: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
-  leadText: { fontSize: 15, color: site.muted, lineHeight: 28, maxWidth: 600 },
+  leadText: { fontSize: 18, color: site.muted, lineHeight: 30, maxWidth: 600 },
   actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 26 },
-  trust: { fontSize: 10, color: '#6b6f65', marginTop: 18 },
+  trust: { fontSize: 13, color: site.muted, marginTop: 18 },
   row: { flexDirection: 'row', gap: 30, paddingVertical: 20, borderBottomWidth: 1, borderBottomColor: site.line },
   headRow: { paddingVertical: 12, borderTopWidth: 1, borderTopColor: site.line },
-  th: { fontSize: 9, letterSpacing: 1.3, color: site.muted, fontWeight: '600' },
-  problem: { fontSize: 15, color: site.ink, fontWeight: '500', letterSpacing: -0.2, lineHeight: 22 },
-  body: { fontSize: 12, color: site.muted, lineHeight: 22 },
+  th: { fontSize: 11, letterSpacing: 1.2, color: site.muted, fontWeight: '600' },
+  problem: { fontSize: 17, color: site.ink, fontWeight: '500', letterSpacing: -0.2, lineHeight: 24 },
+  body: { fontSize: 15, color: site.muted, lineHeight: 24 },
   before: { textDecorationLine: 'line-through', textDecorationColor: '#c9c6b8' } as object,
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 34 },
   card: { borderTopWidth: 1, borderTopColor: site.line, paddingTop: 24 },
   cardTitle: { fontSize: 18, lineHeight: 25, letterSpacing: -0.3, color: site.ink, marginTop: 18, marginBottom: 10 },
+  usesRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  useRow: { borderTopWidth: 1, borderTopColor: site.line, paddingVertical: 15 },
+  useTitle: { fontSize: 17, fontWeight: '600', letterSpacing: -0.2, color: site.ink, marginBottom: 4 },
   scenario: { marginTop: 56, backgroundColor: '#e7d8c5', borderRadius: 12, padding: 40 },
   quote: { fontSize: 60, lineHeight: 50, color: site.copper },
   scenarioTitle: { fontSize: 24, lineHeight: 31, letterSpacing: -0.6, color: site.ink, marginTop: 6, maxWidth: 760 },
-  scenarioText: { fontSize: 13, lineHeight: 24, color: '#6e6352', marginTop: 14, maxWidth: 760 },
+  scenarioText: { fontSize: 16, lineHeight: 26, color: '#5c5243', marginTop: 14, maxWidth: 760 },
   postRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 20, paddingVertical: 18, borderTopWidth: 1, borderColor: site.line },
-  postText: { flex: 1, fontSize: 14, color: site.ink },
+  postText: { flex: 1, fontSize: 16, color: site.ink },
   faq: { maxWidth: 820, width: '100%', marginHorizontal: 'auto' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 20 },
   chip: { borderWidth: 1, borderColor: site.line, borderRadius: 5, paddingVertical: 9, paddingHorizontal: 13, backgroundColor: site.white },
-  chipText: { fontSize: 11, color: site.ink },
+  chipText: { fontSize: 14, color: site.ink },
   cta: { backgroundColor: '#293128' },
   ctaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 40 },
 });

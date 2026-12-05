@@ -47,7 +47,7 @@ export function MetiersPage() {
           <Breadcrumbs items={[{ label: ui.crumbHome, href: p || '/' }, { label: ui.crumbTrades }]} />
           <KeywordH1>{keywordOf(h.seoTitle)}</KeywordH1>
           <Headline level={1} semanticLevel={2} size={h1Size} plain={h.h1Plain} accent={h.h1Accent} style={{ marginTop: 17, marginBottom: 21, letterSpacing: phone ? -1.9 : -3, lineHeight: h1Size * 1.07, maxWidth: 900 }} />
-          <Text style={[sans, styles.lead, phone && { fontSize: 13, lineHeight: 24 }]}>{h.lead}</Text>
+          <Text style={[sans, styles.lead, phone && { fontSize: 16, lineHeight: 26 }]}>{h.lead}</Text>
         </Wrap>
       </View>
 
@@ -143,13 +143,13 @@ export function SectorPage({ sector }: { sector: SectorKey }) {
             <View style={phone ? undefined : { flex: 1, minWidth: 0 }}>
               <KeywordH1>{keywordOf(c.seoTitle)}</KeywordH1>
               <Headline level={1} semanticLevel={2} size={h1} plain={c.h1Plain} accent={c.h1Accent} style={{ marginTop: 17, marginBottom: 21, letterSpacing: phone ? -1.6 : -2.4, lineHeight: h1 * 1.07 }} />
-              <Text style={[sans, styles.lead, phone && { fontSize: 13, lineHeight: 24 }]}>{c.lead}</Text>
+              <Text style={[sans, styles.lead, phone && { fontSize: 16, lineHeight: 26 }]}>{c.lead}</Text>
               <View style={[styles.actions, { gap: phone ? 23 : 25 }]}>
                 <View>
                   <Btn label={ui.tryCta} href={authHref('signup')} small={phone} />
                 </View>
                 <View>
-                  <TextLink label={ui.pricing} href={`${p}/tarifs`} size={phone ? 11 : 12} />
+                  <TextLink label={ui.pricing} href={`${p}/tarifs`} size={phone ? 13 : 14} />
                 </View>
               </View>
               <Text style={[sans, styles.trust]}>{ui.trust}</Text>
@@ -187,7 +187,7 @@ export function SectorPage({ sector }: { sector: SectorKey }) {
                 <Text style={[sans, styles.body]}>{t.text}</Text>
                 {t.slug || (t.sub && getSubTrade(sector, t.sub, locale)) ? (
                   <View style={{ marginTop: 10 }}>
-                    <TextLink label={ui.tradePage} href={t.slug ? `${p}/${t.slug}` : `${sectorHref(p, sector)}/${t.sub}`} size={11} />
+                    <TextLink label={ui.tradePage} href={t.slug ? `${p}/${t.slug}` : `${sectorHref(p, sector)}/${t.sub}`} size={13} />
                   </View>
                 ) : null}
               </View>
@@ -218,13 +218,12 @@ export function SectorPage({ sector }: { sector: SectorKey }) {
         <SectionHead eyebrow={ui.usesEyebrow} plain={ui.usesTitle} />
         <View style={styles.grid}>
           {c.uses.map((u) => (
-            <View key={u.title} style={[styles.useCell, { width: cellW }]}>
-              <Feather name={u.icon} size={18} color={site.copper} />
+            <View key={u.title} style={[styles.useCell, { width: phone ? '100%' : '47.5%' }]}>
               <Text style={[sans, styles.useTitle]}>{u.title}</Text>
               <Text style={[sans, styles.body]}>{u.text}</Text>
               {u.module ? (
                 <View style={{ marginTop: 12 }}>
-                  <TextLink label={ui.more} href={`${p}/${u.module}`} size={11} color={site.muted} />
+                  <TextLink label={ui.more} href={`${p}/${u.module}`} size={13} color={site.muted} />
                 </View>
               ) : null}
             </View>
@@ -337,13 +336,13 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
             <View style={phone ? undefined : { flex: 1, minWidth: 0 }}>
               <KeywordH1>{keywordOf(t.seoTitle)}</KeywordH1>
               <Headline level={1} semanticLevel={2} size={h1} plain={t.h1Plain} accent={t.h1Accent} style={{ marginTop: 17, marginBottom: 21, letterSpacing: phone ? -1.6 : -2.2, lineHeight: h1 * 1.08 }} />
-              <Text style={[sans, styles.lead, phone && { fontSize: 13, lineHeight: 24 }]}>{t.lead}</Text>
+              <Text style={[sans, styles.lead, phone && { fontSize: 16, lineHeight: 26 }]}>{t.lead}</Text>
               <View style={[styles.actions, { gap: phone ? 23 : 25 }]}>
                 <View>
                   <Btn label={ui.tryCta} href={authHref('signup')} small={phone} />
                 </View>
                 <View>
-                  <TextLink label={ui.pricing} href={`${p}/tarifs`} size={phone ? 11 : 12} />
+                  <TextLink label={ui.pricing} href={`${p}/tarifs`} size={phone ? 13 : 14} />
                 </View>
               </View>
               <Text style={[sans, styles.trust]}>{ui.trust}</Text>
@@ -375,13 +374,12 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
         <SectionHead eyebrow={ui.usesEyebrow} plain={ui.usesTitle} />
         <View style={styles.grid}>
           {t.uses.map((u) => (
-            <View key={u.title} style={[styles.useCell, { width: cellW }]}>
-              <Feather name={u.icon} size={18} color={site.copper} />
+            <View key={u.title} style={[styles.useCell, { width: phone ? '100%' : '47.5%' }]}>
               <Text style={[sans, styles.useTitle]}>{u.title}</Text>
               <Text style={[sans, styles.body]}>{u.text}</Text>
               {u.module ? (
                 <View style={{ marginTop: 12 }}>
-                  <TextLink label={ui.more} href={`${p}/${u.module}`} size={11} color={site.muted} />
+                  <TextLink label={ui.more} href={`${p}/${u.module}`} size={13} color={site.muted} />
                 </View>
               ) : null}
             </View>
@@ -453,7 +451,7 @@ function Closing({ title, text }: { title: string; text: string }) {
       <Wrap style={phone ? undefined : styles.ctaRow}>
         <View style={phone ? undefined : { flex: 1, maxWidth: 760 }}>
           <Headline plain={title} size={phone ? 30 : 38} color="#f4f3e9" />
-          <Text style={[sans, { fontSize: 13, color: '#b2b9a7', marginTop: 15, lineHeight: 21 }]}>{text}</Text>
+          <Text style={[sans, { fontSize: 15, color: '#c3c9b8', marginTop: 15, lineHeight: 23 }]}>{text}</Text>
         </View>
         <View style={phone ? { marginTop: 24, alignSelf: 'flex-start' } : undefined}>
           <Btn label={ui.closingCta} href={authHref('signup')} tone="sand" />
@@ -466,11 +464,11 @@ function Closing({ title, text }: { title: string; text: string }) {
 export type SectorShot = { list: ImageSourcePropType; detail: ImageSourcePropType };
 
 const styles = StyleSheet.create({
-  lead: { fontSize: 15, color: site.muted, lineHeight: 28, maxWidth: 620 },
+  lead: { fontSize: 18, color: site.muted, lineHeight: 30, maxWidth: 620 },
   hero: { flexDirection: 'row', alignItems: 'center', marginTop: 4 },
   actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 26 },
-  trust: { fontSize: 10, color: '#6b6f65', marginTop: 18 },
-  copy: { fontSize: 14, color: site.muted, lineHeight: 26, maxWidth: 520 },
+  trust: { fontSize: 13, color: site.muted, marginTop: 18 },
+  copy: { fontSize: 16, color: site.muted, lineHeight: 27, maxWidth: 520 },
   words: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 34 },
   word: { borderWidth: 1, borderColor: site.line, borderRadius: 6, paddingVertical: 9, paddingHorizontal: 18, backgroundColor: site.white },
   wordOn: { backgroundColor: site.ink, borderColor: site.ink },
@@ -481,32 +479,32 @@ const styles = StyleSheet.create({
   cardIcon: { width: 38, height: 38, borderRadius: 6, backgroundColor: '#f3e6da', alignItems: 'center', justifyContent: 'center' },
   cardTitle: { fontSize: 17, color: site.ink, fontWeight: '500', marginTop: 18, letterSpacing: -0.3 },
   cardWord: { fontSize: 18, color: site.copper, marginTop: 4 },
-  cardText: { fontSize: 11, color: site.muted, lineHeight: 18, marginTop: 12, minHeight: 54 },
+  cardText: { fontSize: 14, color: site.muted, lineHeight: 21, marginTop: 12, minHeight: 54 },
   cardMore: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18 },
-  cardMoreText: { fontSize: 12, color: site.ink, fontWeight: '500' },
+  cardMoreText: { fontSize: 14, color: site.ink, fontWeight: '500' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: site.line, borderRadius: 6, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: site.white },
-  chipText: { fontSize: 12, color: site.ink },
+  chipText: { fontSize: 14, color: site.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 32 },
   tradeCell: { borderTopWidth: 1, borderTopColor: site.line, paddingTop: 20 },
-  tradeName: { fontSize: 16, color: site.ink, fontWeight: '500', letterSpacing: -0.2, marginBottom: 8 },
-  body: { fontSize: 12, color: site.muted, lineHeight: 21 },
+  tradeName: { fontSize: 18, color: site.ink, fontWeight: '500', letterSpacing: -0.2, marginBottom: 8 },
+  body: { fontSize: 15, color: site.muted, lineHeight: 24 },
   painRow: { flexDirection: 'row', gap: 40, paddingVertical: 26, borderTopWidth: 1, borderTopColor: site.line },
-  painTitle: { fontSize: 18, color: site.ink, fontWeight: '500', letterSpacing: -0.3, lineHeight: 25 },
+  painTitle: { fontSize: 19, color: site.ink, fontWeight: '500', letterSpacing: -0.3, lineHeight: 25 },
   answer: { backgroundColor: site.white, borderLeftWidth: 2, borderLeftColor: site.copper, padding: 18, borderRadius: 4 },
-  answerLabel: { fontSize: 9, letterSpacing: 1.3, color: site.copper, fontWeight: '600', marginBottom: 6 },
-  answerText: { fontSize: 13, color: site.ink, lineHeight: 22 },
+  answerLabel: { fontSize: 11, letterSpacing: 1.2, color: site.copper, fontWeight: '600', marginBottom: 6 },
+  answerText: { fontSize: 15, color: site.ink, lineHeight: 24 },
   useCell: { borderTopWidth: 1, borderTopColor: site.line, paddingTop: 22 },
-  useTitle: { fontSize: 17, color: site.ink, letterSpacing: -0.3, marginTop: 16, marginBottom: 8 },
+  useTitle: { fontSize: 17, color: site.ink, fontWeight: '600', letterSpacing: -0.2, marginBottom: 6 },
   steps: { flexDirection: 'row', gap: 28 },
   step: { borderTopWidth: 1, borderTopColor: site.ink, paddingTop: 18, paddingBottom: 22 },
   stepNum: { fontSize: 30, color: site.copper, lineHeight: 34 },
-  stepTitle: { fontSize: 16, color: site.ink, fontWeight: '500', marginTop: 10, marginBottom: 8 },
+  stepTitle: { fontSize: 18, color: site.ink, fontWeight: '500', marginTop: 10, marginBottom: 8 },
   faq: { maxWidth: 820, width: '100%', marginHorizontal: 'auto' },
   others: { flexDirection: 'row', gap: 14, marginTop: 20 },
   other: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderWidth: 1, borderColor: site.line, borderRadius: 8, backgroundColor: site.white },
-  otherName: { fontSize: 14, color: site.ink, fontWeight: '500' },
-  otherWord: { fontSize: 11, color: site.muted, marginTop: 2 },
+  otherName: { fontSize: 16, color: site.ink, fontWeight: '500' },
+  otherWord: { fontSize: 13, color: site.muted, marginTop: 2 },
   cta: { backgroundColor: '#293128' },
   ctaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 40 },
 });
