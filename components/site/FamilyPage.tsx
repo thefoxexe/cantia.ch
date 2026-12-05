@@ -53,13 +53,13 @@ export function FamilyPage({ family }: { family: FamilyKey }) {
             <View style={phone ? undefined : { flex: 1.25, minWidth: 0 }}>
               <KeywordH1>{keywordOf(f.seoTitle)}</KeywordH1>
               <Headline level={1} semanticLevel={2} size={h1Size} plain={f.h1Plain} accent={f.h1Accent} inline={f.h1Plain.includes('\n')} style={[styles.h1, { letterSpacing: phone ? -1.9 : -3, lineHeight: h1Size * 1.07 }]} />
-              <Text style={[sans, styles.lead, phone && { fontSize: 13, lineHeight: 24 }]}>{f.lead}</Text>
+              <Text style={[sans, styles.lead, phone && { fontSize: 16, lineHeight: 26 }]}>{f.lead}</Text>
               <View style={[styles.actions, { gap: phone ? 23 : 25 }]}>
                 <View>
                   <Btn label={L.tryCta} href={authHref('signup')} small={phone} />
                 </View>
                 <View>
-                  <TextLink label={L.compare} href={`${p}/tarifs`} size={phone ? 11 : 12} />
+                  <TextLink label={L.compare} href={`${p}/tarifs`} size={phone ? 13 : 14} />
                 </View>
               </View>
             </View>
@@ -79,16 +79,11 @@ export function FamilyPage({ family }: { family: FamilyKey }) {
               </View>
             </View>
           ) : null}
-          {family === 'piloter' ? (
-            <View style={{ marginTop: phone ? 30 : 44 }}>
-              <LaptopShot source={APP_SCREENS[locale].rentabilite} alt={L.appScreen} maxWidth={900} />
-            </View>
-          ) : null}
           {family === 'organiser' ? (
             <View style={{ marginTop: phone ? 30 : 44 }}>
               <DocVisual source={X.planning.source} ratio={X.planning.ratio} alt={L.docAlt.organiser} maxHeight={2000} />
               <View style={{ marginTop: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <Text style={[sans, styles.proofNote, { marginTop: 0, maxWidth: 640, fontSize: 11, lineHeight: 18 }]}>{L.planningShowcase.text}</Text>
+                <Text style={[sans, styles.proofNote, { marginTop: 0, maxWidth: 640, fontSize: 14, lineHeight: 22 }]}>{L.planningShowcase.text}</Text>
                 <OpenPdfLink label={L.openPdf} href={PDFS.organiser!} />
               </View>
             </View>
@@ -101,32 +96,38 @@ export function FamilyPage({ family }: { family: FamilyKey }) {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.subnav, { gap: phone ? 22 : 28 }]} style={styles.subnavFrame}>
           {(['tools', 'steps', 'faq'] as const).map((k, i) => (
             <Hover key={k} onPress={() => goTo(k)} accessibilityRole="link" hover={{ opacity: 0.7 }}>
-              {(hovered) => <Text style={[sans, styles.subnavText, phone && { fontSize: 10 }, hovered && { color: site.copper }]}>{L.subnav[i]}</Text>}
+              {(hovered) => <Text style={[sans, styles.subnavText, phone && { fontSize: 13 }, hovered && { color: site.copper }]}>{L.subnav[i]}</Text>}
             </Hover>
           ))}
           <Link href={`${p}/tarifs` as any} asChild>
-            <Hover accessibilityRole="link">{(hovered) => <Text style={[sans, styles.subnavText, phone && { fontSize: 10 }, hovered && { color: site.copper }]}>{L.subnav[3]}</Text>}</Hover>
+            <Hover accessibilityRole="link">{(hovered) => <Text style={[sans, styles.subnavText, phone && { fontSize: 13 }, hovered && { color: site.copper }]}>{L.subnav[3]}</Text>}</Hover>
           </Link>
         </ScrollView>
       </Wrap>
 
-      {/* Tools */}
-      <Section white onLayout={setAnchor('tools')} style={{ marginTop: phone ? 0 : 0 }}>
-        <SectionHead eyebrow={L.toolsEyebrow} plain={f.toolsTitle} text={f.toolsNote} />
-        <View style={[styles.grid3, phone && { flexDirection: 'column', gap: 20 }]}>
-          {f.tools.map((tool, i) => (
-            <View key={tool.title} style={[styles.detailCard, phone ? undefined : { width: width <= 900 ? '47%' : '30.5%' }]}>
-              <Feather name={TOOL_ICONS[family][i]} size={18} color={site.copper} />
-              <Text style={[sans, styles.detailTitle, phone && { fontSize: 21, marginTop: 13 }]}>{tool.title}</Text>
-              <Text style={[sans, styles.detailText]}>{tool.text}</Text>
-              {tool.badge ? <Text style={[sans, styles.badge]}>{tool.badge}</Text> : null}
-              {tool.more ? (
-                <View style={{ marginTop: 14 }}>
-                  <TextLink label={L.more} href={`${p}/${tool.more}`} size={11} color={site.copper} />
-                </View>
-              ) : null}
-            </View>
-          ))}
+      {/* Tools: one real screen, readable, next to the list (no card grid). */}
+      <Section white onLayout={setAnchor('tools')}>
+        <SectionHead eyebrow={L.toolsEyebrow} plain={f.toolsTitle.replace('\n', ' ')} text={f.toolsNote} />
+        <View style={[styles.toolsRow, phone ? { flexDirection: 'column', gap: 28 } : { gap: tablet ? 36 : 56 }]}>
+          <View style={phone ? undefined : { flex: 1.35, minWidth: 0 }}>
+            <ScreenShot source={APP_SCREENS[locale][TOOLS_SCREEN[family]]} ratio={0.625} alt={L.appScreen} />
+          </View>
+          <View style={phone ? undefined : { flex: 1, minWidth: 0 }}>
+            {f.tools.map((tool, i) => (
+              <View key={tool.title} style={[styles.toolRow, i === 0 && { borderTopWidth: 0, paddingTop: 0 }]}>
+                <Text style={[sans, styles.toolTitle]}>
+                  {tool.title}
+                  {tool.badge ? <Text style={[sans, styles.badgeInline]}>{'  '}{tool.badge}</Text> : null}
+                </Text>
+                <Text style={[sans, styles.toolText]}>{tool.text}</Text>
+                {tool.more ? (
+                  <View style={{ marginTop: 8 }}>
+                    <TextLink label={L.more} href={`${p}/${tool.more}`} size={13} color={site.copper} />
+                  </View>
+                ) : null}
+              </View>
+            ))}
+          </View>
         </View>
       </Section>
 
@@ -204,7 +205,7 @@ function OpenPdfLink({ label, href }: { label: string; href: string }) {
   };
   return (
     <Hover onPress={open} accessibilityRole="link" base={styles.inlineLink} hover={{ opacity: 0.75 }}>
-      <Text style={[sans, { fontSize: 12, fontWeight: '600', color: site.ink }]}>{label}</Text>
+      <Text style={[sans, { fontSize: 14, fontWeight: '600', color: site.ink }]}>{label}</Text>
       <Feather name="external-link" size={14} color={site.ink} />
     </Hover>
   );
@@ -216,17 +217,19 @@ export function FaqItem({ q, a, last }: { q: string; a: string; last?: boolean }
   return (
     <View style={[styles.faqItem, last && { borderBottomWidth: 1 }]}>
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" aria-expanded={open} style={styles.faqQ}>
-        <Text style={[sans, styles.faqQText, phone && { fontSize: 12, lineHeight: 19 }]}>{q}</Text>
+        <Text style={[sans, styles.faqQText, phone && { fontSize: 15, lineHeight: 22 }]}>{q}</Text>
         <Text style={[sans, styles.faqSign]}>{open ? '−' : '+'}</Text>
       </Pressable>
       {/* Kept in the page when closed so the answer stays readable by search engines. */}
-      <Text style={[sans, styles.faqA, phone && { fontSize: 11 }, !open && styles.hidden]}>{a}</Text>
+      <Text style={[sans, styles.faqA, phone && { fontSize: 14, lineHeight: 23 }, !open && styles.hidden]}>{a}</Text>
     </View>
   );
 }
 
 // The real screen of the family's main feature, in the laptop.
 const FAMILY_SCREEN: Record<FamilyKey, ScreenKind> = { signer: 'devis', organiser: 'planning', collaborer: 'rapports-chantier', facturer: 'facturation', piloter: 'tresorerie' };
+// A second screen, large, next to the list of tools.
+const TOOLS_SCREEN: Record<FamilyKey, ScreenKind> = { signer: 'soumissions', organiser: 'chantier', collaborer: 'rh-salaires', facturer: 'travaux-supplementaires', piloter: 'rentabilite' };
 
 function HeroVisual({ family, labels: L }: { family: FamilyKey; labels: PageLabels }) {
   const locale = useSiteLocale();
@@ -258,40 +261,45 @@ export function PhoneStage({ shot, alt, caption }: { shot: { source: any; ratio:
 const styles = StyleSheet.create({
   leadGrid: { flexDirection: 'row', alignItems: 'center' },
   h1: { marginTop: 17, marginBottom: 21, fontWeight: '400', maxWidth: 850 },
-  lead: { fontSize: 15, color: site.muted, lineHeight: 28, maxWidth: 610 },
+  lead: { fontSize: 18, color: site.muted, lineHeight: 30, maxWidth: 610 },
   actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 26 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 24 },
   tag: { fontSize: 9, color: '#6b6f65', borderWidth: 1, borderColor: site.line, borderRadius: 3, paddingVertical: 5, paddingHorizontal: 9 },
   subnavFrame: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: site.line },
   subnav: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16 },
-  subnavText: { fontSize: 11, color: site.ink },
+  subnavText: { fontSize: 14, color: site.ink },
   grid3: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 30, rowGap: 30, justifyContent: 'space-between' },
   detailCard: { borderTopWidth: 1, borderTopColor: site.line, paddingTop: 25 },
   detailTitle: { fontSize: 18, lineHeight: 25, letterSpacing: -0.3, color: site.ink, marginTop: 20, marginBottom: 11 },
   detailText: { fontSize: 12, color: site.muted, lineHeight: 23, maxWidth: 500 },
   badge: { alignSelf: 'flex-start', marginTop: 12, fontSize: 8, color: site.copper, borderWidth: 1, borderColor: '#d4b79d', paddingVertical: 3, paddingHorizontal: 6, borderRadius: 3 },
+  toolsRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  toolRow: { borderTopWidth: 1, borderTopColor: site.line, paddingVertical: 15 },
+  toolTitle: { fontSize: 17, fontWeight: '600', letterSpacing: -0.2, color: site.ink },
+  toolText: { fontSize: 15, lineHeight: 23, color: site.muted, marginTop: 4 },
+  badgeInline: { fontSize: 12, fontWeight: '500', color: site.copper },
   steps: { flexDirection: 'row', gap: 35 },
   step: { borderTopWidth: 1, borderTopColor: site.line, paddingVertical: 22 },
   stepPhone: { flexDirection: 'row', gap: 12, paddingVertical: 18 },
   stepNum: { fontSize: 32, color: site.copper, lineHeight: 38 },
-  stepTitle: { fontSize: 17, fontWeight: '500', letterSpacing: -0.4, color: site.ink, marginTop: 12, marginBottom: 8 },
-  stepText: { fontSize: 12, color: site.muted, lineHeight: 22 },
+  stepTitle: { fontSize: 19, fontWeight: '500', letterSpacing: -0.4, color: site.ink, marginTop: 12, marginBottom: 8 },
+  stepText: { fontSize: 15, color: site.muted, lineHeight: 24 },
   showcase: { flexDirection: 'row', alignItems: 'center' },
   showcaseHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 60, marginBottom: 35 },
-  copy: { fontSize: 14, color: site.muted, lineHeight: 27, maxWidth: 390 },
+  copy: { fontSize: 16, color: site.muted, lineHeight: 27, maxWidth: 420 },
   proofNote: { fontSize: 9, color: '#6b6f65', marginTop: 15 },
   inlineLink: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'center' },
   faq: { maxWidth: 820, width: '100%', marginHorizontal: 'auto' },
   faqItem: { borderTopWidth: 1, borderColor: site.line, paddingVertical: 20 },
   faqQ: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 20 },
-  faqQText: { fontSize: 13, color: site.ink, flex: 1 },
+  faqQText: { fontSize: 17, color: site.ink, flex: 1 },
   faqSign: { fontSize: 20, color: site.copper, width: 16, textAlign: 'center' },
-  faqA: { fontSize: 12, lineHeight: 23, maxWidth: 680, color: site.muted, marginTop: 12 },
+  faqA: { fontSize: 15, lineHeight: 25, maxWidth: 680, color: site.muted, marginTop: 12 },
   hidden: { display: 'none' },
   related: { flexDirection: 'row', gap: 20 },
   relatedCard: { padding: 28, borderWidth: 1, borderColor: site.line, borderRadius: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: site.white, gap: 20 },
-  relatedName: { fontSize: 17, color: site.ink },
-  relatedText: { fontSize: 11, color: site.muted, marginTop: 7 },
+  relatedName: { fontSize: 19, color: site.ink },
+  relatedText: { fontSize: 14, color: site.muted, marginTop: 7 },
   visual: { backgroundColor: '#e7e4d8', borderRadius: 10, minHeight: 330, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   stageCaption: { fontSize: 8, color: '#8f927f', letterSpacing: 0.4, marginTop: 12, textAlign: 'center' },
   paperCard: { backgroundColor: '#ffffff', width: '100%', padding: 24, borderWidth: 1, borderColor: '#deded3', borderRadius: 5 },

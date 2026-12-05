@@ -46,7 +46,7 @@ export function Section({ white, children, style, onLayout }: { white?: boolean;
   const { phone } = useSiteLayout();
   return (
     <View
-      style={[{ paddingVertical: phone ? 53 : 86, backgroundColor: white ? site.white : site.bg }, style]}
+      style={[{ paddingVertical: phone ? 48 : 72, backgroundColor: white ? site.white : site.bg }, style]}
       onLayout={onLayout ? (e) => onLayout(e.nativeEvent.layout.y) : undefined}
     >
       <Wrap>{children}</Wrap>
@@ -62,7 +62,7 @@ export function SectionHead({ eyebrow, plain, accent, text }: { eyebrow: string;
         <Eyebrow>{eyebrow}</Eyebrow>
         <Headline plain={plain} accent={accent} size={h2Size} style={{ marginTop: 15 }} />
       </View>
-      {text ? <Text style={[sans, styles.sectionText, phone && { fontSize: 12, maxWidth: '100%' }]}>{text}</Text> : null}
+      {text ? <Text style={[sans, styles.sectionText, phone && { fontSize: 14, maxWidth: '100%' }]}>{text}</Text> : null}
     </View>
   );
 }
@@ -174,7 +174,7 @@ export function usePrefix() {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: site.bg },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 60, marginBottom: 35 },
-  sectionText: { fontSize: 13, maxWidth: 320, color: site.muted, lineHeight: 23 },
+  sectionText: { fontSize: 15, maxWidth: 360, color: site.muted, lineHeight: 24 },
   cta: { backgroundColor: site.dark },
   ctaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 40 },
   crumbs: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 27 },
