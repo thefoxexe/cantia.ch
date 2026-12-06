@@ -1,3 +1,4 @@
+import { escapeHtml, scriptJson } from './htmlSafe';
 import { getAppLocale, i18next } from './translations';
 
 export interface FeedMapPoint {
@@ -9,16 +10,13 @@ export interface FeedMapPoint {
   takenAt: string;
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
 
 export function buildFeedMapHtml(points: FeedMapPoint[]): string {
   const markers = points.map((p) => ({
     id: p.id,
     lat: p.lat,
     lon: p.lon,
-    thumb: p.thumbUrl,
+    thumb: p.thumbUrl && /^https:\/\//.test(p.thumbUrl) ? p.thumbUrl : null,
     popup: [
       p.caption ? escapeHtml(p.caption) : null,
       new Date(p.takenAt).toLocaleString(`${getAppLocale()}-CH`, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
@@ -58,7 +56,7 @@ export function buildFeedMapHtml(points: FeedMapPoint[]): string {
   swissImage.addTo(map);
   L.control.layers({ 'Orthophoto': swissImage, ${JSON.stringify(i18next.t('feedMap.colorPlan'))}: swissPlan }).addTo(map);
 
-  var markers = ${JSON.stringify(markers)};
+  var markers = ${scriptJson(markers)};
   var bounds = [];
   markers.forEach(function (m) {
     var icon = L.divIcon({

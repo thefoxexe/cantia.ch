@@ -29,7 +29,7 @@ export default function JoinOrganizationScreen() {
   }, []);
 
   useEffect(() => {
-    if (query.trim().length < 2) {
+    if (query.trim().length < 3) {
       setResults([]);
       setSearching(false);
       return;
@@ -122,7 +122,7 @@ export default function JoinOrganizationScreen() {
               <Button title={t('authOnboardingJoin.requestBtn')} onPress={() => handleRequest(org)} loading={requestingId === org.id} style={{ minWidth: 110 }} />
             </View>
           ))}
-          {query.trim().length >= 2 && !searching && results.length === 0 ? (
+          {query.trim().length >= 3 && !searching && results.length === 0 ? (
             <Text style={styles.emptyText}>{t('authOnboardingJoin.noResults', { query: query.trim() })}</Text>
           ) : null}
         </View>
