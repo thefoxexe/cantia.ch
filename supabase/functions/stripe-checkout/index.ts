@@ -20,6 +20,16 @@ Deno.serve(async (req: Request) => {
     const { plan_id, success_url, cancel_url, billing_interval, promo_code } = await req.json();
     if (!plan_id) return json({ error: 'plan_id requis' }, 400);
     if (!success_url || !cancel_url) return json({ error: 'success_url et cancel_url requis' }, 400);
+    // Back to Cantia only (no open redirect through the Stripe page).
+    const ownUrl = (u: unknown) => {
+      try {
+        const h = new URL(String(u));
+        return h.protocol === 'https:' ? h.hostname === 'cantia.ch' || h.hostname.endsWith('.cantia.ch') : h.protocol === 'cantia:' || h.protocol === 'exp:' || h.hostname === 'localhost';
+      } catch {
+        return false;
+      }
+    };
+    if (!ownUrl(success_url) || !ownUrl(cancel_url)) return json({ error: 'URL de retour non autorisée' }, 400);
     const yearly = billing_interval === 'year';
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;

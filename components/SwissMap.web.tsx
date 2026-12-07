@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { colors, radius } from '../lib/theme';
 import { i18next } from '../lib/translations';
+import { escapeHtml, scriptJson } from '../lib/htmlSafe';
 
 export interface MapPoint {
   id: string;
@@ -32,8 +33,8 @@ function buildHtml(points: MapPoint[]): string {
     id: p.id,
     lat: p.lat,
     lon: p.lon,
-    label: p.code,
-    popup: [p.code, p.pointClass, p.description].filter(Boolean).join(' : '),
+    label: escapeHtml(String(p.code ?? '')).slice(0, 18),
+    popup: escapeHtml([p.code, p.pointClass, p.description].filter(Boolean).join(' : ')),
     color: colorForClass(p.pointClass),
   }));
 
@@ -76,7 +77,7 @@ function buildHtml(points: MapPoint[]): string {
     { ${JSON.stringify(i18next.t('swissMap.cadastre'))}: cadastre }
   ).addTo(map);
 
-  var markers = ${JSON.stringify(markers)};
+  var markers = ${scriptJson(markers)};
   var bounds = [];
   markers.forEach(function (m) {
     var icon = L.divIcon({

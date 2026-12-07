@@ -207,8 +207,16 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
+    // Signed-in users only: otherwise anyone holding the public key could use
+    // this function to make Cantia's servers fetch arbitrary websites.
+    const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+    const authRes = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
+      headers: { Authorization: `Bearer ${token}`, apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '' },
+    });
+    if (!token || !authRes.ok) return json({ error: 'Non authentifié' }, 401);
+
     const { website } = await req.json();
-    if (!website || typeof website !== 'string') {
+    if (!website || typeof website !== 'string' || website.length > 300) {
       return json({ error: 'website requis' }, 400);
     }
 
