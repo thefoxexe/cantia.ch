@@ -172,8 +172,6 @@ export default function DashboardScreen() {
     : null;
   const devisVisible = isModuleEnabled(organization?.enabled_modules, 'devis') && canManageDevis;
   const planningEnabled = isModuleEnabled(organization?.enabled_modules, 'planning') && permissions.planning;
-  const fullName = (user?.user_metadata?.full_name as string | undefined) || null;
-  const firstName = fullName?.trim().split(' ')[0] || null;
 
   const today = iso(new Date());
   const [weather, setWeather] = useState<WeatherNow | null>(null);
@@ -182,6 +180,11 @@ export default function DashboardScreen() {
   const [favIds, setFavIds] = useState<Set<string>>(new Set());
   const [favProjects, setFavProjects] = useState<Project[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
+  // « Salut <prénom> »: the name set in Paramètres › Profil (kept on
+  // organization_members), the sign-up name only until the team is loaded.
+  const myMemberName = members.find((m) => m.user_id === user?.id)?.full_name;
+  const fullName = myMemberName || (user?.user_metadata?.full_name as string | undefined) || null;
+  const firstName = fullName?.trim().split(' ')[0] || null;
   const [events, setEvents] = useState<PlanningAssignmentWithNames[]>([]);
   const [tasks, setTasks] = useState<DashboardTask[]>([]);
   const [refreshing, setRefreshing] = useState(false);

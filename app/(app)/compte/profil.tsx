@@ -77,6 +77,8 @@ export default function ProfilScreen() {
   async function saveName() {
     if (!organization || !user || !fullName.trim()) return false;
     await updateMyMember(organization.id, user.id, { full_name: fullName.trim() });
+    // Same name on the account itself, read where no team is loaded.
+    await supabase.auth.updateUser({ data: { full_name: fullName.trim() } }).catch(() => {});
     refreshOrganization();
   }
 
