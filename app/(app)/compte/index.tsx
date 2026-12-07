@@ -14,6 +14,7 @@ type IconName = keyof typeof Feather.glyphMap;
 type MenuKey =
   | 'entreprise'
   | 'partenaires'
+  | 'avis'
   | 'fiduciaire'
   | 'devis'
   | 'emails'
@@ -59,6 +60,8 @@ const ITEMS = {
   application: { href: '/(app)/compte/application', icon: 'monitor', key: 'application' },
   aide: { href: helpHref(), icon: 'help-circle', key: 'aide', external: true },
   partenaires: { href: PARTNERS_URL, icon: 'gift', key: 'partenaires', external: true },
+  // Trustpilot's page to write a review of cantia.ch.
+  avis: { href: 'https://www.trustpilot.com/evaluate/cantia.ch', icon: 'star', key: 'avis', external: true },
   danger: { href: '/(app)/compte/danger', icon: 'user-x', key: 'danger' },
   entreprise: { href: '/(app)/compte/entreprise', icon: 'home', key: 'entreprise' },
   apparence: { href: '/(app)/compte/apparence', icon: 'droplet', key: 'apparence' },
@@ -112,7 +115,7 @@ export default function CompteIndexScreen() {
             // What a member was granted, if anything.
             { id: 'granted', titleKey: 'compteMenu.secGranted', descriptionKey: 'compteMenu.secGrantedDesc', items: [...(payroll ? [ITEMS.rh] : []), ...(canViewFinances ? [ITEMS.fiduciaire, ITEMS.automatisations] : [])] },
           ]),
-      { id: 'help', titleKey: 'compteMenu.secHelp', descriptionKey: 'compteMenu.secHelpDesc', items: [ITEMS.aide, ITEMS.partenaires] },
+      { id: 'help', titleKey: 'compteMenu.secHelp', descriptionKey: 'compteMenu.secHelpDesc', items: [ITEMS.aide, ITEMS.avis, ITEMS.partenaires] },
       { id: 'danger', titleKey: 'compteMenu.secDanger', descriptionKey: 'compteMenu.secDangerDesc', danger: true, items: [ITEMS.danger, ...(manager ? [ITEMS.entrepriseDanger] : [])] },
     ].filter((sec) => sec.items.length > 0);
     return raw.map((sec) => ({
