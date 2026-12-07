@@ -1795,7 +1795,7 @@ export const fr = {
     profil: { label: 'Mon profil', description: 'Nom, photo et mot de passe.' },
     aide: { label: 'Aide', description: 'Questions fréquentes et assistance.' },
     fiduciaire: { label: 'Fiduciaire', description: 'Donnez à votre fiduciaire accès à vos données comptables, en toute sécurité.' },
-    avis: { label: 'Notez-nous sur Trustpilot', description: 'Donnez votre avis sur Cantia en deux minutes.' },
+    avis: { label: 'Laisser un avis', description: 'Sur Google ou sur Trustpilot, en deux minutes.' },
     partenaires: { label: 'Programme partenaire', description: 'Recommandez Cantia à votre réseau et devenez partenaire.' },
     danger: { label: 'Zone dangereuse', description: 'Supprimer votre compte personnel.' },
     entrepriseDanger: { label: 'Zone dangereuse', description: "Transférer la propriété ou supprimer l'entreprise." },

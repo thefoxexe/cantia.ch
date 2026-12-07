@@ -60,8 +60,9 @@ const ITEMS = {
   application: { href: '/(app)/compte/application', icon: 'monitor', key: 'application' },
   aide: { href: helpHref(), icon: 'help-circle', key: 'aide', external: true },
   partenaires: { href: PARTNERS_URL, icon: 'gift', key: 'partenaires', external: true },
-  // Trustpilot's page to write a review of cantia.ch.
-  avis: { href: 'https://www.trustpilot.com/evaluate/cantia.ch', icon: 'star', key: 'avis', external: true },
+  // « Laisser un avis »: opens a choice between Google and Trustpilot below
+  // the row (REVIEW_LINKS), not a page.
+  avis: { href: '#avis', icon: 'star', key: 'avis' },
   danger: { href: '/(app)/compte/danger', icon: 'user-x', key: 'danger' },
   entreprise: { href: '/(app)/compte/entreprise', icon: 'home', key: 'entreprise' },
   apparence: { href: '/(app)/compte/apparence', icon: 'droplet', key: 'apparence' },
@@ -83,6 +84,13 @@ const ITEMS = {
   equipe: { href: '/(app)/compte/equipe', icon: 'users', key: 'equipe' },
 } satisfies Record<MenuKey, MenuItem>;
 
+// Where customers write a review: the Cantia place on Google Maps and the
+// Trustpilot page for cantia.ch.
+const REVIEW_LINKS = [
+  { label: 'Google', href: 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6' },
+  { label: 'Trustpilot', href: 'https://www.trustpilot.com/evaluate/cantia.ch' },
+];
+
 export default function CompteIndexScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -90,6 +98,7 @@ export default function CompteIndexScreen() {
   const { width } = useWindowDimensions();
   const wide = width >= 1100;
   const [query, setQuery] = useState('');
+  const [reviewOpen, setReviewOpen] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const sectionY = useRef<Record<string, number>>({});
 
@@ -132,7 +141,8 @@ export default function CompteIndexScreen() {
 
   function openItem(item: { href: string; external?: boolean }) {
     // Cantia Partners: signed straight in with the same account.
-    if (item.href === PARTNERS_URL) openPartnerSpace();
+    if (item.href === '#avis') setReviewOpen((v) => !v);
+    else if (item.href === PARTNERS_URL) openPartnerSpace();
     else if (item.external) Linking.openURL(item.href);
     else router.push(item.href as any);
   }
@@ -172,8 +182,8 @@ export default function CompteIndexScreen() {
             <Text style={styles.sectionDesc}>{sec.description}</Text>
             <View style={[styles.card, sec.danger && { borderColor: colors.dangerSoft }]}>
               {sec.items.map((item, i) => (
+                <View key={item.href}>
                 <Pressable
-                  key={item.href}
                   onPress={() => openItem(item)}
                   accessibilityRole={item.external ? 'link' : 'button'}
                   style={({ hovered }: any) => [styles.row, i > 0 && styles.rowBorder, hovered && styles.rowHovered]}
@@ -185,8 +195,28 @@ export default function CompteIndexScreen() {
                     <Text style={[styles.label, sec.danger && { color: colors.danger }]}>{item.label}</Text>
                     <Text style={styles.description}>{item.description}</Text>
                   </View>
-                  <Feather name={item.external ? 'arrow-up-right' : 'chevron-right'} size={16} color={colors.textMuted} />
+                  <Feather
+                    name={item.href === '#avis' ? (reviewOpen ? 'chevron-up' : 'chevron-down') : item.external ? 'arrow-up-right' : 'chevron-right'}
+                    size={16}
+                    color={colors.textMuted}
+                  />
                 </Pressable>
+                {item.href === '#avis' && reviewOpen ? (
+                  <View style={styles.reviewChoices}>
+                    {REVIEW_LINKS.map((r) => (
+                      <Pressable
+                        key={r.label}
+                        onPress={() => Linking.openURL(r.href)}
+                        accessibilityRole="link"
+                        style={({ hovered }: any) => [styles.reviewButton, hovered && styles.rowHovered]}
+                      >
+                        <Text style={styles.reviewButtonText}>{r.label}</Text>
+                        <Feather name="arrow-up-right" size={14} color={colors.textMuted} />
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
+                </View>
               ))}
             </View>
           </View>
@@ -253,5 +283,8 @@ const styles = StyleSheet.create({
   rowHovered: { backgroundColor: colors.surfaceAlt },
   iconBadge: { width: 34, height: 34, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: fontSize.md, fontWeight: '600', color: colors.text },
+  reviewChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingLeft: spacing.lg + 34 + spacing.md, paddingRight: spacing.lg, paddingBottom: 14 },
+  reviewButton: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: spacing.md },
+  reviewButtonText: { fontSize: fontSize.sm, fontWeight: '600', color: colors.text },
   description: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2, lineHeight: 19 },
 });

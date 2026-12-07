@@ -1809,7 +1809,7 @@ export const de: TranslationDict = {
     profil: { label: 'Mein Profil', description: 'Name, Foto und Passwort.' },
     aide: { label: 'Hilfe', description: 'Häufige Fragen und Unterstützung.' },
     fiduciaire: { label: 'Treuhand', description: 'Geben Sie Ihrer Treuhand sicheren Zugriff auf Ihre Buchhaltungsdaten.' },
-    avis: { label: 'Bewerten Sie uns auf Trustpilot', description: 'Geben Sie Ihre Meinung zu Cantia in zwei Minuten ab.' },
+    avis: { label: 'Bewertung abgeben', description: 'Auf Google oder Trustpilot, in zwei Minuten.' },
     partenaires: { label: 'Partnerprogramm', description: 'Empfehlen Sie Cantia Ihrem Netzwerk und werden Sie Partner.' },
     danger: { label: 'Gefahrenzone', description: 'Ihr persönliches Konto löschen.' },
     entrepriseDanger: { label: 'Gefahrenzone', description: 'Eigentümerschaft übertragen oder das Unternehmen löschen.' },

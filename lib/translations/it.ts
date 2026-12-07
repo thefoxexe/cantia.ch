@@ -1817,7 +1817,7 @@ export const it: TranslationDict = {
     profil: { label: 'Il mio profilo', description: 'Nome, foto e password.' },
     aide: { label: 'Aiuto', description: 'Domande frequenti e assistenza.' },
     fiduciaire: { label: 'Fiduciario', description: 'Dia al suo fiduciario un accesso sicuro ai suoi dati contabili.' },
-    avis: { label: 'Ci valuti su Trustpilot', description: 'Dia la sua opinione su Cantia in due minuti.' },
+    avis: { label: 'Lasciare una recensione', description: 'Su Google o su Trustpilot, in due minuti.' },
     partenaires: { label: 'Programma partner', description: 'Raccomandi Cantia alla sua rete e diventi partner.' },
     danger: { label: 'Zona pericolosa', description: 'Elimini il suo account personale.' },
     entrepriseDanger: { label: 'Zona pericolosa', description: "Trasferisca la proprietà o elimini l'azienda." },
