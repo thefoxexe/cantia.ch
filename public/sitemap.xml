@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://cantia.ch/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/outils</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -52,7 +52,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/solutions/facturation</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -87,11 +87,12 @@
   </url>
   <url>
     <loc>https://cantia.ch/solutions/soumissions</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/metres</loc>
+    <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -110,8 +111,8 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://cantia.ch/nouvelle-entreprise</loc>
-    <lastmod>2026-11-14</lastmod>
+    <loc>https://cantia.ch/black-friday</loc>
+    <lastmod>2026-11-26</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -161,7 +162,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/qr-facture-obligatoire-2026</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -211,7 +212,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/facturer-acompte-suisse-securiser-solde</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -346,7 +347,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/mentions-obligatoires-facture-suisse-tva</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -367,6 +368,11 @@
   <url>
     <loc>https://cantia.ch/blog/apprenti-batiment-salaire-obligations-employeur</loc>
     <lastmod>2026-09-01</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/blog/facturation-chantier-guide-complet-suisse</loc>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -486,7 +492,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/checklist-cloture-chantier-avant-facturation</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -701,7 +707,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/modele-devis-gratuit-artisan-batiment-suisse</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -866,7 +872,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/conditions-generales</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-26</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -1031,7 +1037,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -1041,7 +1047,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/facturation</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -1071,11 +1077,12 @@
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/soumissions</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/metres</loc>
+    <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -1099,8 +1106,8 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://cantia.ch/de/neues-unternehmen</loc>
-    <lastmod>2026-11-18</lastmod>
+    <loc>https://cantia.ch/de/black-friday</loc>
+    <lastmod>2026-11-26</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -1285,7 +1292,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de/conditions-generales</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-26</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -1669,8 +1676,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/de/blog/ausmass-nachkalkulation-baustelle</loc>
+    <lastmod>2026-11-25</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/blog/sia-118-offerte-pflicht</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -1795,7 +1807,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -1805,7 +1817,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/facturation</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -1835,11 +1847,12 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/soumissions</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/metres</loc>
+    <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -1863,8 +1876,8 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://cantia.ch/it/nuova-impresa</loc>
-    <lastmod>2026-11-18</lastmod>
+    <loc>https://cantia.ch/it/black-friday</loc>
+    <lastmod>2026-11-26</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -2049,7 +2062,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/conditions-generales</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-26</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -2550,6 +2563,11 @@
   <url>
     <loc>https://cantia.ch/it/blog/fattura-svizzera-indicazioni-obbligatorie-iva</loc>
     <lastmod>2026-09-10</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/blog/computo-consuntivo-cantiere</loc>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -3083,8 +3101,18 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/outils/qr-facture</loc>
+    <lastmod>2026-11-25</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/outils</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/de/outils/qr-facture</loc>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -3114,7 +3142,12 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/outils</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/outils/qr-facture</loc>
+    <lastmod>2026-11-25</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
