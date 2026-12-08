@@ -58,15 +58,44 @@ function formatDate(iso: string, locale: Locale) {
   return locale === 'de' ? `${d}. ${COPY.de.months[m - 1]} ${y}` : `${d} ${COPY[locale].months[m - 1]} ${y}`;
 }
 
-function Stars({ rating }: { rating: number }) {
+function Stars({ rating, size }: { rating: number; size?: number }) {
   return (
-    <View style={styles.stars} accessibilityLabel={`${rating}/5`}>
+    <View style={[styles.stars, size ? { gap: 2 } : null]} accessibilityLabel={`${rating}/5`}>
       {[0, 1, 2, 3, 4].map((i) => (
-        <View key={i} style={[styles.star, { backgroundColor: i < rating ? '#00B67A' : site.line }]}>
-          <Text style={styles.starGlyph}>★</Text>
+        <View key={i} style={[styles.star, size ? { width: size, height: size } : null, { backgroundColor: i < rating ? '#00B67A' : site.line }]}>
+          <Text style={[styles.starGlyph, size ? { fontSize: size * 0.64, lineHeight: size * 0.74 } : null]}>★</Text>
         </View>
       ))}
     </View>
+  );
+}
+
+// One line under the hero buttons: the stars and the count, worked out
+// from the reviews above (the same ones the page shows), linking to the
+// Trustpilot page. Keep lib/site/reviews.json in step with Trustpilot so the
+// line stays true.
+const HERO: Record<Locale, { all5: (n: number) => string; avg: (a: string, n: number) => string }> = {
+  fr: { all5: (n) => `${n} avis, tous 5 étoiles, sur Trustpilot`, avg: (a, n) => `${a}/5 sur ${n} avis Trustpilot` },
+  de: { all5: (n) => `${n} Bewertungen, alle mit 5 Sternen, auf Trustpilot`, avg: (a, n) => `${a}/5 aus ${n} Bewertungen auf Trustpilot` },
+  it: { all5: (n) => `${n} recensioni, tutte a 5 stelle, su Trustpilot`, avg: (a, n) => `${a}/5 su ${n} recensioni Trustpilot` },
+};
+
+export function HeroRating({ locale, small }: { locale: Locale; small?: boolean }) {
+  const n = REVIEWS.length;
+  if (!n) return null;
+  const avg = REVIEWS.reduce((sum, r) => sum + r.rating, 0) / n;
+  const label = avg === 5 ? HERO[locale].all5(n) : HERO[locale].avg(avg.toFixed(1).replace('.', locale === 'fr' || locale === 'it' ? ',' : '.'), n);
+  return (
+    <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex', alignSelf: 'flex-start' } as any}>
+      <Hover>
+        {(hovered) => (
+          <View style={styles.heroRating}>
+            <Stars rating={Math.round(avg)} size={small ? 15 : 17} />
+            <Text style={[sans, styles.heroRatingText, small && { fontSize: 12 }, hovered && { color: site.ink }]}>{label}</Text>
+          </View>
+        )}
+      </Hover>
+    </a>
   );
 }
 
@@ -110,6 +139,8 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
 }
 
 const styles = StyleSheet.create({
+  heroRating: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  heroRatingText: { fontSize: 13, color: site.muted },
   sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 22 },
   source: { fontSize: 15, color: site.muted },
   card: { backgroundColor: site.bg, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 20 },

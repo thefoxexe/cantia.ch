@@ -196,6 +196,33 @@ function makeShell(html) {
     .replace('<head>', `<head><title>Cantia</title>\n    <meta name="robots" content="noindex" />${headExtras(html)}`);
 }
 
+// Login and sign-up stay client-rendered shells (noindex), but crawlers that
+// don't run JavaScript (Bing's site scan) still read a title, a description
+// and an H1. The H1 sits in #root, which React replaces on load.
+const AUTH_SHELLS = {
+  login: {
+    title: 'Connexion | Cantia',
+    description: 'Connectez-vous à votre espace Cantia : devis, factures QR, chantiers, planning et salaires de votre entreprise, au même endroit.',
+    h1: 'Connexion à votre espace Cantia',
+  },
+  signup: {
+    title: 'Créer un compte | Cantia',
+    description: 'Créez votre compte Cantia, puis choisissez votre formule : 14 jours d’essai, logiciel suisse de gestion pour PME et artisans.',
+    h1: 'Créer votre compte Cantia',
+  },
+  'forgot-password': {
+    title: 'Mot de passe oublié | Cantia',
+    description: 'Recevez par e-mail un lien pour choisir un nouveau mot de passe et retrouver l’accès à votre espace Cantia.',
+    h1: 'Retrouver l’accès à votre compte',
+  },
+};
+
+function authShell(shell, page) {
+  return shell
+    .replace('<title>Cantia</title>', `<title>${escapeHtml(page.title)}</title>\n    <meta name="description" content="${escapeHtml(page.description)}" />`)
+    .replace('<div id="root"></div>', `<div id="root"><h1>${escapeHtml(page.h1)}</h1></div>`);
+}
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const full = path.join(dir, name);
@@ -248,7 +275,7 @@ for (const file of files) {
   // dist/devis.html), so none of them can fall into the slash loop either.
   const flat = file.endsWith(`${path.sep}index.html`) && route !== '' ? pageFile(route) : file;
   if (flat !== file) rmSync(file);
-  writeFileSync(flat, shell);
+  writeFileSync(flat, AUTH_SHELLS[route] ? authShell(shell, AUTH_SHELLS[route]) : shell);
   shelled++;
 }
 

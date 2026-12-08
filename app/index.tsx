@@ -18,7 +18,7 @@ import { FaqItem } from '../components/site/FamilyPage';
 import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/site/sectors';
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
-import { ReviewsSection } from '../components/site/Reviews';
+import { HeroRating, ReviewsSection } from '../components/site/Reviews';
 
 const HOME_FAQ = HOME_FAQ_JSON as Record<'fr' | 'de' | 'it', { eyebrow: string; title: string; items: { q: string; a: string }[] }>;
 
@@ -91,6 +91,9 @@ function LandingContent() {
                   <View>
                     <TextLink label={h.explore} href={`${p}/fonctionnalites`} size={phone || width <= 900 ? 11 : 12} />
                   </View>
+                </View>
+                <View style={{ marginTop: phone ? 22 : 24 }}>
+                  <HeroRating locale={locale} small={phone || width <= 900} />
                 </View>
               </View>
               <View style={phone ? undefined : { flex: tablet ? 1.1 : 1.05, minWidth: 0 }}>
