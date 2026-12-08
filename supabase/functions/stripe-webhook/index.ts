@@ -202,12 +202,14 @@ Deno.serve(async (req: Request) => {
         // Marked paid once (the status guard makes a replayed event a no-op),
         // then setup-order sends the e-mails.
         if (session.metadata?.kind === 'setup_order') {
-          if (session.payment_status === 'paid' && session.metadata.order_id) {
+          // no_payment_required: a 100 % promotion code (developer access).
+          if ((session.payment_status === 'paid' || session.payment_status === 'no_payment_required') && session.metadata.order_id) {
             const { data: marked } = await admin
               .from('setup_orders')
               .update({
                 status: 'paid',
                 paid_at: new Date().toISOString(),
+                ...(session.amount_total != null ? { amount_chf: session.amount_total / 100 } : {}),
                 stripe_payment_intent: session.payment_intent ? String(session.payment_intent) : null,
               })
               .eq('id', session.metadata.order_id)

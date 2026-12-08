@@ -233,6 +233,9 @@ Deno.serve(async (req: Request) => {
         ],
         metadata: meta,
         payment_intent_data: { metadata: meta, description: NAMES[offer].fr },
+        // The developer access code (admin_secrets, Abonnements) is typed on
+        // the Stripe page; a 100 % code makes the order free.
+        allow_promotion_codes: true,
         invoice_creation: { enabled: true, invoice_data: { metadata: meta } },
         success_url: String(body.success_url),
         cancel_url: String(body.cancel_url),
