@@ -2,19 +2,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Headline, Hover } from './Primitives';
 import { SiteImage } from './SiteImage';
 import { sans, site } from '../../lib/siteTheme';
+import REVIEWS_JSON from '../../lib/site/reviews.json';
 
 type Locale = 'fr' | 'de' | 'it';
 
 // Real reviews, copied word for word from cantia.ch's Trustpilot page
-// (typos included). Add new ones at the top; never edit the text. With six
-// or more, the band reads better (with three, the loop shows on wide screens).
-const REVIEWS = [
-  { name: 'Thomas B', rating: 5, date: '2026-12-08', title: 'Bon logiciel et bon service client', text: "Pour le moment ça fait bien le job. Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. C'est un plus de sentir que son avis est prit en compte. Merci" },
-  // Trustpilot cut this title from the text itself: no separate title shown.
-  { name: 'Nicolas', rating: 5, date: '2026-12-08', title: '', text: "J'utilise Cantia de plus en plus en interne afin d'utiliser plus que ça. Le changement vaut la peine" },
-  { name: 'Anthony', rating: 5, date: '2026-12-07', title: 'Logiciel très complet', text: "Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait" },
-  { name: 'Flo', rating: 5, date: '2026-12-03', title: 'Tres bonne application', text: "Application très intuitive et simple d'utilisation. Ca m'a aidé pour différents projets. Je recommande." },
-];
+// (typos included), in lib/site/reviews.json: also read by the SEO script
+// (structured data on the home page) and quoted in public/llms.txt. Add new
+// ones at the top; never edit the text. An empty title means Trustpilot cut
+// it from the text itself.
+const REVIEWS: { name: string; rating: number; date: string; title: string; text: string }[] = REVIEWS_JSON;
 
 const PAGE: Record<Locale, string> = {
   fr: 'https://fr.trustpilot.com/review/cantia.ch',
@@ -48,9 +45,9 @@ const COPY: Record<Locale, { title: string; source: string; all: string; origina
 
 const BAND_CSS = `
 .rv-band{overflow:hidden;margin:0 -24px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.rv-track{display:flex;width:max-content;animation:rv-scroll linear infinite}
+.rv-track{display:flex;align-items:flex-start;width:max-content;animation:rv-scroll linear infinite}
 .rv-band:hover .rv-track{animation-play-state:paused}
-.rv-cell{padding-right:20px;display:flex}
+.rv-cell{padding-right:16px;display:flex}
 .rv-cell>div{flex:1}
 @keyframes rv-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.rv-band{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.rv-track{animation:none}}
@@ -91,11 +88,11 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
           {[0, 1].map((copy) =>
             REVIEWS.map((r) => (
               <div key={copy + r.name + r.date} className="rv-cell" aria-hidden={copy === 1 ? true : undefined}>
-                <View style={[styles.card, { width: phone ? 290 : 380 }]}>
+                <View style={[styles.card, phone && styles.cardPhone, { width: phone ? 236 : 330 }]}>
                   <Stars rating={r.rating} />
-                  {r.title ? <Text style={[sans, styles.cardTitle]}>{r.title}</Text> : null}
-                  <Text style={[sans, styles.cardText]}>« {r.text} »</Text>
-                  <Text style={[sans, styles.meta]}>
+                  {r.title ? <Text style={[sans, styles.cardTitle, phone && styles.cardTitlePhone]}>{r.title}</Text> : null}
+                  <Text style={[sans, styles.cardText, phone && styles.cardTextPhone]}>« {r.text} »</Text>
+                  <Text style={[sans, styles.meta, phone && styles.metaPhone]}>
                     {r.name} · {formatDate(r.date, locale)}
                     {c.original ? ` · ${c.original}` : ''}
                   </Text>
@@ -113,14 +110,18 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
 }
 
 const styles = StyleSheet.create({
-  sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 28 },
+  sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 22 },
   source: { fontSize: 15, color: site.muted },
-  card: { backgroundColor: site.bg, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 24 },
+  card: { backgroundColor: site.bg, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 20 },
+  cardPhone: { padding: 16, borderRadius: 12 },
   stars: { flexDirection: 'row', gap: 3 },
-  star: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
-  starGlyph: { color: '#fff', fontSize: 14, lineHeight: 16 },
-  cardTitle: { fontSize: 17, fontWeight: '600', color: site.ink, marginTop: 16 },
-  cardText: { fontSize: 16, lineHeight: 25, color: site.ink, marginTop: 12 },
-  meta: { fontSize: 14, color: site.muted, marginTop: 16 },
+  star: { width: 19, height: 19, alignItems: 'center', justifyContent: 'center' },
+  starGlyph: { color: '#fff', fontSize: 12, lineHeight: 14 },
+  cardTitle: { fontSize: 16, fontWeight: '600', color: site.ink, marginTop: 14 },
+  cardTitlePhone: { fontSize: 15, marginTop: 12 },
+  cardText: { fontSize: 15, lineHeight: 23, color: site.ink, marginTop: 10 },
+  cardTextPhone: { fontSize: 14, lineHeight: 21, marginTop: 8 },
+  meta: { fontSize: 13, color: site.muted, marginTop: 14 },
+  metaPhone: { fontSize: 12, marginTop: 12 },
   link: { fontSize: 15, fontWeight: '600', color: site.ink, textDecorationLine: 'underline' },
 });
