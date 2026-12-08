@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import Svg, { Polygon } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from '../lib/translations';
 import { useAuth } from '../lib/auth-context';
 import { IS_DEMO } from '../lib/demo';
-import { colors, fontSize, radius, spacing } from '../lib/theme';
+import { colors, spacing } from '../lib/theme';
 
-// Trustpilot review invitation, bottom right above the assistant button:
-// first only the small Trustpilot star; a tap opens a short card with the
-// link to the review page; the cross closes it. Shown to every user alike
-// (Trustpilot's rules: no picking only happy customers, no reward), once
-// the company has used Cantia for a week, after a few minutes in the app.
-// Closed: asked again in 30 days. Review given: never again on this device.
+// Trustpilot review invitation, bottom right above the assistant button: a
+// small badge "Votre avis compte · Notez-nous sur Trustpilot" with the
+// Trustpilot star; a tap opens the review page, the cross closes it. Shown
+// to every user alike (Trustpilot's rules: no picking only happy customers,
+// no reward), once the company has used Cantia for a week, after a few
+// minutes in the app. Closed: asked again in 30 days. Clicked: never again
+// on this device.
 
 const DELAY_MS = 3 * 60 * 1000;
 const MIN_ACCOUNT_AGE_DAYS = 7;
@@ -27,34 +29,22 @@ const LINK: Record<Locale, string> = {
   it: 'https://it.trustpilot.com/evaluate/cantia.ch',
 };
 
-const COPY: Record<Locale, { badge: string; title: string; text: string; cta: string; close: string }> = {
-  fr: {
-    badge: 'Donner votre avis sur Trustpilot',
-    title: 'Votre avis compte beaucoup',
-    text: 'Deux minutes sur Trustpilot nous aident à améliorer Cantia, et aident d’autres entreprises à choisir.',
-    cta: 'Donner mon avis',
-    close: 'Fermer',
-  },
-  de: {
-    badge: 'Bewertung auf Trustpilot abgeben',
-    title: 'Ihre Meinung ist uns wichtig',
-    text: 'Zwei Minuten auf Trustpilot helfen uns, Cantia zu verbessern, und anderen Betrieben bei der Wahl.',
-    cta: 'Bewertung abgeben',
-    close: 'Schliessen',
-  },
-  it: {
-    badge: 'Lasciare una recensione su Trustpilot',
-    title: 'La vostra opinione conta molto',
-    text: 'Due minuti su Trustpilot ci aiutano a migliorare Cantia e aiutano altre aziende a scegliere.',
-    cta: 'Lasciare una recensione',
-    close: 'Chiudere',
-  },
+const COPY: Record<Locale, { title: string; on: string; label: string; close: string }> = {
+  fr: { title: 'Votre avis compte', on: 'Notez-nous sur', label: 'Donner votre avis sur Trustpilot', close: 'Fermer' },
+  de: { title: 'Ihre Meinung zählt', on: 'Bewerten Sie uns auf', label: 'Bewertung auf Trustpilot abgeben', close: 'Schliessen' },
+  it: { title: 'La vostra opinione conta', on: 'Valutateci su', label: 'Lasciare una recensione su Trustpilot', close: 'Chiudere' },
 };
 
-function Star({ size }: { size: number }) {
+const STAR_POINTS = '12,1.1 14.7,8.88 22.94,9.05 16.37,14.02 18.76,21.9 12,17.2 5.24,21.9 7.63,14.02 1.06,9.05 9.3,8.88';
+
+// Trustpilot logo: green star and wordmark.
+function TrustpilotLogo() {
   return (
-    <View style={[styles.star, { width: size, height: size, borderRadius: size * 0.22 }]}>
-      <Text style={[styles.starGlyph, { fontSize: size * 0.62, lineHeight: size * 0.72 }]}>★</Text>
+    <View style={styles.logo}>
+      <Svg width={16} height={16} viewBox="0 0 24 24">
+        <Polygon points={STAR_POINTS} fill="#00B67A" />
+      </Svg>
+      <Text style={styles.wordmark}>Trustpilot</Text>
     </View>
   );
 }
@@ -65,7 +55,6 @@ export function ReviewPrompt() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [visible, setVisible] = useState(false);
-  const [open, setOpen] = useState(false);
   const anim = useRef(new Animated.Value(0)).current;
   const userId = session?.user?.id ?? null;
   const key = userId ? `cantia:review-prompt:${userId}` : null;
@@ -97,110 +86,75 @@ export function ReviewPrompt() {
   }, [key, organization?.created_at]);
 
   useEffect(() => {
-    if (visible) Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 6, tension: 80 }).start();
+    if (visible) Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 70 }).start();
   }, [visible, anim]);
 
   function close(status: 'done' | 'later') {
     if (key) AsyncStorage.setItem(key, JSON.stringify({ status, at: Date.now() })).catch(() => {});
-    Animated.timing(anim, { toValue: 0, duration: 160, useNativeDriver: true }).start(() => {
-      setVisible(false);
-      setOpen(false);
-    });
+    Animated.timing(anim, { toValue: 0, duration: 160, useNativeDriver: true }).start(() => setVisible(false));
   }
 
   if (!visible) return null;
   const phone = width < 600;
-  const place = { bottom: insets.bottom + (phone ? 70 : 92), right: phone ? spacing.md + 4 : spacing.lg + 6 };
-  const pop = { opacity: anim, transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] };
-
-  if (!open) {
-    return (
-      <Animated.View style={[styles.bubbleWrap, place, pop]}>
-        <Pressable onPress={() => setOpen(true)} style={({ hovered }: any) => [styles.bubble, hovered && styles.bubbleHover]} accessibilityRole="button" accessibilityLabel={c.badge}>
-          <Star size={22} />
-        </Pressable>
-        <Pressable onPress={() => close('later')} hitSlop={8} style={styles.bubbleClose} accessibilityLabel={c.close}>
-          <Feather name="x" size={10} color={colors.textMuted} />
-        </Pressable>
-      </Animated.View>
-    );
-  }
+  const place = { bottom: insets.bottom + (phone ? 76 : 96), right: phone ? spacing.md : spacing.lg };
+  const pop = { opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] };
 
   return (
-    <Animated.View accessibilityRole="alert" style={[styles.card, place, { width: phone ? Math.min(260, width - 2 * spacing.md) : 260 }, pop]}>
-      <View style={styles.head}>
-        <Star size={20} />
-        <Text style={styles.title}>{c.title}</Text>
-        <Pressable onPress={() => close('later')} hitSlop={10} accessibilityLabel={c.close}>
-          <Feather name="x" size={15} color={colors.textMuted} />
-        </Pressable>
-      </View>
-      <Text style={styles.text}>{c.text}</Text>
+    <Animated.View style={[styles.wrap, place, pop]}>
       <Pressable
-        style={({ hovered }: any) => [styles.cta, hovered && { opacity: 0.9 }]}
         onPress={() => {
           Linking.openURL(LINK[locale]);
           close('done');
         }}
+        style={({ hovered }: any) => [styles.badge, hovered && styles.badgeHover]}
         accessibilityRole="link"
+        accessibilityLabel={c.label}
       >
-        <Text style={styles.ctaText}>{c.cta}</Text>
-        <Feather name="external-link" size={13} color="#fff" />
+        <Text style={styles.title}>{c.title}</Text>
+        <View style={styles.row}>
+          <Text style={styles.on}>{c.on}</Text>
+          <TrustpilotLogo />
+        </View>
+      </Pressable>
+      <Pressable onPress={() => close('later')} hitSlop={8} style={styles.close} accessibilityLabel={c.close}>
+        <Feather name="x" size={11} color={colors.textMuted} />
       </Pressable>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  bubbleWrap: { position: 'absolute', zIndex: 50 },
-  bubble: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
+  wrap: { position: 'absolute', zIndex: 50 },
+  badge: {
+    backgroundColor: '#fff',
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: '#DCDCE6',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     shadowColor: '#000',
     shadowOpacity: 0.12,
-    shadowRadius: 10,
+    shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-  bubbleHover: { transform: [{ scale: 1.06 }] },
-  bubbleClose: {
+  badgeHover: { borderColor: '#00B67A' },
+  title: { fontSize: 13, fontWeight: '700', color: '#191919' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  on: { fontSize: 12, color: '#545454' },
+  logo: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  wordmark: { fontSize: 14, fontWeight: '700', color: '#191919', letterSpacing: -0.2 },
+  close: {
     position: 'absolute',
-    top: -5,
-    right: -5,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: colors.surface,
+    top: -8,
+    right: -8,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: '#DCDCE6',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  card: {
-    position: 'absolute',
-    zIndex: 50,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
-  },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  star: { backgroundColor: '#00B67A', alignItems: 'center', justifyContent: 'center' },
-  starGlyph: { color: '#fff' },
-  title: { flex: 1, fontSize: fontSize.sm, fontWeight: '700', color: colors.text },
-  text: { fontSize: fontSize.xs, color: colors.textMuted, lineHeight: 17, marginTop: 6 },
-  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 8, marginTop: spacing.sm },
-  ctaText: { color: '#fff', fontWeight: '700', fontSize: fontSize.xs },
 });
