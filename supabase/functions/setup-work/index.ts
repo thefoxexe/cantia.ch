@@ -356,7 +356,13 @@ async function readBuffer(name: string, buf: Uint8Array): Promise<Source> {
     if (runs.length > 40) return { name, text: runs.slice(0, 150000) };
     throw new Fail('Ancien format Word (.doc) illisible : demandez un .docx ou un PDF.');
   }
-  if (['heic', 'heif', 'tif', 'tiff', 'bmp', 'psd', 'ai', 'eps'].includes(ext)) {
+  if (ext === 'heic' || ext === 'heif') {
+    // iPhone photos and logos: decoded here, shown to the AI as a JPEG.
+    const img = await heicPixels(buf, 2000);
+    const { default: jpegJs } = await import('npm:jpeg-js@0.4.4');
+    return { name, media: { type: 'image', mime: 'image/jpeg', data: b64(jpegJs.encode({ data: img.data, width: img.w, height: img.h }, 85).data) } };
+  }
+  if (['tif', 'tiff', 'bmp', 'psd', 'ai', 'eps'].includes(ext)) {
     throw new Fail(`Image .${ext} non lue par l’IA : demandez-la en PNG, JPG ou PDF.`);
   }
   throw new Fail(`Format « .${ext} » non lu automatiquement. Demandez un export Excel, CSV ou PDF, ou collez le contenu en texte.`);
@@ -374,6 +380,48 @@ function xmlText(xml: string): string {
 function officeText(buf: Uint8Array, parts: string[]): string {
   const files = unzipSync(buf, { filter: (f) => parts.includes(f.name) });
   return parts.map((p) => (files[p] ? xmlText(strFromU8(files[p])) : '')).join('\n').slice(0, 150000);
+}
+
+// HEIC/HEIF to RGBA pixels, reduced so the longest side is at most `max`.
+async function heicPixels(buf: Uint8Array, max: number): Promise<{ w: number; h: number; data: Uint8Array }> {
+  let img: Any;
+  try {
+    // Loaded on demand: a problem here never stops the other actions.
+    const { default: heicDecode } = await import('npm:heic-decode@2.1.0');
+    img = await heicDecode({ buffer: buf });
+  } catch (e) {
+    console.error('heic', e);
+    throw new Fail('Image HEIC illisible : demandez-la en PNG, JPG ou PDF.');
+  }
+  const src = new Uint8Array(img.data.buffer, img.data.byteOffset, img.data.length);
+  return shrink(img.width, img.height, src, max);
+}
+
+// Area-average downscale of RGBA pixels.
+function shrink(w: number, h: number, data: Uint8Array, max: number): { w: number; h: number; data: Uint8Array } {
+  if (w <= max && h <= max) return { w, h, data };
+  const s = max / Math.max(w, h);
+  const nw = Math.max(1, Math.round(w * s));
+  const nh = Math.max(1, Math.round(h * s));
+  const out = new Uint8Array(nw * nh * 4);
+  for (let y = 0; y < nh; y++) {
+    const y0 = Math.floor(y / s);
+    const y1 = Math.min(h, Math.max(y0 + 1, Math.floor((y + 1) / s)));
+    for (let x = 0; x < nw; x++) {
+      const x0 = Math.floor(x / s);
+      const x1 = Math.min(w, Math.max(x0 + 1, Math.floor((x + 1) / s)));
+      let r = 0, g = 0, b = 0, a = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) {
+        for (let xx = x0; xx < x1; xx++) {
+          const i = (yy * w + xx) * 4;
+          r += data[i]; g += data[i + 1]; b += data[i + 2]; a += data[i + 3]; n++;
+        }
+      }
+      const o = (y * nw + x) * 4;
+      out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = a / n;
+    }
+  }
+  return { w: nw, h: nh, data: out };
 }
 
 let resvgReady: Promise<unknown> | null = null;
@@ -1111,11 +1159,11 @@ async function logoFromFile(ctx: Ctx, body: Any) {
   const { data: file } = await admin.from('setup_order_files').select('*').eq('id', String(body.file_id ?? '')).eq('order_id', order.id).maybeSingle();
   if (!file) throw new Fail('Fichier introuvable');
   const ext = (file.name.split('.').pop() ?? '').toLowerCase();
-  const mime: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/png' };
-  if (!mime[ext]) throw new Fail('Le logo doit être une image PNG, JPG, WebP ou SVG. Pour un PDF, exportez-le d’abord en PNG.');
+  const mime: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/png', heic: 'image/png', heif: 'image/png' };
+  if (!mime[ext]) throw new Fail('Le logo doit être une image PNG, JPG, WebP, SVG ou HEIC. Pour un PDF, exportez-le d’abord en PNG.');
   const { data: blob } = await admin.storage.from('setup-files').download(file.path);
   if (!blob) throw new Fail('Téléchargement impossible');
-  // An SVG is drawn to a PNG (documents and e-mails need a bitmap).
+  // An SVG or HEIC becomes a PNG (documents and e-mails need a bitmap).
   let data: Blob | Uint8Array = blob;
   let outExt = ext === 'jpeg' ? 'jpg' : ext;
   if (ext === 'svg') {
@@ -1125,6 +1173,12 @@ async function logoFromFile(ctx: Ctx, body: Any) {
     } catch {
       throw new Fail('Ce SVG n’a pas pu être converti en image. Demandez le logo en PNG.');
     }
+  }
+  if (ext === 'heic' || ext === 'heif') {
+    const img = await heicPixels(new Uint8Array(await blob.arrayBuffer()), 1200);
+    const { encode: pngEncode } = await import('npm:fast-png@6.4.0');
+    data = pngEncode({ width: img.w, height: img.h, data: img.data, channels: 4 });
+    outExt = 'png';
   }
   const path = `${order.organization_id}/branding/logo-${Date.now()}.${outExt}`;
   const { error } = await admin.storage.from('opus-storage').upload(path, data, { contentType: mime[ext], upsert: true });
@@ -1221,7 +1275,7 @@ const CHAPTER_HELP: Record<string, string> = {
   ignorer: 'rien d’utile pour Cantia (photo de chantier, doublon, fichier vide ou système)',
 };
 const CONTENT_TYPE: Record<string, string> = {
-  pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
+  pdf: 'application/pdf', heic: 'image/heic', heif: 'image/heif', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
   csv: 'text/csv', txt: 'text/plain', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', zip: 'application/zip', json: 'application/json', xml: 'application/xml',
 };
@@ -1318,7 +1372,7 @@ async function triage(ctx: Ctx, body: Any) {
   for (const file of todo) {
     if (batch.length >= 12) break;
     // No download for a document or image the batch has no room for.
-    if (media >= 3 && /\.(pdf|png|jpe?g|jfif|webp|gif|svg)$/i.test(file.name)) continue;
+    if (media >= 3 && /\.(pdf|png|jpe?g|jfif|webp|gif|svg|heic|heif)$/i.test(file.name)) continue;
     try {
       const preview = await previewOf(admin, order, file);
       if (preview.media) {

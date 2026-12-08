@@ -394,7 +394,7 @@ function KindPicker({ value, onChange }: { value: SetupImportKind; onChange: (k:
 function FileRow({ file, order, busy, isOpen, run, onAnalyzed }: { file: SetupFile; order: AdminSetupOrder; busy: string | null; isOpen: boolean; run: Run; onAnalyzed: (id: string) => void }) {
   const [kind, setKind] = useState<SetupImportKind>(FILE_KIND_GUESS[file.kind] ?? 'clients');
   const [instruction, setInstruction] = useState('');
-  const image = /\.(png|jpe?g|webp|svg)$/i.test(file.name);
+  const image = /\.(png|jpe?g|webp|svg|heic|heif)$/i.test(file.name);
   const key = 'file:' + file.id;
   return (
     <View style={styles.fileBox}>
@@ -502,7 +502,7 @@ const CHAPTER_LABEL: Record<SetupChapter, string> = {
 const MOVE_TO: SetupChapter[] = [...CHAPTER_ORDER, 'ignorer'];
 const SORTERS = 4;
 const isZipName = (n: string) => /\.zip$/i.test(n);
-const isImage = (n: string) => /\.(png|jpe?g|webp|svg)$/i.test(n);
+const isImage = (n: string) => /\.(png|jpe?g|webp|svg|heic|heif)$/i.test(n);
 
 type Ops = {
   order: AdminSetupOrder;
@@ -790,7 +790,7 @@ function ChapterCard({
                   </View>
                 ))
             ) : (
-              <Text style={styles.small}>Aucune image PNG, JPG, WebP ou SVG dans ce chapitre. Demandez le logo dans l’un de ces formats.</Text>
+              <Text style={styles.small}>Aucune image PNG, JPG, WebP, SVG ou HEIC dans ce chapitre. Demandez le logo dans l’un de ces formats.</Text>
             )}
           </View>
         ) : null}
