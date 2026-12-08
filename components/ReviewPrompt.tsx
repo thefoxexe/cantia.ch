@@ -8,11 +8,12 @@ import { useAuth } from '../lib/auth-context';
 import { IS_DEMO } from '../lib/demo';
 import { colors, fontSize, radius, spacing } from '../lib/theme';
 
-// A small card, bottom right, asking for a Trustpilot review. Shown to
-// every user alike (Trustpilot's rules: no picking only happy customers, no
-// reward), only once the company has used Cantia for a week, after a few
-// minutes in the app. « Plus tard » asks again in 30 days; giving the
-// review or closing for good never asks again on this device.
+// Trustpilot review invitation, bottom right above the assistant button:
+// first only the small Trustpilot star; a tap opens a short card with the
+// link to the review page; the cross closes it. Shown to every user alike
+// (Trustpilot's rules: no picking only happy customers, no reward), once
+// the company has used Cantia for a week, after a few minutes in the app.
+// Closed: asked again in 30 days. Review given: never again on this device.
 
 const DELAY_MS = 3 * 60 * 1000;
 const MIN_ACCOUNT_AGE_DAYS = 7;
@@ -26,29 +27,37 @@ const LINK: Record<Locale, string> = {
   it: 'https://it.trustpilot.com/evaluate/cantia.ch',
 };
 
-const COPY: Record<Locale, { title: string; text: string; cta: string; later: string; never: string }> = {
+const COPY: Record<Locale, { badge: string; title: string; text: string; cta: string; close: string }> = {
   fr: {
-    title: 'Votre avis sur Cantia',
-    text: 'Deux minutes sur Trustpilot : ce qui vous aide, ce qui manque. Cela aide d’autres entreprises à choisir, et nous à améliorer l’app.',
+    badge: 'Donner votre avis sur Trustpilot',
+    title: 'Votre avis compte beaucoup',
+    text: 'Deux minutes sur Trustpilot nous aident à améliorer Cantia, et aident d’autres entreprises à choisir.',
     cta: 'Donner mon avis',
-    later: 'Plus tard',
-    never: 'Ne plus demander',
+    close: 'Fermer',
   },
   de: {
-    title: 'Ihre Meinung zu Cantia',
-    text: 'Zwei Minuten auf Trustpilot: was Ihnen hilft, was fehlt. Das hilft anderen Betrieben bei der Wahl und uns, die App zu verbessern.',
+    badge: 'Bewertung auf Trustpilot abgeben',
+    title: 'Ihre Meinung ist uns wichtig',
+    text: 'Zwei Minuten auf Trustpilot helfen uns, Cantia zu verbessern, und anderen Betrieben bei der Wahl.',
     cta: 'Bewertung abgeben',
-    later: 'Später',
-    never: 'Nicht mehr fragen',
+    close: 'Schliessen',
   },
   it: {
-    title: 'La vostra opinione su Cantia',
-    text: 'Due minuti su Trustpilot: cosa vi aiuta, cosa manca. Aiuta altre aziende a scegliere e noi a migliorare l’app.',
+    badge: 'Lasciare una recensione su Trustpilot',
+    title: 'La vostra opinione conta molto',
+    text: 'Due minuti su Trustpilot ci aiutano a migliorare Cantia e aiutano altre aziende a scegliere.',
     cta: 'Lasciare una recensione',
-    later: 'Più tardi',
-    never: 'Non chiedere più',
+    close: 'Chiudere',
   },
 };
+
+function Star({ size }: { size: number }) {
+  return (
+    <View style={[styles.star, { width: size, height: size, borderRadius: size * 0.22 }]}>
+      <Text style={[styles.starGlyph, { fontSize: size * 0.62, lineHeight: size * 0.72 }]}>★</Text>
+    </View>
+  );
+}
 
 export function ReviewPrompt() {
   const { session, organization } = useAuth();
@@ -56,6 +65,7 @@ export function ReviewPrompt() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
   const anim = useRef(new Animated.Value(0)).current;
   const userId = session?.user?.id ?? null;
   const key = userId ? `cantia:review-prompt:${userId}` : null;
@@ -87,39 +97,44 @@ export function ReviewPrompt() {
   }, [key, organization?.created_at]);
 
   useEffect(() => {
-    if (visible) Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 8, tension: 60 }).start();
+    if (visible) Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 6, tension: 80 }).start();
   }, [visible, anim]);
 
-  function close(status: 'done' | 'later' | 'never') {
+  function close(status: 'done' | 'later') {
     if (key) AsyncStorage.setItem(key, JSON.stringify({ status, at: Date.now() })).catch(() => {});
-    Animated.timing(anim, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => setVisible(false));
+    Animated.timing(anim, { toValue: 0, duration: 160, useNativeDriver: true }).start(() => {
+      setVisible(false);
+      setOpen(false);
+    });
   }
 
   if (!visible) return null;
   const phone = width < 600;
+  const place = { bottom: insets.bottom + (phone ? 70 : 92), right: phone ? spacing.md + 4 : spacing.lg + 6 };
+  const pop = { opacity: anim, transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] };
+
+  if (!open) {
+    return (
+      <Animated.View style={[styles.bubbleWrap, place, pop]}>
+        <Pressable onPress={() => setOpen(true)} style={({ hovered }: any) => [styles.bubble, hovered && styles.bubbleHover]} accessibilityRole="button" accessibilityLabel={c.badge}>
+          <Star size={22} />
+        </Pressable>
+        <Pressable onPress={() => close('later')} hitSlop={8} style={styles.bubbleClose} accessibilityLabel={c.close}>
+          <Feather name="x" size={10} color={colors.textMuted} />
+        </Pressable>
+      </Animated.View>
+    );
+  }
+
   return (
-    <Animated.View
-      accessibilityRole="alert"
-      style={[
-        styles.card,
-        // Above the assistant button, which also sits bottom right.
-        { bottom: insets.bottom + (phone ? 72 : 96), right: phone ? spacing.md : spacing.lg, width: phone ? Math.min(320, width - 2 * spacing.md) : 320 },
-        { opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] },
-      ]}
-    >
+    <Animated.View accessibilityRole="alert" style={[styles.card, place, { width: phone ? Math.min(260, width - 2 * spacing.md) : 260 }, pop]}>
       <View style={styles.head}>
-        <View style={styles.stars} accessibilityElementsHidden>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <View key={i} style={styles.star}>
-              <Text style={styles.starGlyph}>★</Text>
-            </View>
-          ))}
-        </View>
-        <Pressable onPress={() => close('later')} hitSlop={10} accessibilityLabel={c.later}>
-          <Feather name="x" size={16} color={colors.textMuted} />
+        <Star size={20} />
+        <Text style={styles.title}>{c.title}</Text>
+        <Pressable onPress={() => close('later')} hitSlop={10} accessibilityLabel={c.close}>
+          <Feather name="x" size={15} color={colors.textMuted} />
         </Pressable>
       </View>
-      <Text style={styles.title}>{c.title}</Text>
       <Text style={styles.text}>{c.text}</Text>
       <Pressable
         style={({ hovered }: any) => [styles.cta, hovered && { opacity: 0.9 }]}
@@ -130,21 +145,43 @@ export function ReviewPrompt() {
         accessibilityRole="link"
       >
         <Text style={styles.ctaText}>{c.cta}</Text>
-        <Feather name="external-link" size={14} color="#fff" />
+        <Feather name="external-link" size={13} color="#fff" />
       </Pressable>
-      <View style={styles.links}>
-        <Pressable onPress={() => close('later')}>
-          <Text style={styles.link}>{c.later}</Text>
-        </Pressable>
-        <Pressable onPress={() => close('never')}>
-          <Text style={styles.link}>{c.never}</Text>
-        </Pressable>
-      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  bubbleWrap: { position: 'absolute', zIndex: 50 },
+  bubble: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  bubbleHover: { transform: [{ scale: 1.06 }] },
+  bubbleClose: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   card: {
     position: 'absolute',
     zIndex: 50,
@@ -152,21 +189,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.lg,
+    padding: spacing.md,
     shadowColor: '#000',
     shadowOpacity: 0.12,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
     elevation: 8,
   },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
-  stars: { flexDirection: 'row', gap: 2 },
-  star: { width: 18, height: 18, backgroundColor: '#00B67A', alignItems: 'center', justifyContent: 'center' },
-  starGlyph: { color: '#fff', fontSize: 11, lineHeight: 13 },
-  title: { fontSize: fontSize.md, fontWeight: '700', color: colors.text },
-  text: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 20, marginTop: 4 },
-  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 10, marginTop: spacing.md },
-  ctaText: { color: '#fff', fontWeight: '700', fontSize: fontSize.sm },
-  links: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm },
-  link: { fontSize: fontSize.xs, color: colors.textMuted, textDecorationLine: 'underline' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  star: { backgroundColor: '#00B67A', alignItems: 'center', justifyContent: 'center' },
+  starGlyph: { color: '#fff' },
+  title: { flex: 1, fontSize: fontSize.sm, fontWeight: '700', color: colors.text },
+  text: { fontSize: fontSize.xs, color: colors.textMuted, lineHeight: 17, marginTop: 6 },
+  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 8, marginTop: spacing.sm },
+  ctaText: { color: '#fff', fontWeight: '700', fontSize: fontSize.xs },
 });
