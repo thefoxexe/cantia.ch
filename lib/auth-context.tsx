@@ -12,6 +12,11 @@ import { setWorkTerm, type WorkTerm } from './vocabulary';
 import { getStoredAttribution, getStoredFiduciaryInvite, getStoredOrigin, getStoredReferral } from './siteAnalytics';
 import { readPlanIntent } from './planIntent';
 import type { Organization, OrgRole } from './types';
+import { IS_DEMO } from './demo';
+
+// The public demo (demo.cantia.ch) never opens the super admin, whatever
+// its local fixtures say: the panel is internal to Cantia.
+const checkAdmin = () => (IS_DEMO ? Promise.resolve(false) : checkIsPlatformAdmin());
 
 // Required for web only: lets the popup opened by signInWithGoogle() close
 // itself and hand the session back to the tab that opened it, once Google's
@@ -237,7 +242,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then(async ({ data }) => {
         setSession(data.session);
         if (data.session?.user) {
-          await Promise.all([loadOrganization(data.session.user.id), checkIsPlatformAdmin().then(setIsPlatformAdmin)]);
+          await Promise.all([loadOrganization(data.session.user.id), checkAdmin().then(setIsPlatformAdmin)]);
         }
       })
       .catch((err) => {
@@ -251,7 +256,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (_event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
       setSession(newSession);
       if (newSession?.user) {
-        await Promise.all([loadOrganization(newSession.user.id), checkIsPlatformAdmin().then(setIsPlatformAdmin)]);
+        await Promise.all([loadOrganization(newSession.user.id), checkAdmin().then(setIsPlatformAdmin)]);
       } else {
         setOrganization(null);
         setRole(null);

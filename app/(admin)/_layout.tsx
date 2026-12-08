@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { releaseHydrationViewport } from '../../lib/hydrationViewport';
 import { useSiteFontScope } from '../../components/site/Primitives';
 import { useAuth } from '../../lib/auth-context';
+import { IS_DEMO } from '../../lib/demo';
 import { LoadingScreen } from '../../components/ui';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { AdminDataProvider, useAdminData } from '../../lib/adminDataContext';
@@ -45,6 +46,11 @@ export default function AdminLayout() {
   const router = useRouter();
 
   useEffect(() => {
+    // Internal panel: never in the public demo.
+    if (IS_DEMO) {
+      router.replace('/(app)');
+      return;
+    }
     if (loading) return;
     if (!session) {
       router.replace('/(auth)/login');
@@ -53,7 +59,7 @@ export default function AdminLayout() {
     }
   }, [loading, session, isPlatformAdmin, router]);
 
-  if (loading || !session || !isPlatformAdmin) {
+  if (IS_DEMO || loading || !session || !isPlatformAdmin) {
     return <LoadingScreen label="Vérification des accès…" />;
   }
 
