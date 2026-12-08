@@ -7,7 +7,7 @@ type Locale = 'fr' | 'de' | 'it';
 
 // Real reviews, copied word for word from cantia.ch's Trustpilot page
 // (typos included). Add new ones at the top; never edit the text. With six
-// or more, this grid can become a scrolling band.
+// or more, the band reads better (with three, the loop shows on wide screens).
 const REVIEWS = [
   // Trustpilot cut this title from the text itself: no separate title shown.
   { name: 'Nicolas', rating: 5, date: '2026-12-08', title: '', text: "J'utilise Cantia de plus en plus en interne afin d'utiliser plus que ça. Le changement vaut la peine" },
@@ -45,6 +45,16 @@ const COPY: Record<Locale, { title: string; source: string; all: string; origina
   },
 };
 
+const BAND_CSS = `
+.rv-band{overflow:hidden;margin:0 -24px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rv-track{display:flex;width:max-content;animation:rv-scroll linear infinite}
+.rv-band:hover .rv-track{animation-play-state:paused}
+.rv-cell{padding-right:20px;display:flex}
+.rv-cell>div{flex:1}
+@keyframes rv-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.rv-band{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.rv-track{animation:none}}
+`;
+
 function formatDate(iso: string, locale: Locale) {
   const [y, m, d] = iso.split('-').map(Number);
   return locale === 'de' ? `${d}. ${COPY.de.months[m - 1]} ${y}` : `${d} ${COPY[locale].months[m - 1]} ${y}`;
@@ -71,21 +81,29 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
         <SiteImage source={{ uri: '/reviews/trustpilot-star.svg' }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
         <Text style={[sans, styles.source]}>{c.source}</Text>
       </View>
-      <View style={[styles.grid, phone && { flexDirection: 'column' }]}>
-        {REVIEWS.map((r) => (
-          <View key={r.name + r.date} style={[styles.card, !phone && { flex: 1 }]}>
-            <Stars rating={r.rating} />
-            {r.title ? <Text style={[sans, styles.cardTitle]}>{r.title}</Text> : null}
-            <Text style={[sans, styles.cardText]}>
-              « {r.text} »
-            </Text>
-            <Text style={[sans, styles.meta]}>
-              {r.name} · {formatDate(r.date, locale)}
-              {c.original ? ` · ${c.original}` : ''}
-            </Text>
-          </View>
-        ))}
-      </View>
+      {/* Scrolling band: the list twice in a row, moved by half its width,
+          so it loops without a jump. Stops on hover; still for people who
+          ask their system for less motion (then it scrolls by hand). */}
+      <style dangerouslySetInnerHTML={{ __html: BAND_CSS }} />
+      <div className="rv-band">
+        <div className="rv-track" style={{ animationDuration: `${REVIEWS.length * (phone ? 7 : 9)}s` }}>
+          {[0, 1].map((copy) =>
+            REVIEWS.map((r) => (
+              <div key={copy + r.name + r.date} className="rv-cell" aria-hidden={copy === 1 ? true : undefined}>
+                <View style={[styles.card, { width: phone ? 290 : 380 }]}>
+                  <Stars rating={r.rating} />
+                  {r.title ? <Text style={[sans, styles.cardTitle]}>{r.title}</Text> : null}
+                  <Text style={[sans, styles.cardText]}>« {r.text} »</Text>
+                  <Text style={[sans, styles.meta]}>
+                    {r.name} · {formatDate(r.date, locale)}
+                    {c.original ? ` · ${c.original}` : ''}
+                  </Text>
+                </View>
+              </div>
+            )),
+          )}
+        </div>
+      </div>
       <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 22, display: 'inline-flex' } as any}>
         <Hover>{(hovered) => <Text style={[sans, styles.link, hovered && { color: site.copper }]}>{c.all} →</Text>}</Hover>
       </a>
@@ -96,7 +114,6 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
 const styles = StyleSheet.create({
   sourceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 28 },
   source: { fontSize: 15, color: site.muted },
-  grid: { flexDirection: 'row', gap: 20 },
   card: { backgroundColor: site.bg, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 24 },
   stars: { flexDirection: 'row', gap: 3 },
   star: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
