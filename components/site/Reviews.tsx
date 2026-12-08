@@ -2,16 +2,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Headline, Hover } from './Primitives';
 import { SiteImage } from './SiteImage';
 import { sans, site } from '../../lib/siteTheme';
-import REVIEWS_JSON from '../../lib/site/reviews.json';
+import { useSiteReviews, type SiteReview } from '../../lib/api/siteReviews';
 
 type Locale = 'fr' | 'de' | 'it';
 
 // Real reviews, copied word for word from cantia.ch's Trustpilot page
-// (typos included), in lib/site/reviews.json: also read by the SEO script
-// (structured data on the home page) and quoted in public/llms.txt. Add new
-// ones at the top; never edit the text. An empty title means Trustpilot cut
-// it from the text itself.
-const REVIEWS: { name: string; rating: number; date: string; title: string; text: string }[] = REVIEWS_JSON;
+// (typos included). Kept in the super admin (page « Avis »), read live by
+// the site (lib/api/siteReviews.ts); lib/site/reviews.json is what the
+// build pre-renders and the fallback. Never edit a review's text.
 
 const PAGE: Record<Locale, string> = {
   fr: 'https://fr.trustpilot.com/review/cantia.ch',
@@ -59,38 +57,58 @@ function formatDate(iso: string, locale: Locale) {
 }
 
 function Stars({ rating, size }: { rating: number; size?: number }) {
+  const box = size ?? 22;
   return (
     <View style={[styles.stars, size ? { gap: 2 } : null]} accessibilityLabel={`${rating}/5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <View key={i} style={[styles.star, size ? { width: size, height: size } : null, { backgroundColor: i < rating ? '#00B67A' : site.line }]}>
-          <Text style={[styles.starGlyph, size ? { fontSize: size * 0.64, lineHeight: size * 0.74 } : null]}>★</Text>
-        </View>
-      ))}
+      {[0, 1, 2, 3, 4].map((i) => {
+        // Trustpilot's way: a 4.2 shows four green stars and a fifth one green at 20 %.
+        const fill = Math.max(0, Math.min(1, rating - i));
+        return (
+          <View key={i} style={[styles.star, { width: box, height: box, backgroundColor: site.line, overflow: 'hidden' }]}>
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, backgroundColor: '#00B67A' }} />
+            <Text style={[styles.starGlyph, size ? { fontSize: size * 0.64, lineHeight: size * 0.74 } : null]}>★</Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-// One line under the hero buttons: the stars and the count, worked out
-// from the reviews above (the same ones the page shows), linking to the
-// Trustpilot page. Keep lib/site/reviews.json in step with Trustpilot so the
-// line stays true.
-const HERO: Record<Locale, { all5: (n: number) => string; avg: (a: string, n: number) => string }> = {
-  fr: { all5: (n) => `${n} avis, tous 5 étoiles, sur Trustpilot`, avg: (a, n) => `${a}/5 sur ${n} avis Trustpilot` },
-  de: { all5: (n) => `${n} Bewertungen, alle mit 5 Sternen, auf Trustpilot`, avg: (a, n) => `${a}/5 aus ${n} Bewertungen auf Trustpilot` },
-  it: { all5: (n) => `${n} recensioni, tutte a 5 stelle, su Trustpilot`, avg: (a, n) => `${a}/5 su ${n} recensioni Trustpilot` },
+// One line under the hero buttons: the Trustpilot score set in the super
+// admin (« 4,2/5 sur Trustpilot »), linking to the Trustpilot page. Without a
+// score set, the reviews themselves (« 4 avis, tous 5 étoiles »).
+const HERO: Record<Locale, { score: (a: string) => string; all5: (n: number) => string; avg: (a: string, n: number) => string }> = {
+  fr: { score: (a) => `${a}/5 sur Trustpilot`, all5: (n) => `${n} avis, tous 5 étoiles, sur Trustpilot`, avg: (a, n) => `${a}/5 sur ${n} avis Trustpilot` },
+  de: { score: (a) => `${a}/5 auf Trustpilot`, all5: (n) => `${n} Bewertungen, alle mit 5 Sternen, auf Trustpilot`, avg: (a, n) => `${a}/5 aus ${n} Bewertungen auf Trustpilot` },
+  it: { score: (a) => `${a}/5 su Trustpilot`, all5: (n) => `${n} recensioni, tutte a 5 stelle, su Trustpilot`, avg: (a, n) => `${a}/5 su ${n} recensioni Trustpilot` },
 };
 
+function formatScore(value: number, locale: Locale) {
+  const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  return locale === 'de' ? text : text.replace('.', ',');
+}
+
 export function HeroRating({ locale, small }: { locale: Locale; small?: boolean }) {
-  const n = REVIEWS.length;
-  if (!n) return null;
-  const avg = REVIEWS.reduce((sum, r) => sum + r.rating, 0) / n;
-  const label = avg === 5 ? HERO[locale].all5(n) : HERO[locale].avg(avg.toFixed(1).replace('.', locale === 'fr' || locale === 'it' ? ',' : '.'), n);
+  const { reviews, settings } = useSiteReviews();
+  if (!settings.show_in_hero) return null;
+  let stars: number;
+  let label: string;
+  if (settings.rating != null) {
+    stars = settings.rating;
+    label = HERO[locale].score(formatScore(settings.rating, locale));
+  } else {
+    const n = reviews.length;
+    if (!n) return null;
+    const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / n;
+    stars = avg;
+    label = avg === 5 ? HERO[locale].all5(n) : HERO[locale].avg(formatScore(Math.round(avg * 10) / 10, locale), n);
+  }
   return (
     <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex', alignSelf: 'flex-start' } as any}>
       <Hover>
         {(hovered) => (
           <View style={styles.heroRating}>
-            <Stars rating={Math.round(avg)} size={small ? 15 : 17} />
+            <Stars rating={stars} size={small ? 15 : 17} />
             <Text style={[sans, styles.heroRatingText, small && { fontSize: 12 }, hovered && { color: site.ink }]}>{label}</Text>
           </View>
         )}
@@ -101,6 +119,8 @@ export function HeroRating({ locale, small }: { locale: Locale; small?: boolean 
 
 export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; phone: boolean; titleSize: number }) {
   const c = COPY[locale];
+  const REVIEWS: SiteReview[] = useSiteReviews().reviews;
+  if (!REVIEWS.length) return null;
   return (
     <View>
       <Headline plain={c.title} size={titleSize} style={{ marginBottom: 12 }} />

@@ -50,6 +50,7 @@ export const NAV_GROUPS: { title: string | null; items: NavItem[] }[] = [
     title: 'Communication',
     items: [
       { href: '/(admin)/newsletter', label: 'E-mails', icon: 'mail', desc: 'Écrire à vos clients, fiduciaires, partenaires ou à n’importe quelle adresse.' },
+      { href: '/(admin)/avis', label: 'Avis', icon: 'star', desc: 'La note et les avis Trustpilot affichés sur cantia.ch.' },
       { href: '/(admin)/tutoriels', label: 'Tutoriels', icon: 'video', desc: 'Le plan de tournage des vidéos, chapitre par chapitre.' },
     ],
   },
