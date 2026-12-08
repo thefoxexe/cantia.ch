@@ -95,6 +95,9 @@ Deno.serve(async (req: Request) => {
       if (!order) return json({ error: 'Commande introuvable' }, 404);
       if (!['paid', 'info_received', 'in_progress', 'review'].includes(order.status)) return json({ error: 'Cette commande ne peut pas être livrée.' }, 400);
       await admin.from('setup_orders').update({ status: 'delivered', delivered_at: new Date().toISOString() }).eq('id', orderId);
+      // Delivery closes the access the customer granted (setup-work).
+      await admin.from('setup_access_grants').update({ revoked_at: new Date().toISOString(), revoked_reason: 'delivered' }).eq('organization_id', order.organization_id).is('revoked_at', null);
+      await logAction(admin, order, user.id, 'cantia', 'delivered', 'Mise en route livrée, accès de Cantia fermé');
       await sendCustomerEmail(admin, order, 'delivered');
       return json({ ok: true });
     }
@@ -126,6 +129,7 @@ Deno.serve(async (req: Request) => {
     if (action === 'intake_sent') {
       const { data: order } = await admin.from('setup_orders').select('*').eq('id', String(body.order_id ?? '')).eq('organization_id', org.id).maybeSingle();
       if (order && order.status === 'info_received') {
+        await logAction(admin, order, user.id, 'client', 'intake_sent', 'Formulaire et fichiers envoyés à Cantia');
         await sendInternal(
           `Informations reçues : ${org.name}`,
           `${escapeHtml(org.name)} a envoyé le formulaire de sa ${escapeHtml(NAMES[order.offer as Offer].fr)}. Tout est dans le back-office, page Mises en route.`,
@@ -277,12 +281,20 @@ const EMAIL = {
 async function sendPaidEmails(admin: any, orderId: string) {
   const { data: order } = await admin.from('setup_orders').select('*').eq('id', orderId).maybeSingle();
   if (!order) return;
+  await logAction(admin, order, null, 'cantia', 'paid', `Paiement reçu (CHF ${Number(order.amount_chf).toFixed(2)})`);
   await sendCustomerEmail(admin, order, 'paid');
   const { data: org } = await admin.from('organizations').select('name').eq('id', order.organization_id).maybeSingle();
   await sendInternal(
     `Nouvelle mise en route : ${org?.name ?? ''}`,
     `${escapeHtml(org?.name ?? '')} a payé une ${escapeHtml(NAMES[order.offer as Offer].fr)} (CHF ${Number(order.amount_chf).toFixed(2)}). Le délai commence quand le client a envoyé son formulaire.`,
   );
+}
+
+// The journal the customer reads (setup_actions, see setup-work).
+// deno-lint-ignore no-explicit-any
+async function logAction(admin: any, order: any, actorId: string | null, actor: 'cantia' | 'client', action: string, summary: string) {
+  const { error } = await admin.from('setup_actions').insert({ organization_id: order.organization_id, order_id: order.id, actor_id: actorId, actor, action, summary });
+  if (error) console.error('setup_actions insert failed', error);
 }
 
 // deno-lint-ignore no-explicit-any

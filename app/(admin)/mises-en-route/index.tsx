@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { AdminButton, AdminCard, AdminEmpty, AdminPage, AdminSection, AdminTabs, Badge, Fact, formatChf, type Tone } from '../../../components/admin/kit';
 import { AdminErrorBanner } from '../../../components/AdminErrorBanner';
@@ -13,6 +14,7 @@ import {
   adminUpdateSetupOrder,
   listSetupFiles,
   setupFileUrl,
+  setupWork,
   type AdminSetupOrder,
   type SetupFile,
   type SetupSettings,
@@ -164,6 +166,7 @@ function OrderCard({ order, onChanged, onError }: { order: AdminSetupOrder; onCh
   const [files, setFiles] = useState<SetupFile[] | null>(null);
   const [note, setNote] = useState(order.admin_note ?? '');
   const [busy, setBusy] = useState(false);
+  const router = useRouter();
   const s = STATUS[order.status];
   const due = order.info_received_at ? workingDaysAfter(order.info_received_at, order.offer === 'demarrage' ? 3 : 10) : null;
 
@@ -171,9 +174,9 @@ function OrderCard({ order, onChanged, onError }: { order: AdminSetupOrder; onCh
     if (open && files === null) listSetupFiles(order.id).then(setFiles);
   }, [open, files, order.id]);
 
-  async function setStatus(status: SetupStatus) {
+  async function setStatus(status: 'in_progress' | 'review' | 'canceled') {
     setBusy(true);
-    const e = await adminUpdateSetupOrder(order.id, { status });
+    const { error: e } = await setupWork('status', { order_id: order.id, status });
     setBusy(false);
     if (e) onError(e);
     else onChanged();
@@ -251,11 +254,15 @@ function OrderCard({ order, onChanged, onError }: { order: AdminSetupOrder; onCh
             />
           </View>
 
+          <View style={{ alignSelf: 'flex-start' }}>
+            <AdminButton label="Ouvrir l’espace de travail" icon="arrow-right" tone="primary" onPress={() => router.push(`/(admin)/mises-en-route/${order.id}` as any)} />
+          </View>
+
           {OPEN.includes(order.status) ? (
             <View style={styles.actions}>
               {order.status !== 'in_progress' ? <AdminButton label="En cours" icon="play" disabled={busy} onPress={() => setStatus('in_progress')} /> : null}
               {order.status !== 'review' ? <AdminButton label="Contrôle" icon="eye" disabled={busy} onPress={() => setStatus('review')} /> : null}
-              <AdminButton label="Livrer et prévenir le client" icon="check" tone="primary" disabled={busy} onPress={deliver} />
+              <AdminButton label="Livrer et prévenir le client" icon="check" disabled={busy} onPress={deliver} />
               <AdminButton label="Annuler" icon="x" tone="danger" disabled={busy} onPress={() => setStatus('canceled')} />
             </View>
           ) : null}

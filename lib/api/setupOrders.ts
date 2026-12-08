@@ -173,3 +173,142 @@ export async function adminListSetupWaitlist() {
   const { data } = await supabase.from('setup_waitlist').select('*, organizations(name)').is('contacted_at', null).order('created_at');
   return (data ?? []) as { id: string; email: string; offer: SetupOffer; created_at: string; organizations: { name: string } | null }[];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2: access granted by the customer, journal, team invitations
+// (setup_access_grants, setup_actions; the work itself is setup-work).
+
+export interface SetupGrant {
+  id: string;
+  order_id: string;
+  granted_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+}
+
+export interface SetupAction {
+  id: string;
+  order_id: string;
+  actor: 'cantia' | 'client';
+  action: string;
+  summary: string;
+  detail: Record<string, any>;
+  created_at: string;
+}
+
+export async function getActiveSetupGrant(organizationId: string): Promise<SetupGrant | null> {
+  const { data } = await supabase
+    .from('setup_access_grants')
+    .select('id, order_id, granted_at, expires_at, revoked_at')
+    .eq('organization_id', organizationId)
+    .is('revoked_at', null)
+    .gt('expires_at', new Date().toISOString())
+    .order('granted_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data as SetupGrant) ?? null;
+}
+
+export async function grantSetupAccess(orderId: string): Promise<string | null> {
+  const { error } = await supabase.rpc('grant_setup_access', { p_order_id: orderId });
+  return error?.message ?? null;
+}
+
+export async function revokeSetupAccess(orderId: string): Promise<string | null> {
+  const { error } = await supabase.rpc('revoke_setup_access', { p_order_id: orderId });
+  return error?.message ?? null;
+}
+
+export async function listSetupActions(orderId: string): Promise<SetupAction[]> {
+  const { data } = await supabase.from('setup_actions').select('*').eq('order_id', orderId).order('created_at', { ascending: true });
+  return (data ?? []) as SetupAction[];
+}
+
+// Sends the invitations Cantia prepared (one e-mail each), then notes it.
+export async function sendPreparedInvites(action: SetupAction): Promise<{ sent: number; error: string | null }> {
+  const ids: string[] = action.detail?.invite_ids ?? [];
+  let sent = 0;
+  let lastError: string | null = null;
+  for (const id of ids) {
+    const { error } = await invokeFunction('send-invite-email', { invite_id: id });
+    if (error) lastError = error;
+    else sent++;
+  }
+  if (sent) {
+    const { error } = await supabase.rpc('mark_setup_invites_sent', { p_action_id: action.id });
+    if (error) lastError = error.message;
+  }
+  return { sent, error: lastError };
+}
+
+// ---------------------------------------------------------------------------
+// Back-office workspace (platform admins). Reads through RLS, every change
+// through the setup-work edge function.
+
+export type SetupImportKind = 'clients' | 'fournisseurs' | 'catalogue' | 'equipe' | 'devis' | 'factures';
+
+export interface SetupImportIssue {
+  f: string;
+  level: 'error' | 'warning';
+  msg: string;
+}
+
+export interface SetupImportRow {
+  n: number;
+  v: Record<string, string>;
+  skip: boolean;
+  skip_reason?: string | null;
+  issues: SetupImportIssue[];
+}
+
+export interface SetupImportSummary {
+  total: number;
+  kept: number;
+  skipped: number;
+  errors: number;
+  warnings: number;
+}
+
+export interface SetupImport {
+  id: string;
+  order_id: string;
+  file_id: string | null;
+  source_name: string;
+  kind: SetupImportKind;
+  method: 'table' | 'ai_extract';
+  status: 'draft' | 'imported' | 'undone';
+  instruction: string | null;
+  mapping: { header_row?: number; fields?: Record<string, string[]> } | null;
+  ai_notes: string | null;
+  result: { summary?: SetupImportSummary; failed?: { n: number; msg: string }[]; ids?: string[]; updates?: unknown[] };
+  created_at: string;
+  imported_at: string | null;
+  rows?: SetupImportRow[];
+}
+
+export async function adminGetSetupOrder(id: string): Promise<AdminSetupOrder | null> {
+  const { data } = await supabase.from('setup_orders').select('*, organizations(name)').eq('id', id).maybeSingle();
+  return (data as AdminSetupOrder) ?? null;
+}
+
+export async function adminListSetupImports(orderId: string): Promise<SetupImport[]> {
+  const { data } = await supabase
+    .from('setup_imports')
+    .select('id, order_id, file_id, source_name, kind, method, status, instruction, mapping, ai_notes, result, created_at, imported_at')
+    .eq('order_id', orderId)
+    .order('created_at', { ascending: false });
+  return (data ?? []) as SetupImport[];
+}
+
+export async function adminGetSetupImport(id: string): Promise<SetupImport | null> {
+  const { data } = await supabase.from('setup_imports').select('*').eq('id', id).maybeSingle();
+  return (data as SetupImport) ?? null;
+}
+
+export async function adminGetSetupGrant(organizationId: string): Promise<SetupGrant | null> {
+  return getActiveSetupGrant(organizationId);
+}
+
+export function setupWork<T = { ok: boolean }>(action: string, body: Record<string, unknown>) {
+  return invokeFunction<T>('setup-work', { action, ...body });
+}

@@ -10,7 +10,12 @@ import { useTranslation } from '../../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { openCheckoutUrl } from '../../../lib/openUrl';
 import {
+  getActiveSetupGrant,
   getSetupQuote,
+  grantSetupAccess,
+  listSetupActions,
+  revokeSetupAccess,
+  sendPreparedInvites,
   joinSetupWaitlist,
   listSetupFiles,
   listSetupOrders,
@@ -24,6 +29,8 @@ import {
   type SetupOffer,
   type SetupOrder,
   type SetupQuote,
+  type SetupAction,
+  type SetupGrant,
 } from '../../../lib/api/setupOrders';
 
 // Compte › Mise en route (docs/mise-en-route.md): Cantia sets the account up
@@ -112,6 +119,7 @@ export default function MiseEnRouteScreen() {
 
   const active = orders?.find((o) => ACTIVE.includes(o.status)) ?? null;
   const past = (orders ?? []).filter((o) => !ACTIVE.includes(o.status));
+  const lastDelivered = past.find((o) => o.status === 'delivered') ?? null;
 
   return (
     <AppScreen>
@@ -193,6 +201,7 @@ export default function MiseEnRouteScreen() {
                       </View>
                     ))}
                   </Card>
+                  {lastDelivered ? <Journal orderId={lastDelivered.id} /> : null}
                 </>
               ) : null}
             </>
@@ -270,6 +279,8 @@ function OrderPanel({ order, userId, onChanged }: { order: SetupOrder; userId: s
         <Text style={styles.lineText}>{t(`miseEnRoute.statusHelp.${order.status}`, { days: order.offer === 'demarrage' ? 3 : 10 })}</Text>
       </Card>
 
+      <AccessCard order={order} />
+
       {editable ? (
         <>
           <Text style={styles.sectionTitle}>{t('miseEnRoute.formTitle')}</Text>
@@ -336,6 +347,138 @@ function OrderPanel({ order, userId, onChanged }: { order: SetupOrder; userId: s
           <Text style={styles.small}>{t('miseEnRoute.noPasswords')}</Text>
         </>
       ) : null}
+
+      <Journal orderId={order.id} />
+    </>
+  );
+}
+
+// The customer allows Cantia to work in its company (14 days, revocable).
+function AccessCard({ order }: { order: SetupOrder }) {
+  const { t } = useTranslation();
+  const [grant, setGrant] = useState<SetupGrant | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => getActiveSetupGrant(order.organization_id).then(setGrant), [order.organization_id]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function run(fn: () => Promise<string | null>) {
+    setBusy(true);
+    setError(null);
+    const e = await fn();
+    setBusy(false);
+    if (e) setError(e);
+    load();
+  }
+
+  if (grant === undefined) return null;
+  return (
+    <Card style={{ marginBottom: spacing.lg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Feather name={grant ? 'unlock' : 'lock'} size={16} color={grant ? colors.primary : colors.textMuted} />
+        <Text style={styles.sectionTitleInline}>{t('miseEnRoute.access.title')}</Text>
+      </View>
+      <Text style={[styles.lineText, { marginTop: spacing.sm }]}>
+        {grant ? t('miseEnRoute.access.granted', { date: new Date(grant.expires_at).toLocaleDateString('fr-CH') }) : t('miseEnRoute.access.text')}
+      </Text>
+      {error ? <Text style={[styles.notice, { color: colors.danger, marginTop: spacing.sm }]}>{error}</Text> : null}
+      <View style={[styles.actions, { marginTop: spacing.md }]}>
+        {grant ? (
+          <>
+            <Button variant="secondary" title={t('miseEnRoute.access.renew')} disabled={busy} onPress={() => run(() => grantSetupAccess(order.id))} />
+            <Button variant="secondary" title={t('miseEnRoute.access.revoke')} disabled={busy} onPress={() => run(() => revokeSetupAccess(order.id))} />
+          </>
+        ) : (
+          <Button title={t('miseEnRoute.access.grant')} icon="unlock" loading={busy} disabled={busy} onPress={() => run(() => grantSetupAccess(order.id))} />
+        )}
+      </View>
+    </Card>
+  );
+}
+
+function actionText(t: (k: string, o?: Record<string, unknown>) => string, a: SetupAction): string {
+  const d = a.detail ?? {};
+  switch (a.action) {
+    case 'import':
+      return t(`miseEnRoute.journal.import.${d.kind}`, { count: d.count ?? 0 }) + (d.updated ? t('miseEnRoute.journal.updated', { count: d.updated }) : '');
+    case 'team_prepared':
+      return t('miseEnRoute.journal.team_prepared', { count: d.count ?? 0 });
+    case 'access_granted':
+      return t('miseEnRoute.journal.access_granted', { date: d.expires_at ? new Date(d.expires_at).toLocaleDateString('fr-CH') : '' });
+    case 'status':
+      return ['in_progress', 'review', 'canceled'].includes(d.status) ? t(`miseEnRoute.journal.${d.status}`) : a.summary;
+    case 'paid':
+    case 'intake_sent':
+    case 'access_revoked':
+    case 'invites_sent':
+    case 'import_undone':
+    case 'settings':
+    case 'logo':
+    case 'delivered':
+    case 'reminder':
+      return t(`miseEnRoute.journal.${a.action}`);
+    default:
+      return a.summary;
+  }
+}
+
+// What Cantia did in the company, step by step: the delivery summary.
+function Journal({ orderId }: { orderId: string }) {
+  const { t } = useTranslation();
+  const [actions, setActions] = useState<SetupAction[] | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => listSetupActions(orderId).then(setActions), [orderId]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (!actions) return null;
+  const pendingTeam = actions.filter((a) => a.action === 'team_prepared' && !a.detail?.sent_at && (a.detail?.invite_ids ?? []).length);
+
+  async function send(a: SetupAction) {
+    setSending(a.id);
+    setError(null);
+    const { error: e } = await sendPreparedInvites(a);
+    setSending(null);
+    if (e) setError(e);
+    load();
+  }
+
+  return (
+    <>
+      {pendingTeam.map((a) => (
+        <Card key={a.id} style={{ marginTop: spacing.lg }}>
+          <Text style={styles.sectionTitleInline}>{t('miseEnRoute.team.title')}</Text>
+          <Text style={[styles.lineText, { marginTop: spacing.sm }]}>
+            {t('miseEnRoute.team.text', { count: (a.detail.invite_ids ?? []).length, emails: (a.detail.emails ?? []).join(', ') })}
+          </Text>
+          {error ? <Text style={[styles.notice, { color: colors.danger, marginTop: spacing.sm }]}>{error}</Text> : null}
+          <View style={[styles.actions, { marginTop: spacing.md }]}>
+            <Button title={t('miseEnRoute.team.send')} icon="send" loading={sending === a.id} disabled={!!sending} onPress={() => send(a)} />
+          </View>
+        </Card>
+      ))}
+      <Text style={styles.sectionTitle}>{t('miseEnRoute.journal.title')}</Text>
+      <Card style={{ padding: 0 }}>
+        {actions.length === 0 ? (
+          <Text style={[styles.priceNote, { padding: spacing.lg }]}>{t('miseEnRoute.journal.empty')}</Text>
+        ) : (
+          actions.map((a, i) => (
+            <View key={a.id} style={[styles.journalRow, i > 0 && styles.rowBorder]}>
+              <Feather name={a.actor === 'client' ? 'user' : 'check-circle'} size={14} color={a.actor === 'client' ? colors.textMuted : colors.primary} style={{ marginTop: 3 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.lineText}>{actionText(t as any, a)}</Text>
+                <Text style={styles.journalDate}>
+                  {new Date(a.created_at).toLocaleDateString('fr-CH')} {new Date(a.created_at).toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' })}
+                  {a.actor === 'client' ? ` · ${t('miseEnRoute.journal.byYou')}` : ' · Cantia'}
+                </Text>
+              </View>
+            </View>
+          ))
+        )}
+      </Card>
     </>
   );
 }
@@ -369,4 +512,7 @@ const styles = StyleSheet.create({
   fileRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   fileName: { fontSize: fontSize.sm, color: colors.text, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.lg },
+  sectionTitleInline: { fontSize: fontSize.md, fontWeight: '700', color: colors.text },
+  journalRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  journalDate: { fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 },
 });
