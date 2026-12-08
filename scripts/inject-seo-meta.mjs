@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { SITE, ROUTES, BLOG_REDIRECTS, hreflangAlternates, isNoindex, jsonLdFor, localeAndBareOf, ogImageUrl } from './seo-routes.mjs';
+import { REVIEWS, REVIEW_RATING, TRUSTPILOT, SITE, ROUTES, BLOG_REDIRECTS, hreflangAlternates, isNoindex, jsonLdFor, localeAndBareOf, ogImageUrl } from './seo-routes.mjs';
 
 const distDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const distIndex = path.join(distDir, 'index.html');
@@ -303,3 +303,20 @@ for (const route of ROUTES) {
 }
 
 console.log(`SEO meta injected into ${patched} pre-rendered page(s); ${shelled} app page(s) reset to the client-rendered shell; ${faqDropped} FAQ question(s) left out of FAQPage (not visible on their page); ${linksRewritten} internal link(s) pointed past a redirect.`);
+
+// llms.txt: the « Avis clients » section follows the reviews of the super
+// admin (same list as the JSON-LD above), so a new review reaches AI
+// assistants at the next build without touching public/llms.txt.
+{
+  const llms = path.join(distDir, 'llms.txt');
+  try {
+    const txt = readFileSync(llms, 'utf8');
+    const lines = REVIEWS.map((r) => `- ${r.rating}/5, ${r.name}, ${r.date} : ${r.title ? `${r.title}. ` : ''}« ${String(r.text).replace(/\s+/g, ' ').trim()} »`);
+    const score = REVIEW_RATING != null ? `Note Trustpilot : ${String(REVIEW_RATING).replace('.', ',')}/5. ` : '';
+    const section = `## Avis clients\n\n${score}Avis publiés par des utilisateurs sur Trustpilot (tous les avis : ${TRUSTPILOT}) :\n${lines.join('\n')}\n\n`;
+    const next = txt.replace(/## Avis clients\n[\s\S]*?(?=\n## |$)/, section.trimEnd() + '\n');
+    if (next !== txt && REVIEWS.length) writeFileSync(llms, next);
+  } catch {
+    // No llms.txt in this build: nothing to update.
+  }
+}

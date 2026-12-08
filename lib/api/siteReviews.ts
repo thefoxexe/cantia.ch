@@ -91,3 +91,29 @@ export async function adminSaveSiteReviewSettings(patch: Partial<SiteReviewSetti
   const { error } = await supabase.from('site_review_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', true);
   return error?.message ?? null;
 }
+
+// Rebuild of the static site (JSON-LD, llms.txt) after a review change.
+// The database asks Netlify for a new build two minutes after the last
+// change, through a build hook saved here and never read back.
+export interface SiteRebuildStatus {
+  configured: boolean;
+  requested_at: string | null;
+  sent_at: string | null;
+}
+
+export async function adminGetSiteRebuildStatus(): Promise<SiteRebuildStatus | null> {
+  const { data, error } = await supabase.rpc('admin_site_rebuild_status');
+  if (error) return null;
+  const row = Array.isArray(data) ? data[0] : data;
+  return row ? { configured: !!row.configured, requested_at: row.requested_at ?? null, sent_at: row.sent_at ?? null } : null;
+}
+
+export async function adminSetSiteRebuildHook(url: string | null): Promise<string | null> {
+  const { error } = await supabase.rpc('admin_set_site_rebuild_hook', { p_url: url });
+  return error?.message ?? null;
+}
+
+export async function adminRequestSiteRebuild(): Promise<string | null> {
+  const { error } = await supabase.rpc('admin_request_site_rebuild');
+  return error?.message ?? null;
+}

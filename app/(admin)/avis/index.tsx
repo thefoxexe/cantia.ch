@@ -5,10 +5,14 @@ import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { AdminButton, AdminCard, AdminEmpty, AdminPage, AdminSection, Badge } from '../../../components/admin/kit';
 import {
   adminDeleteSiteReview,
+  adminGetSiteRebuildStatus,
   adminGetSiteReviewSettings,
   adminListSiteReviews,
   adminSaveSiteReview,
   adminSaveSiteReviewSettings,
+  adminRequestSiteRebuild,
+  adminSetSiteRebuildHook,
+  type SiteRebuildStatus,
   type SiteReview,
   type SiteReviewSettings,
 } from '../../../lib/api/siteReviews';
@@ -112,15 +116,96 @@ function ScoreCard({ settings, onChange }: { settings: SiteReviewSettings; onCha
   );
 }
 
+function when(iso: string | null) {
+  if (!iso) return 'jamais';
+  return new Date(iso).toLocaleString('fr-CH', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
+
+// Google and AI assistants read the reviews from the built pages (JSON-LD,
+// llms.txt). A change triggers a new Netlify build two minutes later.
+function RebuildCard({ refreshKey }: { refreshKey: number }) {
+  const [status, setStatus] = useState<SiteRebuildStatus | null>(null);
+  const [hook, setHook] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = useCallback(async () => setStatus(await adminGetSiteRebuildStatus()), []);
+  useEffect(() => {
+    load();
+  }, [load, refreshKey]);
+
+  async function saveHook() {
+    const err = await adminSetSiteRebuildHook(hook.trim() || null);
+    if (err) return setMsg(err);
+    setHook('');
+    setEditing(false);
+    setMsg('Lien enregistré.');
+    load();
+  }
+
+  async function rebuildNow() {
+    const err = await adminRequestSiteRebuild();
+    setMsg(err ?? 'Demandé : le site sera reconstruit dans la minute, puis en ligne quelques minutes plus tard.');
+    load();
+  }
+
+  if (!status) return null;
+  const pending = status.configured && status.requested_at && (!status.sent_at || status.sent_at < status.requested_at);
+
+  return (
+    <AdminCard style={{ gap: spacing.sm }}>
+      <View style={styles.row}>
+        <Text style={styles.cardTitle}>Mise à jour pour Google et les IA</Text>
+        {status.configured ? <Badge label={pending ? 'En attente' : 'À jour'} /> : <Badge label="À configurer" />}
+      </View>
+      <Text style={styles.muted}>
+        Les avis et la note sont écrits dans les pages du site (données structurées, llms.txt) au moment de la construction. Après chaque changement, le site est reconstruit automatiquement deux minutes plus tard.
+      </Text>
+      {status.configured ? (
+        <Text style={styles.meta}>
+          Dernier changement : {when(status.requested_at)} · Dernière reconstruction demandée : {when(status.sent_at)}
+        </Text>
+      ) : (
+        <Text style={styles.muted}>
+          À faire une fois : dans Netlify, site cantia.ch, Site configuration, Build & deploy, Build hooks, créez un hook « Avis » sur la branche de production et collez son lien ici.
+        </Text>
+      )}
+      {!status.configured || editing ? (
+        <View style={styles.row}>
+          <TextInput
+            style={[styles.input, { flex: 1, minWidth: 260 }]}
+            value={hook}
+            onChangeText={setHook}
+            placeholder="https://api.netlify.com/build_hooks/…"
+            placeholderTextColor={colors.textMuted}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <AdminButton label="Enregistrer le lien" icon="check" tone="primary" disabled={!hook.trim()} onPress={saveHook} />
+          {editing ? <AdminButton label="Annuler" onPress={() => setEditing(false)} /> : null}
+        </View>
+      ) : (
+        <View style={styles.row}>
+          <AdminButton label="Mettre à jour maintenant" icon="refresh-cw" tone="primary" onPress={rebuildNow} />
+          <AdminButton label="Changer le lien" icon="link" onPress={() => setEditing(true)} />
+        </View>
+      )}
+      {msg ? <Text style={styles.muted}>{msg}</Text> : null}
+    </AdminCard>
+  );
+}
+
 export default function AdminReviews() {
   const [reviews, setReviews] = useState<SiteReview[] | null>(null);
   const [settings, setSettings] = useState<SiteReviewSettings | null>(null);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const load = useCallback(async () => {
     const [r, s] = await Promise.all([adminListSiteReviews(), adminGetSiteReviewSettings()]);
     setReviews(r);
     setSettings(s);
+    setRefreshKey((k) => k + 1);
   }, []);
   useEffect(() => {
     load();
@@ -145,10 +230,11 @@ export default function AdminReviews() {
       actions={<AdminButton label="Ouvrir Trustpilot" icon="external-link" onPress={() => Linking.openURL(TRUSTPILOT)} />}
     >
       {settings ? <ScoreCard key={String(settings.rating)} settings={settings} onChange={load} /> : null}
+      <RebuildCard refreshKey={refreshKey} />
 
       <AdminSection
         title="Avis du site"
-        subtitle="Les avis visibles défilent sur la page d’accueil, du plus récent au plus ancien. Le moteur de recherche les lit au prochain déploiement."
+        subtitle="Les avis visibles défilent sur la page d’accueil, du plus récent au plus ancien. Google et les IA les reçoivent à la reconstruction automatique du site, deux minutes après le dernier changement."
         right={editing === 'new' ? null : <AdminButton label="Ajouter un avis" icon="plus" tone="primary" onPress={() => setEditing('new')} />}
       >
         {editing === 'new' ? (
