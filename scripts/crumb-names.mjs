@@ -3,6 +3,7 @@
 // slug. Trade names come from lib/tradeLandingPages*.ts.
 export const CRUMB_NAMES = {
  "fr": {
+  "mise-en-route": "Mise en route",
   "metiers": "Votre métier",
   "solutions": "Le logiciel",
   "aide": "Aide",
@@ -51,6 +52,7 @@ export const CRUMB_NAMES = {
   "formateur": "Formateur"
  },
  "de": {
+  "mise-en-route": "Einrichtung",
   "metiers": "Ihre Branche",
   "solutions": "Die Software",
   "aide": "Hilfe",
@@ -99,6 +101,7 @@ export const CRUMB_NAMES = {
   "formateur": "Ausbilder & Schulen"
  },
  "it": {
+  "mise-en-route": "Avvio",
   "metiers": "Il suo mestiere",
   "solutions": "Il software",
   "aide": "Aiuto",

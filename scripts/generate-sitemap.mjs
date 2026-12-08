@@ -89,8 +89,10 @@ function priorityFor(routePath) {
 }
 
 // Only indexable pages: noindex routes (e.g. /liens) are left out, and so is
-// app.cantia.ch (the signed-in app, which is noindex).
-const urls = ROUTES.filter((r) => !isNoindex(r.path)).map((r) => {
+// app.cantia.ch (the signed-in app, which is noindex). The Black Friday page
+// is kept in the build for next year but redirected to the prices meanwhile
+// (netlify.toml), so it is left out too.
+const urls = ROUTES.filter((r) => !isNoindex(r.path) && localeAndBareOf(r.path).bare !== 'black-friday').map((r) => {
   const lastmod = lastmodFor(r);
   return `  <url>
     <loc>${SITE}/${r.path}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}

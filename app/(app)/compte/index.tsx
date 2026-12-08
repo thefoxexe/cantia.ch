@@ -32,6 +32,7 @@ type MenuKey =
   | 'rh'
   | 'automatisations'
   | 'import'
+  | 'miseEnRoute'
   | 'application';
 
 interface MenuItem {
@@ -71,6 +72,8 @@ const ITEMS = {
   facturation: { href: '/(app)/compte/facturation', icon: 'credit-card', key: 'facturation' },
   stockage: { href: '/(app)/compte/stockage', icon: 'hard-drive', key: 'stockage' },
   import: { href: '/(app)/compte/import', icon: 'upload-cloud', key: 'import' },
+  // Mise en route: Cantia sets the account up for the customer (paid once).
+  miseEnRoute: { href: '/(app)/compte/mise-en-route', icon: 'package', key: 'miseEnRoute' },
   entrepriseDanger: { href: '/(app)/compte/entreprise-danger', icon: 'alert-triangle', key: 'entrepriseDanger' },
   modules: { href: '/(app)/compte/modules', icon: 'toggle-right', key: 'modules' },
   integrations: { href: '/(app)/compte/integrations', icon: 'link', key: 'integrations' },
@@ -115,7 +118,7 @@ export default function CompteIndexScreen() {
       { id: 'account', titleKey: 'compteMenu.secAccount', descriptionKey: 'compteMenu.secAccountDesc', items: [ITEMS.profil, ITEMS.application, ITEMS.notifications] },
       ...(manager
         ? [
-            { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.emails, ITEMS.import] },
+            { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.emails, ITEMS.import, ITEMS.miseEnRoute] },
             { id: 'team', titleKey: 'compteMenu.secTeam', descriptionKey: 'compteMenu.secTeamDesc', items: [ITEMS.equipe, ...(payroll ? [ITEMS.rh] : [])] },
             { id: 'billing', titleKey: 'compteMenu.secBilling', descriptionKey: 'compteMenu.secBillingDesc', items: [ITEMS.facturation, ITEMS.stockage, ...(canViewFinances ? [ITEMS.fiduciaire] : [])] },
             { id: 'tools', titleKey: 'compteMenu.secTools', descriptionKey: 'compteMenu.secToolsDesc', items: [ITEMS.modules, ITEMS.integrations, ...(canViewFinances ? [ITEMS.automatisations] : [])] },

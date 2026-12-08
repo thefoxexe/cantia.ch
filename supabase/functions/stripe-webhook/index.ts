@@ -198,6 +198,33 @@ Deno.serve(async (req: Request) => {
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session;
+        // Mise en route (setup-order): a one-time payment, no subscription.
+        // Marked paid once (the status guard makes a replayed event a no-op),
+        // then setup-order sends the e-mails.
+        if (session.metadata?.kind === 'setup_order') {
+          // no_payment_required: a 100 % promotion code (developer access).
+          if ((session.payment_status === 'paid' || session.payment_status === 'no_payment_required') && session.metadata.order_id) {
+            const { data: marked } = await admin
+              .from('setup_orders')
+              .update({
+                status: 'paid',
+                paid_at: new Date().toISOString(),
+                ...(session.amount_total != null ? { amount_chf: session.amount_total / 100 } : {}),
+                stripe_payment_intent: session.payment_intent ? String(session.payment_intent) : null,
+              })
+              .eq('id', session.metadata.order_id)
+              .eq('status', 'pending_payment')
+              .select('id');
+            if (marked && marked.length) {
+              await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/setup-order`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Dispatch-Secret': Deno.env.get('DISPATCH_SECRET') ?? '' },
+                body: JSON.stringify({ action: 'paid', order_id: session.metadata.order_id }),
+              }).catch((err) => console.error('setup-order paid e-mails failed', err));
+            }
+          }
+          break;
+        }
         const organizationId = session.metadata?.organization_id ?? session.client_reference_id;
         const planId = session.metadata?.plan_id;
         if (organizationId && session.subscription) {
@@ -381,6 +408,9 @@ Deno.serve(async (req: Request) => {
         break;
       }
       case 'invoice.paid': {
+        // Partners earn on subscriptions only, not on a Mise en route.
+        // deno-lint-ignore no-explicit-any
+        if ((event.data.object as any).metadata?.kind === 'setup_order') break;
         await recordPartnerCommission(admin, stripeKey, event.data.object);
         break;
       }
@@ -394,6 +424,10 @@ Deno.serve(async (req: Request) => {
         const refunded = latest?.amount != null ? Number(latest.amount) : Number(charge.amount_refunded);
         const share = charge.amount ? refunded / Number(charge.amount) : 1;
         await recordPartnerRefund(admin, pi, event.id, share, 'refund');
+        // A fully refunded Mise en route frees its place.
+        if (pi && charge.refunded === true) {
+          await admin.from('setup_orders').update({ status: 'refunded' }).eq('stripe_payment_intent', pi).neq('status', 'refunded');
+        }
         break;
       }
       case 'charge.dispute.created':

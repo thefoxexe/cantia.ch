@@ -486,6 +486,20 @@ export const ROUTES = [
     ],
   },
   {
+    // Mise en route (lib/site/setupOffer.ts, docs/mise-en-route.md).
+    path: "mise-en-route",
+    title: "Mise en route : on configure Cantia pour vous | Cantia",
+    description:
+      "Envoyez vos fichiers, nous configurons Cantia et importons clients, fournisseurs et catalogue. Dès CHF 149, paiement unique, prêt en 3 à 10 jours ouvrés.",
+    faq: [
+      { q: "Faut-il d’abord prendre un abonnement ?", a: "Non. La mise en route se commande pendant l’essai gratuit ou après. Avec un abonnement annuel, Démarrage coûte CHF 99 au lieu de CHF 149." },
+      { q: "Mes fichiers doivent-ils être propres ?", a: "Non, envoyez-les tels quels. Un fichier par type de données (clients, fournisseurs, catalogue) dans un format courant suffit. Au-delà des volumes prévus, nous vous proposons un supplément avant de commencer." },
+      { q: "Allez-vous me demander mes mots de passe ?", a: "Jamais. Vous déposez vos fichiers dans votre compte Cantia, et nous travaillons depuis notre propre accès." },
+      { q: "Et si je change d’avis ?", a: "Remboursement intégral tant que nous n’avons pas commencé, c’est-à-dire avant l’envoi de vos informations. Ensuite, les corrections sont comprises dans le suivi." },
+      { q: "Les salaires sont-ils configurés ?", a: "Vos collaborateurs sont créés, mais les taux de cotisation et le plan comptable se règlent avec vous ou votre fiduciaire : une erreur à cet endroit coûte trop cher pour être devinée." },
+    ],
+  },
+  {
     path: "sur-mesure",
     title: "Développement sur mesure : un module privé dans Cantia | Cantia",
     description:
@@ -3584,6 +3598,20 @@ export const ROUTES = [
     ],
   },
   {
+    // Mise en route (lib/site/setupOffer.ts, docs/mise-en-route.md).
+    path: "de/mise-en-route",
+    title: "Einrichtung: Wir richten Cantia für Sie ein | Cantia",
+    description:
+      "Sie senden Ihre Dateien, wir richten Cantia ein und importieren Kunden, Lieferanten und Katalog. Ab CHF 149 einmalig, bereit in 3 bis 10 Arbeitstagen.",
+    faq: [
+      { q: "Muss ich zuerst ein Abo abschliessen?", a: "Nein. Die Einrichtung können Sie während der Gratis-Testphase oder danach bestellen. Mit einem Jahresabo kostet Start CHF 99 statt CHF 149." },
+      { q: "Müssen meine Dateien sauber sein?", a: "Nein, senden Sie sie so, wie sie sind. Eine Datei pro Datenart (Kunden, Lieferanten, Katalog) in einem gängigen Format genügt. Über den vorgesehenen Mengen schlagen wir Ihnen vor Beginn einen Zuschlag vor." },
+      { q: "Fragen Sie nach meinen Passwörtern?", a: "Nie. Sie laden Ihre Dateien in Ihr Cantia-Konto hoch, und wir arbeiten mit unserem eigenen Zugang." },
+      { q: "Und wenn ich es mir anders überlege?", a: "Volle Rückerstattung, solange wir nicht begonnen haben, also bevor Sie Ihre Angaben senden. Danach sind Korrekturen in der Begleitung inbegriffen." },
+      { q: "Werden die Löhne eingerichtet?", a: "Ihre Mitarbeitenden werden erfasst, aber Beitragssätze und Kontenplan legen Sie oder Ihr Treuhänder fest: Ein Fehler an dieser Stelle ist zu teuer, um ihn zu erraten." },
+    ],
+  },
+  {
     path: "de/sur-mesure",
     title: "Massgeschneiderte Entwicklung: ein privates Modul in Cantia | Cantia",
     description:
@@ -3942,6 +3970,20 @@ export const ROUTES = [
       { q: 'Quali integrazioni offre Cantia oggi?', a: 'Bexio, disponibile nativamente a partire dal piano Team. Altre integrazioni seguiranno lo stesso principio di connessione ufficiale.' },
       { q: "L'integrazione Bexio è a pagamento oltre all'abbonamento?", a: 'No, è inclusa automaticamente a partire dal piano Team, senza modulo né costo aggiuntivo.' },
       { q: 'Cantia può inviare una fattura definitiva al mio cliente tramite Bexio?', a: 'No. Ogni fattura arriva in Bexio solo come bozza. La finalizzazione resta sempre un’azione manuale lato Bexio.' },
+    ],
+  },
+  {
+    // Mise en route (lib/site/setupOffer.ts, docs/mise-en-route.md).
+    path: "it/mise-en-route",
+    title: "Avvio: configuriamo Cantia per voi | Cantia",
+    description:
+      "Ci inviate i file, configuriamo Cantia e importiamo clienti, fornitori e catalogo. Da CHF 149, pagamento unico, pronto in 3-10 giorni lavorativi.",
+    faq: [
+      { q: "Bisogna prima sottoscrivere un abbonamento?", a: "No. L’avvio si ordina durante la prova gratuita o dopo. Con un abbonamento annuale, Base costa CHF 99 invece di CHF 149." },
+      { q: "I miei file devono essere ordinati?", a: "No, inviateli così come sono. Basta un file per tipo di dati (clienti, fornitori, catalogo) in un formato corrente. Oltre i volumi previsti, vi proponiamo un supplemento prima di iniziare." },
+      { q: "Mi chiederete le password?", a: "Mai. Caricate i vostri file nel vostro account Cantia, e lavoriamo con il nostro accesso." },
+      { q: "E se cambio idea?", a: "Rimborso integrale finché non abbiamo iniziato, cioè prima dell’invio delle vostre informazioni. In seguito, le correzioni sono comprese nell’accompagnamento." },
+      { q: "I salari vengono configurati?", a: "I collaboratori vengono creati, ma le aliquote dei contributi e il piano dei conti li stabilite voi o la vostra fiduciaria: un errore in questo punto costa troppo per essere indovinato." },
     ],
   },
   {

@@ -15,6 +15,7 @@ import { getOrgStatus, type OrgStatusBucket } from '../../../lib/adminStatus';
 import type { AdminOrgBillingStatus, AdminOrganizationSummary } from '../../../lib/types';
 import { adminDisplay as displayType } from '../../../lib/adminTheme';
 import { AdminPage } from '../../../components/admin/kit';
+import { DevAccessCode } from '../../../components/admin/DevAccessCode';
 
 const PAGE_SIZE = 50;
 
@@ -104,6 +105,7 @@ export default function AdminSubscriptionsList() {
     // the page just silently doesn't scroll once content overflows.
     <AdminPage eyebrow="Clients" title="Abonnements" subtitle={total > 0 ? `${total} entreprises : qui paie, qui est en essai, les retards et les résiliations.` : undefined} actions={<AdminRefreshButton onPress={() => load(search)} loading={loading} />}>
         <View style={{ gap: spacing.lg }}>
+        <DevAccessCode />
 
         {/* flexWrap, not a horizontal ScrollView — a horizontal scroller
             nested inside this page's outer vertical ScrollView captured the

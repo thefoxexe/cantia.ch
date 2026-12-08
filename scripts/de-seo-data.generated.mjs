@@ -1931,7 +1931,7 @@ export const TRADE_SEO_DE = [
   },
   {
     "path": "de/entreprise-generale",
-    "title": "Verwaltungssoftware für Generalunternehmen im Bauwesen in der Schweiz | Cantia",
+    "title": "Software für Generalunternehmen im Bauwesen, Schweiz | Cantia",
     "description": "Zentralisieren Sie mehrere Baustellen, Subunternehmer und Budgets mit Cantia, der Verwaltungssoftware für Generalunternehmen im Schweizer Bauwesen.",
     "faq": [
       {
@@ -1958,7 +1958,7 @@ export const TRADE_SEO_DE = [
   },
   {
     "path": "de/paysagiste",
-    "title": "Verwaltungssoftware für Garten- und Landschaftsbauunternehmen in der Schweiz | Cantia",
+    "title": "Software für Garten- und Landschaftsbau in der Schweiz | Cantia",
     "description": "Verwalten Sie mobile Teams, Gestaltungsbaustellen und Unterhaltsverträge mit Cantia, der Verwaltungssoftware für Garten- und Landschaftsbauunternehmen in der Schweiz.",
     "faq": [
       {

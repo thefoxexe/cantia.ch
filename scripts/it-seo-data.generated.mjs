@@ -1849,7 +1849,7 @@ export const TRADE_SEO_IT = [
   },
   {
     "path": "it/plombier",
-    "title": "Software di gestione per idraulici e installatori sanitari in Svizzera | Cantia",
+    "title": "Software di gestione per idraulici e sanitari in Svizzera | Cantia",
     "description": "Centralizzi interventi, cantieri e fatturazione con Cantia, il software di gestione pensato per le imprese di idraulica e sanitari in Svizzera.",
     "faq": [
       {
@@ -1957,7 +1957,7 @@ export const TRADE_SEO_IT = [
   },
   {
     "path": "it/paysagiste",
-    "title": "Software di gestione per imprese di giardinaggio e paesaggistica in Svizzera | Cantia",
+    "title": "Software di gestione per giardinieri paesaggisti, Svizzera | Cantia",
     "description": "Gestisca team mobili, cantieri di sistemazione e contratti di manutenzione con Cantia, il software di gestione pensato per le imprese di paesaggistica in Svizzera.",
     "faq": [
       {
@@ -2335,7 +2335,7 @@ export const TRADE_SEO_IT = [
   },
   {
     "path": "it/parqueteur",
-    "title": "Software di gestione per posatori di parquet e pavimenti in Svizzera | Cantia",
+    "title": "Software di gestione per parchettisti in Svizzera | Cantia",
     "description": "Segua superfici, materiali, team e tempi di posa con Cantia, il software di gestione per le imprese di posa pavimenti in Svizzera.",
     "faq": [
       {

@@ -88,7 +88,7 @@ export default function AdminTrafficScreen() {
   const totalSourceVisits = overview ? overview.sources_30d.reduce((sum, s) => sum + s.visits, 0) : 0;
 
   return (
-    <AdminPage eyebrow="Croissance" title="Trafic" subtitle="D’où viennent les visites et les inscriptions : recherche, campagnes (utm_source, gclid), liens directs. Sans paramètre utm ou gclid, une visite compte comme « direct / organique »." actions={<AdminRefreshButton onPress={load} loading={loading} />}>
+    <AdminPage eyebrow="Croissance" title="Trafic" subtitle="D’où viennent les visites et les inscriptions : recherche, campagnes (utm_source, gclid), liens directs. Sans paramètre utm, la source vient du site d’origine : « IA · ChatGPT », « Recherche · Google », « Lien · … » ou « (direct) »." actions={<AdminRefreshButton onPress={load} loading={loading} />}>
         <View style={{ gap: spacing.lg }}>
 
         {error ? <AdminErrorBanner message={error} /> : null}

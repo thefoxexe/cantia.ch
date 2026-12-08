@@ -215,6 +215,28 @@
   to = "/it/a-propos"
   status = 301
 
+# Black Friday 2026 ended on 30 November: the pages go to the prices until
+# the next offer. Kept out of the generated routes below
+# (scripts/generate-netlify-redirects.mjs skips black-friday); remove these
+# three rules to put the pages back.
+[[redirects]]
+  from = "/black-friday"
+  to = "/tarifs"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/de/black-friday"
+  to = "/de/tarifs"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/it/black-friday"
+  to = "/it/tarifs"
+  status = 302
+  force = true
+
 # BEGIN generated routes (scripts/generate-netlify-redirects.mjs — do not hand-edit)
 [[redirects]]
   from = "/tarifs"
@@ -322,13 +344,13 @@
   status = 200
 
 [[redirects]]
-  from = "/sur-mesure"
-  to = "/sur-mesure.html"
+  from = "/mise-en-route"
+  to = "/mise-en-route.html"
   status = 200
 
 [[redirects]]
-  from = "/black-friday"
-  to = "/black-friday.html"
+  from = "/sur-mesure"
+  to = "/sur-mesure.html"
   status = 200
 
 [[redirects]]
@@ -742,13 +764,13 @@
   status = 200
 
 [[redirects]]
-  from = "/de/sur-mesure"
-  to = "/de/sur-mesure.html"
+  from = "/de/mise-en-route"
+  to = "/de/mise-en-route.html"
   status = 200
 
 [[redirects]]
-  from = "/de/black-friday"
-  to = "/de/black-friday.html"
+  from = "/de/sur-mesure"
+  to = "/de/sur-mesure.html"
   status = 200
 
 [[redirects]]
@@ -1177,13 +1199,13 @@
   status = 200
 
 [[redirects]]
-  from = "/it/sur-mesure"
-  to = "/it/sur-mesure.html"
+  from = "/it/mise-en-route"
+  to = "/it/mise-en-route.html"
   status = 200
 
 [[redirects]]
-  from = "/it/black-friday"
-  to = "/it/black-friday.html"
+  from = "/it/sur-mesure"
+  to = "/it/sur-mesure.html"
   status = 200
 
 [[redirects]]

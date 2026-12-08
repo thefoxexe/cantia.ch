@@ -235,3 +235,17 @@ Export Search Console reçu (pages, requêtes, requête × page, jours). Les 28 
 - **KPI n° 1 (clics hors marque)** : les requêtes rares sont masquées par Google (4 clics hors marque visibles en 90 jours, mais 106 clics sur les pages du blog). On suit donc les clics des pages du blog, des outils et des fonctions : **51 sur les 28 derniers jours**.
 - Barre oblique finale : 264 URL avec « / » final ont reçu 4 754 impressions (41 %). La 301 du 3 novembre doit les réunir : à vérifier dans le prochain export.
 - Tri du contenu proposé dans `docs/seo-tri-contenu.md`, en attente d'accord.
+
+### 8 décembre 2026 : mesures et premières actions du plan « être partout »
+
+Mesure du jour (629 URL du sitemap en ligne, HTML brut) : 626 en 200, 3 en 301 (`/nouvelle-entreprise` et ses versions DE et IT, redirigées vers l'accueil), aucun title ni description en double, canonique et H1 unique partout, JSON-LD sur toutes les pages, aucune note d'étoiles inventée. robots.txt ouvre le site aux robots de recherche et d'entraînement des IA ; app.cantia.ch est en noindex.
+
+Appliqué :
+- Sitemap régénéré (635 URL) : les 3 adresses redirigées en sortent. Il n'est pas régénéré au build (les dates viennent de `git log`, faussées par un clone partiel) : relancer `node scripts/generate-sitemap.mjs` après chaque ajout de page.
+- 5 titles de plus de 65 caractères raccourcis (DE : entreprise générale, paysagisme ; IT : sanitaire, paysagisme, parquet).
+- IndexNow : clé `public/726f13b3f85dfe852b061f44f1fac11d.txt` et `.github/workflows/indexnow.yml` (chaque jour, URL modifiées depuis 3 jours ; lancement manuel « all » pour tout envoyer).
+- Avis Trustpilot réels sur l'accueil (`components/site/Reviews.tsx`).
+- Trafic (admin) : sources nommées d'après le site d'origine (« IA · ChatGPT », « Recherche · Google »…), migration `20261208100000_traffic_channels_ai.sql`, à appliquer.
+- Suivi GEO : protocole et 50 questions dans `docs/geo-suivi.md`.
+
+Non retenu : hreflang sur les 61 articles qui n'existent qu'en français. Sans autre version, la balise n'apporte rien.

@@ -18,6 +18,7 @@ import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { NavDrawer, type NavLink, type NavSection } from '../../components/NavDrawer';
 import { SupportPopup } from '../../components/SupportPopup';
 import { VoiceAssistant } from '../../components/VoiceAssistant';
+import { ReviewPrompt } from '../../components/ReviewPrompt';
 import { useTranslation } from '../../lib/translations';
 import { salesTrackingReady } from '../../lib/api/salesTracking';
 import { StatusLink } from '../../components/StatusLink';
@@ -265,6 +266,7 @@ function MobileShell({ sections }: { sections: NavSection[] }) {
       </SafeAreaInsetsContext.Provider>
       <NavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} sections={sections} activeHref={activeHref} />
       {!isFeedScreen(pathname) ? <VoiceAssistant /> : null}
+      <ReviewPrompt />
     </View>
   );
 }
@@ -391,6 +393,7 @@ function DesktopShell({ sections }: { sections: NavSection[] }) {
       </View>
       <SupportPopup visible={supportVisible} onClose={() => setSupportVisible(false)} />
       {!isFeedScreen(pathname) ? <VoiceAssistant /> : null}
+      <ReviewPrompt />
     </View>
   );
 }

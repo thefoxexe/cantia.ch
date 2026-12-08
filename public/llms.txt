@@ -11,7 +11,7 @@ Faits utiles :
 - Plateformes : application web (ordinateur, tablette, téléphone), installable sur l'écran d'accueil du téléphone. Applications App Store et Google Play en développement.
 - Essai : 14 jours avec toutes les fonctions, sans engagement, résiliable en ligne.
 
-## Plans et tarifs (CHF, hors TVA)
+## Plans et tarifs (CHF, prix finaux : Cantia n’est pas assujetti à la TVA, aucune TVA n’est ajoutée)
 
 - Essentiel : CHF 39.– par mois (CHF 374.40 par an), jusqu'à 3 personnes. Devis, factures QR, chantiers, rapports, contacts, catalogue, comptabilité et TVA, 1 soumission à l'essai (bêta), assistant vocal IA (150 utilisations par mois).
 - Équipe : CHF 79.– par mois (CHF 758.40 par an), jusqu'à 10 personnes. Ajoute planning d'équipe, planning de chantier, rentabilité, heures et salaires, trésorerie, intégration Bexio, 3 soumissions remplies par mois (bêta), proposition de planning de chantier par l'IA (phases SIA), assistant vocal IA (600 utilisations par mois).

@@ -8,6 +8,7 @@ import { FaqItem } from './FamilyPage';
 import { useSiteLocale } from './SiteNav';
 import { EXPORTS } from './exports';
 import { INNER_COPY } from '../../lib/site/inner';
+import { SETUP_OFFER_COPY } from '../../lib/site/setupOffer';
 import { COMPARE_COPY, COMPARE_GUIDE_SLUG } from '../../lib/site/compare';
 import { blogHref, isListed } from '../../lib/blog/triage';
 import { SITE_PAGES } from '../../lib/site/pages';
@@ -210,6 +211,68 @@ export function SurMesurePage() {
 
       <Section>
         <Faq eyebrow={L.faqEyebrow} title={L.faqTitle} items={c.faq} />
+      </Section>
+    </SitePage>
+  );
+}
+
+// ─── Mise en route ──────────────────────────────────────────────────────────
+
+// cantia.ch/mise-en-route: the two one-time setup services. Bought from the
+// account (Compte › Mise en route), so the page leads to the sign-up, or to
+// that screen for someone who already has an account.
+export function MiseEnRoutePage() {
+  const locale = useSiteLocale();
+  const c = SETUP_OFFER_COPY[locale];
+  const { phone } = useSiteLayout();
+  const accountHref = `https://app.cantia.ch/compte/mise-en-route?locale=${locale}`;
+
+  return (
+    <SitePage title={c.seoTitle} description={c.seoDescription}>
+      <PageHero crumb={c.crumb} eyebrow={c.eyebrow} plain={c.h1Plain} accent={c.h1Accent} lead={c.lead}>
+        <Actions>
+          <View>
+            <Btn label={c.ctaSignup} href={authHref('signup', { ref: 'mise-en-route' })} small={phone} />
+          </View>
+          <View>
+            <TextLink label={c.ctaLogin} href={accountHref} size={phone ? 11 : 12} />
+          </View>
+        </Actions>
+      </PageHero>
+
+      <Section white>
+        <SectionHead eyebrow={c.offersEyebrow} plain={c.offersPlain} accent={c.offersAccent} text={c.offersNote} />
+        <View style={[styles.setupOffers, phone && { flexDirection: 'column' }]}>
+          {c.offers.map((o, i) => (
+            <View key={o.name} style={[styles.setupOffer, i === 1 && styles.setupOfferMain, !phone && { flex: 1 }]}>
+              <Text style={[sans, styles.setupName]}>{o.name}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 10 }}>
+                <Text style={[sans, styles.setupPrice]}>{o.price}</Text>
+                <Text style={[sans, styles.setupOnce]}>{c.oneTime}</Text>
+              </View>
+              <Text style={[sans, styles.setupNote]}>{o.priceNote}</Text>
+              <View style={{ marginTop: 18, gap: 10 }}>
+                {o.lines.map((l) => (
+                  <View key={l} style={{ flexDirection: 'row', gap: 10 }}>
+                    <Feather name="check" size={15} color={site.copper} style={{ marginTop: 3 }} />
+                    <Text style={[sans, styles.setupLine]}>{l}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+        <Text style={[sans, styles.setupSmall, { marginTop: 24 }]}>{c.excluded}</Text>
+        <Text style={[sans, styles.setupSmall, { marginTop: 10 }]}>{c.selfService}</Text>
+      </Section>
+
+      <Section>
+        <SectionHead eyebrow={c.stepsEyebrow} plain={c.stepsTitle} />
+        <Steps items={c.steps} />
+      </Section>
+
+      <Section white>
+        <Faq eyebrow={c.faqEyebrow} title={c.faqTitle} items={c.faq} />
       </Section>
     </SitePage>
   );
@@ -544,6 +607,15 @@ export function ContactPage() {
 }
 
 const styles = StyleSheet.create({
+  setupOffers: { flexDirection: 'row', gap: 20, marginTop: 8 },
+  setupOffer: { backgroundColor: site.bg, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 28 },
+  setupOfferMain: { borderColor: site.copper, borderWidth: 2 },
+  setupName: { fontSize: 20, fontWeight: '700', color: site.ink },
+  setupPrice: { fontSize: 34, fontWeight: '700', color: site.ink, letterSpacing: -1 },
+  setupOnce: { fontSize: 14, color: site.muted },
+  setupNote: { fontSize: 14, color: site.copper, marginTop: 4 },
+  setupLine: { flex: 1, fontSize: 15, color: site.ink, lineHeight: 23 },
+  setupSmall: { fontSize: 14, color: site.muted, lineHeight: 24, maxWidth: 760 },
   ecoRow: { flexDirection: 'row', gap: 20 },
   ecoCard: { backgroundColor: site.white, borderWidth: 1, borderColor: site.line, borderRadius: 18, padding: 30, ...paperShadow },
   ecoLogo: { paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: site.line, alignItems: 'flex-start' },
