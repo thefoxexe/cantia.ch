@@ -9,8 +9,8 @@ type Locale = 'fr' | 'de' | 'it';
 // (typos included). Add new ones at the top; never edit the text. With six
 // or more, this grid can become a scrolling band.
 const REVIEWS = [
-  { name: 'Anthony', country: 'CH', rating: 5, date: '2026-12-07', title: 'Logiciel très complet', text: "Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait" },
-  { name: 'Flo', country: 'FR', rating: 5, date: '2026-12-03', title: 'Tres bonne application', text: "Application très intuitive et simple d'utilisation. Ca m'a aidé pour différents projets. Je recommande." },
+  { name: 'Anthony', rating: 5, date: '2026-12-07', title: 'Logiciel très complet', text: "Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait" },
+  { name: 'Flo', rating: 5, date: '2026-12-03', title: 'Tres bonne application', text: "Application très intuitive et simple d'utilisation. Ca m'a aidé pour différents projets. Je recommande." },
 ];
 
 const PAGE: Record<Locale, string> = {
@@ -78,7 +78,7 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
               « {r.text} »
             </Text>
             <Text style={[sans, styles.meta]}>
-              {r.name} · {r.country} · {formatDate(r.date, locale)}
+              {r.name} · {formatDate(r.date, locale)}
               {c.original ? ` · ${c.original}` : ''}
             </Text>
           </View>
