@@ -66,7 +66,9 @@ export function AccShell({
   }
 
   async function logout() {
-    await supabase.auth.signOut();
+    // Only this browser: a global sign-out would also close the session of
+    // app.cantia.ch and every other device of the same account.
+    await supabase.auth.signOut({ scope: 'local' });
     router.replace('/');
   }
 

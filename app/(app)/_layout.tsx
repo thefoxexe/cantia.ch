@@ -16,7 +16,6 @@ import { AccountMenu } from '../../components/AccountMenu';
 import { NotificationBell } from '../../components/NotificationBell';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { NavDrawer, type NavLink, type NavSection } from '../../components/NavDrawer';
-import { SupportPopup } from '../../components/SupportPopup';
 import { VoiceAssistant } from '../../components/VoiceAssistant';
 import { ReviewPrompt } from '../../components/ReviewPrompt';
 import { useTranslation } from '../../lib/translations';
@@ -283,7 +282,6 @@ function DesktopShell({ sections }: { sections: NavSection[] }) {
   // where the fixed 232px sidebar eats a noticeable chunk of a narrower
   // screen. Starts expanded (matches prior behavior) until storage resolves.
   const [collapsed, setCollapsed] = useState(false);
-  const [supportVisible, setSupportVisible] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem(SIDEBAR_COLLAPSED_KEY).then((v) => {
@@ -373,7 +371,7 @@ function DesktopShell({ sections }: { sections: NavSection[] }) {
             {pinnedSection.links.map((link) => renderLink(link))}
             <Pressable
               style={StyleSheet.flatten([styles.sidebarItem, collapsed && styles.sidebarItemCollapsed])}
-              onPress={() => setSupportVisible(true)}
+              onPress={() => router.push('/(app)/support' as any)}
             >
               <Feather name="life-buoy" size={18} color={colors.textMuted} />
               {collapsed ? null : <Text style={styles.sidebarItemText}>{t('accountMenu.contactSupport')}</Text>}
@@ -391,7 +389,6 @@ function DesktopShell({ sections }: { sections: NavSection[] }) {
           <GuardedSlot />
         </SafeAreaInsetsContext.Provider>
       </View>
-      <SupportPopup visible={supportVisible} onClose={() => setSupportVisible(false)} />
       {!isFeedScreen(pathname) ? <VoiceAssistant /> : null}
       <ReviewPrompt />
     </View>

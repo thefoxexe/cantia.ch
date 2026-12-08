@@ -1770,7 +1770,7 @@ export const fr = {
     secTeam: 'Équipe',
     secTeamDesc: 'Qui travaille dans Cantia et ce que chacun peut voir.',
     secBilling: 'Abonnement et données',
-    secBillingDesc: 'Votre formule, votre espace de stockage et votre fiduciaire.',
+    secBillingDesc: 'Votre formule, l’import de vos données, votre espace de stockage et votre fiduciaire.',
     secTools: 'Outils et modules',
     secToolsDesc: 'Les parties de Cantia activées et les logiciels reliés.',
     secGranted: 'Ce que l’entreprise vous a confié',

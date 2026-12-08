@@ -447,8 +447,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Portal.
   const signInWithMicrosoft = useCallback(() => signInWithOAuthProvider('azure', 'Microsoft'), [signInWithOAuthProvider]);
 
+  // Only this browser or device. The default ('global') revokes every
+  // session of the account: signing out of Cantia Accounting, or on the
+  // phone, then broke the session still open in app.cantia.ch (the
+  // database kept accepting its token, the edge functions refused it).
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   // Web: redirect back to the app's own origin — the recovery link lands

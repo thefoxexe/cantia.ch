@@ -1784,7 +1784,7 @@ export const de: TranslationDict = {
     secTeam: 'Team',
     secTeamDesc: 'Wer in Cantia arbeitet und was jede Person sehen darf.',
     secBilling: 'Abo und Daten',
-    secBillingDesc: 'Ihr Abo, Ihr Speicherplatz und Ihr Treuhänder.',
+    secBillingDesc: 'Ihr Abo, der Import Ihrer Daten, Ihr Speicherplatz und Ihr Treuhänder.',
     secTools: 'Werkzeuge und Module',
     secToolsDesc: 'Die aktivierten Teile von Cantia und die verbundene Software.',
     secGranted: 'Was Ihnen das Unternehmen anvertraut',
