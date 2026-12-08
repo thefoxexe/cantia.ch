@@ -9,6 +9,8 @@ type Locale = 'fr' | 'de' | 'it';
 // (typos included). Add new ones at the top; never edit the text. With six
 // or more, this grid can become a scrolling band.
 const REVIEWS = [
+  // Trustpilot cut this title from the text itself: no separate title shown.
+  { name: 'Nicolas', rating: 5, date: '2026-12-08', title: '', text: "J'utilise Cantia de plus en plus en interne afin d'utiliser plus que ça. Le changement vaut la peine" },
   { name: 'Anthony', rating: 5, date: '2026-12-07', title: 'Logiciel très complet', text: "Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait" },
   { name: 'Flo', rating: 5, date: '2026-12-03', title: 'Tres bonne application', text: "Application très intuitive et simple d'utilisation. Ca m'a aidé pour différents projets. Je recommande." },
 ];
@@ -73,7 +75,7 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
         {REVIEWS.map((r) => (
           <View key={r.name + r.date} style={[styles.card, !phone && { flex: 1 }]}>
             <Stars rating={r.rating} />
-            <Text style={[sans, styles.cardTitle]}>{r.title}</Text>
+            {r.title ? <Text style={[sans, styles.cardTitle]}>{r.title}</Text> : null}
             <Text style={[sans, styles.cardText]}>
               « {r.text} »
             </Text>
@@ -100,7 +102,7 @@ const styles = StyleSheet.create({
   star: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
   starGlyph: { color: '#fff', fontSize: 14, lineHeight: 16 },
   cardTitle: { fontSize: 17, fontWeight: '600', color: site.ink, marginTop: 16 },
-  cardText: { fontSize: 16, lineHeight: 25, color: site.ink, marginTop: 8 },
+  cardText: { fontSize: 16, lineHeight: 25, color: site.ink, marginTop: 12 },
   meta: { fontSize: 14, color: site.muted, marginTop: 16 },
   link: { fontSize: 15, fontWeight: '600', color: site.ink, textDecorationLine: 'underline' },
 });
