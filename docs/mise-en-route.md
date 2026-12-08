@@ -6,7 +6,7 @@ Deux prestations payées une fois, pour les entreprises qui préfèrent qu'on co
 
 | | Démarrage | Clé en main |
 |---|---|---|
-| Prix | CHF 149 | CHF 590 (CHF 499 pendant le lancement) |
+| Prix | CHF 149 | CHF 590 (CHF 499 jusqu’au 31 décembre 2027) |
 | Avec un abonnement annuel | CHF 99 | prix normal |
 | Délai | 3 jours ouvrés | 10 jours ouvrés |
 | Configuration et modèles de documents | oui | oui, plus poussé |
@@ -27,6 +27,7 @@ Deux prestations payées une fois, pour les entreprises qui préfèrent qu'on co
 - **Achat :** depuis l'app, à tout moment (pendant l'essai ou après), en paiement unique Stripe séparé de l'abonnement. Depuis le site, le bouton mène à l'inscription puis directement au paiement : jamais de paiement sans compte.
 - **Remise annuelle :** l'app voit l'abonnement annuel actif et affiche Démarrage à CHF 99. Rien n’est offert. Pris pendant l’essai puis passage à l’annuel dans les 30 jours : la différence (CHF 50) est remboursée à la main dans Stripe.
 
+- **Capacité limitée :** au plus 3 Clé en main et 8 Démarrage en cours en même temps (réglable dans le back-office, et fermeture possible à tout moment). Au-delà, le bouton affiche « Complet pour le moment » et propose de laisser son e-mail pour être prévenu.
 - **Remboursement :** intégral tant que le travail n'a pas commencé (fichiers pas encore envoyés). Ensuite, pas de remboursement ; les corrections sont incluses dans le suivi.
 - **Nom :** « Mise en route » (« Mise en route Démarrage », « Mise en route Clé en main »).
 - **Langues :** français, allemand et italien dès la première version.
