@@ -10,7 +10,8 @@ import Stripe from 'npm:stripe@17.5.0';
 //   offer is full.
 // - checkout (owner/admin): creates the order and a one-time Stripe
 //   Checkout. The price is computed here, never taken from the client, and
-//   sent as price_data (no product to create in Stripe beforehand).
+//   matched to the Stripe price with lookup key setup_<offer>_<reason>
+//   (inline price_data if that price is missing).
 // - waitlist (signed-in): leaves an e-mail when an offer is full.
 // - intake_sent (owner/admin): tells Cantia the form was sent (the form
 //   itself goes through the submit_setup_intake RPC).
@@ -198,19 +199,33 @@ Deno.serve(async (req: Request) => {
       if (orderError || !order) throw orderError ?? new Error('order insert failed');
 
       const meta = { kind: 'setup_order', order_id: order.id, organization_id: org.id, offer };
+      // The Stripe prices created for the two products (lookup keys
+      // setup_<offer>_<reason>), so sales show per product in Stripe. If one
+      // is missing or no longer matches the amount, fall back to an inline
+      // price: a payment never fails for a Stripe catalogue change.
+      let stripePrice: string | null = null;
+      try {
+        const found = await stripe.prices.list({ lookup_keys: [`setup_${offer}_${price.reason}`], active: true, limit: 1 });
+        const p = found.data[0];
+        if (p && p.currency === 'chf' && p.unit_amount === Math.round(price.amount * 100)) stripePrice = p.id;
+      } catch (err) {
+        console.error('price lookup failed', err);
+      }
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         customer: customerId,
         client_reference_id: org.id,
         line_items: [
-          {
-            quantity: 1,
-            price_data: {
-              currency: 'chf',
-              unit_amount: Math.round(price.amount * 100),
-              product_data: { name: NAMES[offer][locale], description: DESCRIPTIONS[offer][locale] },
-            },
-          },
+          stripePrice
+            ? { quantity: 1, price: stripePrice }
+            : {
+                quantity: 1,
+                price_data: {
+                  currency: 'chf',
+                  unit_amount: Math.round(price.amount * 100),
+                  product_data: { name: NAMES[offer][locale], description: DESCRIPTIONS[offer][locale] },
+                },
+              },
         ],
         metadata: meta,
         payment_intent_data: { metadata: meta, description: NAMES[offer].fr },

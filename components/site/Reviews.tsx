@@ -9,6 +9,7 @@ type Locale = 'fr' | 'de' | 'it';
 // (typos included). Add new ones at the top; never edit the text. With six
 // or more, the band reads better (with three, the loop shows on wide screens).
 const REVIEWS = [
+  { name: 'Thomas B', rating: 5, date: '2026-12-08', title: 'Bon logiciel et bon service client', text: "Pour le moment ça fait bien le job. Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. C'est un plus de sentir que son avis est prit en compte. Merci" },
   // Trustpilot cut this title from the text itself: no separate title shown.
   { name: 'Nicolas', rating: 5, date: '2026-12-08', title: '', text: "J'utilise Cantia de plus en plus en interne afin d'utiliser plus que ça. Le changement vaut la peine" },
   { name: 'Anthony', rating: 5, date: '2026-12-07', title: 'Logiciel très complet', text: "Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait" },
