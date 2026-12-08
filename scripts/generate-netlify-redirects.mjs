@@ -24,8 +24,15 @@ const END = '# END generated routes';
 
 // The blog *index* pages ("blog", "de/blog", "it/blog") still need their own
 // explicit rule — only individual articles are covered by the splat rules.
+// Black Friday pages: redirected by hand above the generated region while no
+// offer runs (netlify.toml).
 const nonBlog = ROUTES.filter(
-  (r) => r.path && !r.path.startsWith('blog/') && !r.path.startsWith('de/blog/') && !r.path.startsWith('it/blog/')
+  (r) =>
+    r.path &&
+    !r.path.startsWith('blog/') &&
+    !r.path.startsWith('de/blog/') &&
+    !r.path.startsWith('it/blog/') &&
+    !/^(de\/|it\/)?black-friday$/.test(r.path)
 );
 
 const blocks = nonBlog

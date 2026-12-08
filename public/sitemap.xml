@@ -106,6 +106,10 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/mise-en-route</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/sur-mesure</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.4</priority>
@@ -1096,6 +1100,10 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/de/mise-en-route</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/sur-mesure</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.4</priority>
@@ -1858,6 +1866,10 @@
   <url>
     <loc>https://cantia.ch/it/integrations</loc>
     <lastmod>2026-11-11</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/mise-en-route</loc>
     <priority>0.4</priority>
   </url>
   <url>

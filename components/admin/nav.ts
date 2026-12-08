@@ -29,6 +29,7 @@ export const NAV_GROUPS: { title: string | null; items: NavItem[] }[] = [
     items: [
       { href: '/(admin)/organizations', label: 'Entreprises', icon: 'briefcase', desc: 'Toutes les entreprises inscrites, leur plan, leurs membres et leur activité.', count: (a) => a.signups_24h },
       { href: '/(admin)/subscriptions', label: 'Abonnements', icon: 'credit-card', desc: 'Qui paie, qui est en essai, les retards et les motifs de résiliation.', count: (a) => a.past_due, urgent: true },
+      { href: '/(admin)/mises-en-route', label: 'Mises en route', icon: 'package', desc: 'Les configurations payées : formulaire, fichiers, livraison et capacité.' },
     ],
   },
   {
