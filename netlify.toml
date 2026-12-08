@@ -326,10 +326,13 @@
   to = "/sur-mesure.html"
   status = 200
 
+# Black Friday 2026 ended on 30 November: the page goes to the prices until
+# the next offer (put the rewrite to /black-friday.html back then).
 [[redirects]]
   from = "/black-friday"
-  to = "/black-friday.html"
-  status = 200
+  to = "/tarifs"
+  status = 302
+  force = true
 
 [[redirects]]
   from = "/plans/essentiel"
@@ -748,8 +751,9 @@
 
 [[redirects]]
   from = "/de/black-friday"
-  to = "/de/black-friday.html"
-  status = 200
+  to = "/de/tarifs"
+  status = 302
+  force = true
 
 [[redirects]]
   from = "/de/plans/essentiel"
@@ -1183,8 +1187,9 @@
 
 [[redirects]]
   from = "/it/black-friday"
-  to = "/it/black-friday.html"
-  status = 200
+  to = "/it/tarifs"
+  status = 302
+  force = true
 
 [[redirects]]
   from = "/it/plans/essentiel"

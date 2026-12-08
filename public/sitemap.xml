@@ -111,11 +111,6 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://cantia.ch/black-friday</loc>
-    <lastmod>2026-11-26</lastmod>
-    <priority>0.4</priority>
-  </url>
-  <url>
     <loc>https://cantia.ch/plans/essentiel</loc>
     <lastmod>2026-09-11</lastmod>
     <priority>0.4</priority>
@@ -1106,11 +1101,6 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://cantia.ch/de/black-friday</loc>
-    <lastmod>2026-11-26</lastmod>
-    <priority>0.4</priority>
-  </url>
-  <url>
     <loc>https://cantia.ch/de/plans/essentiel</loc>
     <lastmod>2026-09-11</lastmod>
     <priority>0.4</priority>
@@ -1873,11 +1863,6 @@
   <url>
     <loc>https://cantia.ch/it/sur-mesure</loc>
     <lastmod>2026-11-10</lastmod>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://cantia.ch/it/black-friday</loc>
-    <lastmod>2026-11-26</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
