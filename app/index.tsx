@@ -18,6 +18,7 @@ import { FaqItem } from '../components/site/FamilyPage';
 import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/site/sectors';
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
+import { ReviewsSection } from '../components/site/Reviews';
 
 const HOME_FAQ = HOME_FAQ_JSON as Record<'fr' | 'de' | 'it', { eyebrow: string; title: string; items: { q: string; a: string }[] }>;
 
@@ -157,8 +158,15 @@ function LandingContent() {
           </Wrap>
         </View>
 
-        {/* Questions asked before starting (FAQPage JSON-LD from scripts/seo-routes.mjs) */}
+        {/* Real Trustpilot reviews (components/site/Reviews.tsx) */}
         <View style={[styles.section, { backgroundColor: site.white, paddingVertical: phone ? 53 : 86 }]}>
+          <Wrap>
+            <ReviewsSection locale={locale} phone={phone} titleSize={h2Size} />
+          </Wrap>
+        </View>
+
+        {/* Questions asked before starting (FAQPage JSON-LD from scripts/seo-routes.mjs) */}
+        <View style={[styles.section, { paddingVertical: phone ? 53 : 86 }]}>
           <Wrap>
             <View style={styles.faq}>
               <Eyebrow>{HOME_FAQ[locale].eyebrow}</Eyebrow>
