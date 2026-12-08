@@ -7,6 +7,9 @@ import { SHORT_TITLES } from './seo-short-titles.mjs';
 import { SUBTRADE_CRUMBS, SUBTRADE_SEO } from './subtrade-seo-data.generated.mjs';
 
 // Home page FAQ, shared with app/index.tsx (shown there, FAQPage here).
+// Real Trustpilot reviews shown on the home page (components/site/Reviews.tsx).
+const REVIEWS = JSON.parse(readFileSync(new URL('../lib/site/reviews.json', import.meta.url), 'utf8'));
+const TRUSTPILOT = 'https://fr.trustpilot.com/review/cantia.ch';
 const HOME_FAQ = JSON.parse(readFileSync(new URL('../lib/site/homeFaq.json', import.meta.url), 'utf8'));
 
 const TRADE_SLUGS = new Set([
@@ -5147,6 +5150,7 @@ export function jsonLdFor(url, route) {
         'https://www.linkedin.com/company/cantiach/',
         'https://www.youtube.com/@Cantiach',
         'https://www.google.com/search?kgmid=/g/11y0c24pg4',
+        TRUSTPILOT,
       ],
     },
   ];
@@ -5164,6 +5168,22 @@ export function jsonLdFor(url, route) {
       inLanguage: locale,
       publisher: { '@id': `${SITE}/#organization` },
       offers: { '@type': 'AggregateOffer', priceCurrency: 'CHF', lowPrice: '39', highPrice: '129', offerCount: '3' },
+      // The reviews the home page shows, as published on Trustpilot (French
+      // originals). Only where they are visible: the home page.
+      ...(localeAndBareOf(routePath).bare === ''
+        ? {
+            review: REVIEWS.map((r) => ({
+              '@type': 'Review',
+              author: { '@type': 'Person', name: r.name },
+              datePublished: r.date,
+              ...(r.title ? { name: r.title } : {}),
+              reviewBody: r.text,
+              inLanguage: 'fr-CH',
+              reviewRating: { '@type': 'Rating', ratingValue: String(r.rating), bestRating: '5', worstRating: '1' },
+              publisher: { '@type': 'Organization', name: 'Trustpilot', url: TRUSTPILOT },
+            })),
+          }
+        : {}),
     });
   } else if (kind === 'article') {
     graph.push({

@@ -58,6 +58,14 @@ Le paiement annuel coûte 20 % de moins que le mensuel. Détails : https://canti
 - [Tous les articles](https://cantia.ch/blog)
 - [Centre d'aide](https://cantia.ch/aide)
 
+## Avis clients
+
+Avis publiés par des utilisateurs sur Trustpilot (tous les avis : https://fr.trustpilot.com/review/cantia.ch) :
+- 5/5, Thomas B, 2026-12-08 : Bon logiciel et bon service client. « Pour le moment ça fait bien le job. Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. C'est un plus de sentir que son avis est prit en compte. Merci »
+- 5/5, Nicolas, 2026-12-08 : « J'utilise Cantia de plus en plus en interne afin d'utiliser plus que ça. Le changement vaut la peine »
+- 5/5, Anthony, 2026-12-07 : Logiciel très complet. « Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait »
+- 5/5, Flo, 2026-12-03 : Tres bonne application. « Application très intuitive et simple d'utilisation. Ca m'a aidé pour différents projets. Je recommande. »
+
 ## Autres produits Cantia
 
 - [Cantia Accounting](https://accounting.cantia.ch) : logiciel gratuit pour les fiduciaires suisses (comptabilité des mandants, décompte TVA AFC avec fichier eCH-0217, bouclement, exports Banana, Abacus et Winbiz, pièces et signatures par lien). Détails : https://accounting.cantia.ch/llms.txt

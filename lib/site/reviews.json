@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Thomas B",
+    "rating": 5,
+    "date": "2026-12-08",
+    "title": "Bon logiciel et bon service client",
+    "text": "Pour le moment ça fait bien le job. Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. C'est un plus de sentir que son avis est prit en compte. Merci"
+  },
+  {
+    "name": "Nicolas",
+    "rating": 5,
+    "date": "2026-12-08",
+    "title": "",
+    "text": "J'utilise Cantia de plus en plus en interne afin d'utiliser plus que ça. Le changement vaut la peine"
+  },
+  {
+    "name": "Anthony",
+    "rating": 5,
+    "date": "2026-12-07",
+    "title": "Logiciel très complet",
+    "text": "Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait"
+  },
+  {
+    "name": "Flo",
+    "rating": 5,
+    "date": "2026-12-03",
+    "title": "Tres bonne application",
+    "text": "Application très intuitive et simple d'utilisation. Ca m'a aidé pour différents projets. Je recommande."
+  }
+]

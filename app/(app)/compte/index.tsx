@@ -118,9 +118,9 @@ export default function CompteIndexScreen() {
       { id: 'account', titleKey: 'compteMenu.secAccount', descriptionKey: 'compteMenu.secAccountDesc', items: [ITEMS.profil, ITEMS.application, ITEMS.notifications] },
       ...(manager
         ? [
-            { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.emails, ITEMS.import, ITEMS.miseEnRoute] },
+            { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.emails] },
             { id: 'team', titleKey: 'compteMenu.secTeam', descriptionKey: 'compteMenu.secTeamDesc', items: [ITEMS.equipe, ...(payroll ? [ITEMS.rh] : [])] },
-            { id: 'billing', titleKey: 'compteMenu.secBilling', descriptionKey: 'compteMenu.secBillingDesc', items: [ITEMS.facturation, ITEMS.stockage, ...(canViewFinances ? [ITEMS.fiduciaire] : [])] },
+            { id: 'billing', titleKey: 'compteMenu.secBilling', descriptionKey: 'compteMenu.secBillingDesc', items: [ITEMS.facturation, ITEMS.import, ITEMS.miseEnRoute, ITEMS.stockage, ...(canViewFinances ? [ITEMS.fiduciaire] : [])] },
             { id: 'tools', titleKey: 'compteMenu.secTools', descriptionKey: 'compteMenu.secToolsDesc', items: [ITEMS.modules, ITEMS.integrations, ...(canViewFinances ? [ITEMS.automatisations] : [])] },
           ]
         : [

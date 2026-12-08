@@ -13,13 +13,11 @@ import { colors, spacing } from '../lib/theme';
 // small badge "Votre avis compte · Notez-nous sur Trustpilot" with the
 // Trustpilot star; a tap opens the review page, the cross closes it. Shown
 // to every user alike (Trustpilot's rules: no picking only happy customers,
-// no reward), once the company has used Cantia for a week, after a few
-// minutes in the app. Closed: asked again in 30 days. Clicked: never again
-// on this device.
+// no reward), a few seconds after the app opens. Closed with the cross:
+// back a week later. Clicked: never again on this device.
 
-const DELAY_MS = 3 * 60 * 1000;
-const MIN_ACCOUNT_AGE_DAYS = 7;
-const LATER_DAYS = 30;
+const DELAY_MS = 20 * 1000;
+const LATER_DAYS = 7;
 
 type Locale = 'fr' | 'de' | 'it';
 
@@ -62,9 +60,7 @@ export function ReviewPrompt() {
   const c = COPY[locale];
 
   useEffect(() => {
-    if (IS_DEMO || !key || !organization?.created_at) return;
-    const ageDays = (Date.now() - new Date(organization.created_at).getTime()) / 86400000;
-    if (ageDays < MIN_ACCOUNT_AGE_DAYS) return;
+    if (IS_DEMO || !key || !organization) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let cancelled = false;
     (async () => {
@@ -83,7 +79,7 @@ export function ReviewPrompt() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [key, organization?.created_at]);
+  }, [key, organization?.id]);
 
   useEffect(() => {
     if (visible) Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 70 }).start();
