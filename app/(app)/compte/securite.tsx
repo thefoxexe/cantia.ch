@@ -272,13 +272,18 @@ export default function SecuriteScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{c.checkedTitle}</Text>
             <Text style={styles.body}>{c.checkedText}</Text>
-            <View style={{ gap: 10, marginTop: spacing.xs }}>
-              {c.checkedItems.map((item) => (
-                <View key={item} style={styles.item}>
-                  <View style={styles.itemIcon}>
-                    <Feather name="shield" size={14} color={GREEN} />
-                  </View>
-                  <Text style={styles.itemText}>{item}</Text>
+            <View style={styles.groups}>
+              {c.checkedGroups.map((group) => (
+                <View key={group.title} style={[styles.group, { width: wide ? '48%' : '100%' }]}>
+                  <Text style={styles.groupTitle}>{group.title}</Text>
+                  {group.items.map((item) => (
+                    <View key={item} style={styles.item}>
+                      <View style={styles.itemIcon}>
+                        <Feather name="shield" size={14} color={GREEN} />
+                      </View>
+                      <Text style={styles.itemText}>{item}</Text>
+                    </View>
+                  ))}
                 </View>
               ))}
             </View>
@@ -412,6 +417,9 @@ const styles = StyleSheet.create({
   copyBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   copyText: { fontSize: 12, fontWeight: '700', color: colors.primary },
   actions: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
+  groups: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.md, marginTop: spacing.xs },
+  group: { gap: 10 },
+  groupTitle: { fontSize: 12, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase', color: colors.textMuted },
 
   errorBox: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FBEDEB', borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.sm },
   errorText: { flex: 1, color: colors.danger, fontSize: fontSize.sm },

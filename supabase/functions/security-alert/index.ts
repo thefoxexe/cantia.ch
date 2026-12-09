@@ -58,6 +58,78 @@ const T = {
       it: 'L’app di autenticazione è stata rimossa dal vostro account Cantia il {when}. L’accesso chiede ormai solo la password.',
     },
   },
+  company_identity_changed: {
+    subject: { fr: '{org} : les données légales de l’entreprise ont été modifiées', de: '{org}: Die rechtlichen Angaben des Unternehmens wurden geändert', it: '{org}: i dati legali dell’azienda sono stati modificati' },
+    body: {
+      fr: '{who} a modifié {fields} de {org} le {when}. Ces données figurent sur vos devis et vos factures.',
+      de: '{who} hat am {when} {fields} von {org} geändert. Diese Angaben stehen auf Ihren Offerten und Rechnungen.',
+      it: '{who} ha modificato {fields} di {org} il {when}. Questi dati figurano sui vostri preventivi e sulle vostre fatture.',
+    },
+  },
+  ownership_transfer: {
+    subject: { fr: '{org} : un transfert de propriété a été lancé', de: '{org}: Eine Eigentumsübertragung wurde eingeleitet', it: '{org}: è stato avviato un trasferimento di proprietà' },
+    body: {
+      fr: '{who} a lancé le transfert de la propriété de {org} le {when}. Le transfert n’a lieu que si la personne désignée l’accepte.',
+      de: '{who} hat am {when} die Übertragung des Eigentums an {org} eingeleitet. Sie erfolgt erst, wenn die bezeichnete Person sie annimmt.',
+      it: '{who} ha avviato il trasferimento della proprietà di {org} il {when}. Avviene solo se la persona designata lo accetta.',
+    },
+  },
+  admin_named: {
+    subject: { fr: '{org} : un nouvel administrateur', de: '{org}: Ein neuer Administrator', it: '{org}: un nuovo amministratore' },
+    body: {
+      fr: '{who} a nommé {name} administrateur de {org} le {when}. Un administrateur a accès à toutes les données et à tous les réglages de l’entreprise.',
+      de: '{who} hat {name} am {when} zum Administrator von {org} ernannt. Ein Administrator hat Zugriff auf alle Daten und Einstellungen des Unternehmens.',
+      it: '{who} ha nominato {name} amministratore di {org} il {when}. Un amministratore ha accesso a tutti i dati e le impostazioni dell’azienda.',
+    },
+  },
+  fiscal_year_reopened: {
+    subject: { fr: '{org} : un exercice comptable a été rouvert', de: '{org}: Ein Geschäftsjahr wurde wieder geöffnet', it: '{org}: un esercizio contabile è stato riaperto' },
+    body: {
+      fr: '{who} a rouvert l’exercice {period} de {org} le {when}. Ses écritures peuvent de nouveau être modifiées.',
+      de: '{who} hat am {when} das Geschäftsjahr {period} von {org} wieder geöffnet. Seine Buchungen können wieder geändert werden.',
+      it: '{who} ha riaperto l’esercizio {period} di {org} il {when}. Le sue registrazioni possono di nuovo essere modificate.',
+    },
+  },
+  period_unlocked: {
+    subject: { fr: '{org} : une période comptable a été déverrouillée', de: '{org}: Eine Buchungsperiode wurde entsperrt', it: '{org}: un periodo contabile è stato sbloccato' },
+    body: {
+      fr: '{who} a déverrouillé une période de l’exercice {period} de {org} le {when}. Ses écritures peuvent de nouveau être modifiées.',
+      de: '{who} hat am {when} eine Periode des Geschäftsjahres {period} von {org} entsperrt. Ihre Buchungen können wieder geändert werden.',
+      it: '{who} ha sbloccato un periodo dell’esercizio {period} di {org} il {when}. Le sue registrazioni possono di nuovo essere modificate.',
+    },
+  },
+  vat_reopened: {
+    subject: { fr: '{org} : un décompte TVA a été rouvert', de: '{org}: Eine MWST-Abrechnung wurde wieder geöffnet', it: '{org}: un rendiconto IVA è stato riaperto' },
+    body: {
+      fr: '{who} a rouvert le décompte TVA {period} de {org} le {when}.',
+      de: '{who} hat am {when} die MWST-Abrechnung {period} von {org} wieder geöffnet.',
+      it: '{who} ha riaperto il rendiconto IVA {period} di {org} il {when}.',
+    },
+  },
+  payment_file: {
+    subject: { fr: '{org} : un fichier de paiement a été créé', de: '{org}: Eine Zahlungsdatei wurde erstellt', it: '{org}: è stato creato un file di pagamento' },
+    body: {
+      fr: '{who} a créé un fichier de paiement pour la banque de {amount} le {when}, pour {org}.',
+      de: '{who} hat am {when} für {org} eine Zahlungsdatei für die Bank über {amount} erstellt.',
+      it: '{who} ha creato un file di pagamento per la banca di {amount} il {when}, per {org}.',
+    },
+  },
+  subcontractor_iban: {
+    subject: { fr: '{org} : l’IBAN d’un sous-traitant a été modifié', de: '{org}: Die IBAN eines Subunternehmers wurde geändert', it: '{org}: l’IBAN di un subappaltatore è stato modificato' },
+    body: {
+      fr: '{who} a modifié l’IBAN de {name} le {when}. Ancien compte : {before}. Nouveau compte : {after}. Les prochains paiements iront sur ce compte.',
+      de: '{who} hat am {when} die IBAN von {name} geändert. Bisheriges Konto: {before}. Neues Konto: {after}. Die nächsten Zahlungen gehen auf dieses Konto.',
+      it: '{who} ha modificato l’IBAN di {name} il {when}. Conto precedente: {before}. Nuovo conto: {after}. I prossimi pagamenti andranno su questo conto.',
+    },
+  },
+  employee_iban: {
+    subject: { fr: '{org} : l’IBAN d’un employé a été modifié', de: '{org}: Die IBAN eines Mitarbeitenden wurde geändert', it: '{org}: l’IBAN di un dipendente è stato modificato' },
+    body: {
+      fr: '{who} a modifié l’IBAN de {name} le {when}. Ancien compte : {before}. Nouveau compte : {after}. Les prochains salaires iront sur ce compte.',
+      de: '{who} hat am {when} die IBAN von {name} geändert. Bisheriges Konto: {before}. Neues Konto: {after}. Die nächsten Löhne gehen auf dieses Konto.',
+      it: '{who} ha modificato l’IBAN di {name} il {when}. Conto precedente: {before}. Nuovo conto: {after}. I prossimi salari andranno su questo conto.',
+    },
+  },
 } as const;
 
 const COMMON = {
@@ -70,6 +142,13 @@ const COMMON = {
   none: { fr: 'aucun', de: 'keines', it: 'nessuno' },
   someone: { fr: 'Un membre', de: 'Ein Mitglied', it: 'Un membro' },
   firm: { fr: 'une fiduciaire', de: 'eine Treuhand', it: 'una fiduciaria' },
+  person: { fr: 'une personne', de: 'eine Person', it: 'una persona' },
+  fields: {
+    name: { fr: 'le nom', de: 'den Namen', it: 'il nome' },
+    ide_number: { fr: 'le numéro IDE', de: 'die UID-Nummer', it: 'il numero IDI' },
+    address: { fr: 'l’adresse légale', de: 'die Geschäftsadresse', it: 'l’indirizzo legale' },
+  },
+  and: { fr: 'et', de: 'und', it: 'e' },
 } as const;
 
 function esc(s: string) {
@@ -79,6 +158,11 @@ function esc(s: string) {
 function shell(body: string) {
   const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
   return `<div style="background:#F7F1E6;padding:40px 20px;font-family:${font};"><div style="max-width:480px;margin:0 auto;background:#FFFFFF;border-radius:16px;border:1px solid #E6D8C2;overflow:hidden;"><div style="padding:24px 32px;background:#16120E;" bgcolor="#16120E"><img src="https://krijilwxhdlzflvnvrtl.supabase.co/storage/v1/object/public/brand/email/logo-on-dark-v1.png" width="170" height="32" alt="Cantia" style="display:block;border:0;height:32px;width:170px;" /></div><div style="padding:32px;">${body}</div></div><p style="max-width:480px;margin:20px auto 0;text-align:center;font-size:12px;color:#6E6151;"><a href="https://cantia.ch" style="color:#A95C30;text-decoration:none;font-weight:600;">cantia.ch</a></p></div>`;
+}
+
+function listOf(items: string[], l: Locale) {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} ${COMMON.and[l]} ${items[items.length - 1]}`;
 }
 
 function fill(s: string, v: Record<string, string>) {
@@ -135,6 +219,10 @@ Deno.serve(async (req) => {
         before: d.before ? `IBAN …${d.before}` : COMMON.none[l],
         after: d.after ? `IBAN …${d.after}` : COMMON.none[l],
         firm: d.firm || d.email || COMMON.firm[l],
+        name: d.name || d.member || COMMON.person[l],
+        fields: listOf((Array.isArray(d.fields) ? d.fields : []).map((f: string) => (COMMON.fields as any)[f]?.[l]).filter(Boolean), l),
+        period: [d.start, d.end].filter(Boolean).map((x: string) => new Date(x).toLocaleDateString(`${l}-CH`, { timeZone: 'Europe/Zurich' })).join(' – '),
+        amount: d.amount != null ? `CHF ${Number(d.amount).toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '',
       };
       const html = shell(`
         <p style="margin:0 0 16px;font-size:20px;font-weight:700;color:#231A12;">${esc(fill(tpl.subject[l], vars))}</p>

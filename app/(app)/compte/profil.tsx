@@ -1,4 +1,7 @@
 import { useCallback, useState } from 'react';
+import { ensureStepUp } from '../../../components/security/StepUp';
+import { stepUpStatus } from '../../../lib/security/api';
+import { securityCopy } from '../../../lib/security/copy';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -151,11 +154,22 @@ export default function ProfilScreen() {
   // starting a new one. Guards both email and password changes so a
   // hijacked open session (shared computer, unlocked phone) can't silently
   // take over the account without knowing the current password.
+  // E-mail and password changes always need the identity check. With an
+  // authenticator app, its code is the check (signing in again would open
+  // a new session without it). Without one, the current password, then a
+  // code by e-mail.
   async function verifyCurrentPassword(): Promise<boolean> {
     if (!user?.email) return false;
-    const { error } = await signIn(user.email, currentPassword);
-    if (error) {
-      setSecurityError(t('profil.wrongCurrentPassword'));
+    const status = await stepUpStatus();
+    if (!status.totp) {
+      const { error } = await signIn(user.email, currentPassword);
+      if (error) {
+        setSecurityError(t('profil.wrongCurrentPassword'));
+        return false;
+      }
+    }
+    if (!(await ensureStepUp())) {
+      setSecurityError(securityCopy().stepNeeded);
       return false;
     }
     return true;

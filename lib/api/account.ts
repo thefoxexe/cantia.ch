@@ -1,11 +1,12 @@
 import { invokeFunction } from './functions';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 
 export async function deleteMyAccount(): Promise<{ error: string | null }> {
-  const { error } = await invokeFunction('delete-account', { action: 'account' });
-  return { error };
+  const { error } = await withStepUp(() => invokeFunction('delete-account', { action: 'account' }));
+  return { error: stepUpText(error) };
 }
 
 export async function deleteOrganization(organizationId: string): Promise<{ error: string | null }> {
-  const { error } = await invokeFunction('delete-account', { action: 'organization', organizationId });
-  return { error };
+  const { error } = await withStepUp(() => invokeFunction('delete-account', { action: 'organization', organizationId }));
+  return { error: stepUpText(error) };
 }

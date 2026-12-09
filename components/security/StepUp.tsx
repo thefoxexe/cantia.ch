@@ -47,6 +47,12 @@ export async function withStepUp<T extends { error: { message?: string } | strin
   return write();
 }
 
+// A refusal that remains (code not given) reads as a sentence.
+export function stepUpText(message: string | null | undefined): string | null {
+  if (!message) return null;
+  return isStepUpError(message) ? securityCopy().stepNeeded : message;
+}
+
 // Asks for the code before starting, for actions made of several writes.
 export async function ensureStepUp(): Promise<boolean> {
   const status = await stepUpStatus();

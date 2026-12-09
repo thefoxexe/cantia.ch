@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { stepUpText, withStepUp } from '../../../components/security/StepUp';
 import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -162,8 +163,8 @@ export default function EquipeScreen() {
   async function toggleMemberRole(member: OrganizationMember) {
     if (!isAdmin || member.role === 'owner') return;
     const nextRole: OrgRole = member.role === 'admin' ? 'member' : 'admin';
-    const { error } = await supabase.from('organization_members').update({ role: nextRole }).eq('id', member.id);
-    setMemberError(error ? error.message : null);
+    const { error } = await withStepUp(() => supabase.from('organization_members').update({ role: nextRole }).eq('id', member.id));
+    setMemberError(stepUpText(error?.message));
     load();
   }
 

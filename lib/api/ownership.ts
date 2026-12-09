@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 import { invokeFunction } from './functions';
 
 export interface TransferableMember {
@@ -86,8 +87,8 @@ export async function getOwnershipTransferByToken(token: string): Promise<Owners
 // send-ownership-transfer-email (kind: confirm) — mail is a side effect of
 // a real DB row existing, never the other way around.
 export async function initiateOwnershipTransfer(targetUserId: string): Promise<{ error: string | null }> {
-  const { data, error } = await supabase.rpc('initiate_ownership_transfer', { target_user_id: targetUserId });
-  if (error) return { error: error.message };
+  const { data, error } = await withStepUp(() => supabase.rpc('initiate_ownership_transfer', { target_user_id: targetUserId }));
+  if (error) return { error: stepUpText(error.message) };
   const row = Array.isArray(data) ? data[0] : data;
   const token = row?.token;
   if (token) {

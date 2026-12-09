@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 import { factureSubtotals } from './subtotals';
 import { invokeFunction } from './functions';
 import { getLatestCashSnapshot } from './treasury';
@@ -144,8 +145,8 @@ export async function createFiscalYear(organizationId: string, startDate: string
 // or before untilDate can no longer be posted; the year stays open for
 // later dates. Pass null to unlock.
 export async function lockFiscalYearUntil(id: string, untilDate: string | null): Promise<{ error: string | null }> {
-  const { error } = await supabase.from('accounting_fiscal_years').update({ locked_until_date: untilDate }).eq('id', id);
-  return { error: error?.message ?? null };
+  const { error } = await withStepUp(() => supabase.from('accounting_fiscal_years').update({ locked_until_date: untilDate }).eq('id', id));
+  return { error: stepUpText(error?.message) };
 }
 
 // Full close — no further postings at all for this year. This is the
@@ -153,8 +154,8 @@ export async function lockFiscalYearUntil(id: string, untilDate: string | null):
 // écritures"); the fuller "assistant de clôture" (§4.7: balance checks,
 // résultat -> nouvel exercice report, réouverture) is not built yet.
 export async function closeFiscalYear(id: string): Promise<{ error: string | null }> {
-  const { error } = await supabase.from('accounting_fiscal_years').update({ status: 'closed' }).eq('id', id);
-  return { error: error?.message ?? null };
+  const { error } = await withStepUp(() => supabase.from('accounting_fiscal_years').update({ status: 'closed' }).eq('id', id));
+  return { error: stepUpText(error?.message) };
 }
 
 export async function listJournals(organizationId: string): Promise<AccountingJournal[]> {
@@ -252,8 +253,8 @@ export async function postEntry(id: string): Promise<{ entryNumber: number | nul
 }
 
 export async function reverseEntry(id: string, reversalDate?: string): Promise<{ reversalEntryId: string | null; error: string | null }> {
-  const { data, error } = await supabase.rpc('reverse_accounting_entry', { p_entry_id: id, p_reversal_date: reversalDate ?? undefined });
-  return { reversalEntryId: error ? null : (data as string), error: error?.message ?? null };
+  const { data, error } = await withStepUp(() => supabase.rpc('reverse_accounting_entry', { p_entry_id: id, p_reversal_date: reversalDate ?? undefined }));
+  return { reversalEntryId: error ? null : (data as string), error: stepUpText(error?.message) };
 }
 
 export async function listEntries(

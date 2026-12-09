@@ -43,8 +43,13 @@ const fr = {
   activate: 'Activer',
   enabledToast: 'L’application d’authentification est activée.',
   checkedTitle: 'Actions vérifiées',
-  checkedText: 'Avant ces actions, Cantia vous demande de confirmer votre identité, avec le code de votre application ou, sans application, avec un code reçu par e-mail. Les administrateurs reçoivent un e-mail après chacune.',
-  checkedItems: ['Changer l’IBAN de l’entreprise', 'Donner à une fiduciaire l’accès à la comptabilité, ou étendre ses droits'],
+  checkedText: 'Avant ces actions, Cantia vous demande de confirmer votre identité, avec le code de votre application ou, sans application, avec un code reçu par e-mail. Les administrateurs reçoivent un e-mail après les plus importantes. Elles ne peuvent pas être désactivées.',
+  checkedGroups: [
+    { title: 'Entreprise', items: ['Changer l’IBAN, le nom, le numéro IDE ou l’adresse légale', 'Transférer la propriété', 'Supprimer l’entreprise'] },
+    { title: 'Accès', items: ['Donner à une fiduciaire l’accès à la comptabilité, ou étendre ses droits', 'Nommer un administrateur', 'Changer l’e-mail ou le mot de passe de votre compte'] },
+    { title: 'Comptabilité', items: ['Clôturer ou rouvrir un exercice, verrouiller une période', 'Déposer ou rouvrir un décompte TVA', 'Extourner une écriture comptabilisée'] },
+    { title: 'Argent', items: ['Créer un fichier de paiement pour la banque', 'Changer l’IBAN d’un employé ou d’un sous-traitant', 'Valider ou extourner une fiche de salaire'] },
+  ],
   levelOf: 'Niveau de sécurité {n} sur 3',
   levels: [
     { name: 'Mot de passe', text: 'Votre mot de passe pour entrer.' },
@@ -124,8 +129,13 @@ const de: Copy = {
   activate: 'Aktivieren',
   enabledToast: 'Die Authenticator-App ist aktiviert.',
   checkedTitle: 'Geprüfte Aktionen',
-  checkedText: 'Vor diesen Aktionen bittet Cantia Sie, Ihre Identität zu bestätigen, mit dem Code Ihrer App oder, ohne App, mit einem Code per E-Mail. Die Administratoren erhalten danach jeweils eine E-Mail.',
-  checkedItems: ['Die IBAN des Unternehmens ändern', 'Einer Treuhand Zugriff auf die Buchhaltung geben oder ihre Rechte erweitern'],
+  checkedText: 'Vor diesen Aktionen bittet Cantia Sie, Ihre Identität zu bestätigen, mit dem Code Ihrer App oder, ohne App, mit einem Code per E-Mail. Die Administratoren erhalten nach den wichtigsten eine E-Mail. Diese Prüfungen lassen sich nicht abschalten.',
+  checkedGroups: [
+    { title: 'Unternehmen', items: ['IBAN, Name, UID-Nummer oder Geschäftsadresse ändern', 'Das Eigentum übertragen', 'Das Unternehmen löschen'] },
+    { title: 'Zugriffe', items: ['Einer Treuhand Zugriff auf die Buchhaltung geben oder ihre Rechte erweitern', 'Einen Administrator ernennen', 'E-Mail oder Passwort Ihres Kontos ändern'] },
+    { title: 'Buchhaltung', items: ['Ein Geschäftsjahr abschliessen oder wieder öffnen, eine Periode sperren', 'Eine MWST-Abrechnung einreichen oder wieder öffnen', 'Eine verbuchte Buchung stornieren'] },
+    { title: 'Geld', items: ['Eine Zahlungsdatei für die Bank erstellen', 'Die IBAN eines Mitarbeitenden oder Subunternehmers ändern', 'Eine Lohnabrechnung freigeben oder stornieren'] },
+  ],
   levelOf: 'Sicherheitsstufe {n} von 3',
   levels: [
     { name: 'Passwort', text: 'Ihr Passwort für die Anmeldung.' },
@@ -203,8 +213,13 @@ const it: Copy = {
   activate: 'Attivare',
   enabledToast: 'L’app di autenticazione è attivata.',
   checkedTitle: 'Azioni verificate',
-  checkedText: 'Prima di queste azioni, Cantia vi chiede di confermare la vostra identità, con il codice dell’app o, senza app, con un codice ricevuto per e-mail. Gli amministratori ricevono un’e-mail dopo ciascuna.',
-  checkedItems: ['Cambiare l’IBAN dell’azienda', 'Dare a una fiduciaria l’accesso alla contabilità o estenderne i diritti'],
+  checkedText: 'Prima di queste azioni, Cantia vi chiede di confermare la vostra identità, con il codice dell’app o, senza app, con un codice ricevuto per e-mail. Gli amministratori ricevono un’e-mail dopo le più importanti. Questi controlli non possono essere disattivati.',
+  checkedGroups: [
+    { title: 'Azienda', items: ['Cambiare l’IBAN, il nome, il numero IDI o l’indirizzo legale', 'Trasferire la proprietà', 'Eliminare l’azienda'] },
+    { title: 'Accessi', items: ['Dare a una fiduciaria l’accesso alla contabilità o estenderne i diritti', 'Nominare un amministratore', 'Cambiare l’e-mail o la password del vostro account'] },
+    { title: 'Contabilità', items: ['Chiudere o riaprire un esercizio, bloccare un periodo', 'Inoltrare o riaprire un rendiconto IVA', 'Stornare una registrazione contabilizzata'] },
+    { title: 'Denaro', items: ['Creare un file di pagamento per la banca', 'Cambiare l’IBAN di un dipendente o di un subappaltatore', 'Validare o stornare una busta paga'] },
+  ],
   levelOf: 'Livello di sicurezza {n} su 3',
   levels: [
     { name: 'Password', text: 'La vostra password per entrare.' },

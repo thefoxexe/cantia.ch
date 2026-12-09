@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 import { compactIban } from '../iban';
 import { apiText } from '../apiText';
 
@@ -92,13 +93,13 @@ export async function listPayableExpenseReimbursements(organizationId: string): 
 }
 
 export async function setSubcontractorIban(organizationId: string, subcontractorId: string, iban: string | null): Promise<{ error: string | null }> {
-  const { error } = await supabase.rpc('payments_set_subcontractor_iban', { p_organization_id: organizationId, p_subcontractor_id: subcontractorId, p_iban: iban && compactIban(iban) });
-  return { error: error?.message ?? null };
+  const { error } = await withStepUp(() => supabase.rpc('payments_set_subcontractor_iban', { p_organization_id: organizationId, p_subcontractor_id: subcontractorId, p_iban: iban && compactIban(iban) }));
+  return { error: stepUpText(error?.message) };
 }
 
 export async function setEmployeeIban(organizationId: string, userId: string, iban: string | null): Promise<{ error: string | null }> {
-  const { error } = await supabase.rpc('payments_set_employee_iban', { p_organization_id: organizationId, p_user_id: userId, p_iban: iban && compactIban(iban) });
-  return { error: error?.message ?? null };
+  const { error } = await withStepUp(() => supabase.rpc('payments_set_employee_iban', { p_organization_id: organizationId, p_user_id: userId, p_iban: iban && compactIban(iban) }));
+  return { error: stepUpText(error?.message) };
 }
 
 function today(): string {
@@ -235,12 +236,14 @@ export async function createPaymentBatch(
   const itemsWithRef = items.map((i, idx) => ({ ...i, endToEndId: `${i.sourceType.slice(0, 4).toUpperCase()}-${i.sourceId.slice(0, 8)}-${idx}` }));
   const { xml, messageId, controlSum } = buildPain001Xml(debtorName, debtorIban, executionDate, itemsWithRef);
 
-  const { data: batch, error: batchError } = await supabase
-    .from('payment_batches')
-    .insert({ organization_id: organizationId, kind, execution_date: executionDate, debtor_iban: debtorIban, message_id: messageId, control_sum: controlSum, created_by: userId })
-    .select('id')
-    .single();
-  if (batchError || !batch) return { batchId: null, xml: null, error: batchError?.message ?? apiText('Ordre de paiement non créé') };
+  const { data: batch, error: batchError } = await withStepUp(() =>
+    supabase
+      .from('payment_batches')
+      .insert({ organization_id: organizationId, kind, execution_date: executionDate, debtor_iban: debtorIban, message_id: messageId, control_sum: controlSum, created_by: userId })
+      .select('id')
+      .single(),
+  );
+  if (batchError || !batch) return { batchId: null, xml: null, error: stepUpText(batchError?.message) ?? apiText('Ordre de paiement non créé') };
 
   const { error: itemsError } = await supabase.from('payment_batch_items').insert(
     itemsWithRef.map((i, idx) => ({
