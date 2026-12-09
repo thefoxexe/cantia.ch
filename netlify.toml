@@ -1984,6 +1984,11 @@
   status = 200
 
 [[redirects]]
+  from = "/outils/cotisations-avs-independant"
+  to = "/outils/cotisations-avs-independant.html"
+  status = 200
+
+[[redirects]]
   from = "/de/outils"
   to = "/de/outils.html"
   status = 200
@@ -2019,6 +2024,11 @@
   status = 200
 
 [[redirects]]
+  from = "/de/outils/cotisations-avs-independant"
+  to = "/de/outils/cotisations-avs-independant.html"
+  status = 200
+
+[[redirects]]
   from = "/it/outils"
   to = "/it/outils.html"
   status = 200
@@ -2051,6 +2061,11 @@
 [[redirects]]
   from = "/it/outils/indemnite-vacances"
   to = "/it/outils/indemnite-vacances.html"
+  status = 200
+
+[[redirects]]
+  from = "/it/outils/cotisations-avs-independant"
+  to = "/it/outils/cotisations-avs-independant.html"
   status = 200
 # END generated routes
 

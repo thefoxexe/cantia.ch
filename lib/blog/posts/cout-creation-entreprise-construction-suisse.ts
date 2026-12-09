@@ -63,7 +63,7 @@ export const post: BlogPost = {
     { type: 'h2', text: '4. Les cotisations sociales, dès le premier mois' },
     {
       type: 'p',
-      text: 'L’affiliation AVS/AI/APG est obligatoire dès le début de l’activité indépendante, avec des acomptes provisoires calculés sur une estimation du revenu de la première année. Une cotisation minimale reste due même en cas de revenu très faible ou nul. C’est une charge fixe, indépendante du rythme réel d’encaissement des chantiers, qui doit figurer dans la trésorerie de départ dès le premier jour.',
+      text: 'L’affiliation AVS/AI/APG est obligatoire dès le début de l’activité indépendante, avec des acomptes provisoires calculés sur une estimation du revenu de la première année. En 2026, l’indépendant verse 10 % de son revenu dès CHF 60’500, un taux réduit en dessous, et au minimum CHF 530 par an même en cas de revenu très faible ou nul. C’est une charge, indépendante du rythme réel d’encaissement des chantiers, qui doit figurer dans la trésorerie de départ dès le premier jour.',
     },
     { type: 'h2', text: '5. Le vrai poste oublié : la trésorerie de démarrage' },
     {

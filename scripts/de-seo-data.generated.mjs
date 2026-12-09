@@ -102,22 +102,23 @@ export const BLOG_SEO_DE = [
   {
     "path": "de/blog/avs-ai-independant-batiment",
     "title": "AHV/IV für Selbständige im Bauwesen: So funktioniert es | Cantia",
-    "description": "AHV/IV/EO-Beiträge sind für jeden Schweizer Selbständigen ab 18 Jahren obligatorisch, berechnet auf dem Nettoeinkommen und degressiv unter CHF 60’500/Jahr. Der vollständige Leitfaden.",
+    "description": "AHV/IV/EO-Beiträge von Selbständigen 2026: 10 % ab CHF 60’500 Einkommen, darunter sinkende Skala von 5,371 % bis 9,321 %, Mindestbeitrag CHF 530. Leitfaden und offizielle Skala.",
     "faq": [
       {
-        "q": "Ab welchem Alter muss ein Selbständiger AHV/IV-Beiträge zahlen?",
-        "a": "Ab dem vollendeten 18. Altersjahr ist der Anschluss an die AHV/IV/EO für jede Person, die in der Schweiz eine selbständige Erwerbstätigkeit ausübt, obligatorisch."
+        "q": "Ab wann müssen Selbständige AHV/IV-Beiträge zahlen?",
+        "a": "Ab dem 1. Januar nach dem 17. Geburtstag, sofern sie erwerbstätig sind. Die Pflicht endet mit der Aufgabe jeder Erwerbstätigkeit; nach dem Referenzalter gilt ein Freibetrag von CHF 16’800 pro Jahr."
       },
       {
-        "q": "Ist der AHV/IV-Beitragssatz für alle Selbständigen gleich?",
-        "a": "Nein: Er ist degressiv unter einem Jahreseinkommen von rund CHF 60’500 (reduzierter Tarif) und erreicht darüber einen vollen Satz von rund 10 % des Nettoeinkommens."
+        "q": "Wie hoch ist der AHV-Beitragssatz für Selbständige 2026?",
+        "a": "10 % ab CHF 60’500 Jahreseinkommen (AHV 8,1 %, IV 1,4 %, EO 0,5 %). Zwischen CHF 10’100 und 60’500 reicht die sinkende Skala von 5,371 % bis 9,321 %. Dazu kommen die Verwaltungskosten der Kasse, höchstens 5 % der Beiträge."
       },
       {
-        "q": "Muss man auch ohne Gewinn in einem bestimmten Jahr Beiträge zahlen?",
-        "a": "Ja, ein jährlicher Mindestbeitrag bleibt auch bei sehr geringem oder keinem Einkommen geschuldet, um die Kontinuität der Ansprüche (AHV-Rente, IV-Deckung) zu wahren."
+        "q": "Muss man auch bei sehr tiefem Einkommen Beiträge zahlen?",
+        "a": "Ja. Unter CHF 10’100 Einkommen ist der Mindestbeitrag von CHF 530 pro Jahr geschuldet. Nur ein Nebenerwerb mit höchstens CHF 2’500 pro Jahr ist bloss auf Verlangen beitragspflichtig."
       }
     ],
-    "publishedAt": "2026-09-02"
+    "publishedAt": "2026-09-02",
+    "modifiedAt": "2026-12-09"
   },
   {
     "path": "de/blog/bexio-vs-cantia-logiciel-batiment",
@@ -3067,16 +3068,16 @@ export const BLOG_FAQ_FR = {
   ],
   "avs-ai-independant-batiment": [
     {
-      "q": "À partir de quel âge un indépendant doit-il cotiser à l’AVS/AI ?",
-      "a": "Dès 18 ans révolus, l’affiliation à l’AVS/AI/APG est obligatoire pour toute personne exerçant une activité lucrative indépendante en Suisse."
+      "q": "À partir de quand un indépendant doit-il cotiser à l’AVS/AI ?",
+      "a": "Dès le 1er janvier qui suit son 17e anniversaire, s’il exerce une activité lucrative. L’obligation prend fin lorsqu’il cesse toute activité lucrative ; après l’âge de référence, une franchise de CHF 16’800 par an s’applique."
     },
     {
-      "q": "Le taux de cotisation AVS/AI est-il le même pour tous les indépendants ?",
-      "a": "Non : il est dégressif sous un revenu annuel d’environ CHF 60’500 (barème réduit), puis atteint un taux plein d’environ 10 % du revenu net au-delà de ce seuil."
+      "q": "Quel est le taux de cotisation AVS d’un indépendant en 2026 ?",
+      "a": "10 % dès CHF 60’500 de revenu annuel (AVS 8,1 %, AI 1,4 %, APG 0,5 %). Entre CHF 10’100 et 60’500, le barème dégressif va de 5,371 % à 9,321 %. S’y ajoutent les frais d’administration de la caisse, au maximum 5 % des cotisations."
     },
     {
-      "q": "Faut-il cotiser même sans bénéfice une année donnée ?",
-      "a": "Oui, une cotisation minimale annuelle reste due même à revenu très faible ou nul, afin de préserver la continuité des droits (rente AVS, couverture AI)."
+      "q": "Faut-il cotiser même avec un revenu très faible ?",
+      "a": "Oui. Sous CHF 10’100 de revenu, la cotisation minimale de CHF 530 par an est due. Seule une activité accessoire qui rapporte au plus CHF 2’500 par an n’est soumise aux cotisations que sur demande."
     }
   ],
   "bexio-vs-cantia-logiciel-batiment": [
@@ -5119,6 +5120,7 @@ export const BLOG_FAQ_FR = {
 
 export const BLOG_MODIFIED_FR = {
   "assurance-bris-machine-outillage-chantier": "2026-11-18",
+  "avs-ai-independant-batiment": "2026-12-09",
   "calculer-heures-travail-ouvrier-minutes-decimales": "2026-11-18",
   "chantier-propre-reduire-nuisances-voisinage": "2026-11-18",
   "construction-modulaire-prefabriquee-suisse": "2026-11-18",

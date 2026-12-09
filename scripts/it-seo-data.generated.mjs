@@ -102,19 +102,19 @@ export const BLOG_SEO_IT = [
   {
     "path": "it/blog/avs-ai-independant-batiment",
     "title": "AVS/AI per un indipendente dell’edilizia: come funziona | Cantia",
-    "description": "Contributi AVS/AI/IPG obbligatori dai 18 anni per ogni indipendente svizzero, calcolati sul reddito netto e degressivi sotto CHF 60’500/anno. La guida completa.",
+    "description": "Contributi AVS/AI/IPG di un indipendente nel 2026: 10 % da CHF 60’500 di reddito, tavola scalare dal 5,371 % al 9,321 % al di sotto, minimo CHF 530. La guida e la tavola ufficiale.",
     "faq": [
       {
-        "q": "A partire da quale età un indipendente deve versare contributi all’AVS/AI?",
-        "a": "Dai 18 anni compiuti, l’affiliazione all’AVS/AI/IPG è obbligatoria per chiunque eserciti un’attività lucrativa indipendente in Svizzera."
+        "q": "Da quando un indipendente deve versare contributi AVS/AI?",
+        "a": "Dal 1° gennaio successivo al 17° compleanno, se esercita un’attività lucrativa. L’obbligo termina con la cessazione di ogni attività lucrativa; dopo l’età di riferimento si applica una franchigia di CHF 16’800 all’anno."
       },
       {
-        "q": "L’aliquota di contribuzione AVS/AI è la stessa per tutti gli indipendenti?",
-        "a": "No: è degressiva sotto un reddito annuo di circa CHF 60’500 (barema ridotto), poi raggiunge un’aliquota piena di circa il 10% del reddito netto oltre questa soglia."
+        "q": "Qual è l’aliquota dei contributi AVS di un indipendente nel 2026?",
+        "a": "Il 10 % da CHF 60’500 di reddito annuo (AVS 8,1 %, AI 1,4 %, IPG 0,5 %). Tra CHF 10’100 e 60’500 la tavola scalare va dal 5,371 % al 9,321 %. Si aggiungono le spese amministrative della cassa, al massimo il 5 % dei contributi."
       },
       {
-        "q": "Bisogna versare contributi anche senza utile in un dato anno?",
-        "a": "Sì, un contributo minimo annuo resta dovuto anche con reddito molto basso o nullo, al fine di preservare la continuità dei diritti (rendita AVS, copertura AI)."
+        "q": "Bisogna versare contributi anche con un reddito molto basso?",
+        "a": "Sì. Sotto CHF 10’100 di reddito è dovuto il contributo minimo di CHF 530 all’anno. Solo un’attività accessoria che rende al massimo CHF 2’500 all’anno è soggetta ai contributi unicamente su richiesta."
       }
     ],
     "publishedAt": "2026-09-10"

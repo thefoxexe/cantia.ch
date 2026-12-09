@@ -115,7 +115,7 @@ export const ROUTES = [
     path: 'outils',
     title: "Outils gratuits pour les entreprises du bâtiment en Suisse | Cantia",
     description:
-      "Calculateurs gratuits : salaire net et charges, taux horaire, TVA, marge, intérêts de retard, indemnité de vacances. Aux règles suisses 2026, sans inscription.",
+      "Calculateurs gratuits : salaire net et charges, taux horaire, TVA, marge, intérêts de retard, indemnité de vacances, cotisations AVS d’indépendant. Aux règles suisses 2026, sans inscription.",
   },
   {
     path: 'outils/calcul-taux-horaire',
@@ -836,11 +836,11 @@ export const ROUTES = [
     path: 'blog/avs-ai-independant-batiment',
     title: 'AVS/AI pour un indépendant du bâtiment : comment ça marche | Cantia',
     description:
-      "Cotisations AVS/AI/APG obligatoires dès 18 ans pour tout indépendant suisse, calculées sur le revenu net et dégressives sous CHF 60’500/an.",
+      "Cotisations AVS/AI/APG d’un indépendant en 2026 : 10 % dès CHF 60’500 de revenu, barème dégressif de 5,371 % à 9,321 % en dessous, minimum CHF 530. Le guide et le barème officiel.",
     faq: [
-      { q: 'À partir de quel âge un indépendant doit-il cotiser à l’AVS/AI ?', a: 'Dès 18 ans révolus, l’affiliation à l’AVS/AI/APG est obligatoire pour toute activité lucrative indépendante en Suisse.' },
-      { q: 'Le taux de cotisation AVS/AI est-il le même pour tous les indépendants ?', a: 'Non, il est dégressif sous un revenu annuel d’environ CHF 60’500, puis atteint un taux plein d’environ 10 % au-delà.' },
-      { q: 'Faut-il cotiser même sans bénéfice une année donnée ?', a: 'Oui, une cotisation minimale annuelle reste due même à revenu très faible ou nul.' },
+      { q: "À partir de quand un indépendant doit-il cotiser à l’AVS/AI ?", a: "Dès le 1er janvier qui suit son 17e anniversaire, s’il exerce une activité lucrative. L’obligation prend fin lorsqu’il cesse toute activité lucrative ; après l’âge de référence, une franchise de CHF 16’800 par an s’applique." },
+      { q: "Quel est le taux de cotisation AVS d’un indépendant en 2026 ?", a: "10 % dès CHF 60’500 de revenu annuel (AVS 8,1 %, AI 1,4 %, APG 0,5 %). Entre CHF 10’100 et 60’500, le barème dégressif va de 5,371 % à 9,321 %. S’y ajoutent les frais d’administration de la caisse, au maximum 5 % des cotisations." },
+      { q: "Faut-il cotiser même avec un revenu très faible ?", a: "Oui. Sous CHF 10’100 de revenu, la cotisation minimale de CHF 530 par an est due. Seule une activité accessoire qui rapporte au plus CHF 2’500 par an n’est soumise aux cotisations que sur demande." },
     ],
   },
   {
@@ -5074,9 +5074,10 @@ export const BLOG_REDIRECTS = TRIAGE.redirects;
 // The free tools in German and Italian (/de/outils, /it/outils): titles,
 // descriptions and FAQ from lib/tools/copy.json, the texts the pages show.
 const TOOL_COPY = JSON.parse(readFileSync(new URL('../lib/tools/copy.json', import.meta.url), 'utf8'));
-const TOOL_SLUGS = ['qr-facture', 'calcul-taux-horaire', 'calcul-tva', 'calcul-marge', 'interets-de-retard', 'indemnite-vacances'];
+const TOOL_SLUGS = ['qr-facture', 'calcul-taux-horaire', 'calcul-tva', 'calcul-marge', 'interets-de-retard', 'indemnite-vacances', 'cotisations-avs-independant'];
 // The QR-bill generator has no hand-written French entry above: same texts as the page.
 ROUTES.push({ path: 'outils/qr-facture', title: TOOL_COPY['qr-facture'].fr.metaTitle, description: TOOL_COPY['qr-facture'].fr.metaDescription, faq: TOOL_COPY['qr-facture'].fr.faq });
+ROUTES.push({ path: 'outils/cotisations-avs-independant', title: TOOL_COPY['cotisations-avs-independant'].fr.metaTitle, description: TOOL_COPY['cotisations-avs-independant'].fr.metaDescription, faq: TOOL_COPY['cotisations-avs-independant'].fr.faq });
 for (const locale of ['de', 'it']) {
   ROUTES.push({ path: `${locale}/outils`, title: TOOL_COPY.hub[locale].title, description: TOOL_COPY.hub[locale].description });
   for (const slug of TOOL_SLUGS) {
