@@ -1714,6 +1714,11 @@
   status = 200
 
 [[redirects]]
+  from = "/logiciel-suisse"
+  to = "/logiciel-suisse.html"
+  status = 200
+
+[[redirects]]
   from = "/de/firma-gruenden"
   to = "/de/firma-gruenden.html"
   status = 200

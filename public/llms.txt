@@ -22,6 +22,7 @@ Le paiement annuel coûte 20 % de moins que le mensuel. Détails : https://canti
 ## Fonctions
 
 - [Devis](https://cantia.ch/solutions/devis) : dictée vocale, catalogue de prix, modèles, signature électronique par le client, relances automatiques, suivi d'ouverture.
+- [Logiciel suisse](https://cantia.ch/logiciel-suisse) : conçu à Sion, données hébergées à Zurich, QR-facture, TVA (export eCH-0217), salaires aux taux 2026 (AVS, AC, LPP, allocations familiales par canton, impôt à la source), certificat de salaire officiel, formats bancaires camt.053 et pain.001, sécurité en trois niveaux.
 - [Facturation et QR-facture](https://cantia.ch/solutions/facturation) : QR-facture suisse, acomptes, situations, relances d'impayés, import de relevé bancaire.
 - [Rapports de chantier](https://cantia.ch/solutions/rapports-chantier) : notes vocales et photos géolocalisées, rapport rédigé par IA.
 - [Dictée vocale](https://cantia.ch/solutions/dictee-vocale) : dans les devis, les rapports et le fil de chantier.

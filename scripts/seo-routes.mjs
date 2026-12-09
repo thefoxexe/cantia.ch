@@ -5037,6 +5037,18 @@ export const ROUTES = [
       { q: "Cantia convient-il à une entreprise qui n’est pas du bâtiment ?", a: "Oui. Cantia est né sur les chantiers, mais il sert aussi les entreprises de services, de nettoyage, les bureaux d’études, les agences et les indépendants. Son vocabulaire s’adapte à votre métier." },
     ],
   },
+  // Swiss software page (app/logiciel-suisse.tsx), FR only for now.
+  {
+    path: "logiciel-suisse",
+    title: "Logiciel suisse de gestion pour PME, hébergé à Zurich | Cantia",
+    description: "Cantia est un logiciel suisse conçu à Sion, données hébergées à Zurich : QR-facture, TVA, AVS, LPP, allocations familiales par canton, certificat de salaire et sécurité en trois niveaux.",
+    faq: [
+      { q: "Où sont hébergées mes données ?", a: "Dans un centre de données à Zurich, en Suisse. Cela concerne la base de données et tous les fichiers : documents, photos, PDF. Le site lui-même est servi par Netlify, qui ne fait que transmettre les pages et ne garde aucune de vos données." },
+      { q: "Est-ce que toutes mes données restent en Suisse ?", a: "Vos données sont stockées en Suisse. Quelques services techniques sont situés à l’étranger : Stripe pour le paiement de l’abonnement, un service d’envoi pour les e-mails, et un fournisseur d’intelligence artificielle pour la dictée vocale et la lecture des tickets, uniquement quand vous utilisez ces fonctions." },
+      { q: "Les taux AVS, LPP et TVA sont-ils à jour ?", a: "Oui, les montants officiels de 2026 sont intégrés : AVS/AI/APG, assurance chômage et son plafond, seuils et déduction de coordination LPP, allocations familiales par canton, taux de TVA. Chaque taux reste modifiable si votre caisse applique un taux différent." },
+      { q: "Cantia remplace-t-il un logiciel certifié Swissdec ?", a: "Pas pour la transmission électronique des salaires. Cantia remplit le certificat de salaire officiel et calcule les cotisations, mais il ne télétransmet rien aux caisses ni aux autorités." },
+    ],
+  },
   {
     path: "de/firma-gruenden",
     title: "Firma gründen in der Schweiz: die Schritte und die Werkzeuge | Cantia",
