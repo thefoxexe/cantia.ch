@@ -172,7 +172,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/avs-ai-independant-batiment</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -547,7 +547,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/cout-creation-entreprise-construction-suisse</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -2397,7 +2397,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/blog/avs-ai-indipendente-edilizia</loc>
-    <lastmod>2026-09-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -3166,6 +3166,11 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/outils/cotisations-avs-independant</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/outils</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.4</priority>
@@ -3201,6 +3206,11 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/de/outils/cotisations-avs-independant</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/it/outils</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.4</priority>
@@ -3233,6 +3243,11 @@
   <url>
     <loc>https://cantia.ch/it/outils/indemnite-vacances</loc>
     <lastmod>2026-11-13</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/outils/cotisations-avs-independant</loc>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.4</priority>
   </url>
 </urlset>
