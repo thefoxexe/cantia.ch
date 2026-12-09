@@ -754,7 +754,13 @@
     "it/terrassier": "it/movimento-terra",
     "it/vitrier": "it/vetraio",
     "de/blog/metre-post-calcul-soumission-benefice-chantier": "de/blog/ausmass-nachkalkulation-baustelle",
-    "it/blog/metre-post-calcul-soumission-benefice-chantier": "it/blog/computo-consuntivo-cantiere"
+    "it/blog/metre-post-calcul-soumission-benefice-chantier": "it/blog/computo-consuntivo-cantiere",
+    "de/blog/raison-individuelle-ou-sarl-suisse": "de/blog/einzelfirma-oder-gmbh-schweiz",
+    "de/blog/tva-nouvelle-entreprise-assujettissement": "de/blog/mwst-pflicht-neue-firma",
+    "de/blog/faire-une-facture-suisse-independant": "de/blog/rechnung-schreiben-schweiz-selbstaendig",
+    "it/blog/raison-individuelle-ou-sarl-suisse": "it/blog/ditta-individuale-o-sagl-svizzera",
+    "it/blog/tva-nouvelle-entreprise-assujettissement": "it/blog/iva-nuova-azienda-assoggettamento",
+    "it/blog/faire-une-facture-suisse-independant": "it/blog/fare-fattura-svizzera-indipendente"
   },
   "noindex": [
     "blog/acompte-demenagement-suisse-montant-facture",
@@ -891,7 +897,10 @@
     "validite-devis-signe-prix-qui-bouge": "unterschriebene-offerte-materialpreis-gestiegen",
     "vitesse-reponse-devis-taux-conversion-batiment": "offerte-schnell-beantworten-abschlussquote",
     "whatsapp-gestion-equipe-chantier-limites": "whatsapp-baustellenteam-grenzen",
-    "metre-post-calcul-soumission-benefice-chantier": "ausmass-nachkalkulation-baustelle"
+    "metre-post-calcul-soumission-benefice-chantier": "ausmass-nachkalkulation-baustelle",
+    "raison-individuelle-ou-sarl-suisse": "einzelfirma-oder-gmbh-schweiz",
+    "tva-nouvelle-entreprise-assujettissement": "mwst-pflicht-neue-firma",
+    "faire-une-facture-suisse-independant": "rechnung-schreiben-schweiz-selbstaendig"
   },
   "itSlugs": {
     "accident-travail-chantier-obligations-employeur-suva": "infortunio-cantiere-obblighi-datore-suva",
@@ -979,6 +988,9 @@
     "validite-devis-signe-prix-qui-bouge": "preventivo-firmato-prezzo-materiale",
     "vitesse-reponse-devis-taux-conversion-batiment": "velocita-risposta-preventivo",
     "whatsapp-gestion-equipe-chantier-limites": "whatsapp-team-cantiere-limiti",
-    "metre-post-calcul-soumission-benefice-chantier": "computo-consuntivo-cantiere"
+    "metre-post-calcul-soumission-benefice-chantier": "computo-consuntivo-cantiere",
+    "raison-individuelle-ou-sarl-suisse": "ditta-individuale-o-sagl-svizzera",
+    "tva-nouvelle-entreprise-assujettissement": "iva-nuova-azienda-assoggettamento",
+    "faire-une-facture-suisse-independant": "fare-fattura-svizzera-indipendente"
   }
 }

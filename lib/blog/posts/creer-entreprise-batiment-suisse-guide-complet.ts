@@ -52,6 +52,7 @@ export const post: BlogPost = {
       title: 'À lire sur le statut juridique et les démarches',
       items: [
         { label: 'Raison individuelle, Sàrl ou SA : quel statut pour une entreprise du bâtiment', slug: 'raison-individuelle-sarl-sa-quel-statut-batiment' },
+        { label: 'Raison individuelle ou Sàrl : le comparatif pour tous les métiers', slug: 'raison-individuelle-ou-sarl-suisse' },
         { label: 'Comment immatriculer son entreprise au registre du commerce', slug: 'immatriculer-entreprise-construction-registre-commerce' },
         { label: 'AVS/AI pour un indépendant du bâtiment : comment ça marche', slug: 'avs-ai-independant-batiment' },
         { label: 'LPP pour un indépendant du bâtiment : obligatoire ou pas ?', slug: 'lpp-deuxieme-pilier-independant-batiment' },
@@ -85,6 +86,7 @@ export const post: BlogPost = {
         { label: 'Quel logiciel choisir en démarrant son entreprise de construction', slug: 'quel-logiciel-choisir-demarrer-entreprise-construction' },
         { label: 'Checklist logiciels pour l’ouverture d’une société de construction', slug: 'checklist-logiciels-ouverture-societe-construction' },
         { label: 'QR-facture : comment ça marche et pourquoi c’est obligatoire', slug: 'qr-facture-obligatoire-2026' },
+        { label: 'Faire une facture en Suisse quand on se lance', slug: 'faire-une-facture-suisse-independant' },
         { label: 'Lancer son entreprise du bâtiment en Suisse : par où commencer', slug: 'lancer-entreprise-batiment-suisse-par-ou-commencer' },
       ],
     },

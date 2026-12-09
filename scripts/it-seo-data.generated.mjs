@@ -780,6 +780,26 @@ export const BLOG_SEO_IT = [
     "publishedAt": "2026-09-10"
   },
   {
+    "path": "it/blog/faire-une-facture-suisse-independant",
+    "title": "Fare una fattura in Svizzera quando si inizia: la guida pratica | Cantia",
+    "description": "Indicazioni obbligatorie, numerazione, IVA o no, QR-fattura, termine di pagamento e solleciti: come fare una fattura corretta in Svizzera dal primo cliente.",
+    "faq": [
+      {
+        "q": "Serve un numero IVA per fare una fattura in Svizzera?",
+        "a": "No. Un’azienda non assoggettata fattura senza IVA e senza numero IVA. Il numero IDI con la menzione IVA è obbligatorio solo per le aziende assoggettate."
+      },
+      {
+        "q": "La QR-fattura è obbligatoria?",
+        "a": "È l’unica polizza di pagamento svizzera dal 1° ottobre 2022. Si può essere pagati con un semplice bonifico, ma la QR-fattura evita errori e accelera i pagamenti."
+      },
+      {
+        "q": "Per quanto tempo si conservano le fatture?",
+        "a": "Dieci anni, come gli altri giustificativi contabili. La conservazione elettronica è ammessa."
+      }
+    ],
+    "publishedAt": "2026-12-09"
+  },
+  {
     "path": "it/blog/fixer-prix-artisan-sans-brader-concurrence-suisse",
     "title": "Fissare i propri prezzi senza svenderli, anche di fronte a una concorrenza più economica | Cantia",
     "description": "Abbassare sistematicamente i prezzi per restare competitivi finisce sempre per fragilizzare l’impresa. Come costruire un prezzo difendibile e giustificarlo di fronte a un cliente che confronta preventivi.",
@@ -1360,6 +1380,26 @@ export const BLOG_SEO_IT = [
     "publishedAt": "2026-10-24"
   },
   {
+    "path": "it/blog/raison-individuelle-ou-sarl-suisse",
+    "title": "Ditta individuale o Sagl: quale forma scegliere in Svizzera | Cantia",
+    "description": "Responsabilità, capitale, imposte, AVS, contabilità e costi: il confronto concreto tra ditta individuale e Sagl per avviare la propria azienda in Svizzera.",
+    "faq": [
+      {
+        "q": "Quanto serve per aprire una Sagl in Svizzera?",
+        "a": "Un capitale sociale di almeno CHF 20’000, interamente liberato, più le spese notarili e di iscrizione al registro di commercio. La ditta individuale non richiede capitale minimo."
+      },
+      {
+        "q": "Una ditta individuale deve iscriversi al registro di commercio?",
+        "a": "Sì, da CHF 100’000 di cifra d’affari annua. Sotto questa soglia l’iscrizione è facoltativa, ma può rassicurare i clienti e protegge il nome della ditta."
+      },
+      {
+        "q": "Si può passare dalla ditta individuale alla Sagl più tardi?",
+        "a": "Sì, è frequente. L’azienda può essere trasformata quando cresce. Il passaggio ha conseguenze fiscali e sociali: lo faccia con una fiduciaria."
+      }
+    ],
+    "publishedAt": "2026-12-09"
+  },
+  {
     "path": "it/blog/reception-travaux-proces-verbal-chantier",
     "title": "Consegna dei lavori: perché il verbale protegge tanto il cliente quanto l’imprenditore | Cantia",
     "description": "La consegna dei lavori fa scattare il termine di garanzia, trasferisce i rischi e fissa i difetti constatati. Senza verbale scritto, questo momento cruciale diventa impossibile da dimostrare.",
@@ -1682,6 +1722,26 @@ export const BLOG_SEO_IT = [
       }
     ],
     "publishedAt": "2026-09-22"
+  },
+  {
+    "path": "it/blog/tva-nouvelle-entreprise-assujettissement",
+    "title": "IVA: quando deve iscriversi una nuova azienda in Svizzera | Cantia",
+    "description": "Soglia di CHF 100’000, stima del primo anno, iscrizione volontaria, fatture con o senza IVA: ciò che ogni nuova azienda svizzera deve sapere sull’IVA.",
+    "faq": [
+      {
+        "q": "Da quale cifra d’affari si paga l’IVA in Svizzera?",
+        "a": "Da CHF 100’000 di cifra d’affari annua derivante da prestazioni imponibili. Una nuova azienda che prevede di superarla nei primi dodici mesi è assoggettata fin dall’inizio."
+      },
+      {
+        "q": "Un’azienda non assoggettata può fatturare l’IVA?",
+        "a": "No. Se indica l’IVA su una fattura, deve versarla all’AFC anche senza essere iscritta. Un’azienda non assoggettata fattura i prezzi senza IVA."
+      },
+      {
+        "q": "Ci si può iscrivere all’IVA sotto la soglia di CHF 100’000?",
+        "a": "Sì, rinunciando all’esenzione. Conviene soprattutto per recuperare l’IVA su investimenti importanti o quando i clienti sono aziende assoggettate."
+      }
+    ],
+    "publishedAt": "2026-12-09"
   },
   {
     "path": "it/blog/vacances-non-prises-fin-annee-batiment-cct",

@@ -1339,6 +1339,27 @@ export const ROUTES = [
     ],
   },
   {
+    path: 'blog/raison-individuelle-ou-sarl-suisse',
+    title: 'Raison individuelle ou Sàrl : quel statut choisir en Suisse | Cantia',
+    description:
+      'Responsabilité, capital, impôts, AVS, comptabilité et coûts : la comparaison concrète entre raison individuelle et Sàrl pour lancer son entreprise en Suisse.',
+    faq: [],
+  },
+  {
+    path: 'blog/tva-nouvelle-entreprise-assujettissement',
+    title: 'TVA : quand une nouvelle entreprise doit-elle s’inscrire | Cantia',
+    description:
+      'Seuil de CHF 100’000, estimation de la première année, inscription volontaire, factures avec ou sans TVA : ce que toute nouvelle entreprise suisse doit savoir.',
+    faq: [],
+  },
+  {
+    path: 'blog/faire-une-facture-suisse-independant',
+    title: 'Faire une facture en Suisse quand on se lance | Cantia',
+    description:
+      'Mentions obligatoires, numérotation, TVA ou non, QR-facture, délai de paiement et relances : faire une facture correcte en Suisse dès votre premier client.',
+    faq: [],
+  },
+  {
     path: 'blog/facturation-chantier-guide-complet-suisse',
     title: 'Facturation de chantier en Suisse : le guide complet | Cantia',
     description:
@@ -5003,6 +5024,43 @@ export const ROUTES = [
       { q: "Come sono scritti questi confronti?", a: "Sono scritti dal team Cantia, a partire dal posizionamento pubblico di ogni strumento, indicando anche cosa fa bene. Le funzioni evolvono: verificate sempre presso ogni editore prima di scegliere." },
     ],
   },
+  // Starting a business, all trades (lib/site/startup.ts).
+  {
+    path: "creer-entreprise",
+    title: "Créer son entreprise en Suisse : les étapes et les outils | Cantia",
+    description: "Statut, registre du commerce, AVS, TVA, assurances, premiers devis et factures : les étapes pour créer son entreprise en Suisse, tous métiers, et les outils dès le premier client.",
+    faq: [
+      { q: "Quel statut choisir pour créer son entreprise en Suisse ?", a: "La raison individuelle est la plus simple pour démarrer seul, sans capital minimum. La Sàrl demande CHF 20’000 de capital mais limite votre responsabilité au patrimoine de la société. Le choix dépend surtout du risque de votre activité et de votre bénéfice." },
+      { q: "Faut-il s’inscrire au registre du commerce ?", a: "Une Sàrl ou une SA s’inscrit toujours. Une raison individuelle doit s’inscrire dès CHF 100’000 de chiffre d’affaires annuel ; en dessous, c’est facultatif." },
+      { q: "Quand faut-il s’inscrire à la TVA ?", a: "Dès CHF 100’000 de chiffre d’affaires annuel provenant de prestations imposables. Une nouvelle entreprise qui prévoit de dépasser ce montant sur ses douze premiers mois est assujettie dès le début." },
+      { q: "Quel logiciel utiliser quand on crée son entreprise ?", a: "Un outil qui fait des devis et des factures conformes avec QR-facture dès le premier jour, sans configuration lourde. Cantia démarre avec l’essentiel et grandit avec vous : équipe, planning, salaires et comptabilité avec votre fiduciaire." },
+      { q: "Cantia convient-il à une entreprise qui n’est pas du bâtiment ?", a: "Oui. Cantia est né sur les chantiers, mais il sert aussi les entreprises de services, de nettoyage, les bureaux d’études, les agences et les indépendants. Son vocabulaire s’adapte à votre métier." },
+    ],
+  },
+  {
+    path: "de/firma-gruenden",
+    title: "Firma gründen in der Schweiz: die Schritte und die Werkzeuge | Cantia",
+    description: "Rechtsform, Handelsregister, AHV, MWST, Versicherungen, erste Offerten und Rechnungen: die Schritte zur Firmengründung in der Schweiz, für alle Branchen, und die Werkzeuge ab dem ersten Kunden.",
+    faq: [
+      { q: "Welche Rechtsform für die Firmengründung in der Schweiz?", a: "Die Einzelfirma ist für einen Start allein am einfachsten, ohne Mindestkapital. Die GmbH verlangt CHF 20’000 Kapital, beschränkt aber die Haftung auf das Gesellschaftsvermögen. Die Wahl hängt vor allem vom Risiko Ihrer Tätigkeit und Ihrem Gewinn ab." },
+      { q: "Muss man sich ins Handelsregister eintragen?", a: "Eine GmbH oder AG immer. Eine Einzelfirma ab CHF 100’000 Jahresumsatz; darunter ist es freiwillig." },
+      { q: "Wann muss man sich für die MWST anmelden?", a: "Ab CHF 100’000 Jahresumsatz aus steuerbaren Leistungen. Ein neues Unternehmen, das in den ersten zwölf Monaten mehr erwartet, ist von Anfang an steuerpflichtig." },
+      { q: "Welche Software bei der Firmengründung?", a: "Ein Werkzeug, das ab dem ersten Tag korrekte Offerten und Rechnungen mit QR-Rechnung erstellt, ohne aufwendige Einrichtung. Cantia startet mit dem Wesentlichen und wächst mit: Team, Planung, Löhne und Buchhaltung mit Ihrer Treuhand." },
+      { q: "Passt Cantia auch für Firmen ausserhalb des Bauwesens?", a: "Ja. Cantia ist auf Baustellen entstanden, dient aber auch Dienstleistern, Reinigungsfirmen, Ingenieurbüros, Agenturen und Selbständigen. Die Begriffe passen sich Ihrem Beruf an." },
+    ],
+  },
+  {
+    path: "it/aprire-azienda",
+    title: "Aprire un’azienda in Svizzera: i passi e gli strumenti | Cantia",
+    description: "Forma giuridica, registro di commercio, AVS, IVA, assicurazioni, primi preventivi e fatture: i passi per aprire un’azienda in Svizzera, in ogni settore, e gli strumenti dal primo cliente.",
+    faq: [
+      { q: "Quale forma giuridica per aprire un’azienda in Svizzera?", a: "La ditta individuale è la più semplice per partire da soli, senza capitale minimo. La Sagl richiede CHF 20’000 di capitale ma limita la responsabilità al patrimonio della società. La scelta dipende soprattutto dal rischio dell’attività e dall’utile." },
+      { q: "Bisogna iscriversi al registro di commercio?", a: "Una Sagl o una SA sempre. Una ditta individuale da CHF 100’000 di cifra d’affari annua; sotto è facoltativo." },
+      { q: "Quando bisogna iscriversi all’IVA?", a: "Da CHF 100’000 di cifra d’affari annua derivante da prestazioni imponibili. Una nuova azienda che prevede di superarla nei primi dodici mesi è assoggettata fin dall’inizio." },
+      { q: "Quale software usare quando si apre un’azienda?", a: "Uno strumento che fa preventivi e fatture corretti con QR-fattura dal primo giorno, senza configurazioni pesanti. Cantia parte dall’essenziale e cresce con voi: team, pianificazione, salari e contabilità con la fiduciaria." },
+      { q: "Cantia va bene per un’azienda che non è dell’edilizia?", a: "Sì. Cantia è nato nei cantieri, ma serve anche aziende di servizi, imprese di pulizia, studi d’ingegneria, agenzie e indipendenti. Il vocabolario si adatta al vostro mestiere." },
+    ],
+  },
   // Trade pages of the non-building sectors (lib/site/subTrades).
   ...SUBTRADE_SEO,
 ];
@@ -5091,6 +5149,7 @@ export function localeAndBareOf(routePath) {
 // (French path → path in the language), like lib/site/localPaths.ts.
 const LOCAL_PAGES = {
   'solutions/devis': { de: 'offerte-erstellen', it: 'creare-preventivo' },
+  'creer-entreprise': { de: 'firma-gruenden', it: 'aprire-azienda' },
 };
 // Trade pages with an address in their own language (lib/site/tradeSlugs.json).
 for (const [locale, slugs] of Object.entries(LOCAL_TRADE_SLUGS)) {

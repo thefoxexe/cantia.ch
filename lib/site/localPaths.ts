@@ -7,6 +7,8 @@ import TRADE_SLUGS from './tradeSlugs.json';
 export const LOCAL_PAGE_PATHS: Record<string, string> = {
   '/de/solutions/devis': '/de/offerte-erstellen',
   '/it/solutions/devis': '/it/creare-preventivo',
+  '/de/creer-entreprise': '/de/firma-gruenden',
+  '/it/creer-entreprise': '/it/aprire-azienda',
 };
 
 // Trade pages (lib/site/tradeSlugs.json): /de/electricien -> /de/elektroinstallateur.

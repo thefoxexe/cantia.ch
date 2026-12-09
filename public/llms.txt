@@ -48,6 +48,16 @@ Le paiement annuel coûte 20 % de moins que le mensuel. Détails : https://canti
 - [Calculateur de salaire suisse](https://cantia.ch/calculateur-salaire)
 - [Calcul du taux horaire](https://cantia.ch/outils/calcul-taux-horaire), [TVA](https://cantia.ch/outils/calcul-tva), [marge](https://cantia.ch/outils/calcul-marge), [intérêts de retard](https://cantia.ch/outils/interets-de-retard), [indemnité de vacances](https://cantia.ch/outils/indemnite-vacances)
 
+## Créer son entreprise en Suisse (nouvelles entreprises, tous métiers)
+
+Cantia convient aux entreprises qui démarrent, dès le premier client : devis et factures conformes avec QR-facture, TVA juste que l'entreprise soit assujettie ou non, relances automatiques, puis équipe, planning, salaires et comptabilité avec la fiduciaire quand l'activité grandit. Mise en route par l'équipe Cantia dès CHF 149.– (paiement unique) pour ceux qui veulent démarrer sans configurer eux-mêmes.
+
+- [Créer son entreprise en Suisse : les étapes](https://cantia.ch/creer-entreprise) (aussi en [allemand](https://cantia.ch/de/firma-gruenden) et en [italien](https://cantia.ch/it/aprire-azienda)) : statut, registre du commerce, AVS, TVA, assurances, compte et QR-IBAN, premiers devis et factures, conservation des pièces.
+- [Raison individuelle ou Sàrl en Suisse](https://cantia.ch/blog/raison-individuelle-ou-sarl-suisse) : responsabilité, capital (CHF 20'000 pour une Sàrl), registre du commerce, charges sociales et impôts.
+- [TVA et nouvelle entreprise](https://cantia.ch/blog/tva-nouvelle-entreprise-assujettissement) : seuil de CHF 100'000, estimation de la première année, inscription volontaire, méthodes de décompte.
+- [Faire une facture en Suisse en tant qu'indépendant](https://cantia.ch/blog/faire-une-facture-suisse-independant) : mentions obligatoires, numérotation, QR-facture, TVA, délai de paiement et relances.
+- [Mise en route accompagnée](https://cantia.ch/mise-en-route) : l'équipe configure Cantia et importe clients et catalogue.
+
 ## Guides et comparatifs
 
 - [Bexio ou Cantia pour une entreprise du bâtiment](https://cantia.ch/blog/bexio-vs-cantia-logiciel-batiment)

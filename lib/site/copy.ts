@@ -44,6 +44,7 @@ export interface SiteCopy {
     ecosystemLink: string;
     devicesLink: string;
     compareLink: string;
+    startLink: string;
     payments: string;
     talk: string;
     help: string;
@@ -149,6 +150,7 @@ const fr: SiteCopy = {
     ecosystemLink: 'À propos',
     devicesLink: 'Ordinateur & téléphone',
     compareLink: 'Comparatifs',
+    startLink: 'Créer son entreprise',
     payments: 'Paiements acceptés',
     talk: 'Parlons de votre activité',
     help: 'Aide',
@@ -254,6 +256,7 @@ const de: SiteCopy = {
     ecosystemLink: 'Über uns',
     devicesLink: 'Computer & Handy',
     compareLink: 'Vergleiche',
+    startLink: 'Firma gründen',
     payments: 'Akzeptierte Zahlungsmittel',
     talk: 'Sprechen wir über Ihr Geschäft',
     help: 'Hilfe',
@@ -359,6 +362,7 @@ const it: SiteCopy = {
     ecosystemLink: 'Chi siamo',
     devicesLink: 'Computer & telefono',
     compareLink: 'Confronti',
+    startLink: 'Aprire un’azienda',
     payments: 'Pagamenti accettati',
     talk: 'Parliamo della sua attività',
     help: 'Aiuto',

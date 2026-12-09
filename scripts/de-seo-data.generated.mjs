@@ -780,6 +780,26 @@ export const BLOG_SEO_DE = [
     "publishedAt": "2026-09-03"
   },
   {
+    "path": "de/blog/faire-une-facture-suisse-independant",
+    "title": "Eine Rechnung in der Schweiz schreiben, wenn man startet: der Praxis-Leitfaden | Cantia",
+    "description": "Pflichtangaben, Nummerierung, mit oder ohne MWST, QR-Rechnung, Zahlungsfrist und Mahnungen: So schreiben Sie in der Schweiz ab dem ersten Kunden eine korrekte Rechnung.",
+    "faq": [
+      {
+        "q": "Braucht man eine MWST-Nummer, um in der Schweiz eine Rechnung zu schreiben?",
+        "a": "Nein. Ein nicht steuerpflichtiges Unternehmen verrechnet ohne MWST und ohne MWST-Nummer. Die UID-Nummer mit dem Zusatz MWST ist nur für steuerpflichtige Unternehmen Pflicht."
+      },
+      {
+        "q": "Ist die QR-Rechnung obligatorisch?",
+        "a": "Sie ist seit dem 1. Oktober 2022 der einzige Schweizer Einzahlungsschein. Eine einfache Überweisung ist möglich, doch die QR-Rechnung vermeidet Fehler und beschleunigt die Zahlung."
+      },
+      {
+        "q": "Wie lange muss man Rechnungen aufbewahren?",
+        "a": "Zehn Jahre, wie die übrigen Buchhaltungsbelege. Eine elektronische Aufbewahrung ist zulässig."
+      }
+    ],
+    "publishedAt": "2026-12-09"
+  },
+  {
     "path": "de/blog/fixer-prix-artisan-sans-brader-concurrence-suisse",
     "title": "Preise festlegen, ohne sie zu verramschen, selbst bei günstigerer Konkurrenz | Cantia",
     "description": "Die Preise systematisch zu senken, um wettbewerbsfähig zu bleiben, schwächt das Unternehmen am Ende immer. Wie man einen vertretbaren Preis aufbaut und ihn gegenüber einem Kunden begründet, der Offerten vergleicht.",
@@ -1361,6 +1381,26 @@ export const BLOG_SEO_DE = [
     "publishedAt": "2026-10-24"
   },
   {
+    "path": "de/blog/raison-individuelle-ou-sarl-suisse",
+    "title": "Einzelfirma oder GmbH: welche Rechtsform in der Schweiz | Cantia",
+    "description": "Haftung, Kapital, Steuern, AHV, Buchhaltung und Kosten: der konkrete Vergleich zwischen Einzelfirma und GmbH für die Gründung Ihres Unternehmens in der Schweiz.",
+    "faq": [
+      {
+        "q": "Wie viel braucht es, um in der Schweiz eine GmbH zu gründen?",
+        "a": "Ein Stammkapital von mindestens CHF 20’000, voll liberiert, dazu Notar- und Handelsregisterkosten. Die Einzelfirma verlangt kein Mindestkapital."
+      },
+      {
+        "q": "Muss eine Einzelfirma ins Handelsregister?",
+        "a": "Ja, ab CHF 100’000 Jahresumsatz. Darunter ist der Eintrag freiwillig, kann aber Kunden Vertrauen geben und schützt Ihren Firmennamen."
+      },
+      {
+        "q": "Kann man später von der Einzelfirma in eine GmbH wechseln?",
+        "a": "Ja, das ist häufig. Das Unternehmen kann umgewandelt werden, wenn es wächst. Der Wechsel hat steuerliche und soziale Folgen: Machen Sie ihn mit einer Treuhand."
+      }
+    ],
+    "publishedAt": "2026-12-09"
+  },
+  {
     "path": "de/blog/reception-travaux-proces-verbal-chantier",
     "title": "Bauabnahme: warum das Protokoll den Kunden ebenso schützt wie den Unternehmer | Cantia",
     "description": "Die Bauabnahme löst die Garantiefrist aus, überträgt die Gefahr und legt die festgestellten Mängel fest. Ohne schriftliches Protokoll wird dieser entscheidende Moment unmöglich zu beweisen.",
@@ -1683,6 +1723,26 @@ export const BLOG_SEO_DE = [
       }
     ],
     "publishedAt": "2026-09-22"
+  },
+  {
+    "path": "de/blog/tva-nouvelle-entreprise-assujettissement",
+    "title": "MWST: Wann muss sich eine neue Firma in der Schweiz anmelden | Cantia",
+    "description": "Schwelle von CHF 100’000, Schätzung des ersten Jahres, freiwillige Anmeldung, Rechnungen mit oder ohne MWST: Was jede neue Schweizer Firma zur MWST wissen muss.",
+    "faq": [
+      {
+        "q": "Ab welchem Umsatz muss man in der Schweiz MWST bezahlen?",
+        "a": "Ab CHF 100’000 Jahresumsatz aus steuerbaren Leistungen. Ein neues Unternehmen, das in den ersten zwölf Monaten mehr erwartet, ist von Anfang an steuerpflichtig."
+      },
+      {
+        "q": "Darf ein nicht steuerpflichtiges Unternehmen MWST verrechnen?",
+        "a": "Nein. Weist es MWST auf einer Rechnung aus, muss es diese der ESTV abliefern, auch ohne Anmeldung. Ein nicht steuerpflichtiges Unternehmen verrechnet seine Preise ohne MWST."
+      },
+      {
+        "q": "Kann man sich unter CHF 100’000 freiwillig für die MWST anmelden?",
+        "a": "Ja, durch Verzicht auf die Befreiung. Das lohnt sich vor allem, um die MWST auf grossen Investitionen zurückzuholen, oder wenn die Kunden steuerpflichtige Firmen sind."
+      }
+    ],
+    "publishedAt": "2026-12-09"
   },
   {
     "path": "de/blog/vacances-non-prises-fin-annee-batiment-cct",
@@ -2759,6 +2819,7 @@ export const BLOG_DATES_FR = {
   "facturer-petites-interventions-gerance-conciergerie": "2026-10-09",
   "facturer-support-informatique-temps-passe": "2026-10-09",
   "faillite-client-creance-impayee-que-faire": "2026-09-22",
+  "faire-une-facture-suisse-independant": "2026-12-09",
   "fixer-prix-artisan-sans-brader-concurrence-suisse": "2026-08-28",
   "forfait-ou-temps-passe-consultant-suisse": "2026-10-09",
   "formateur-independant-suisse-tva-facture": "2026-10-09",
@@ -2810,6 +2871,7 @@ export const BLOG_DATES_FR = {
   "quel-logiciel-choisir-demarrer-entreprise-construction": "2026-08-30",
   "rabais-escompte-tva-ordre-soumission": "2026-10-24",
   "racheter-entreprise-batiment-existante-suisse": "2026-09-22",
+  "raison-individuelle-ou-sarl-suisse": "2026-12-09",
   "raison-individuelle-sarl-sa-quel-statut-batiment": "2026-09-22",
   "reception-travaux-proces-verbal-chantier": "2026-08-27",
   "rediger-devis-qui-inspire-confiance-client": "2026-08-19",
@@ -2835,6 +2897,7 @@ export const BLOG_DATES_FR = {
   "travailleur-temporaire-interimaire-batiment-regles": "2026-08-27",
   "trouver-clients-artisan-batiment-suisse": "2026-08-28",
   "tva-methode-effective-ou-tdfn-batiment": "2026-09-22",
+  "tva-nouvelle-entreprise-assujettissement": "2026-12-09",
   "vacances-construction-suisse-dates-canton": "2026-09-22",
   "vacances-employe-batiment-cct-jours": "2026-09-22",
   "vacances-non-prises-fin-annee-batiment-cct": "2026-08-27",
@@ -3858,6 +3921,20 @@ export const BLOG_FAQ_FR = {
       "a": "Dans certains cas, oui : une poursuite engagée avant l’ouverture de la faillite peut aboutir à une saisie de biens si le débiteur a encore des actifs. Une fois la faillite ouverte, la procédure devient collective et une démarche individuelle n’est plus possible."
     }
   ],
+  "faire-une-facture-suisse-independant": [
+    {
+      "q": "Faut-il un numéro de TVA pour faire une facture en Suisse ?",
+      "a": "Non. Une entreprise non assujettie facture sans TVA et sans numéro TVA. Le numéro IDE avec la mention TVA n’est obligatoire que pour les entreprises assujetties."
+    },
+    {
+      "q": "La QR-facture est-elle obligatoire ?",
+      "a": "Elle est le seul bulletin de paiement suisse depuis le 1er octobre 2022. Vous pouvez être payé par simple virement, mais la QR-facture évite les erreurs et accélère les paiements."
+    },
+    {
+      "q": "Combien de temps faut-il garder ses factures ?",
+      "a": "Dix ans, comme les autres pièces comptables. Une conservation électronique est admise."
+    }
+  ],
   "fixer-prix-artisan-sans-brader-concurrence-suisse": [
     {
       "q": "Faut-il s’aligner sur le devis le moins cher d’un concurrent ?",
@@ -4572,6 +4649,20 @@ export const BLOG_FAQ_FR = {
       "a": "Non, rien ne le garantit. Une partie de la clientèle peut être fidèle au patron sortant plus qu’à l’entreprise. C’est un risque à intégrer dans la valorisation du rachat."
     }
   ],
+  "raison-individuelle-ou-sarl-suisse": [
+    {
+      "q": "Combien faut-il pour créer une Sàrl en Suisse ?",
+      "a": "Un capital social d’au moins CHF 20’000, entièrement libéré, auquel s’ajoutent les frais de notaire et d’inscription au registre du commerce. La raison individuelle ne demande aucun capital minimum."
+    },
+    {
+      "q": "Une raison individuelle doit-elle être inscrite au registre du commerce ?",
+      "a": "Oui, dès CHF 100’000 de chiffre d’affaires annuel. En dessous, l’inscription est facultative, mais elle peut rassurer certains clients et protège votre raison de commerce."
+    },
+    {
+      "q": "Peut-on passer de la raison individuelle à la Sàrl plus tard ?",
+      "a": "Oui, c’est fréquent. L’entreprise peut être transformée quand l’activité grandit. Le passage a des conséquences fiscales et sociales : faites-le avec une fiduciaire."
+    }
+  ],
   "raison-individuelle-sarl-sa-quel-statut-batiment": [
     {
       "q": "Peut-on démarrer en raison individuelle et passer en Sàrl plus tard ?",
@@ -4924,6 +5015,20 @@ export const BLOG_FAQ_FR = {
     {
       "q": "Une petite entreprise du bâtiment a-t-elle intérêt à rester en méthode effective ?",
       "a": "Cela dépend surtout du volume d’achats de matériel et d’investissements déductibles. Une entreprise qui achète beaucoup de matériel a souvent intérêt à rester en méthode effective pour récupérer l’impôt préalable réel plutôt qu’un taux forfaitaire."
+    }
+  ],
+  "tva-nouvelle-entreprise-assujettissement": [
+    {
+      "q": "À partir de quel chiffre d’affaires faut-il payer la TVA en Suisse ?",
+      "a": "Dès CHF 100’000 de chiffre d’affaires annuel provenant de prestations imposables. Une nouvelle entreprise qui prévoit de dépasser ce montant sur ses douze premiers mois est assujettie dès le début."
+    },
+    {
+      "q": "Une entreprise non assujettie peut-elle facturer la TVA ?",
+      "a": "Non. Si elle fait figurer de la TVA sur une facture, elle doit la verser à l’AFC, même sans être inscrite. Une entreprise non assujettie facture ses prix sans TVA."
+    },
+    {
+      "q": "Peut-on s’inscrire à la TVA sous le seuil de CHF 100’000 ?",
+      "a": "Oui, en renonçant à la libération. C’est intéressant surtout pour récupérer la TVA sur des investissements importants ou quand les clients sont des entreprises assujetties."
     }
   ],
   "vacances-construction-suisse-dates-canton": [
