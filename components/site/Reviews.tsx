@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Headline, Hover } from './Primitives';
 import { SiteImage } from './SiteImage';
 import { sans, site } from '../../lib/siteTheme';
@@ -17,26 +18,32 @@ const PAGE: Record<Locale, string> = {
   it: 'https://it.trustpilot.com/review/cantia.ch',
 };
 
-const COPY: Record<Locale, { title: string; source: string; all: string; original: string; months: string[] }> = {
+const COPY: Record<Locale, { title: string; source: string; all: string; original: string; more: string; close: string; months: string[] }> = {
   fr: {
     title: 'Ce qu’en disent les utilisateurs.',
     source: 'Avis publiés sur Trustpilot',
     all: 'Voir tous les avis sur Trustpilot',
     original: '',
+    more: 'Voir plus',
+    close: 'Fermer',
     months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
   },
   de: {
     title: 'Das sagen die Nutzer.',
     source: 'Bewertungen auf Trustpilot',
     all: 'Alle Bewertungen auf Trustpilot',
-    original: 'Original auf Französisch',
+    original: 'im Original auf Französisch',
+    more: 'Mehr lesen',
+    close: 'Schließen',
     months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
   },
   it: {
     title: 'Cosa dicono gli utenti.',
     source: 'Recensioni pubblicate su Trustpilot',
     all: 'Tutte le recensioni su Trustpilot',
-    original: 'Originale in francese',
+    original: 'in originale in francese',
+    more: 'Leggi tutto',
+    close: 'Chiudi',
     months: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
   },
 };
@@ -44,7 +51,7 @@ const COPY: Record<Locale, { title: string; source: string; all: string; origina
 const BAND_CSS = `
 .rv-band{overflow:hidden;margin:0 -24px;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .rv-track{display:flex;align-items:flex-start;width:max-content;animation:rv-scroll linear infinite}
-.rv-band:hover .rv-track{animation-play-state:paused}
+.rv-band:hover .rv-track,.rv-band.rv-paused .rv-track{animation-play-state:paused}
 .rv-cell{padding-right:16px;display:flex}
 .rv-cell>div{flex:1}
 @keyframes rv-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -114,35 +121,109 @@ export function HeroRating({ locale, small }: { locale: Locale; small?: boolean 
   );
 }
 
+// Every card has the same height, set for a typical review: a shorter one
+// leaves white at the bottom, a longer one is cut with « Voir plus », which
+// opens the whole review in a small window over the page.
+const CARD = {
+  desk: { width: 330, height: 262, lines: 4 },
+  phone: { width: 236, height: 262, lines: 5 },
+};
+
+function ReviewCard({ review, locale, phone, onMore, hidden }: { review: SiteReview; locale: Locale; phone: boolean; onMore: () => void; hidden: boolean }) {
+  const c = COPY[locale];
+  const size = phone ? CARD.phone : CARD.desk;
+  // One line more for the text when the review has no title.
+  const lines = review.title ? size.lines : size.lines + 1;
+  const textRef = useRef<any>(null);
+  // A first guess from the length (pre-rendered page), then the real check.
+  const [cut, setCut] = useState(review.text.length > lines * (phone ? 28 : 38));
+  useEffect(() => {
+    const el = textRef.current as HTMLElement | null;
+    if (!el || typeof el.scrollHeight !== 'number') return;
+    const check = () => setCut(el.scrollHeight > el.clientHeight + 2);
+    check();
+    (document as any).fonts?.ready?.then(check);
+  }, [review.text, lines]);
+  return (
+    <View style={[styles.card, phone && styles.cardPhone, { width: size.width, height: size.height }]}>
+      <Stars rating={review.rating} />
+      {review.title ? (
+        <Text style={[sans, styles.cardTitle, phone && styles.cardTitlePhone]} numberOfLines={1}>
+          {review.title}
+        </Text>
+      ) : null}
+      <Text ref={textRef} style={[sans, styles.cardText, phone && styles.cardTextPhone]} numberOfLines={lines}>
+        « {review.text} »
+      </Text>
+      {cut ? (
+        <Pressable onPress={onMore} focusable={!hidden} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 6 }}>
+          {({ hovered }: any) => <Text style={[sans, styles.more, hovered && { color: site.copper }]}>{c.more}</Text>}
+        </Pressable>
+      ) : null}
+      <View style={{ flex: 1 }} />
+      <Text style={[sans, styles.meta, phone && styles.metaPhone]} numberOfLines={1}>
+        {review.name} · {formatDate(review.date, locale)}
+      </Text>
+    </View>
+  );
+}
+
+function ReviewWindow({ review, locale, onClose }: { review: SiteReview | null; locale: Locale; onClose: () => void }) {
+  const c = COPY[locale];
+  return (
+    <Modal visible={!!review} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={c.close}>
+        {review ? (
+          <Pressable style={styles.window} onPress={(e) => e.stopPropagation?.()} accessibilityRole={'dialog' as any}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Stars rating={review.rating} />
+              <View style={{ flex: 1 }} />
+              <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={c.close} hitSlop={10}>
+                {({ hovered }: any) => <Text style={[sans, styles.close, hovered && { color: site.ink }]}>×</Text>}
+              </Pressable>
+            </View>
+            {review.title ? <Text style={[sans, styles.cardTitle, { fontSize: 18 }]}>{review.title}</Text> : null}
+            <Text style={[sans, styles.cardText, { fontSize: 16, lineHeight: 25 }]}>« {review.text} »</Text>
+            <Text style={[sans, styles.meta]}>
+              {review.name} · {formatDate(review.date, locale)}
+              {c.original ? ` · ${c.original}` : ''}
+            </Text>
+            <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 18, display: 'inline-flex' } as any}>
+              <Hover>{(hovered) => <Text style={[sans, styles.link, { fontSize: 14 }, hovered && { color: site.copper }]}>{c.all} →</Text>}</Hover>
+            </a>
+          </Pressable>
+        ) : null}
+      </Pressable>
+    </Modal>
+  );
+}
+
 export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; phone: boolean; titleSize: number }) {
   const c = COPY[locale];
   const REVIEWS: SiteReview[] = useSiteReviews().reviews;
+  const [open, setOpen] = useState<SiteReview | null>(null);
   if (!REVIEWS.length) return null;
   return (
     <View>
       <Headline plain={c.title} size={titleSize} style={{ marginBottom: 12 }} />
       <View style={styles.sourceRow}>
         <SiteImage source={{ uri: '/reviews/trustpilot-star.svg' }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
-        <Text style={[sans, styles.source]}>{c.source}</Text>
+        <Text style={[sans, styles.source]}>
+          {c.source}
+          {c.original ? `, ${c.original}` : ''}
+        </Text>
       </View>
       {/* Scrolling band: the list twice in a row, moved by half its width,
-          so it loops without a jump. Stops on hover; still for people who
-          ask their system for less motion (then it scrolls by hand). */}
+          so it loops without a jump. Stops on hover and while a review is
+          open; still for people who ask their system for less motion (then
+          it scrolls by hand). */}
       <style dangerouslySetInnerHTML={{ __html: BAND_CSS }} />
-      <div className="rv-band">
+      <div className={open ? 'rv-band rv-paused' : 'rv-band'}>
         <div className="rv-track" style={{ animationDuration: `${REVIEWS.length * (phone ? 7 : 9)}s` }}>
           {[0, 1].map((copy) =>
             REVIEWS.map((r) => (
               <div key={copy + r.name + r.date} className="rv-cell" aria-hidden={copy === 1 ? true : undefined}>
-                <View style={[styles.card, phone && styles.cardPhone, { width: phone ? 236 : 330 }]}>
-                  <Stars rating={r.rating} />
-                  {r.title ? <Text style={[sans, styles.cardTitle, phone && styles.cardTitlePhone]}>{r.title}</Text> : null}
-                  <Text style={[sans, styles.cardText, phone && styles.cardTextPhone]}>« {r.text} »</Text>
-                  <Text style={[sans, styles.meta, phone && styles.metaPhone]}>
-                    {r.name} · {formatDate(r.date, locale)}
-                    {c.original ? ` · ${c.original}` : ''}
-                  </Text>
-                </View>
+                <ReviewCard review={r} locale={locale} phone={phone} hidden={copy === 1} onMore={() => setOpen(r)} />
               </div>
             )),
           )}
@@ -151,6 +232,7 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
       <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 22, display: 'inline-flex' } as any}>
         <Hover>{(hovered) => <Text style={[sans, styles.link, hovered && { color: site.copper }]}>{c.all} →</Text>}</Hover>
       </a>
+      <ReviewWindow review={open} locale={locale} onClose={() => setOpen(null)} />
     </View>
   );
 }
@@ -172,4 +254,8 @@ const styles = StyleSheet.create({
   meta: { fontSize: 13, color: site.muted, marginTop: 14 },
   metaPhone: { fontSize: 12, marginTop: 12 },
   link: { fontSize: 15, fontWeight: '600', color: site.ink, textDecorationLine: 'underline' },
+  more: { fontSize: 14, fontWeight: '600', color: site.ink, textDecorationLine: 'underline' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(20,22,18,0.45)', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  window: { width: '100%', maxWidth: 520, backgroundColor: site.bg, borderRadius: 16, padding: 26, gap: 0, cursor: 'auto' } as any,
+  close: { fontSize: 28, lineHeight: 28, color: site.muted, paddingHorizontal: 4 },
 });
