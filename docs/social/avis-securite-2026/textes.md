@@ -1,14 +1,17 @@
 # Avis clients et sécurité — décembre 2026
 
-Visuels :
-- Avis, carrousel Instagram et Facebook (1080x1350) : `cantia-avis-carrousel-1.png` à `-5.png` (couverture 5,0 puis une citation par image)
-- Sécurité, carrousel Instagram et Facebook (1080x1350) : `cantia-securite-carrousel-1.png` et `-2.png`
-- Stories : `cantia-avis-story-1080x1920.png`, `cantia-securite-story-1080x1920.png`
-- LinkedIn : `cantia-avis-linkedin-2400x1254.png`, `cantia-securite-linkedin-2400x1254.png`
+## Fichiers
 
-Les avis cités sont des avis réels laissés dans l'application, repris mot pour mot (passages raccourcis signalés par la coupe, sans reformulation).
+| Post | Instagram et Facebook (carrousel 1080×1350) | LinkedIn (carrousel PDF) |
+|---|---|---|
+| Avis clients | `cantia-avis-01.png` à `cantia-avis-07.png` | `cantia-avis-linkedin.pdf` |
+| Sécurité | `cantia-securite-01.png` à `cantia-securite-06.png` | `cantia-securite-linkedin.pdf` |
 
-Rendu : `NODE_PATH=$(npm root -g) node render.js`
+Sur LinkedIn, publier le PDF comme « document » : il s'affiche en carrousel qu'on fait défiler.
+
+Les avis sont des avis réels laissés dans l'application (tous à 5 sur 5). Ils sont repris mot pour mot, parfois raccourcis, sans reformulation. Les écrans de téléphone sont de vraies captures de l'app (compte de démonstration).
+
+Regénérer les images : `node docs/social/avis-securite-2026/build.mjs` (captures dans `captures/`).
 
 ---
 
@@ -16,39 +19,39 @@ Rendu : `NODE_PATH=$(npm root -g) node render.js`
 
 ### Instagram
 
-Ce sont eux qui en parlent le mieux.
+On peut vous dire que Cantia fait gagner du temps. On préfère laisser parler ceux qui l'utilisent tous les jours.
 
-« Je suis à mon compte et l'application simplifie énormément de choses. Ça me fait gagner du temps. » Romain
+Romain, à son compte : « L'application simplifie énormément de choses. Ça me fait gagner du temps. »
+Thomas : « Le service client est au top et l'équipe écoute nos besoins. »
+Anthony : « Tout au même endroit pour pas me perdre. »
 
-« Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. » Thomas
+5,0 sur 5 sur tous les avis laissés dans l'application. Merci à chacun d'entre vous : vos retours décident de ce que nous construisons ensuite.
 
-« Logiciel très complet ! Tout au même endroit pour pas me perdre. » Anthony
+14 jours d'essai gratuit sur cantia.ch, lien en bio.
 
-Merci à toutes celles et ceux qui prennent le temps de nous laisser un avis. Chaque retour nous aide à faire évoluer Cantia.
-
-Essai gratuit sur cantia.ch (lien en bio).
-
-#cantia #artisan #pme #suisse #romandie #logiciel #devis #facturation #avisclients
+#cantia #artisan #pmesuisse #construction #batiment #romandie #devis #facturation #logicielsuisse
 
 ### Facebook
 
 Ce sont nos clients qui en parlent le mieux.
 
-« Je suis à mon compte et l'application simplifie énormément de choses. Je suis content d'avoir choisi Cantia dès mes débuts, ça me fait gagner du temps. » Romain
+« Je suis à mon compte et l'application simplifie énormément de choses. Je suis content d'avoir choisi Cantia dès mes débuts, ça me fait gagner du temps. » Romain Rochat
 
-« Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. » Thomas
+« Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. C'est un plus de sentir que son avis est pris en compte. » Thomas B.
 
-« Application très intuitive et simple d'utilisation. Je recommande. » Flo
+« Application très intuitive et simple d'utilisation. Ça m'a aidé pour différents projets. Je recommande. » Flo
 
-Tous les avis laissés dans l'application sont à 5 sur 5. Merci à chacun d'entre vous : vos retours guident directement les prochaines évolutions.
+Tous les avis laissés dans l'application sont à 5 sur 5. Merci pour votre confiance, et merci de nous dire ce qui manque : c'est comme ça que Cantia avance.
 
-Vous voulez essayer ? Rendez-vous sur cantia.ch
+Vous voulez voir par vous-même ? 14 jours d'essai gratuit, sans engagement, sur cantia.ch
 
 ### LinkedIn
 
 Ce que nos clients nous disent.
 
-Depuis le lancement, chaque avis laissé dans l'application Cantia est à 5 sur 5. Trois retours qui résument bien ce que nous cherchons à faire :
+Quand on construit un logiciel pour des entreprises du bâtiment, la seule mesure qui compte, c'est ce qu'en disent les gens qui l'utilisent tous les jours, au bureau comme sur le chantier.
+
+Quelques retours laissés dans l'application ces dernières semaines :
 
 « Je suis à mon compte et l'application simplifie énormément de choses. Ça me fait gagner du temps. » Romain Rochat
 
@@ -56,57 +59,64 @@ Depuis le lancement, chaque avis laissé dans l'application Cantia est à 5 sur 
 
 « Logiciel très complet ! Tout au même endroit, c'est ce qu'il me fallait. » Anthony
 
-Gagner du temps, tout retrouver au même endroit, et être écouté : c'est ce qui compte pour les artisans et les PME avec qui nous travaillons. Merci à eux pour leur confiance.
+« Cantia.ch est un accompagnant fiable et efficace ! » Prabakar Arul
 
-Découvrir Cantia : cantia.ch
+Trois choses reviennent à chaque fois : le temps gagné, le fait de tout retrouver au même endroit, et une équipe qui écoute. C'est exactement ce que nous voulons continuer à faire.
 
-#PME #Artisans #Suisse #Construction #Logiciel #ServiceClient
+Merci à nos clients pour leur confiance. Pour essayer Cantia pendant 14 jours : cantia.ch
+
+#PME #Construction #Artisans #Suisse #Logiciel #ExpérienceClient
 
 ---
 
-## Post 2 — Cantia, encore mieux protégé
+## Post 2 — Cantia, encore plus sûr
 
 ### Instagram
 
-Vos chiffres, vos salaires et vos coordonnées bancaires méritent plus qu'un mot de passe.
+Vos devis, vos salaires, votre IBAN : tout est dans Cantia. On a donc renforcé la sécurité.
 
-Nouveau dans Cantia :
-- connexion protégée par une application d'authentification (code à 6 chiffres sur votre téléphone)
-- code demandé avant les actions sensibles : IBAN, fichier de paiement, validation des salaires
-- droits par module pour chaque membre : Aucun, Voir ou Gérer
-- modules verrouillables par un code
-- alerte par e-mail aux administrateurs à chaque action importante
+Ce qui change :
+→ une application d'authentification : après le mot de passe, un code à 6 chiffres créé par votre téléphone ;
+→ un code avant chaque action sensible : changer l'IBAN, créer un fichier de paiement, valider les salaires ;
+→ des accès par module : Aucun, Voir ou Gérer, pour chaque membre de l'équipe ;
+→ des modules sous clé, comme les salaires ou la trésorerie.
 
-À activer dans Réglages, Sécurité.
+Trois niveaux de sécurité, à choisir dans Réglages › Sécurité.
 
-#cantia #securite #2fa #pme #artisan #suisse #logiciel
+#cantia #securite #2fa #pmesuisse #artisan #construction #logicielsuisse
 
 ### Facebook
 
-Cantia est encore mieux protégé.
+Cantia est encore plus sûr.
 
-Vos devis, vos factures, vos salaires et vos coordonnées bancaires sont au cœur de votre entreprise. Nous avons donc renforcé la sécurité de l'application :
+Vos devis, vos factures, vos salaires et vos coordonnées bancaires sont au cœur de votre entreprise. Voici ce que nous avons ajouté pour les protéger :
 
-- la connexion peut être protégée par une application d'authentification, avec un code à 6 chiffres généré sur votre téléphone ;
-- un code est demandé avant les actions sensibles, comme modifier l'IBAN, créer un fichier de paiement ou valider les salaires ;
-- chaque membre de l'équipe ne voit que ce qu'il doit voir, avec des droits Aucun, Voir ou Gérer par module ;
-- les administrateurs reçoivent un e-mail dès qu'une action importante est faite sur le compte.
+Une application d'authentification. Après votre mot de passe, Cantia demande un code à 6 chiffres créé par votre téléphone. Même avec votre mot de passe, personne n'entre sans votre téléphone. Google Authenticator, Microsoft Authenticator, Apple ou 1Password : prenez celle que vous utilisez déjà.
 
-Tout se règle en quelques minutes dans Réglages, Sécurité. Plus d'informations sur cantia.ch
+Un code avant chaque action sensible. Changer l'IBAN, créer un fichier de paiement, valider une fiche de salaire ou donner l'accès à votre fiduciaire demande une confirmation. Les administrateurs reçoivent un e-mail après les actions les plus importantes.
+
+Chacun voit ce qu'il doit voir. Pour chaque module, chaque membre a un accès Aucun, Voir ou Gérer.
+
+Les modules sensibles sous clé. Salaires ou trésorerie peuvent demander un code avant de s'ouvrir.
+
+Tout se règle en quelques minutes dans Réglages › Sécurité. Plus d'informations sur cantia.ch
 
 ### LinkedIn
 
-Cantia, encore mieux protégé.
+Cantia, encore plus sûr.
 
-Un logiciel de gestion contient ce qu'une entreprise a de plus sensible : ses prix, ses salaires, ses coordonnées bancaires. Nous avons renforcé la sécurité de Cantia sur quatre points.
+Un logiciel de gestion contient ce qu'une entreprise a de plus sensible : ses prix, ses salaires, ses coordonnées bancaires, l'accès de sa fiduciaire. Nous avons renforcé la sécurité de Cantia sur quatre points.
 
-1. Double authentification par application. Un code à 6 chiffres généré sur le téléphone, compatible avec les applications d'authentification courantes.
-2. Code exigé avant les actions sensibles. Modifier l'IBAN, générer un fichier de paiement, valider les salaires ou changer les données de l'entreprise demande une confirmation, et cette règle est appliquée directement par la base de données.
-3. Des droits clairs. Pour chaque module, chaque membre a un accès Aucun, Voir ou Gérer. Les coordonnées bancaires ne sont visibles que par les administrateurs.
-4. Des alertes. Les administrateurs sont prévenus par e-mail dès qu'une action importante est faite.
+1. Double authentification par application. Après le mot de passe, un code à 6 chiffres créé par le téléphone (standard TOTP). Les codes ne passent jamais par SMS.
 
-Trois niveaux de sécurité permettent à chaque entreprise de choisir le bon équilibre entre simplicité et protection.
+2. Un code avant chaque action sensible. Changer l'IBAN, générer un fichier de paiement, valider les salaires, nommer un administrateur ou ouvrir la comptabilité à une fiduciaire demande une confirmation d'identité. Les administrateurs sont prévenus par e-mail.
+
+3. Des droits par module. Pour chaque membre : Aucun, Voir ou Gérer. La règle est appliquée par la base de données elle-même, pas seulement par l'interface.
+
+4. Des modules sous clé. Les salaires ou la trésorerie peuvent demander un code avant de s'ouvrir, même à une personne déjà connectée.
+
+Chaque entreprise choisit son niveau, de 1 à 3, selon l'équilibre qu'elle veut entre simplicité et protection.
 
 Plus d'informations : cantia.ch
 
-#Cybersécurité #PME #Suisse #Artisans #Logiciel #2FA
+#Cybersécurité #PME #Suisse #Construction #Logiciel #2FA
