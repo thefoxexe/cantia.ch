@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -79,6 +79,17 @@ export default function JoinScreen() {
     setJoined(true);
   }
 
+  // Arriving from the invitation link with a fresh account (no company yet):
+  // the person joins straight away, without a second click. Someone who
+  // already runs a company still confirms below before leaving it.
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (!session || organization || valid !== true || joined || autoTried.current) return;
+    autoTried.current = true;
+    handleAccept();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, organization, valid, joined]);
+
   // Welcome step done: what is unticked stays out of the menu (per person).
   async function handleStart() {
     setStarting(true);
@@ -143,7 +154,8 @@ export default function JoinScreen() {
     );
   }
 
-  if (valid === null) {
+  // Joining on its own (see above): nothing to click, so nothing to show.
+  if (valid === null || (valid && session && !organization && !error && !joined)) {
     return (
       <OnboardingShell>
         <LoadingScreen />
