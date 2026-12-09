@@ -136,12 +136,13 @@ export default function FactureDetailScreen() {
     setItems(i ?? []);
     setPayments(p);
     if (f?.organization_id) {
-      const { data: org } = await supabase
-        .from('organizations')
-        .select('iban, plan_id, facture_email_message, locale')
-        .eq('id', f.organization_id)
-        .single();
-      setOrgIban(org?.iban ?? null);
+      // The IBAN is not readable from the table: org_iban() gives it to the
+      // roles that make invoices (20261209160000_org_iban_private.sql).
+      const [{ data: org }, { data: iban }] = await Promise.all([
+        supabase.from('organizations').select('plan_id, facture_email_message, locale').eq('id', f.organization_id).single(),
+        supabase.rpc('org_iban', { p_org: f.organization_id }),
+      ]);
+      setOrgIban((iban as string | null) ?? null);
       // The message actually reaching the client should match this facture's
       // own resolved locale (its override, or else the org's default) — not
       // necessarily whatever language the sender is currently browsing the
