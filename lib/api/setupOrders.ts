@@ -28,6 +28,7 @@ export interface SetupOrder {
   info_received_at: string | null;
   delivered_at: string | null;
   created_at: string;
+  plan?: SetupPlan | null;
 }
 
 export interface SetupFile {
@@ -38,6 +39,27 @@ export interface SetupFile {
   name: string;
   size_bytes: number | null;
   created_at: string;
+  parent_id?: string | null;
+  unpacked_at?: string | null;
+  triage?: SetupTriage | null;
+}
+
+// What « Tout analyser » found in a file (setup-work, triage).
+export type SetupChapter = 'reglages' | 'logo' | 'clients' | 'fournisseurs' | 'catalogue' | 'equipe' | 'devis' | 'factures' | 'ignorer' | 'archive';
+export interface SetupTriage {
+  chapter: SetupChapter;
+  summary: string;
+  rows?: number | null;
+  question?: string | null;
+  error?: string | null;
+  manual?: boolean;
+}
+
+export interface SetupPlan {
+  generated_at: string;
+  overview: string;
+  chapters: { chapter: SetupChapter; summary: string; questions: string[] }[];
+  answers?: Record<string, string>;
 }
 
 const BUCKET = 'setup-files';
@@ -76,9 +98,16 @@ export async function listSetupOrders(organizationId: string): Promise<SetupOrde
   return (data ?? []) as SetupOrder[];
 }
 
+// Paged: an order can hold a few thousand files (unpacked archives) and the
+// API returns at most 1000 rows per request.
 export async function listSetupFiles(orderId: string): Promise<SetupFile[]> {
-  const { data } = await supabase.from('setup_order_files').select('*').eq('order_id', orderId).order('created_at');
-  return (data ?? []) as SetupFile[];
+  const all: SetupFile[] = [];
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data } = await supabase.from('setup_order_files').select('*').eq('order_id', orderId).order('created_at').order('id').range(from, from + 999);
+    all.push(...((data ?? []) as SetupFile[]));
+    if (!data || data.length < 1000) break;
+  }
+  return all;
 }
 
 export async function saveSetupIntake(orderId: string, intake: Record<string, string>, send: boolean): Promise<string | null> {
@@ -92,7 +121,7 @@ export async function uploadSetupFile(order: SetupOrder, kind: SetupFileKind, as
   try {
     const blob = await (await fetch(asset.uri)).blob();
     const safe = asset.name.replace(/[^\w.\-]+/g, '_').slice(-120) || 'fichier';
-    const path = `${order.organization_id}/${order.id}/${Date.now()}-${safe}`;
+    const path = `${order.organization_id}/${order.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safe}`;
     const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: asset.mimeType || 'application/octet-stream' });
     if (error) return error.message;
     const { error: rowError } = await supabase.from('setup_order_files').insert({
@@ -100,7 +129,7 @@ export async function uploadSetupFile(order: SetupOrder, kind: SetupFileKind, as
       organization_id: order.organization_id,
       kind,
       path,
-      name: asset.name.slice(0, 200),
+      name: asset.name.slice(-200),
       size_bytes: asset.size ?? blob.size ?? null,
       uploaded_by: userId,
     });
@@ -259,6 +288,7 @@ export interface SetupImportRow {
   skip: boolean;
   skip_reason?: string | null;
   issues: SetupImportIssue[];
+  src?: string;
 }
 
 export interface SetupImportSummary {
@@ -278,7 +308,7 @@ export interface SetupImport {
   method: 'table' | 'ai_extract';
   status: 'draft' | 'imported' | 'undone';
   instruction: string | null;
-  mapping: { header_row?: number; fields?: Record<string, string[]> } | null;
+  mapping: { header_row?: number; fields?: Record<string, string[]>; chapter?: boolean; files?: { id: string; name: string; rows: number; notes: string }[] } | null;
   ai_notes: string | null;
   result: { summary?: SetupImportSummary; failed?: { n: number; msg: string }[]; ids?: string[]; updates?: unknown[] };
   created_at: string;

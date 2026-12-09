@@ -57,9 +57,38 @@ export function Eyebrow({ children, color = site.ink, style, label }: { children
 // French typography: no line may start with « ? ! : ; ».
 const nbsp = (s: string) => s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 
+// The accent line of the home title, turning through the words customers
+// use for their work (projets, chantiers, mandats…): a fade every few
+// seconds. The first one is the one pre-rendered for search engines; still
+// for people who ask their system for less motion.
+function RotatingAccent({ lines, style }: { lines: string[]; style: StyleProp<TextStyle> }) {
+  const [index, setIndex] = useState(0);
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    if (lines.length < 2) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let swap: ReturnType<typeof setTimeout> | null = null;
+    const timer = setInterval(() => {
+      setShown(false);
+      swap = setTimeout(() => {
+        setIndex((i) => (i + 1) % lines.length);
+        setShown(true);
+      }, 350);
+    }, 2600);
+    return () => {
+      clearInterval(timer);
+      if (swap) clearTimeout(swap);
+    };
+  }, [lines.length]);
+  // Always one line (non-breaking spaces): the title must not jump when a
+  // longer word comes in.
+  return <Text style={[style, { opacity: shown ? 1 : 0, transitionProperty: 'opacity', transitionDuration: '350ms' } as any]}>{lines[index]}</Text>;
+}
+
 export function Headline({
   plain: rawPlain,
   accent: rawAccent,
+  accentLines,
   level = 2,
   size,
   accentColor = site.copper,
@@ -79,6 +108,8 @@ export function Headline({
   color?: string;
   style?: StyleProp<TextStyle>;
   inline?: boolean;
+  // Several accent lines shown in turn (level 1 only); accent stays the first.
+  accentLines?: string[];
 }) {
   const plain = nbsp(rawPlain);
   const accent = rawAccent === undefined ? undefined : nbsp(rawAccent);
@@ -99,7 +130,11 @@ export function Headline({
       {accent ? (
         <>
           {inline ? ' ' : '\n'}
-          <Text style={[serif, { color: accentColor, letterSpacing: level === 1 ? -size * 0.027 : -size * 0.02, lineHeight: size * 1.12 }]}>{accent}</Text>
+          {accentLines && accentLines.length > 1 ? (
+            <RotatingAccent lines={accentLines.map((l) => nbsp(l).replace(/ /g, '\u00a0'))} style={[serif, { color: accentColor, letterSpacing: -size * 0.027, lineHeight: size * 1.12 }]} />
+          ) : (
+            <Text style={[serif, { color: accentColor, letterSpacing: level === 1 ? -size * 0.027 : -size * 0.02, lineHeight: size * 1.12 }]}>{accent}</Text>
+          )}
         </>
       ) : null}
     </Text>

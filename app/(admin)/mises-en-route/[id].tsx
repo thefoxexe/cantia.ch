@@ -17,6 +17,8 @@ import {
   setupWork,
   type AdminSetupOrder,
   type SetupAction,
+  type SetupChapter,
+  type SetupPlan,
   type SetupFile,
   type SetupGrant,
   type SetupImport,
@@ -213,6 +215,7 @@ export default function SetupWorkspaceScreen() {
   const s = STATUS[order.status];
   const isOpen = OPEN.includes(order.status);
   const teamText = (order.intake?.team ?? '').trim();
+  const manualImports = imports.filter((i) => !i.mapping?.chapter);
 
   return (
     <AdminPage
@@ -272,6 +275,21 @@ export default function SetupWorkspaceScreen() {
         </AdminCard>
       </AdminSection>
 
+      <PlanSection
+        order={order}
+        grant={grant}
+        busy={busy}
+        setBusy={setBusy}
+        setError={setError}
+        setInfo={setInfo}
+        reload={load}
+        run={run}
+        files={files}
+        imports={imports}
+        openImport={openImport}
+        setOpenImport={setOpenImport}
+      />
+
       <AdminSection title="Formulaire du client">
         <AdminCard>
           {Object.values(order.intake ?? {}).some(Boolean) ? (
@@ -307,27 +325,14 @@ export default function SetupWorkspaceScreen() {
         </AdminCard>
       </AdminSection>
 
-      <AdminSection title="Fichiers reçus" subtitle="L’IA lit les tableaux (Excel, CSV), les PDF, les images et les documents Word. Choisissez ce que contient le fichier, puis Analyser.">
-        <AdminCard>
-          {files.length === 0 ? (
-            <Text style={styles.small}>Aucun fichier.</Text>
-          ) : (
-            <View style={{ gap: spacing.md }}>
-              {files.map((f) => (
-                <FileRow key={f.id} file={f} order={order} busy={busy} isOpen={isOpen} run={run} onAnalyzed={setOpenImport} />
-              ))}
-            </View>
-          )}
-        </AdminCard>
-        {isOpen ? <PasteBox order={order} busy={busy} run={run} onAnalyzed={setOpenImport} /> : null}
-      </AdminSection>
+      <ManualFiles files={files} order={order} busy={busy} isOpen={isOpen} run={run} onAnalyzed={setOpenImport} />
 
-      <AdminSection title="Imports" subtitle="Rien n’arrive chez le client avant « Importer ». Chaque import s’annule en un clic.">
-        {imports.length === 0 ? (
-          <AdminEmpty icon="database" title="Aucune analyse pour l’instant" text="Analysez un fichier ci-dessus." />
+      <AdminSection title="Imports fichier par fichier" subtitle="Rien n’arrive chez le client avant « Importer ». Chaque import s’annule en un clic. Les imports des chapitres sont dans le plan de travail.">
+        {manualImports.length === 0 ? (
+          <AdminEmpty icon="database" title="Aucun import manuel" text="Utilisez le plan de travail, ou analysez un fichier à la main ci-dessus." />
         ) : (
           <View style={{ gap: spacing.md }}>
-            {imports.map((imp) => (
+            {manualImports.map((imp) => (
               <ImportCard
                 key={imp.id}
                 imp={imp}
@@ -389,7 +394,7 @@ function KindPicker({ value, onChange }: { value: SetupImportKind; onChange: (k:
 function FileRow({ file, order, busy, isOpen, run, onAnalyzed }: { file: SetupFile; order: AdminSetupOrder; busy: string | null; isOpen: boolean; run: Run; onAnalyzed: (id: string) => void }) {
   const [kind, setKind] = useState<SetupImportKind>(FILE_KIND_GUESS[file.kind] ?? 'clients');
   const [instruction, setInstruction] = useState('');
-  const image = /\.(png|jpe?g|webp)$/i.test(file.name);
+  const image = /\.(png|jpe?g|webp|svg|heic|heif)$/i.test(file.name);
   const key = 'file:' + file.id;
   return (
     <View style={styles.fileBox}>
@@ -437,6 +442,509 @@ function FileRow({ file, order, busy, isOpen, run, onAnalyzed }: { file: SetupFi
         </View>
       ) : null}
     </View>
+  );
+}
+
+function ManualFiles({ files, order, busy, isOpen, run, onAnalyzed }: { files: SetupFile[]; order: AdminSetupOrder; busy: string | null; isOpen: boolean; run: Run; onAnalyzed: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [limit, setLimit] = useState(25);
+  const [q, setQ] = useState('');
+  const shown = files.filter((f) => !q.trim() || f.name.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <AdminSection
+      title="Fichiers reçus, à la main"
+      subtitle={`${files.length} fichier(s). Pour analyser un seul fichier avec une consigne précise, ou coller un texte reçu par e-mail.`}
+      right={<AdminButton label={open ? 'Fermer' : 'Ouvrir'} icon={open ? 'chevron-up' : 'chevron-down'} onPress={() => setOpen(!open)} />}
+    >
+      {open ? (
+        <>
+          <AdminCard>
+            {files.length === 0 ? (
+              <Text style={styles.small}>Aucun fichier.</Text>
+            ) : (
+              <View style={{ gap: spacing.md }}>
+                {files.length > 10 ? <TextInput value={q} onChangeText={setQ} placeholder="Chercher un fichier" placeholderTextColor={colors.textMuted} style={styles.input} /> : null}
+                {shown.slice(0, limit).map((f) => (
+                  <FileRow key={f.id} file={f} order={order} busy={busy} isOpen={isOpen} run={run} onAnalyzed={onAnalyzed} />
+                ))}
+                {shown.length > limit ? (
+                  <View style={{ alignSelf: 'flex-start' }}>
+                    <AdminButton label={`Afficher plus (${shown.length - limit} de plus)`} icon="chevron-down" onPress={() => setLimit(limit + 50)} />
+                  </View>
+                ) : null}
+              </View>
+            )}
+          </AdminCard>
+          {isOpen ? <PasteBox order={order} busy={busy} run={run} onAnalyzed={onAnalyzed} /> : null}
+        </>
+      ) : null}
+    </AdminSection>
+  );
+}
+
+// « Tout analyser » : open the archives, sort every file into a chapter,
+// then the AI writes a plan with its questions. Each chapter is then
+// prepared in one draft import (file by file, so hundreds of files never
+// hit the function's time limit) and checked with the usual review.
+const CHAPTER_ORDER: SetupChapter[] = ['reglages', 'logo', 'clients', 'fournisseurs', 'catalogue', 'equipe', 'devis', 'factures'];
+const CHAPTER_LABEL: Record<SetupChapter, string> = {
+  reglages: 'Réglages de l’entreprise',
+  logo: 'Logo',
+  clients: 'Clients',
+  fournisseurs: 'Fournisseurs',
+  catalogue: 'Catalogue',
+  equipe: 'Équipe',
+  devis: 'Devis en cours',
+  factures: 'Factures ouvertes',
+  ignorer: 'Ignorés',
+  archive: 'Archives',
+};
+const MOVE_TO: SetupChapter[] = [...CHAPTER_ORDER, 'ignorer'];
+const SORTERS = 4;
+const isZipName = (n: string) => /\.zip$/i.test(n);
+const isImage = (n: string) => /\.(png|jpe?g|webp|svg|heic|heif)$/i.test(n);
+
+type Ops = {
+  order: AdminSetupOrder;
+  grant: SetupGrant | null;
+  busy: string | null;
+  setBusy: (b: string | null) => void;
+  setError: (e: string | null) => void;
+  setInfo: (e: string | null) => void;
+  reload: () => Promise<void>;
+  run: Run;
+};
+
+function PlanSection({ files, imports, openImport, setOpenImport, ...ops }: Ops & { files: SetupFile[]; imports: SetupImport[]; openImport: string | null; setOpenImport: (id: string | null) => void }) {
+  const { order, busy, setBusy, setError, setInfo, reload } = ops;
+  const [progress, setProgress] = useState<string | null>(null);
+  const plan = order.plan ?? null;
+  const isOpen = OPEN.includes(order.status);
+
+  const real = files.filter((f) => !isZipName(f.name));
+  const sorted = real.filter((f) => f.triage);
+  const pendingZips = files.filter((f) => isZipName(f.name) && !f.unpacked_at).length;
+  const unsorted = real.length - sorted.length;
+  const byChapter = useMemo(() => {
+    const m = new Map<SetupChapter, SetupFile[]>();
+    for (const f of real) {
+      if (!f.triage) continue;
+      const c = f.triage.error ? 'ignorer' : f.triage.chapter;
+      m.set(c, [...(m.get(c) ?? []), f]);
+    }
+    return m;
+  }, [files]);
+
+  async function analyzeAll() {
+    setBusy('all');
+    setError(null);
+    setInfo(null);
+    try {
+      let opened = 0;
+      for (let i = 0; i < 100; i++) {
+        const r = await setupWork<{ created: number; remaining: number }>('unpack', { order_id: order.id });
+        if (r.error || !r.data) throw new Error(r.error ?? 'Ouverture des archives impossible');
+        opened += r.data.created;
+        setProgress(`Ouverture des archives : ${opened} fichier(s) extrait(s)…`);
+        if (!r.data.remaining) break;
+      }
+      let done = 0;
+      let left = unsorted;
+      setProgress(`Tri des fichiers par l’IA…`);
+      // A few sorters side by side, each on its own share of the files.
+      await Promise.all(
+        Array.from({ length: SORTERS }, async (_, slot) => {
+          let fails = 0;
+          for (let i = 0; i < 500; i++) {
+            const r = await setupWork<{ done: number; remaining: number }>('triage', { order_id: order.id, slot, slots: SORTERS });
+            if (r.error || !r.data) {
+              if (++fails >= 2) throw new Error(r.error ?? 'Tri impossible');
+              continue;
+            }
+            fails = 0;
+            done += r.data.done;
+            left = r.data.remaining;
+            setProgress(`Tri des fichiers par l’IA : ${done} classé(s), ${left} restant(s)…`);
+            if (!r.data.done) break;
+          }
+        }),
+      );
+      setProgress('Préparation du plan de travail…');
+      const p = await setupWork('plan', { order_id: order.id });
+      if (p.error) throw new Error(p.error);
+      setInfo('Analyse terminée. Répondez aux questions, puis préparez les chapitres un par un.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setProgress(null);
+      setBusy(null);
+      await reload();
+    }
+  }
+
+  const chapters = CHAPTER_ORDER.filter((c) => byChapter.get(c)?.length || plan?.chapters.some((x) => x.chapter === c));
+  const label = !plan ? 'Tout analyser avec l’IA' : unsorted || pendingZips ? `Analyser les nouveaux fichiers (${unsorted + pendingZips})` : 'Refaire le plan';
+
+  return (
+    <AdminSection title="Plan de travail" subtitle="L’IA ouvre les archives, lit chaque fichier, le range dans un chapitre et vous pose ses questions. Ensuite, un chapitre à la fois : contrôle, corrections, import.">
+      <AdminCard>
+        <View style={{ gap: spacing.md }}>
+          <View style={styles.rowWrap}>
+            <Text style={[styles.text, { flex: 1 }]}>
+              {real.length} fichier(s) reçu(s){pendingZips ? `, ${pendingZips} archive(s) à ouvrir` : ''}
+              {sorted.length ? `, ${sorted.length} classé(s)` : ''}
+              {unsorted && sorted.length ? `, ${unsorted} pas encore classé(s)` : ''}.
+            </Text>
+            {isOpen ? (
+              <AdminButton label={busy === 'all' ? 'Analyse en cours…' : label} icon="cpu" tone={plan ? undefined : 'primary'} disabled={!!busy || (!real.length && !pendingZips)} onPress={analyzeAll} />
+            ) : null}
+          </View>
+          {progress ? (
+            <View style={styles.rowWrap}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.small}>{progress} Gardez cette page ouverte.</Text>
+            </View>
+          ) : null}
+          {plan?.overview ? (
+            <View style={styles.notes}>
+              <Feather name="cpu" size={13} color={colors.slate} style={{ marginTop: 2 }} />
+              <Text style={[styles.text, { flex: 1 }]}>{plan.overview}</Text>
+            </View>
+          ) : null}
+        </View>
+      </AdminCard>
+
+      {sorted.length ? (
+        <View style={{ gap: spacing.md, marginTop: spacing.md }}>
+          {chapters.map((c, i) => (
+            <ChapterCard
+              key={c}
+              step={i + 1}
+              chapter={c}
+              files={byChapter.get(c) ?? []}
+              plan={plan}
+              imp={imports.find((x) => x.kind === c && x.mapping?.chapter && x.status !== 'undone') ?? null}
+              openImport={openImport}
+              setOpenImport={setOpenImport}
+              setProgressText={setProgress}
+              {...ops}
+            />
+          ))}
+          {byChapter.get('ignorer')?.length ? <IgnoredCard files={byChapter.get('ignorer') ?? []} {...ops} /> : null}
+        </View>
+      ) : null}
+    </AdminSection>
+  );
+}
+
+function ChapterCard({
+  step,
+  chapter,
+  files,
+  plan,
+  imp,
+  openImport,
+  setOpenImport,
+  setProgressText,
+  ...ops
+}: Ops & { step: number; chapter: SetupChapter; files: SetupFile[]; plan: SetupPlan | null; imp: SetupImport | null; openImport: string | null; setOpenImport: (id: string | null) => void; setProgressText: (t: string | null) => void }) {
+  const { order, grant, busy, setBusy, setError, setInfo, reload, run } = ops;
+  const info = plan?.chapters.find((x) => x.chapter === chapter);
+  const [answer, setAnswer] = useState(plan?.answers?.[chapter] ?? '');
+  const [showFiles, setShowFiles] = useState(false);
+  const [suggest, setSuggest] = useState<{ patch: Record<string, unknown>; notes: string; files: string[] } | null>(null);
+  const savedAnswer = plan?.answers?.[chapter] ?? '';
+  useEffect(() => setAnswer(plan?.answers?.[chapter] ?? ''), [plan?.answers?.[chapter]]);
+  const isKind = (KINDS as string[]).includes(chapter);
+  const doneIds = new Set((imp?.mapping?.files ?? []).map((f) => f.id));
+  const readable = files.filter((f) => !f.triage?.error);
+  const missing = imp?.status === 'draft' ? readable.filter((f) => !doneIds.has(f.id)) : [];
+  const rows = files.reduce((n, f) => n + (f.triage?.rows ?? 0), 0);
+  const key = 'chap:' + chapter;
+  const isOpen = OPEN.includes(order.status);
+
+  async function saveAnswer() {
+    await run('answer:' + chapter, () => setupWork('plan_answers', { order_id: order.id, answers: { ...(plan?.answers ?? {}), [chapter]: answer } }), () => 'Réponse enregistrée. Elle sera donnée à l’IA pour ce chapitre.');
+  }
+
+  // Creates the chapter's draft (or continues it) and reads its files one by one.
+  async function prepare(resume: boolean) {
+    setBusy(key);
+    setError(null);
+    setInfo(null);
+    try {
+      if (answer !== savedAnswer) await setupWork('plan_answers', { order_id: order.id, answers: { ...(plan?.answers ?? {}), [chapter]: answer } });
+      let importId = imp?.id ?? null;
+      let ids = missing.map((f) => f.id);
+      if (!resume || !importId) {
+        const r = await setupWork<{ import_id: string; file_ids: string[] }>('chapter_start', { order_id: order.id, chapter });
+        if (r.error || !r.data) throw new Error(r.error ?? 'Préparation impossible');
+        importId = r.data.import_id;
+        ids = r.data.file_ids;
+      }
+      setOpenImport(importId);
+      let rowsRead = 0;
+      for (let i = 0; i < ids.length; i++) {
+        setProgressText(`${CHAPTER_LABEL[chapter]} : lecture du fichier ${i + 1} sur ${ids.length} (${rowsRead} ligne(s) trouvée(s))…`);
+        const r = await setupWork<{ rows: number }>('chapter_add_file', { import_id: importId, file_id: ids[i] });
+        if (r.error) throw new Error(r.error);
+        rowsRead += r.data?.rows ?? 0;
+        if (i % 10 === 9) await reload();
+      }
+      setInfo(`${CHAPTER_LABEL[chapter]} : ${ids.length} fichier(s) lu(s), ${rowsRead} ligne(s). Contrôlez-les ci-dessous, puis importez.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setProgressText(null);
+      setBusy(null);
+      await reload();
+    }
+  }
+
+  const st = !imp ? null : imp.status === 'imported' ? { label: 'Importé', tone: 'success' as Tone } : missing.length ? { label: 'Préparation interrompue', tone: 'warning' as Tone } : { label: 'À contrôler', tone: 'warning' as Tone };
+
+  return (
+    <AdminCard>
+      <View style={{ gap: spacing.md }}>
+        <View style={styles.head}>
+          <View style={styles.step}>
+            <Text style={styles.stepText}>{step}</Text>
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.title}>{CHAPTER_LABEL[chapter]}</Text>
+            <Text style={styles.small}>
+              {files.length} fichier(s){rows ? ` · environ ${rows} entrée(s)` : ''}
+            </Text>
+          </View>
+          {st ? <Badge label={st.label} tone={st.tone} /> : null}
+        </View>
+
+        {info?.summary ? <Text style={styles.text}>{info.summary}</Text> : null}
+
+        {info?.questions?.length ? (
+          <View style={styles.questions}>
+            {info.questions.map((q, i) => (
+              <View key={i} style={styles.rowTop}>
+                <Feather name="help-circle" size={13} color={colors.warning} style={{ marginTop: 3 }} />
+                <Text style={[styles.text, { flex: 1 }]}>{q}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {isKind && isOpen ? (
+          <View style={{ gap: spacing.sm }}>
+            <TextInput
+              value={answer}
+              onChangeText={setAnswer}
+              multiline
+              placeholder={info?.questions?.length ? 'Vos réponses et consignes pour l’IA (ex. : la liste 2024 fait foi, ignorer les clients sans adresse).' : 'Consigne pour l’IA (facultatif).'}
+              placeholderTextColor={colors.textMuted}
+              style={[styles.input, { minHeight: 56, textAlignVertical: 'top' }]}
+            />
+            {answer !== savedAnswer ? (
+              <View style={{ alignSelf: 'flex-start' }}>
+                <AdminButton label="Enregistrer la réponse" icon="save" disabled={!!busy} onPress={saveAnswer} />
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        <Pressable onPress={() => setShowFiles(!showFiles)} style={styles.rowWrap}>
+          <Feather name={showFiles ? 'chevron-up' : 'chevron-down'} size={14} color={colors.primary} />
+          <Text style={styles.link}>{showFiles ? 'Masquer les fichiers' : `Voir les ${files.length} fichier(s)`}</Text>
+        </Pressable>
+        {showFiles ? <ChapterFiles files={files} chapter={chapter} {...ops} /> : null}
+
+        {isOpen && isKind ? (
+          <View style={styles.actions}>
+            {missing.length && imp ? (
+              <AdminButton label={busy === key ? 'Lecture en cours…' : `Continuer (${missing.length} fichier(s) restant(s))`} icon="play" tone="primary" disabled={!!busy} onPress={() => prepare(true)} />
+            ) : null}
+            {imp?.status !== 'imported' ? (
+              <AdminButton
+                label={busy === key && !missing.length ? 'Lecture en cours…' : imp ? 'Tout relire' : 'Préparer ce chapitre'}
+                icon="cpu"
+                tone={imp ? undefined : 'primary'}
+                disabled={!!busy || !readable.length}
+                onPress={() => {
+                  if (imp && typeof window !== 'undefined' && !window.confirm('Relire tous les fichiers du chapitre ? Les corrections faites dans la préparation actuelle sont perdues.')) return;
+                  prepare(false);
+                }}
+              />
+            ) : null}
+          </View>
+        ) : null}
+
+        {chapter === 'logo' && isOpen ? (
+          <View style={{ gap: spacing.sm }}>
+            {files.filter((f) => isImage(f.name)).length ? (
+              files
+                .filter((f) => isImage(f.name))
+                .slice(0, 12)
+                .map((f) => (
+                  <View key={f.id} style={styles.rowWrap}>
+                    <Text style={[styles.text, { flex: 1 }]} numberOfLines={1}>
+                      {f.name}
+                    </Text>
+                    <AdminButton label="Utiliser comme logo" icon="image" disabled={!!busy || !grant} onPress={() => run('logo', () => setupWork('logo_from_file', { order_id: order.id, file_id: f.id }), () => 'Logo mis en place.')} />
+                  </View>
+                ))
+            ) : (
+              <Text style={styles.small}>Aucune image PNG, JPG, WebP, SVG ou HEIC dans ce chapitre. Demandez le logo dans l’un de ces formats.</Text>
+            )}
+          </View>
+        ) : null}
+
+        {chapter === 'reglages' && isOpen ? (
+          <View style={{ gap: spacing.sm }}>
+            <View style={{ alignSelf: 'flex-start' }}>
+              <AdminButton
+                label={busy === 'suggest' ? 'Lecture…' : 'Lire les réglages avec l’IA'}
+                icon="cpu"
+                tone="primary"
+                disabled={!!busy}
+                onPress={() => run('suggest', () => setupWork<{ patch: Record<string, unknown>; notes: string; files: string[] }>('settings_suggest', { order_id: order.id }), (d) => void setSuggest(d))}
+              />
+            </View>
+            {suggest ? <SuggestBox s={suggest} onClose={() => setSuggest(null)} {...ops} /> : null}
+          </View>
+        ) : null}
+
+        {imp ? (
+          <ImportCard imp={imp} grant={grant} open={openImport === imp.id} onToggle={() => setOpenImport(openImport === imp.id ? null : imp.id)} busy={busy} run={run} />
+        ) : null}
+      </View>
+    </AdminCard>
+  );
+}
+
+function SuggestBox({ s, onClose, ...ops }: Ops & { s: { patch: Record<string, unknown>; notes: string; files: string[] }; onClose: () => void }) {
+  const { order, grant, busy, run } = ops;
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(Object.entries(s.patch).map(([k, v]) => [k, String(v)])));
+  const [keep, setKeep] = useState<Record<string, boolean>>(() => Object.fromEntries(Object.keys(s.patch).map((k) => [k, true])));
+  const keys = Object.keys(values);
+  const chosen = keys.filter((k) => keep[k]);
+  return (
+    <View style={styles.fileBox}>
+      <Text style={styles.small}>Lu dans : {s.files.join(', ')}</Text>
+      {s.notes ? <Text style={[styles.text, { marginTop: 4 }]}>{s.notes}</Text> : null}
+      {keys.length === 0 ? (
+        <Text style={[styles.small, { marginTop: spacing.sm }]}>Rien de clair trouvé dans ces documents.</Text>
+      ) : (
+        <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+          {keys.map((k) => (
+            <View key={k} style={styles.rowWrap}>
+              <Pressable onPress={() => setKeep({ ...keep, [k]: !keep[k] })} accessibilityRole="checkbox" accessibilityState={{ checked: keep[k] }}>
+                <Feather name={keep[k] ? 'check-square' : 'square'} size={16} color={keep[k] ? colors.primary : colors.textMuted} />
+              </Pressable>
+              <Text style={[styles.fieldLabel, { width: 150 }]}>{SETTINGS.find((f) => f.key === k)?.label ?? k}</Text>
+              <TextInput value={values[k]} onChangeText={(t) => setValues({ ...values, [k]: t })} style={[styles.input, styles.fieldInput, { flex: 1, minWidth: 180 }]} />
+            </View>
+          ))}
+        </View>
+      )}
+      <View style={[styles.actions, { marginTop: spacing.md }]}>
+        {keys.length ? (
+          <AdminButton
+            label={`Appliquer (${chosen.length})`}
+            icon="check"
+            tone="primary"
+            disabled={!!busy || !grant || !chosen.length}
+            onPress={async () => {
+              const ok = await run('settings', () => setupWork<{ changed: number }>('settings_save', { order_id: order.id, patch: Object.fromEntries(chosen.map((k) => [k, values[k]])) }), (d) => `${d.changed} réglage(s) mis à jour.`);
+              if (ok) onClose();
+            }}
+          />
+        ) : null}
+        <AdminButton label="Fermer" onPress={onClose} />
+      </View>
+      {!grant ? <Text style={[styles.small, { color: colors.warning, marginTop: 4 }]}>Le client n’a pas ouvert l’accès : impossible d’appliquer pour l’instant.</Text> : null}
+    </View>
+  );
+}
+
+function ChapterFiles({ files, chapter, ...ops }: Ops & { files: SetupFile[]; chapter: SetupChapter }) {
+  const [limit, setLimit] = useState(30);
+  const [moving, setMoving] = useState<string | null>(null);
+  const { busy, run } = ops;
+  const isOpen = OPEN.includes(ops.order.status);
+  // Files with a question first, then the rest by name.
+  const list = useMemo(() => [...files].sort((a, b) => Number(!!b.triage?.question) - Number(!!a.triage?.question) || a.name.localeCompare(b.name)), [files]);
+  return (
+    <View style={{ gap: spacing.sm }}>
+      {list.slice(0, limit).map((f) => (
+        <View key={f.id} style={styles.fileBox}>
+          <View style={styles.rowWrap}>
+            <Pressable
+              style={[styles.rowWrap, { flex: 1 }]}
+              onPress={async () => {
+                const url = await setupFileUrl(f.path);
+                if (url) Linking.openURL(url);
+              }}
+            >
+              <Feather name="download" size={13} color={colors.primary} />
+              <Text style={styles.link} numberOfLines={1}>
+                {f.name}
+              </Text>
+            </Pressable>
+            {f.triage?.manual ? <Badge label="Classé à la main" tone="neutral" /> : null}
+            {isOpen ? <AdminButton label="Déplacer" icon="corner-up-right" disabled={!!busy} onPress={() => setMoving(moving === f.id ? null : f.id)} /> : null}
+          </View>
+          {f.triage?.summary ? <Text style={[styles.small, { marginTop: 4 }]}>{f.triage.summary}</Text> : null}
+          {f.triage?.error ? <Text style={[styles.small, { color: colors.danger, marginTop: 2 }]}>{f.triage.error}</Text> : null}
+          {f.triage?.question ? (
+            <View style={[styles.rowTop, { marginTop: 4 }]}>
+              <Feather name="help-circle" size={12} color={colors.warning} style={{ marginTop: 2 }} />
+              <Text style={[styles.small, { color: colors.text, flex: 1 }]}>{f.triage.question}</Text>
+            </View>
+          ) : null}
+          {moving === f.id ? (
+            <View style={[styles.chips, { marginTop: spacing.sm }]}>
+              {MOVE_TO.filter((c) => c !== chapter).map((c) => (
+                <Pressable
+                  key={c}
+                  style={styles.chip}
+                  onPress={async () => {
+                    setMoving(null);
+                    await run('move', () => setupWork('file_chapter', { file_id: f.id, chapter: c }));
+                  }}
+                >
+                  <Text style={styles.chipText}>{CHAPTER_LABEL[c]}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      ))}
+      {list.length > limit ? (
+        <View style={{ alignSelf: 'flex-start' }}>
+          <AdminButton label={`Afficher plus (${list.length - limit} de plus)`} icon="chevron-down" onPress={() => setLimit(limit + 100)} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function IgnoredCard({ files, ...ops }: Ops & { files: SetupFile[] }) {
+  const [open, setOpen] = useState(false);
+  const unreadable = files.filter((f) => f.triage?.error).length;
+  return (
+    <AdminCard>
+      <Pressable onPress={() => setOpen(!open)} style={styles.head}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.title}>Fichiers mis de côté</Text>
+          <Text style={styles.small}>
+            {files.length} fichier(s) sans rapport avec l’import{unreadable ? `, dont ${unreadable} illisible(s)` : ''}. Vérifiez qu’il n’y manque rien d’utile.
+          </Text>
+        </View>
+        <Feather name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
+      </Pressable>
+      {open ? (
+        <View style={{ marginTop: spacing.md }}>
+          <ChapterFiles files={files} chapter="ignorer" {...ops} />
+        </View>
+      ) : null}
+    </AdminCard>
   );
 }
 
@@ -710,6 +1218,7 @@ function ImportDetail({ imp, grant, busy, run }: { imp: SetupImport; grant: Setu
             />
           </View>
           {blocker ? <Text style={[styles.small, { color: colors.warning }]}>{blocker}</Text> : null}
+          {imp.mapping?.chapter ? null : (
           <View style={styles.instructionBox}>
             <Text style={styles.small}>Le résultat ne va pas ? Donnez une consigne à l’IA et relancez (vos corrections manuelles seront remplacées).</Text>
             <TextInput
@@ -729,6 +1238,7 @@ function ImportDetail({ imp, grant, busy, run }: { imp: SetupImport; grant: Setu
               />
             </View>
           </View>
+          )}
         </>
       ) : null}
     </View>
@@ -742,6 +1252,7 @@ function RowEditor({ kind, row, editable, onEdit }: { kind: SetupImportKind; row
     <View style={[styles.rowBox, { borderLeftColor: border }, row.skip && { opacity: 0.6 }]}>
       <View style={styles.rowWrap}>
         <Text style={[styles.small, { fontWeight: '700' }]}>Ligne {row.n}</Text>
+        {row.src ? <Text style={[styles.small, { flexShrink: 1 }]} numberOfLines={1}>· {row.src}</Text> : null}
         {row.skip ? <Text style={styles.small}>· {row.skip_reason ?? 'Ignorée'}</Text> : null}
         <View style={{ flex: 1 }} />
         {editable ? (
@@ -935,5 +1446,9 @@ const styles = StyleSheet.create({
   journalRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
   border: { borderTopWidth: 1, borderTopColor: colors.border },
   logo: { width: 160, height: 60, backgroundColor: colors.surface, borderRadius: radius.md },
+  step: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  stepText: { color: '#fff', fontSize: fontSize.xs, fontWeight: '700' },
+  questions: { gap: 6, backgroundColor: colors.warningSoft, borderRadius: radius.md, padding: spacing.md },
+  rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   swatch: { width: 28, height: 28, borderRadius: 6, borderWidth: 1, borderColor: colors.border },
 });

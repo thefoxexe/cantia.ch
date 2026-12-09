@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import * as XLSX from 'npm:xlsx@0.18.5';
 import { unzipSync, strFromU8 } from 'npm:fflate@0.8.2';
+import { initWasm, Resvg } from 'npm:@resvg/resvg-wasm@2.6.2';
 
 // Mise en route, phase 2 (docs/mise-en-route.md): the back-office work on a
 // customer's company. Platform admins only; every write into the customer's
@@ -9,8 +10,19 @@ import { unzipSync, strFromU8 } from 'npm:fflate@0.8.2';
 // reads as its delivery summary.
 //
 // Actions (body.action):
+// - unpack {order_id}: opens the zips the customer sent into their files
+//   (in batches: call again while « remaining » > 0).
+// - triage {order_id}: gives every file a chapter and a short summary
+//   (in batches, same), then plan {order_id}: the chapters of the order and
+//   the questions to settle first. file_chapter {file_id, chapter} moves a
+//   file, plan_answers {order_id, answers} keeps the answers.
+// - chapter_start {order_id, chapter, instruction?} then chapter_add_file
+//   {import_id, file_id} for each file of the chapter: one draft import
+//   gathering every file of the chapter, checked as a whole.
+// - settings_suggest {order_id}: company settings read from the documents.
 // - analyze {order_id, kind, file_id | text+source_name, instruction?}:
-//   reads the file (CSV, Excel, PDF, image, Word, text), lets the AI map
+//   reads the file (Excel, CSV, PDF, images, SVG, Word, OpenDocument, RTF,
+//   text, JSON, XML, vCard, e-mail…), lets the AI map
 //   the columns (tables) or extract the rows (documents, pasted text), then
 //   checks every row (missing name, bad e-mail, phone, price, duplicates in
 //   the file, already in Cantia, offer limit). Saved as a draft import.
@@ -51,6 +63,7 @@ interface Row {
   skip: boolean;
   skip_reason?: string | null;
   issues: Issue[];
+  src?: string; // file the row comes from (chapter imports)
 }
 
 const KINDS: Kind[] = ['clients', 'fournisseurs', 'catalogue', 'equipe', 'devis', 'factures'];
@@ -178,6 +191,22 @@ Deno.serve(async (req: Request) => {
         return json(await settingsSave(ctx, body));
       case 'logo_from_file':
         return json(await logoFromFile(ctx, body));
+      case 'unpack':
+        return json(await unpack(ctx, body));
+      case 'triage':
+        return json(await triage(ctx, body));
+      case 'plan':
+        return json(await buildPlan(ctx, body));
+      case 'plan_answers':
+        return json(await planAnswers(ctx, body));
+      case 'file_chapter':
+        return json(await fileChapter(ctx, body));
+      case 'chapter_start':
+        return json(await chapterStart(ctx, body));
+      case 'chapter_add_file':
+        return json(await chapterAddFile(ctx, body));
+      case 'settings_suggest':
+        return json(await settingsSuggest(ctx, body));
       case 'note': {
         const order = await loadOrder(admin, body.order_id);
         const text = String(body.text ?? '').trim().slice(0, 500);
@@ -259,7 +288,7 @@ async function readSource(admin: SupabaseClient, order: Any, fileId: unknown, te
   const name = file.name as string;
   const ext = (name.split('.').pop() ?? '').toLowerCase();
 
-  if (['xlsx', 'xlsm', 'xls', 'ods', 'numbers'].includes(ext)) {
+  if (['xlsx', 'xlsm', 'xls', 'xlsb', 'ods', 'numbers'].includes(ext)) {
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     let best: string[][] = [];
     for (const sn of wb.SheetNames) {
@@ -275,22 +304,132 @@ async function readSource(admin: SupabaseClient, order: Any, fileId: unknown, te
     if (table.length >= 2 && table[0].length >= 2) return { name, table };
     return { name, text: t.slice(0, 150000) };
   }
-  if (ext === 'pdf') return { name, media: { type: 'document', mime: 'application/pdf', data: b64(buf) } };
-  if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
-    return { name, media: { type: 'image', mime: ext === 'jpg' ? 'image/jpeg' : `image/${ext}`, data: b64(buf) } };
+  return readBuffer(name, buf);
+}
+
+const IMAGE_MIME: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+const TEXT_EXT = ['txt', 'md', 'json', 'xml', 'html', 'htm', 'vcf', 'eml', 'ics', 'log', 'ini', 'yaml', 'yml', 'sql'];
+
+// Any file the AI can read: tables, documents, images (SVG drawn to PNG),
+// text. Formats it can't read get a clear message.
+async function readBuffer(name: string, buf: Uint8Array): Promise<Source> {
+  const ext = (name.split('.').pop() ?? '').toLowerCase();
+  if (ext === 'pdf') {
+    if (buf.length > 30 * 1024 * 1024) throw new Fail('PDF trop lourd pour l’IA (plus de 30 Mo) : découpez-le.');
+    return { name, media: { type: 'document', mime: 'application/pdf', data: b64(buf) } };
   }
-  if (ext === 'docx') {
-    const files = unzipSync(buf);
-    const xml = files['word/document.xml'] ? strFromU8(files['word/document.xml']) : '';
-    const t = xml
-      .replace(/<\/w:p>/g, '\n')
-      .replace(/<w:tab\/>/g, '\t')
-      .replace(/<\/w:tc>/g, '\t')
-      .replace(/<[^>]+>/g, '')
-      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  if (IMAGE_MIME[ext]) {
+    if (buf.length > 5 * 1024 * 1024) throw new Fail('Image trop lourde pour l’IA (plus de 5 Mo) : réduisez-la.');
+    return { name, media: { type: 'image', mime: IMAGE_MIME[ext], data: b64(buf) } };
+  }
+  if (ext === 'svg') {
+    const svg = decodeText(buf);
+    try {
+      const png = await svgToPng(buf);
+      return { name, media: { type: 'image', mime: 'image/png', data: b64(png) }, text: svg.length < 4000 ? `Code SVG : ${svg}` : undefined };
+    } catch {
+      return { name, text: `Image SVG (code) :\n${svg.slice(0, 20000)}` };
+    }
+  }
+  if (ext === 'docx' || ext === 'docm' || ext === 'dotx') return { name, text: officeText(buf, ['word/document.xml']) };
+  if (ext === 'odt' || ext === 'odp') return { name, text: officeText(buf, ['content.xml']) };
+  if (ext === 'pptx') {
+    const files = unzipSync(buf, { filter: (f) => /^ppt\/slides\/slide\d+\.xml$/.test(f.name) });
+    const slides = Object.keys(files).sort((a, b) => Number(a.match(/\d+/)?.[0]) - Number(b.match(/\d+/)?.[0]));
+    return { name, text: slides.map((k, i) => `Diapositive ${i + 1} :\n${xmlText(strFromU8(files[k]))}`).join('\n\n').slice(0, 150000) };
+  }
+  if (ext === 'rtf') {
+    const t = decodeText(buf)
+      .replace(/\\par[d]?/g, '\n')
+      .replace(/\\'([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\\[a-z]+-?\d* ?/gi, '')
+      .replace(/[{}]/g, '');
     return { name, text: t.slice(0, 150000) };
   }
+  if (TEXT_EXT.includes(ext) || ext === '') {
+    const t = decodeText(buf);
+    return { name, text: (ext === 'html' || ext === 'htm' ? t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ') : t).slice(0, 150000) };
+  }
+  if (ext === 'doc') {
+    // Old binary Word: the readable runs of text are enough for the AI.
+    const runs = (new TextDecoder('utf-16le').decode(buf).match(/[\p{L}\p{N}][\p{L}\p{N}\p{P}\p{Zs}]{3,}/gu) ?? []).join('\n');
+    if (runs.length > 40) return { name, text: runs.slice(0, 150000) };
+    throw new Fail('Ancien format Word (.doc) illisible : demandez un .docx ou un PDF.');
+  }
+  if (ext === 'heic' || ext === 'heif') {
+    // iPhone photos and logos: decoded here, shown to the AI as a JPEG.
+    const img = await heicPixels(buf, 2000);
+    const { default: jpegJs } = await import('npm:jpeg-js@0.4.4');
+    return { name, media: { type: 'image', mime: 'image/jpeg', data: b64(jpegJs.encode({ data: img.data, width: img.w, height: img.h }, 85).data) } };
+  }
+  if (['tif', 'tiff', 'bmp', 'psd', 'ai', 'eps'].includes(ext)) {
+    throw new Fail(`Image .${ext} non lue par l’IA : demandez-la en PNG, JPG ou PDF.`);
+  }
   throw new Fail(`Format « .${ext} » non lu automatiquement. Demandez un export Excel, CSV ou PDF, ou collez le contenu en texte.`);
+}
+
+function xmlText(xml: string): string {
+  return xml
+    .replace(/<\/(w:p|text:p|text:h|a:p)>/g, '\n')
+    .replace(/<(w:tab|text:tab)\/>/g, '\t')
+    .replace(/<\/(w:tc|table:table-cell)>/g, '\t')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+}
+
+function officeText(buf: Uint8Array, parts: string[]): string {
+  const files = unzipSync(buf, { filter: (f) => parts.includes(f.name) });
+  return parts.map((p) => (files[p] ? xmlText(strFromU8(files[p])) : '')).join('\n').slice(0, 150000);
+}
+
+// HEIC/HEIF to RGBA pixels, reduced so the longest side is at most `max`.
+async function heicPixels(buf: Uint8Array, max: number): Promise<{ w: number; h: number; data: Uint8Array }> {
+  let img: Any;
+  try {
+    // Loaded on demand: a problem here never stops the other actions.
+    const { default: heicDecode } = await import('npm:heic-decode@2.1.0');
+    img = await heicDecode({ buffer: buf });
+  } catch (e) {
+    console.error('heic', e);
+    throw new Fail('Image HEIC illisible : demandez-la en PNG, JPG ou PDF.');
+  }
+  const src = new Uint8Array(img.data.buffer, img.data.byteOffset, img.data.length);
+  return shrink(img.width, img.height, src, max);
+}
+
+// Area-average downscale of RGBA pixels.
+function shrink(w: number, h: number, data: Uint8Array, max: number): { w: number; h: number; data: Uint8Array } {
+  if (w <= max && h <= max) return { w, h, data };
+  const s = max / Math.max(w, h);
+  const nw = Math.max(1, Math.round(w * s));
+  const nh = Math.max(1, Math.round(h * s));
+  const out = new Uint8Array(nw * nh * 4);
+  for (let y = 0; y < nh; y++) {
+    const y0 = Math.floor(y / s);
+    const y1 = Math.min(h, Math.max(y0 + 1, Math.floor((y + 1) / s)));
+    for (let x = 0; x < nw; x++) {
+      const x0 = Math.floor(x / s);
+      const x1 = Math.min(w, Math.max(x0 + 1, Math.floor((x + 1) / s)));
+      let r = 0, g = 0, b = 0, a = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) {
+        for (let xx = x0; xx < x1; xx++) {
+          const i = (yy * w + xx) * 4;
+          r += data[i]; g += data[i + 1]; b += data[i + 2]; a += data[i + 3]; n++;
+        }
+      }
+      const o = (y * nw + x) * 4;
+      out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = a / n;
+    }
+  }
+  return { w: nw, h: nh, data: out };
+}
+
+let resvgReady: Promise<unknown> | null = null;
+async function svgToPng(svg: Uint8Array, width = 1200): Promise<Uint8Array> {
+  if (!resvgReady) resvgReady = initWasm(fetch('https://cdn.jsdelivr.net/npm/@resvg/resvg-wasm@2.6.2/index_bg.wasm'));
+  await resvgReady;
+  const r = new Resvg(new TextDecoder().decode(svg), { fitTo: { mode: 'width', value: width } });
+  return r.render().asPng();
 }
 
 function decodeText(buf: Uint8Array): string {
@@ -774,6 +913,7 @@ async function saveRows(ctx: Ctx, body: Any) {
     skip: !!r?.skip,
     skip_reason: r?.skip ? r?.skip_reason ?? 'Ignorée' : null,
     issues: [],
+    ...(r?.src ? { src: String(r.src).slice(0, 200) } : {}),
   }));
   const existing = await loadExisting(admin, order.organization_id, kind);
   check(kind, rows, existing, LIMITS[order.offer]?.[kind] ?? 0, false);
@@ -1019,12 +1159,29 @@ async function logoFromFile(ctx: Ctx, body: Any) {
   const { data: file } = await admin.from('setup_order_files').select('*').eq('id', String(body.file_id ?? '')).eq('order_id', order.id).maybeSingle();
   if (!file) throw new Fail('Fichier introuvable');
   const ext = (file.name.split('.').pop() ?? '').toLowerCase();
-  const mime: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
-  if (!mime[ext]) throw new Fail('Le logo doit être une image PNG, JPG ou WebP. Pour un PDF ou un SVG, exportez-le d’abord en PNG.');
+  const mime: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', svg: 'image/png', heic: 'image/png', heif: 'image/png' };
+  if (!mime[ext]) throw new Fail('Le logo doit être une image PNG, JPG, WebP, SVG ou HEIC. Pour un PDF, exportez-le d’abord en PNG.');
   const { data: blob } = await admin.storage.from('setup-files').download(file.path);
   if (!blob) throw new Fail('Téléchargement impossible');
-  const path = `${order.organization_id}/branding/logo-${Date.now()}.${ext === 'jpeg' ? 'jpg' : ext}`;
-  const { error } = await admin.storage.from('opus-storage').upload(path, blob, { contentType: mime[ext], upsert: true });
+  // An SVG or HEIC becomes a PNG (documents and e-mails need a bitmap).
+  let data: Blob | Uint8Array = blob;
+  let outExt = ext === 'jpeg' ? 'jpg' : ext;
+  if (ext === 'svg') {
+    try {
+      data = await svgToPng(new Uint8Array(await blob.arrayBuffer()), 1200);
+      outExt = 'png';
+    } catch {
+      throw new Fail('Ce SVG n’a pas pu être converti en image. Demandez le logo en PNG.');
+    }
+  }
+  if (ext === 'heic' || ext === 'heif') {
+    const img = await heicPixels(new Uint8Array(await blob.arrayBuffer()), 1200);
+    const { encode: pngEncode } = await import('npm:fast-png@6.4.0');
+    data = pngEncode({ width: img.w, height: img.h, data: img.data, channels: 4 });
+    outExt = 'png';
+  }
+  const path = `${order.organization_id}/branding/logo-${Date.now()}.${outExt}`;
+  const { error } = await admin.storage.from('opus-storage').upload(path, data, { contentType: mime[ext], upsert: true });
   if (error) throw new Fail(error.message);
   await admin.from('organizations').update({ logo_url: path }).eq('id', order.organization_id);
   await log(admin, order, ctx.userId, 'logo', `Logo mis en place (« ${file.name} »)`);
@@ -1098,4 +1255,311 @@ async function sendReminders(admin: SupabaseClient) {
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+}
+
+// ---------------------------------------------------------------------------
+// Sorting everything the customer sent: unpack the zips, give each file a
+// chapter, plan the order, then work chapter by chapter.
+
+type Chapter = 'reglages' | 'logo' | Kind | 'ignorer' | 'archive';
+const CHAPTERS: Chapter[] = ['reglages', 'logo', 'clients', 'fournisseurs', 'catalogue', 'equipe', 'devis', 'factures', 'ignorer'];
+const CHAPTER_HELP: Record<string, string> = {
+  reglages: 'informations de l’entreprise : en-tête, adresse, IBAN, IDE, conditions générales, textes de devis ou factures, couleurs',
+  logo: 'logo de l’entreprise (image ou fichier vectoriel)',
+  clients: 'liste ou export de clients',
+  fournisseurs: 'fournisseurs et sous-traitants',
+  catalogue: 'catalogue d’articles, de prestations ou de prix',
+  equipe: 'liste des employés ou de l’équipe à inviter',
+  devis: 'devis ou offres (anciens ou en cours)',
+  factures: 'factures (anciennes ou en cours)',
+  ignorer: 'rien d’utile pour Cantia (photo de chantier, doublon, fichier vide ou système)',
+};
+const CONTENT_TYPE: Record<string, string> = {
+  pdf: 'application/pdf', heic: 'image/heic', heif: 'image/heif', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
+  csv: 'text/csv', txt: 'text/plain', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', zip: 'application/zip', json: 'application/json', xml: 'application/xml',
+};
+
+async function orderFiles(admin: SupabaseClient, orderId: string): Promise<Any[]> {
+  const out: Any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await admin.from('setup_order_files').select('*').eq('order_id', orderId).order('created_at').range(from, from + 999);
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+const isZip = (name: string) => /\.zip$/i.test(name);
+const skipEntry = (path: string) => {
+  const base = path.split('/').pop() ?? path;
+  return path.endsWith('/') || path.includes('__MACOSX/') || base.startsWith('.') || /^(thumbs\.db|desktop\.ini)$/i.test(base);
+};
+
+async function unpack(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const order = await loadOrder(admin, body.order_id);
+  const files = await orderFiles(admin, order.id);
+  const zips = files.filter((f) => isZip(f.name) && !f.unpacked_at);
+  const BUDGET = 250;
+  let created = 0;
+  let remaining = 0;
+  for (const zip of zips) {
+    if (created >= BUDGET) { remaining++; continue; }
+    const { data: blob } = await admin.storage.from('setup-files').download(zip.path);
+    if (!blob) { remaining++; continue; }
+    let entries: Record<string, Uint8Array>;
+    try {
+      entries = unzipSync(new Uint8Array(await blob.arrayBuffer()), { filter: (f) => !skipEntry(f.name) });
+    } catch {
+      await admin.from('setup_order_files').update({ unpacked_at: new Date().toISOString(), triage: { chapter: 'archive', summary: 'Archive illisible ou protégée par mot de passe.', error: 'Archive illisible' } }).eq('id', zip.id);
+      continue;
+    }
+    const have = new Set(files.filter((f) => f.parent_id === zip.id).map((f) => f.name));
+    const prefix = zip.name.replace(/\.zip$/i, '');
+    const todo = Object.keys(entries).map((n) => ({ n, name: `${prefix}/${n}`.slice(-200) })).filter((e) => !have.has(e.name));
+    const batch = todo.slice(0, BUDGET - created);
+    for (let i = 0; i < batch.length; i += 6) {
+      await Promise.all(batch.slice(i, i + 6).map(async (e, j) => {
+        const data = entries[e.n];
+        const ext = (e.n.split('.').pop() ?? '').toLowerCase();
+        const safe = e.n.replace(/[^\w.\-]+/g, '_').slice(-100) || 'fichier';
+        const path = `${order.organization_id}/${order.id}/zip-${zip.id.slice(0, 8)}/${Date.now()}-${i + j}-${safe}`;
+        const { error } = await admin.storage.from('setup-files').upload(path, data, { contentType: CONTENT_TYPE[ext] ?? 'application/octet-stream', upsert: true });
+        if (error) return;
+        await admin.from('setup_order_files').insert({ order_id: order.id, organization_id: order.organization_id, kind: 'autre', path, name: e.name, size_bytes: data.length, uploaded_by: ctx.userId, parent_id: zip.id });
+        created++;
+      }));
+    }
+    if (batch.length === todo.length) {
+      const count = have.size + batch.length;
+      await admin.from('setup_order_files').update({ unpacked_at: new Date().toISOString(), triage: { chapter: 'archive', summary: `Archive ouverte : ${count} fichier(s).` } }).eq('id', zip.id);
+      await log(admin, order, ctx.userId, 'unpack', `Archive « ${zip.name} » ouverte (${count} fichiers)`);
+    } else remaining++;
+  }
+  return { created, remaining };
+}
+
+// A short look at a file for sorting: the first lines of a table, the start
+// of a text, or the document or image itself when it is light enough.
+async function previewOf(admin: SupabaseClient, order: Any, file: Any): Promise<{ text: string; media?: Source['media']; rows?: number }> {
+  const src = await readSource(admin, order, file.id, null, null);
+  if (src.table) {
+    return { text: `Tableau${src.sheets && src.sheets.length > 1 ? ` (feuilles : ${src.sheets.join(', ')})` : ''}, ${src.table.length} lignes. Début :\n${src.table.slice(0, 12).map((r) => r.slice(0, 20).map((c) => c.slice(0, 40)).join(' | ')).join('\n')}`, rows: src.table.length };
+  }
+  if (src.media) {
+    const heavy = src.media.data.length > 4_000_000;
+    return { text: src.text ? src.text.slice(0, 1500) : heavy ? 'Document lourd, non montré : classe-le d’après son nom.' : '', media: heavy ? undefined : src.media };
+  }
+  return { text: (src.text ?? '').slice(0, 3000) };
+}
+
+async function triage(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const order = await loadOrder(admin, body.order_id);
+  const files = await orderFiles(admin, order.id);
+  // Several sorters can run side by side: each takes the files whose id
+  // falls in its slot, so no file is read twice.
+  const slots = Math.max(1, Math.min(8, Number(body.slots) || 1));
+  const slot = Math.max(0, Math.min(slots - 1, Number(body.slot) || 0));
+  const todo = files.filter((f) => !f.triage && !isZip(f.name) && parseInt(String(f.id).slice(-4), 16) % slots === slot);
+  if (files.some((f) => isZip(f.name) && !f.unpacked_at)) throw new Fail('Ouvrez d’abord les archives ZIP (unpack).');
+  let failed = 0;
+
+  // A batch: up to 12 files, at most 3 documents or images shown to the AI.
+  const batch: { file: Any; preview: { text: string; media?: Source['media']; rows?: number } }[] = [];
+  let media = 0;
+  for (const file of todo) {
+    if (batch.length >= 12) break;
+    // No download for a document or image the batch has no room for.
+    if (media >= 3 && /\.(pdf|png|jpe?g|jfif|webp|gif|svg|heic|heif)$/i.test(file.name)) continue;
+    try {
+      const preview = await previewOf(admin, order, file);
+      if (preview.media) {
+        if (media >= 3) continue;
+        media++;
+      }
+      batch.push({ file, preview });
+    } catch (e) {
+      await admin.from('setup_order_files').update({ triage: { chapter: 'ignorer', summary: 'Fichier illisible pour l’IA.', error: e instanceof Error ? e.message : String(e) } }).eq('id', file.id);
+      failed++;
+      if (failed >= 12) break;
+    }
+  }
+  if (batch.length) {
+    const system = `${CONTEXT}
+Le client a envoyé des fichiers pour sa mise en route. Classe chaque fichier dans UN chapitre :
+${CHAPTERS.map((c) => `- "${c}" : ${CHAPTER_HELP[c]}`).join('\n')}
+Réponds UNIQUEMENT avec un JSON : {"files":[{"i":<index>,"chapter":"<chapitre>","summary":"<une phrase en français : ce que contient le fichier, combien d'entrées environ>","rows":<nombre d'entrées estimé ou null>,"question":"<une question à poser à l'administrateur si quelque chose est ambigu (colonnes mélangées, plusieurs types de données, doublon probable…), sinon null>"}]}
+Un fichier qui mélange plusieurs types : choisis le principal et dis-le dans la question.`;
+    const content: Any[] = [{ type: 'text', text: `Informations données par le client : ${JSON.stringify(order.intake ?? {})}` }];
+    batch.forEach((b, i) => {
+      content.push({ type: 'text', text: `--- Fichier ${i} : « ${b.file.name} » (${Math.round((b.file.size_bytes ?? 0) / 1024)} Ko)\n${b.preview.text}` });
+      if (b.preview.media) content.push({ type: b.preview.media.type, source: { type: 'base64', media_type: b.preview.media.mime, data: b.preview.media.data } });
+    });
+    const out = await claude(system, content, 4000);
+    const answers = new Map<number, Any>((Array.isArray(out.files) ? out.files : []).map((f: Any) => [Number(f.i), f]));
+    await Promise.all(batch.map((b, i) => {
+      const a = answers.get(i) ?? {};
+      const chapter = CHAPTERS.includes(a.chapter) ? a.chapter : 'ignorer';
+      return admin.from('setup_order_files').update({
+        triage: {
+          chapter,
+          summary: String(a.summary ?? 'Non classé.').slice(0, 400),
+          rows: Number.isFinite(Number(a.rows)) ? Number(a.rows) : b.preview.rows ?? null,
+          question: a.question ? String(a.question).slice(0, 400) : null,
+        },
+      }).eq('id', b.file.id);
+    }));
+  }
+  const left = (await orderFiles(admin, order.id)).filter((f) => !f.triage && !isZip(f.name)).length;
+  return { done: batch.length + failed, remaining: left };
+}
+
+async function buildPlan(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const order = await loadOrder(admin, body.order_id);
+  const files = (await orderFiles(admin, order.id)).filter((f) => f.triage && f.triage.chapter !== 'archive');
+  if (!files.length) throw new Fail('Aucun fichier trié pour l’instant.');
+  const lines = files.slice(0, 1500).map((f) => `- [${f.triage.chapter}] ${f.name} : ${f.triage.summary}${f.triage.question ? ` (question : ${f.triage.question})` : ''}`).join('\n');
+  const system = `${CONTEXT}
+Voici tous les fichiers envoyés par le client, déjà classés par chapitre. Prépare le plan de travail de l'administrateur, chapitre par chapitre, dans cet ordre : reglages, logo, clients, fournisseurs, catalogue, equipe, devis, factures (seulement les chapitres qui ont des fichiers).
+Réponds UNIQUEMENT avec un JSON : {"overview":"<3 phrases en français : ce que le client a envoyé, ce qui manque, par quoi commencer>","chapters":[{"chapter":"<chapitre>","summary":"<1 à 2 phrases : ce qu'il y a à faire, combien d'entrées environ, les fichiers à fusionner ou en double>","questions":["<question précise à trancher avant l'import, par ex. quelle liste fait foi, doit-on garder les clients sans adresse>"]}]}
+Pose seulement les questions utiles (0 à 3 par chapitre). N'invente rien.`;
+  const out = await claude(system, [{ type: 'text', text: `Offre : ${order.offer}\nInformations du client : ${JSON.stringify(order.intake ?? {})}\n\nFichiers :\n${lines}` }], 4000);
+  const plan = {
+    generated_at: new Date().toISOString(),
+    overview: String(out.overview ?? ''),
+    chapters: (Array.isArray(out.chapters) ? out.chapters : [])
+      .filter((c: Any) => CHAPTERS.includes(c.chapter) && c.chapter !== 'ignorer')
+      .map((c: Any) => ({ chapter: c.chapter, summary: String(c.summary ?? ''), questions: (Array.isArray(c.questions) ? c.questions : []).map(String).slice(0, 5) })),
+    answers: order.plan?.answers ?? {},
+  };
+  await admin.from('setup_orders').update({ plan }).eq('id', order.id);
+  return { plan };
+}
+
+async function planAnswers(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const order = await loadOrder(admin, body.order_id);
+  if (!order.plan) throw new Fail('Lancez d’abord l’analyse.');
+  const answers: Record<string, string> = {};
+  for (const [k, v] of Object.entries(body.answers ?? {})) answers[String(k).slice(0, 40)] = String(v ?? '').slice(0, 2000);
+  await admin.from('setup_orders').update({ plan: { ...order.plan, answers } }).eq('id', order.id);
+  return { ok: true };
+}
+
+async function fileChapter(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const chapter = String(body.chapter ?? '') as Chapter;
+  if (!CHAPTERS.includes(chapter)) throw new Fail('Chapitre inconnu');
+  const { data: file } = await admin.from('setup_order_files').select('id, triage').eq('id', String(body.file_id ?? '')).maybeSingle();
+  if (!file) throw new Fail('Fichier introuvable');
+  await admin.from('setup_order_files').update({ triage: { summary: '', ...(file.triage ?? {}), chapter, manual: true } }).eq('id', file.id);
+  return { ok: true };
+}
+
+// One draft import per chapter, filled file by file (chapter_add_file), so
+// a chapter of a hundred files never runs into the function's time limit.
+async function chapterStart(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const order = await loadOrder(admin, body.order_id);
+  const kind = String(body.chapter ?? '') as Kind;
+  if (!KINDS.includes(kind)) throw new Fail('Ce chapitre ne s’importe pas en lignes.');
+  const files = (await orderFiles(admin, order.id)).filter((f) => f.triage?.chapter === kind && !f.triage?.error);
+  if (!files.length) throw new Fail('Aucun fichier dans ce chapitre.');
+  const { data: drafts } = await admin.from('setup_imports').select('id, mapping').eq('order_id', order.id).eq('kind', kind).eq('status', 'draft');
+  const old = (drafts ?? []).filter((d: Any) => d.mapping?.chapter).map((d: Any) => d.id);
+  if (old.length) await admin.from('setup_imports').delete().in('id', old);
+  const answer = order.plan?.answers?.[kind];
+  const instruction = [body.instruction, answer].filter((x) => x && String(x).trim()).map(String).join('\n').slice(0, 2000) || null;
+  const label = KIND_LABEL[kind][1];
+  const { data, error } = await admin.from('setup_imports').insert({
+    organization_id: order.organization_id,
+    order_id: order.id,
+    file_id: null,
+    source_name: `Chapitre ${label} (${files.length} fichier${files.length > 1 ? 's' : ''})`,
+    kind,
+    method: 'ai_extract',
+    instruction,
+    mapping: { chapter: true, files: [] },
+    ai_notes: '',
+    rows: [],
+    result: { summary: summarize([]) },
+    created_by: ctx.userId,
+  }).select('id').single();
+  if (error) throw error;
+  return { import_id: data.id, file_ids: files.map((f) => f.id) };
+}
+
+async function chapterAddFile(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const imp = await loadImport(admin, body.import_id);
+  if (imp.status !== 'draft' || !imp.mapping?.chapter) throw new Fail('Ce chapitre n’est plus en préparation.');
+  const order = await loadOrder(admin, imp.order_id);
+  const kind = imp.kind as Kind;
+  const fileId = String(body.file_id ?? '');
+  const filesDone: Any[] = imp.mapping.files ?? [];
+  if (filesDone.some((f) => f.id === fileId)) return { summary: imp.result?.summary };
+  const { data: file } = await admin.from('setup_order_files').select('id, name').eq('id', fileId).eq('order_id', order.id).maybeSingle();
+  if (!file) throw new Fail('Fichier introuvable');
+
+  let fresh: Row[] = [];
+  let note = '';
+  try {
+    const src = await readSource(admin, order, fileId, null, null);
+    if (src.table && src.table.length >= 2) {
+      const m = await aiMapTable(kind, src.table, imp.instruction);
+      fresh = applyMapping(kind, src.table, m.headerRow, m.mapping);
+      note = m.notes;
+    } else {
+      const x = await aiExtract(kind, src, imp.instruction);
+      fresh = x.rows.map((v, i) => ({ n: i + 1, v, skip: false, issues: [] }));
+      note = x.notes + (x.truncated ? ' Extraction arrêtée avant la fin (document long).' : '');
+    }
+  } catch (e) {
+    note = `Non lu : ${e instanceof Error ? e.message : String(e)}`;
+  }
+  const rows: Row[] = [...(imp.rows ?? [])];
+  let n = rows.length;
+  for (const r of fresh) rows.push({ ...r, n: ++n, src: file.name } as Row);
+  const existing = await loadExisting(admin, order.organization_id, kind);
+  check(kind, rows, existing, LIMITS[order.offer]?.[kind] ?? 0, true);
+  const summary = summarize(rows);
+  const files = [...filesDone, { id: file.id, name: file.name, rows: fresh.length, notes: note }];
+  await admin.from('setup_imports').update({
+    rows,
+    mapping: { ...imp.mapping, files },
+    ai_notes: files.map((f) => `« ${f.name} » (${f.rows} ligne${f.rows > 1 ? 's' : ''}) : ${f.notes}`).join('\n').slice(0, 20000),
+    result: { summary },
+    updated_at: new Date().toISOString(),
+  }).eq('id', imp.id);
+  return { summary, rows: fresh.length, note };
+}
+
+async function settingsSuggest(ctx: Ctx, body: Any) {
+  const { admin } = ctx;
+  const order = await loadOrder(admin, body.order_id);
+  const files = await orderFiles(admin, order.id);
+  const rank: Record<string, number> = { reglages: 0, devis: 1, factures: 2 };
+  const picks = files.filter((f) => f.triage && f.triage.chapter in rank && !f.triage.error).sort((a, b) => rank[a.triage.chapter] - rank[b.triage.chapter]).slice(0, 4);
+  if (!picks.length) throw new Fail('Aucun document de réglages, devis ou facture pour lire les informations de l’entreprise.');
+  const content: Any[] = [];
+  for (const f of picks) {
+    try {
+      const src = await readSource(admin, order, f.id, null, null);
+      content.push({ type: 'text', text: `--- « ${f.name} »` });
+      if (src.media) content.push({ type: src.media.type, source: { type: 'base64', media_type: src.media.mime, data: src.media.data } });
+      if (src.text) content.push({ type: 'text', text: src.text.slice(0, 20000) });
+      if (src.table) content.push({ type: 'text', text: src.table.slice(0, 60).map((r) => r.join(' | ')).join('\n') });
+    } catch { /* unreadable: skipped */ }
+  }
+  const keys = ['name', 'street', 'postal_code', 'locality', 'phone', 'email', 'website', 'ide_number', 'iban', 'brand_color', 'devis_validity_days', 'devis_terms', 'footer_text', 'default_vat_rate'];
+  const system = `${CONTEXT}
+D'après ces documents de l'entreprise (en-têtes de devis et factures, conditions), relève ses informations. Champs : ${keys.map((k) => `"${k}" (${SETTINGS_LABEL[k]})`).join(', ')}. brand_color : couleur dominante de l'en-tête en hexadécimal #RRGGBB. devis_validity_days et default_vat_rate : nombres.
+Réponds UNIQUEMENT avec un JSON : {"patch":{"<champ>":<valeur>}, "notes":"<1 à 3 phrases : d'où viennent les informations, ce qui est douteux>"}. N'inclus que ce qui est écrit clairement, n'invente rien.`;
+  const out = await claude(system, content, 2000);
+  const patch: Record<string, unknown> = {};
+  for (const k of keys) if (out.patch?.[k] !== undefined && out.patch[k] !== null && out.patch[k] !== '') patch[k] = out.patch[k];
+  return { patch, notes: String(out.notes ?? ''), files: picks.map((f) => f.name) };
 }

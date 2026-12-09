@@ -8,8 +8,40 @@ import { SUBTRADE_CRUMBS, SUBTRADE_SEO } from './subtrade-seo-data.generated.mjs
 
 // Home page FAQ, shared with app/index.tsx (shown there, FAQPage here).
 // Real Trustpilot reviews shown on the home page (components/site/Reviews.tsx).
-const REVIEWS = JSON.parse(readFileSync(new URL('../lib/site/reviews.json', import.meta.url), 'utf8'));
-const TRUSTPILOT = 'https://fr.trustpilot.com/review/cantia.ch';
+// Live list from the super admin (table site_reviews) when the build can
+// reach the database, else the copy in lib/site/reviews.json.
+export const REVIEWS = await (async () => {
+  const fallback = JSON.parse(readFileSync(new URL('../lib/site/reviews.json', import.meta.url), 'utf8'));
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return fallback;
+  try {
+    const res = await fetch(`${url}/rest/v1/site_reviews?select=name,rating,title,body,review_date&visible=eq.true&order=review_date.desc`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return fallback;
+    const rows = await res.json();
+    return Array.isArray(rows) && rows.length ? rows.map((r) => ({ name: r.name, rating: r.rating, title: r.title ?? '', text: r.body, date: r.review_date })) : fallback;
+  } catch {
+    return fallback;
+  }
+})();
+// The Trustpilot score copied in the super admin (null when not set).
+export const REVIEW_RATING = await (async () => {
+  const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const res = await fetch(`${url}/rest/v1/site_review_settings?select=rating`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows?.[0]?.rating != null ? Number(rows[0].rating) : null;
+  } catch {
+    return null;
+  }
+})();
+export const TRUSTPILOT = 'https://fr.trustpilot.com/review/cantia.ch';
 const HOME_FAQ = JSON.parse(readFileSync(new URL('../lib/site/homeFaq.json', import.meta.url), 'utf8'));
 
 const TRADE_SLUGS = new Set([

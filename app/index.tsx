@@ -11,14 +11,27 @@ import { ModuleMockup } from '../components/solutions/ModuleMockup';
 import { SITE_PAGES } from '../lib/site/pages';
 import { SITE_COPY } from '../lib/site/copy';
 import { marketingPageTitle } from '../lib/marketingSeoTitles';
-import { sans, site } from '../lib/siteTheme';
+import { gutter, sans, site } from '../lib/siteTheme';
 import { authHref, useSyncMarketingLocaleFromPath } from '../lib/appHost';
 import { HeroDevices } from '../components/site/HeroDevices';
 import { FaqItem } from '../components/site/FamilyPage';
 import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/site/sectors';
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
-import { ReviewsSection } from '../components/site/Reviews';
+import { HeroRating, ReviewsSection } from '../components/site/Reviews';
+
+// The title's second line turns through the words customers use for their
+// work: Cantia is for a building site as much as for a mandate or a file.
+const HERO_WORDS: Record<'fr' | 'de' | 'it', string[]> = {
+  fr: ['de vos projets.', 'de vos chantiers.', 'de vos mandats.', 'de vos dossiers.'],
+  de: ['Ihrer Projekte.', 'Ihrer Baustellen.', 'Ihrer Mandate.', 'Ihrer Aufträge.'],
+  it: ['dei suoi progetti.', 'dei suoi cantieri.', 'dei suoi mandati.', 'dei suoi incarichi.'],
+};
+// Width of the longest of those lines, in title font sizes (measured in the
+// browser, plus a margin): the title is sized so it always holds on one line.
+const HERO_WORDS_EM: Record<'fr' | 'de' | 'it', number> = { fr: 6.85, de: 6.8, it: 7.25 };
+// Share of the hero width given to the text column (the devices take the rest).
+const HERO_TEXT_FLEX = { desktop: [1.15, 0.85], tablet: [0.95, 1.05] } as const;
 
 const HOME_FAQ = HOME_FAQ_JSON as Record<'fr' | 'de' | 'it', { eyebrow: string; title: string; items: { q: string; a: string }[] }>;
 
@@ -50,7 +63,13 @@ function LandingContent() {
     if (window.location.hash === '#pricing') window.location.replace(`${p}/tarifs`);
   }, [p]);
 
-  const heroSize = phone ? (width <= 370 ? 49 : 56) : tablet ? Math.min(54, Math.max(39, width * 0.05)) : Math.min(88, Math.max(60, width * 0.063));
+  const baseHeroSize = phone ? (width <= 370 ? 49 : 56) : tablet ? Math.min(54, Math.max(39, width * 0.05)) : Math.min(88, Math.max(60, width * 0.063));
+  // The text column's width, as the layout below gives it.
+  const heroGap = phone ? 0 : tablet ? 25 : 56;
+  const heroInner = Math.min(width, site.maxWidth) - 2 * gutter(width);
+  const heroFlex = tablet ? HERO_TEXT_FLEX.tablet : HERO_TEXT_FLEX.desktop;
+  const heroColumn = phone ? heroInner : ((heroInner - heroGap) * heroFlex[0]) / (heroFlex[0] + heroFlex[1]);
+  const heroSize = Math.floor(Math.min(baseHeroSize, heroColumn / HERO_WORDS_EM[locale]));
   const h2Size = phone ? 32 : width <= 900 ? 36 : 42;
 
   return (
@@ -75,9 +94,9 @@ function LandingContent() {
           }}
         >
           <Wrap style={{ flex: 1, justifyContent: 'space-between' }}>
-            <View style={[styles.heroTop, { flex: 1, alignItems: 'center' }, phone ? { flexDirection: 'column', alignItems: 'stretch', gap: 28 } : { gap: tablet ? 25 : 80 }]}>
-              <View style={phone ? undefined : { flex: tablet ? 0.9 : 0.95, minWidth: 0 }}>
-                <Headline level={1} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} style={{ marginBottom: phone ? 22 : 28 }} />
+            <View style={[styles.heroTop, { flex: 1, alignItems: 'center' }, phone ? { flexDirection: 'column', alignItems: 'stretch', gap: 28 } : { gap: heroGap }]}>
+              <View style={phone ? undefined : { flex: heroFlex[0], minWidth: 0 }}>
+                <Headline level={1} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} accentLines={HERO_WORDS[locale]} style={{ marginBottom: phone ? 22 : 28 }} />
                 <Text style={[sans, styles.lead, { fontSize: phone || tablet ? (tablet ? 13 : 14) : 15 }]}>
                   <Text style={{ color: site.ink, fontWeight: '500' }}>{h.leadStrong}</Text> {h.lead}
                 </Text>
@@ -92,8 +111,11 @@ function LandingContent() {
                     <TextLink label={h.explore} href={`${p}/fonctionnalites`} size={phone || width <= 900 ? 11 : 12} />
                   </View>
                 </View>
+                <View style={{ marginTop: phone ? 22 : 24 }}>
+                  <HeroRating locale={locale} small={phone || width <= 900} />
+                </View>
               </View>
-              <View style={phone ? undefined : { flex: tablet ? 1.1 : 1.05, minWidth: 0 }}>
+              <View style={phone ? undefined : { flex: heroFlex[1], minWidth: 0 }}>
                 <HeroStage phone={phone} />
               </View>
             </View>

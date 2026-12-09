@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { FileDropZone, type PickedFile } from '../../../components/setup/FileDropZone';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import * as DocumentPicker from 'expo-document-picker';
 import { useAuth } from '../../../lib/auth-context';
 import { AppScreen, Button, Card, Container, Field, PageHeader } from '../../../components/ui';
 import { showSavedCheckmark } from '../../../components/SaveConfirmation';
@@ -25,7 +25,6 @@ import {
   startSetupCheckout,
   uploadSetupFile,
   type SetupFile,
-  type SetupFileKind,
   type SetupOffer,
   type SetupOrder,
   type SetupQuote,
@@ -40,10 +39,6 @@ import {
 
 const ACTIVE: SetupOrder['status'][] = ['paid', 'info_received', 'in_progress', 'review'];
 const STEPS: SetupOrder['status'][] = ['paid', 'info_received', 'in_progress', 'review', 'delivered'];
-const FILE_KINDS: Record<SetupOffer, SetupFileKind[]> = {
-  demarrage: ['clients', 'documents', 'autre'],
-  cle_en_main: ['clients', 'fournisseurs', 'catalogue', 'documents', 'autre'],
-};
 const INTAKE_FIELDS: Record<SetupOffer, string[]> = {
   demarrage: ['contact', 'software', 'notes'],
   cle_en_main: ['contact', 'software', 'team', 'openDocs', 'notes'],
@@ -218,10 +213,10 @@ function OrderPanel({ order, userId, onChanged }: { order: SetupOrder; userId: s
   const [intake, setIntake] = useState<Record<string, string>>(order.intake ?? {});
   const [files, setFiles] = useState<SetupFile[]>([]);
   const [saving, setSaving] = useState<'draft' | 'send' | null>(null);
-  const [uploading, setUploading] = useState<SetupFileKind | null>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadFiles = useCallback(() => listSetupFiles(order.id).then(setFiles), [order.id]);
+  const loadFiles = useCallback(() => listSetupFiles(order.id).then((all) => setFiles(all.filter((f) => !f.parent_id))), [order.id]);
   useEffect(() => {
     loadFiles();
   }, [loadFiles]);
@@ -238,18 +233,19 @@ function OrderPanel({ order, userId, onChanged }: { order: SetupOrder; userId: s
     }
   }
 
-  async function pick(kind: SetupFileKind) {
-    const picked = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true, multiple: true });
-    if (picked.canceled || !picked.assets?.length) return;
-    setUploading(kind);
+  // Everything goes in as « autre »: Cantia sorts the files (setup-work, triage).
+  async function upload(picked: PickedFile[]) {
     setError(null);
-    for (const asset of picked.assets) {
-      if ((asset.size ?? 0) > 50 * 1024 * 1024) {
+    let done = 0;
+    for (const asset of picked) {
+      setUploading(t('miseEnRoute.uploadingCount', { done: done + 1, total: picked.length }));
+      if ((asset.size ?? 0) > 100 * 1024 * 1024) {
         setError(t('miseEnRoute.tooBig', { name: asset.name }));
-        continue;
+      } else {
+        const e = await uploadSetupFile(order, 'autre', asset, userId);
+        if (e) setError(`${asset.name} : ${e}`);
       }
-      const e = await uploadSetupFile(order, kind, asset, userId);
-      if (e) setError(e);
+      done++;
     }
     setUploading(null);
     loadFiles();
@@ -301,37 +297,34 @@ function OrderPanel({ order, userId, onChanged }: { order: SetupOrder; userId: s
 
           <Text style={styles.sectionTitle}>{t('miseEnRoute.filesTitle')}</Text>
           <Text style={styles.sectionHint}>{t('miseEnRoute.filesHint')}</Text>
-          <Card style={{ padding: 0 }}>
-            {FILE_KINDS[order.offer].map((kind, i) => (
-              <View key={kind} style={[styles.fileBlock, i > 0 && styles.rowBorder]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.lineText}>{t(`miseEnRoute.files.${kind}.label`)}</Text>
-                    <Text style={styles.priceNote}>{t(`miseEnRoute.files.${kind}.hint`)}</Text>
-                  </View>
-                  <Pressable onPress={() => pick(kind)} disabled={!!uploading} style={styles.addFile} accessibilityRole="button">
-                    {uploading === kind ? <ActivityIndicator size="small" color={colors.primary} /> : <Feather name="upload" size={15} color={colors.primary} />}
-                    <Text style={styles.addFileText}>{t('miseEnRoute.addFile')}</Text>
+          <FileDropZone
+            onFiles={upload}
+            busy={uploading}
+            title={t('miseEnRoute.dropTitle')}
+            or={t('miseEnRoute.dropOr')}
+            choose={t('miseEnRoute.dropChoose')}
+            active={t('miseEnRoute.dropActive')}
+          />
+          {files.length ? (
+            <Card style={{ padding: 0, marginTop: spacing.md }}>
+              <Text style={[styles.priceNote, { paddingHorizontal: spacing.md, paddingTop: spacing.md }]}>{t('miseEnRoute.filesCount', { count: files.length })}</Text>
+              {files.map((f) => (
+                <View key={f.id} style={[styles.fileRow, { paddingHorizontal: spacing.md }]}>
+                  <Feather name={/\.zip$/i.test(f.name) ? 'archive' : /\.(png|jpe?g|gif|webp|svg|heic)$/i.test(f.name) ? 'image' : 'file'} size={14} color={colors.textMuted} />
+                  <Pressable onPress={() => open(f)} style={{ flex: 1 }}>
+                    <Text style={styles.fileName} numberOfLines={1}>
+                      {f.name}
+                    </Text>
+                    {/\.zip$/i.test(f.name) ? <Text style={styles.priceNote}>{t('miseEnRoute.zipNote')}</Text> : null}
+                  </Pressable>
+                  <Pressable onPress={() => removeSetupFile(f).then(loadFiles)} accessibilityLabel={t('miseEnRoute.removeFile')} hitSlop={8}>
+                    <Feather name="x" size={16} color={colors.textMuted} />
                   </Pressable>
                 </View>
-                {files
-                  .filter((f) => f.kind === kind)
-                  .map((f) => (
-                    <View key={f.id} style={styles.fileRow}>
-                      <Feather name="file" size={14} color={colors.textMuted} />
-                      <Pressable onPress={() => open(f)} style={{ flex: 1 }}>
-                        <Text style={styles.fileName} numberOfLines={1}>
-                          {f.name}
-                        </Text>
-                      </Pressable>
-                      <Pressable onPress={() => removeSetupFile(f).then(loadFiles)} accessibilityLabel={t('miseEnRoute.removeFile')} hitSlop={8}>
-                        <Feather name="x" size={16} color={colors.textMuted} />
-                      </Pressable>
-                    </View>
-                  ))}
-              </View>
-            ))}
-          </Card>
+              ))}
+              <View style={{ height: spacing.sm }} />
+            </Card>
+          ) : null}
 
           {error ? <Text style={[styles.notice, { color: colors.danger }]}>{error}</Text> : null}
           <View style={styles.actions}>
