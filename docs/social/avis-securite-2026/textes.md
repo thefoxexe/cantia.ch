@@ -9,7 +9,7 @@
 
 Sur LinkedIn, publier le PDF comme « document » : il s'affiche en carrousel qu'on fait défiler.
 
-Les avis sont des avis réels laissés dans l'application (tous à 5 sur 5). Ils sont repris mot pour mot, parfois raccourcis, sans reformulation. Les écrans de téléphone sont de vraies captures de l'app (compte de démonstration).
+Les avis sont des avis réels laissés dans l'application (tous à 5 sur 5). Ils sont repris mot pour mot, parfois raccourcis, sans reformulation. Les écrans de téléphone sont de vraies captures de l'app (compte de démonstration). Le QR code de la couverture sécurité est généré avec une clé de démonstration : il n'ouvre aucun compte.
 
 Regénérer les images : `node docs/social/avis-securite-2026/build.mjs` (captures dans `captures/`).
 

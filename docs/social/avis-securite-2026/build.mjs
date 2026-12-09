@@ -68,11 +68,10 @@ avis.push(`<body class="paper">${top(false, 1, AN)}
   <div class="eyebrow">Avis clients</div>
   <h1 style="font-size:150px;margin-top:34px">Nos clients<br>nous disent <em>ça.</em></h1>
 </div>
-<div style="position:absolute;left:80px;right:80px;top:800px;border-top:1px solid var(--line);padding-top:56px;display:flex;align-items:center;gap:48px">
-  <div style="font-size:210px;font-weight:500;letter-spacing:-10px;line-height:.8">5,0</div>
-  <div>${stars.replace(/30px/g, '')}<p class="lead" style="font-size:27px;margin-top:16px">Note moyenne des avis laissés<br>par nos clients dans l’application.</p></div>
-</div>
-<div class="swipe">Glissez <span style="font-size:28px">→</span></div></body>`);
+<div style="position:absolute;left:80px;top:760px;width:600px;transform:rotate(-2.5deg);background:#fffefa;border:1px solid #dfe0d7;border-radius:12px;padding:30px 34px;box-shadow:0 24px 60px rgba(37,41,33,.10)">${stars}<p style="font-size:27px;line-height:1.35;margin-top:16px;letter-spacing:-.3px">« Ça me fait gagner du temps. »</p><div style="font-size:21px;color:#53574e;margin-top:14px">Romain Rochat</div></div>
+<div style="position:absolute;left:400px;top:900px;width:600px;transform:rotate(2deg);background:#fffefa;border:1px solid #dfe0d7;border-radius:12px;padding:30px 34px;box-shadow:0 24px 60px rgba(37,41,33,.10)">${stars}<p style="font-size:27px;line-height:1.35;margin-top:16px;letter-spacing:-.3px">« Le service client est au top et l’équipe écoute nos besoins. »</p><div style="font-size:21px;color:#53574e;margin-top:14px">Thomas B.</div></div>
+<div style="position:absolute;left:140px;top:1090px;width:600px;transform:rotate(-1deg);background:#fffefa;border:1px solid #dfe0d7;border-radius:12px;padding:30px 34px;box-shadow:0 24px 60px rgba(37,41,33,.10)">${stars}<p style="font-size:27px;line-height:1.35;margin-top:16px;letter-spacing:-.3px">« Tout au même endroit pour pas me perdre. »</p><div style="font-size:21px;color:#53574e;margin-top:14px">Anthony</div></div>
+<div class="swipe" style="display:none">Glissez <span style="font-size:28px">→</span></div></body>`);
 reviews.forEach((r, k) => avis.push(`<body class="paper">${top(false, k + 2, AN)}
 <div style="position:absolute;left:80px;right:80px;top:250px">
   <div style="font-family:'DM Serif',serif;font-style:italic;font-size:260px;line-height:.6;color:#a65d36;height:120px">“</div>
@@ -83,40 +82,41 @@ reviews.forEach((r, k) => avis.push(`<body class="paper">${top(false, k + 2, AN)
   <div style="flex:1"><div style="font-size:32px;font-weight:600;letter-spacing:-.5px">${r.n}</div><div style="font-size:23px;color:var(--muted);margin-top:4px">Client Cantia · avis laissé dans l’application</div></div>
   ${stars}
 </div></body>`));
-avis.push(`<body class="dark">${top(true, AN, AN)}
+avis.push(`<body class="paper">${top(false, AN, AN)}
 <div style="position:absolute;left:80px;right:80px;top:250px">
   <div class="eyebrow">À votre tour</div>
   <h1 style="font-size:128px;margin-top:34px">Essayez Cantia,<br><em>14 jours offerts.</em></h1>
-  <p class="lead" style="margin-top:40px;max-width:860px">Devis, factures QR, chantiers, heures et salaires dans un seul logiciel suisse. Sans carte de crédit, sans engagement.</p>
+  <p class="lead" style="margin-top:40px;max-width:860px">Devis, factures QR, chantiers, heures et salaires dans un seul logiciel suisse. Sans engagement.</p>
 </div>
 <div style="position:absolute;left:80px;right:80px;bottom:80px;border-top:1px solid var(--line);padding-top:48px;display:flex;justify-content:space-between;align-items:center">
-  <div style="font-size:26px;color:var(--muted)"><b style="color:#f4f3e9;font-weight:600">5,0 sur 5</b> · avis de nos clients</div>
+  <div style="font-size:26px;color:var(--muted)"><b style="color:#252921;font-weight:600">Conçu et hébergé en Suisse</b></div>
   <div class="pill">cantia.ch</div>
 </div></body>`);
 
 // ---------- Sécurité ----------
 const SN = 6;
-const head = (i, eyebrow, title, lead) => `${top(true, i, SN)}
+const head = (i, eyebrow, title, lead) => `${top(false, i, SN)}
 <div style="position:absolute;left:80px;right:80px;top:190px">
   <div class="eyebrow">${eyebrow}</div>
   <h1 style="font-size:84px;letter-spacing:-3px;margin-top:24px">${title}</h1>
   <p class="lead" style="font-size:28px;margin-top:24px;max-width:900px">${lead}</p>
 </div>`;
 const secu = [
-  `<body class="dark">${top(true, 1, SN)}
+  `<body class="paper">${top(false, 1, SN)}
 <div style="position:absolute;left:80px;right:80px;top:190px">
   <div class="eyebrow">Sécurité</div>
   <h1 style="font-size:132px;margin-top:28px">Cantia,<br><em>encore plus sûr.</em></h1>
+  <p class="lead" style="margin-top:26px">Un QR code à scanner, et votre téléphone devient votre clé.</p>
 </div>
-${phone('securite', 470, 640)}
+${phone('qr', 560, 560)}
 </body>`,
-  `<body class="dark">${head(2, 'Connexion', 'Une application<br><em>d’authentification.</em>', 'Après le mot de passe, un code à 6 chiffres créé par votre téléphone. Sans lui, personne n’entre.')}
+  `<body class="paper">${head(2, 'Connexion', 'Une application<br><em>d’authentification.</em>', 'Après le mot de passe, un code à 6 chiffres créé par votre téléphone. Sans lui, personne n’entre.')}
 ${phone('totp', 470, 650)}</body>`,
-  `<body class="dark">${head(3, 'Actions sensibles', 'Un code avant<br><em>chaque action sensible.</em>', 'IBAN, paiements, salaires, fiduciaire : Cantia vérifie que c’est bien vous, et prévient les administrateurs.')}
+  `<body class="paper">${head(3, 'Actions sensibles', 'Un code avant<br><em>chaque action sensible.</em>', 'IBAN, paiements, salaires, fiduciaire : Cantia vérifie que c’est bien vous, et prévient les administrateurs.')}
 ${phone('actions', 470, 650)}</body>`,
-  `<body class="dark">${head(4, 'Rôles', 'Chacun voit<br><em>ce qu’il doit voir.</em>', 'Aucun, Voir ou Gérer, module par module. La règle est appliquée par la base de données, pas seulement à l’écran.')}
+  `<body class="paper">${head(4, 'Rôles', 'Chacun voit<br><em>ce qu’il doit voir.</em>', 'Aucun, Voir ou Gérer, module par module. La règle est appliquée par la base de données, pas seulement à l’écran.')}
 ${phone('role-membre', 470, 650)}</body>`,
-  `<body class="dark">${head(5, 'Modules', 'Les modules sensibles,<br><em>sous clé.</em>', 'Salaires, trésorerie : protégez-les par un code. Une fois saisi, le module reste ouvert 30 minutes.')}
+  `<body class="paper">${head(5, 'Modules', 'Les modules sensibles,<br><em>sous clé.</em>', 'Salaires, trésorerie : protégez-les par un code. Une fois saisi, le module reste ouvert 30 minutes.')}
 ${phone('modules', 470, 650)}</body>`,
   `<body class="paper">${top(false, 6, SN)}
 <div style="position:absolute;left:80px;right:80px;top:250px">
