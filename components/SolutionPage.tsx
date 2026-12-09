@@ -63,6 +63,7 @@ export function SolutionPage({
   visualBelow = false,
   features,
   afterFeatures,
+  featuresTitle,
   documentId,
   steps,
   faq,
@@ -78,6 +79,8 @@ export function SolutionPage({
   visualBelow?: boolean;
   features: SolutionFeature[];
   afterFeatures?: ReactNode;
+  // Replaces the generic features heading ("Tout ce qu'il faut, rien de plus.").
+  featuresTitle?: string;
   documentId?: DocumentId;
   steps?: SolutionStep[];
   faq?: SolutionFaqItem[];
@@ -128,7 +131,7 @@ export function SolutionPage({
 
       {/* Features */}
       <Section white>
-        <SectionHead eyebrow={t.features} plain={t.featuresTitle} />
+        <SectionHead eyebrow={t.features} plain={featuresTitle ?? t.featuresTitle} />
         <View style={[styles.grid, phone && { flexDirection: 'column', gap: 20 }]}>
           {features.map((f) => (
             <View key={f.title} style={[styles.card, !phone && { width: cols === 2 ? '47%' : '30.5%' }]}>

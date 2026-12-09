@@ -1,4 +1,5 @@
 import { SolutionPage } from '../components/SolutionPage';
+import { SwissMadeBand, SwissSpecCard } from '../components/site/SwissVisuals';
 
 // cantia.ch/logiciel-suisse: what makes Cantia a Swiss software, for people
 // searching "logiciel suisse". Every claim here is checked against the
@@ -11,18 +12,16 @@ export default function LogicielSuissePage() {
   return (
     <SolutionPage
       kicker="Logiciel suisse"
-      title="Un logiciel suisse, pensé pour les règles suisses"
+      title="Un logiciel suisse. Pour les règles suisses."
       subtitle="Cantia est conçu à Sion et ses données sont hébergées à Zurich. QR-facture, TVA, AVS, LPP, allocations familiales par canton, certificat de salaire : les chiffres et les formulaires suisses sont déjà dans l’outil, pour que vous n’ayez pas à les chercher."
+      visual={<SwissSpecCard />}
+      featuresTitle="Ce qui est suisse dans Cantia."
+      afterFeatures={<SwissMadeBand />}
       features={[
         {
           icon: 'map-pin',
           title: 'Données hébergées à Zurich',
           text: 'Vos comptes, documents, photos et fichiers sont stockés dans un centre de données à Zurich, chiffrés. Ils ne sont jamais vendus ni utilisés pour de la publicité.',
-        },
-        {
-          icon: 'home',
-          title: 'Une entreprise suisse',
-          text: 'Cantia est édité par Ryser Creative, à Sion (IDE CHE-316.009.008). Une question ? Vous écrivez ou appelez directement l’équipe, en Suisse.',
         },
         {
           icon: 'file-text',
@@ -43,6 +42,11 @@ export default function LogicielSuissePage() {
           icon: 'clipboard',
           title: 'Certificat de salaire officiel',
           text: 'Le formulaire fédéral (AFC, form. 11) est rempli automatiquement pour chaque employé à partir de ses fiches de salaire.',
+        },
+        {
+          icon: 'book-open',
+          title: 'Comptabilité suisse',
+          text: 'Plan comptable PME suisse, comptabilité tenue à partir de vos factures, paiements et salaires, et accès direct pour votre fiduciaire.',
         },
         {
           icon: 'credit-card',
