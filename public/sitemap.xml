@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://cantia.ch/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -107,6 +107,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/mise-en-route</loc>
+    <lastmod>2026-12-08</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -171,7 +172,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/avs-ai-independant-batiment</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -370,6 +371,21 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/blog/raison-individuelle-ou-sarl-suisse</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/blog/tva-nouvelle-entreprise-assujettissement</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/blog/faire-une-facture-suisse-independant</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/blog/facturation-chantier-guide-complet-suisse</loc>
     <lastmod>2026-11-25</lastmod>
     <priority>0.6</priority>
@@ -526,12 +542,12 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/raison-individuelle-sarl-sa-quel-statut-batiment</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://cantia.ch/blog/cout-creation-entreprise-construction-suisse</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -541,7 +557,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/blog/creer-entreprise-batiment-suisse-guide-complet</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -1036,7 +1052,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -1101,6 +1117,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de/mise-en-route</loc>
+    <lastmod>2026-12-08</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -1619,6 +1636,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/de/blog/rechnung-schreiben-schweiz-selbstaendig</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/blog/preise-festlegen-handwerker</loc>
     <lastmod>2026-09-03</lastmod>
     <priority>0.6</priority>
@@ -1739,6 +1761,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/de/blog/einzelfirma-oder-gmbh-schweiz</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/blog/offerte-schreiben-vertrauen-kunde</loc>
     <lastmod>2026-09-03</lastmod>
     <priority>0.6</priority>
@@ -1789,6 +1816,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/de/blog/mwst-pflicht-neue-firma</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/blog/ferien-nicht-bezogen-jahresende-bau</loc>
     <lastmod>2026-09-03</lastmod>
     <priority>0.6</priority>
@@ -1805,7 +1837,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -1870,6 +1902,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/mise-en-route</loc>
+    <lastmod>2026-12-08</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -2364,7 +2397,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/blog/avs-ai-indipendente-edilizia</loc>
-    <lastmod>2026-09-10</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -2513,6 +2546,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/it/blog/fare-fattura-svizzera-indipendente</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/it/blog/garanzia-lavori-costruzione-svizzera</loc>
     <lastmod>2026-09-10</lastmod>
     <priority>0.6</priority>
@@ -2613,6 +2651,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/it/blog/ditta-individuale-o-sagl-svizzera</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/it/blog/verbale-consegna-lavori</loc>
     <lastmod>2026-09-10</lastmod>
     <priority>0.6</priority>
@@ -2670,6 +2713,11 @@
   <url>
     <loc>https://cantia.ch/it/blog/iva-metodo-effettivo-o-aliquota-saldo</loc>
     <lastmod>2026-11-13</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/blog/iva-nuova-azienda-assoggettamento</loc>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -2840,6 +2888,21 @@
   <url>
     <loc>https://cantia.ch/it/comparatifs</loc>
     <lastmod>2026-11-11</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/creer-entreprise</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/de/firma-gruenden</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/aprire-azienda</loc>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -3103,6 +3166,11 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/outils/cotisations-avs-independant</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/outils</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.4</priority>
@@ -3138,6 +3206,11 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/de/outils/cotisations-avs-independant</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/it/outils</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.4</priority>
@@ -3170,6 +3243,11 @@
   <url>
     <loc>https://cantia.ch/it/outils/indemnite-vacances</loc>
     <lastmod>2026-11-13</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/outils/cotisations-avs-independant</loc>
+    <lastmod>2026-12-09</lastmod>
     <priority>0.4</priority>
   </url>
 </urlset>

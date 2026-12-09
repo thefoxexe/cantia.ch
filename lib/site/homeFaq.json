@@ -8,6 +8,10 @@
         "a": "Cantia est pensé d’abord pour les artisans et les PME du bâtiment. Il sert aussi aux entreprises de service et d’entretien, aux bureaux d’études et aux agences ou entreprises d’événementiel : partout où l’on travaille par chantier, par mandat ou par projet, avec des devis, des factures et des heures à suivre."
       },
       {
+        "q": "Cantia convient-il à une entreprise qui vient de se créer ?",
+        "a": "Oui. Vous faites des devis et des factures conformes avec QR-facture dès votre premier client, que vous soyez assujetti à la TVA ou non. L’équipe, le planning, les salaires et la comptabilité avec votre fiduciaire sont là quand l’activité grandit. Les étapes pour se lancer, statut, AVS, TVA et assurances, sont réunies sur la page Créer son entreprise."
+      },
+      {
         "q": "Faut-il installer un logiciel ?",
         "a": "Non. Cantia fonctionne dans le navigateur, sur ordinateur, tablette et téléphone. Vous pouvez l’ajouter à l’écran d’accueil de votre téléphone pour l’ouvrir comme une application. Les versions App Store et Google Play sont en préparation."
       },
@@ -42,6 +46,10 @@
         "a": "Cantia ist in erster Linie für Handwerksbetriebe und KMU im Bau gemacht. Es passt auch für Dienstleistungs- und Unterhaltsfirmen, Ingenieurbüros sowie Agenturen und Eventfirmen: überall dort, wo pro Baustelle, Mandat oder Projekt gearbeitet wird, mit Offerten, Rechnungen und Stunden."
       },
       {
+        "q": "Passt Cantia für eine neu gegründete Firma?",
+        "a": "Ja. Sie erstellen ab dem ersten Kunden korrekte Offerten und Rechnungen mit QR-Rechnung, ob Sie MWST-pflichtig sind oder nicht. Team, Planung, Löhne und Buchhaltung mit Ihrer Treuhand sind da, wenn die Firma wächst. Die Schritte für den Start, Rechtsform, AHV, MWST und Versicherungen, finden Sie auf der Seite Firma gründen."
+      },
+      {
         "q": "Muss ich eine Software installieren?",
         "a": "Nein. Cantia läuft im Browser, auf Computer, Tablet und Telefon. Sie können es auf dem Startbildschirm Ihres Telefons ablegen und wie eine App öffnen. Die Versionen für App Store und Google Play sind in Vorbereitung."
       },
@@ -74,6 +82,10 @@
       {
         "q": "Per quali mestieri è adatto Cantia?",
         "a": "Cantia è pensato prima di tutto per gli artigiani e le PMI dell’edilizia. Serve anche alle imprese di servizi e manutenzione, agli studi d’ingegneria e alle agenzie o imprese di eventi: ovunque si lavori per cantiere, mandato o progetto, con preventivi, fatture e ore da seguire."
+      },
+      {
+        "q": "Cantia va bene per un’azienda appena creata?",
+        "a": "Sì. Fate preventivi e fatture corretti con QR-fattura dal primo cliente, che siate assoggettati all’IVA o no. Team, pianificazione, salari e contabilità con la fiduciaria sono pronti quando l’attività cresce. I passi per iniziare, forma giuridica, AVS, IVA e assicurazioni, sono riuniti nella pagina Aprire un’azienda."
       },
       {
         "q": "Bisogna installare un programma?",

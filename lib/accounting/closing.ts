@@ -16,6 +16,8 @@
 //    7.83 % effective, plus canton and commune). A sole proprietorship pays
 //    no company tax: its owner pays income tax and AVS as self-employed.
 
+import { avsIndependent } from '../tools/calcs.ts';
+
 export type LegalForm = 'ri' | 'sarl' | 'sa';
 
 export interface ClosingLine {
@@ -210,9 +212,11 @@ export interface TaxInput {
 
 export function taxProvision(input: TaxInput): { tax: number; change: number; avsSelfEmployed: number; entry: ClosingEntryProposal | null } {
   if (input.legalForm === 'ri') {
-    // No company tax. AVS/AI/APG of the self-employed: up to 10 % of the
-    // profit (sliding scale below about CHF 60'000), paid by the owner.
-    return { tax: 0, change: 0, avsSelfEmployed: r05(Math.max(0, input.profitBeforeTax) * 0.1), entry: null };
+    // No company tax. AVS/AI/APG of the self-employed, paid by the owner:
+    // official scale of the year (lib/tools/calcs.ts AVS_INDEP), 10 % from
+    // CHF 60'500, sliding scale below, CHF 530 minimum. Without the fees of
+    // the compensation fund (up to 5 %), which vary from fund to fund.
+    return { tax: 0, change: 0, avsSelfEmployed: r05(avsIndependent(input.profitBeforeTax).contribution), entry: null };
   }
   const tax = r05(Math.max(0, input.profitBeforeTax) * (input.ratePercent / 100) + (input.capitalTax ?? 0));
   const change = r2(tax - input.alreadyProvisioned);

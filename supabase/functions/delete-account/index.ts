@@ -41,6 +41,12 @@ Deno.serve(async (req: Request) => {
 
     const { action, organizationId } = await req.json();
 
+    // Deleting a company (or an account that takes its company with it)
+    // needs the identity check of the last 10 minutes, like the other
+    // sensitive actions (migration 20261209180000_security_protected_actions).
+    const { data: stepUp, error: stepUpError } = await userClient.rpc('security_step_up_status');
+    if (stepUpError || !(stepUp as { ok?: boolean } | null)?.ok) return json({ error: 'step_up_required' }, 403);
+
     if (action === 'organization') {
       if (!organizationId) return json({ error: 'organizationId requis' }, 400);
       const { data: membership } = await admin

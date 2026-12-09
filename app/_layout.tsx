@@ -50,16 +50,22 @@ holdHydrationViewport();
 
 
 function RootNavigation() {
-  const { session, organization, loading, isPlatformAdmin, isPasswordRecovery } = useAuth();
+  const { session, organization, loading, isPlatformAdmin, isPasswordRecovery, mfaPending } = useAuth();
   const segments = useSegments();
   const pathname = usePathname();
   const router = useRouter();
   // undefined = not read from storage yet, null = no pending invite.
   const [pendingInvite, setPendingInvite] = useState<string | null | undefined>(undefined);
 
+  // Read again whenever the session changes: the invitation link may have
+  // been opened after this layout mounted (sign-up in the same tab). Without
+  // anything stored here (e-mail confirmed on another device), the
+  // invitation kept in the account at sign-up takes over.
+  const sessionUserId = session?.user?.id;
+  const metaInvite = (session?.user?.user_metadata as { org_invite?: unknown } | undefined)?.org_invite;
   useEffect(() => {
-    getPendingInvite().then(setPendingInvite);
-  }, []);
+    getPendingInvite().then((stored) => setPendingInvite(stored ?? (typeof metaInvite === 'string' ? metaInvite : null)));
+  }, [sessionUserId, metaInvite, pathname]);
 
   useEffect(() => {
     excludeAppHostFromIndexing();
@@ -105,6 +111,13 @@ function RootNavigation() {
     const inAdminGroup = segmentList[0] === '(admin)';
     const isLanding = segmentList.length === 0;
     const subroute = segmentList[1];
+
+    // An account protected by an authenticator app: nothing else opens until
+    // this session has given the 6-digit code (also after Google/Microsoft).
+    if (session && mfaPending) {
+      if (subroute !== 'mfa') router.replace('/(auth)/mfa');
+      return;
+    }
 
     // The Super Admin panel has its own access gate (app/(admin)/_layout.tsx,
     // checking isPlatformAdmin — a platform role, unrelated to whether the
@@ -178,7 +191,7 @@ function RootNavigation() {
       // visitor there lands straight on the login screen instead.
       router.replace('/(auth)/login');
     }
-  }, [session, organization, loading, isPlatformAdmin, isPasswordRecovery, pendingInvite, segments, router]);
+  }, [session, organization, loading, isPlatformAdmin, isPasswordRecovery, mfaPending, pendingInvite, segments, router]);
 
   // Session replay on cantia.ch, only once the visitor accepted cookies.
   const replayPath = usePathname();

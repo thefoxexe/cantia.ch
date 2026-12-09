@@ -1,3 +1,4 @@
+import { ServiceLogo } from '../../../components/brand/ServiceLogo';
 import { useCallback, useMemo, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -267,7 +268,10 @@ export default function FacturationScreen() {
               <Feather name="x-circle" size={18} color={colors.danger} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.planOptionName, { color: colors.danger }]}>{t('facturationSettings.cancelSubscription')}</Text>
-                <Text style={styles.planOptionMeta}>{t('facturationSettings.cancelSubscriptionHint')}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <ServiceLogo name="stripe" size={12} />
+                  <Text style={styles.planOptionMeta}>{t('facturationSettings.cancelSubscriptionHint')}</Text>
+                </View>
               </View>
               <Feather name="chevron-right" size={18} color={colors.textMuted} />
             </Pressable>

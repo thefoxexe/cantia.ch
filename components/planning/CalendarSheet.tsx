@@ -1,3 +1,5 @@
+import { ServiceLogo } from '../brand/ServiceLogo';
+import type { ServiceLogoName } from '../../lib/serviceLogos';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -52,9 +54,9 @@ const COPY = {
 
 // Outlook waits for the Microsoft app registration: it stays out of the list
 // (no « Bientôt » in the product) until it works; see `soon` below.
-const PROVIDERS: { key: CalendarProvider; name: string; icon: keyof typeof Feather.glyphMap; soon?: boolean }[] = [
-  { key: 'google', name: 'Google Agenda', icon: 'calendar' },
-  { key: 'microsoft', name: 'Outlook / Microsoft 365', icon: 'calendar', soon: true },
+const PROVIDERS: { key: CalendarProvider; name: string; logo: ServiceLogoName; soon?: boolean }[] = [
+  { key: 'google', name: 'Google Agenda', logo: 'googleCalendar' },
+  { key: 'microsoft', name: 'Outlook / Microsoft 365', logo: 'outlook', soon: true },
 ];
 
 export function CalendarSheet({ organizationId, userId, onClose, onSynced }: { organizationId: string; userId: string; onClose: () => void; onSynced: () => void }) {
@@ -102,7 +104,7 @@ export function CalendarConnections({ organizationId, userId, onChanged }: { org
             return (
               <View key={p.key} style={[styles.row, p.soon && !conn && { opacity: 0.6 }]}>
                 <View style={styles.icon}>
-                  <Feather name={p.icon} size={18} color={colors.primary} />
+                  <ServiceLogo name={p.logo} size={20} />
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.name}>{p.name}</Text>

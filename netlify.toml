@@ -1709,6 +1709,21 @@
   status = 200
 
 [[redirects]]
+  from = "/creer-entreprise"
+  to = "/creer-entreprise.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/firma-gruenden"
+  to = "/de/firma-gruenden.html"
+  status = 200
+
+[[redirects]]
+  from = "/it/aprire-azienda"
+  to = "/it/aprire-azienda.html"
+  status = 200
+
+[[redirects]]
   from = "/metiers/service-entretien/entreprise-nettoyage"
   to = "/metiers/service-entretien/entreprise-nettoyage.html"
   status = 200
@@ -1969,6 +1984,11 @@
   status = 200
 
 [[redirects]]
+  from = "/outils/cotisations-avs-independant"
+  to = "/outils/cotisations-avs-independant.html"
+  status = 200
+
+[[redirects]]
   from = "/de/outils"
   to = "/de/outils.html"
   status = 200
@@ -2004,6 +2024,11 @@
   status = 200
 
 [[redirects]]
+  from = "/de/outils/cotisations-avs-independant"
+  to = "/de/outils/cotisations-avs-independant.html"
+  status = 200
+
+[[redirects]]
   from = "/it/outils"
   to = "/it/outils.html"
   status = 200
@@ -2036,6 +2061,11 @@
 [[redirects]]
   from = "/it/outils/indemnite-vacances"
   to = "/it/outils/indemnite-vacances.html"
+  status = 200
+
+[[redirects]]
+  from = "/it/outils/cotisations-avs-independant"
+  to = "/it/outils/cotisations-avs-independant.html"
   status = 200
 # END generated routes
 
@@ -3622,6 +3652,12 @@
   force = true
 
 [[redirects]]
+  from = "/de/blog/faire-une-facture-suisse-independant"
+  to = "/de/blog/rechnung-schreiben-schweiz-selbstaendig"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/de/blog/fideliser-ouvriers-qualifies-penurie-batiment-suisse"
   to = "/blog/motiver-equipe-chantier-batiment-quotidien"
   status = 301
@@ -4180,6 +4216,12 @@
   force = true
 
 [[redirects]]
+  from = "/de/blog/raison-individuelle-ou-sarl-suisse"
+  to = "/de/blog/einzelfirma-oder-gmbh-schweiz"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/de/blog/raison-individuelle-sarl-sa-quel-statut-batiment"
   to = "/blog/raison-individuelle-sarl-sa-quel-statut-batiment"
   status = 301
@@ -4380,6 +4422,12 @@
 [[redirects]]
   from = "/de/blog/tva-methode-effective-ou-tdfn-batiment"
   to = "/de/blog/mwst-effektive-methode-oder-saldosteuersatz"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/de/blog/tva-nouvelle-entreprise-assujettissement"
+  to = "/de/blog/mwst-pflicht-neue-firma"
   status = 301
   force = true
 
@@ -5494,6 +5542,12 @@
   force = true
 
 [[redirects]]
+  from = "/it/blog/faire-une-facture-suisse-independant"
+  to = "/it/blog/fare-fattura-svizzera-indipendente"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/it/blog/fideliser-ouvriers-qualifies-penurie-batiment-suisse"
   to = "/blog/motiver-equipe-chantier-batiment-quotidien"
   status = 301
@@ -6064,6 +6118,12 @@
   force = true
 
 [[redirects]]
+  from = "/it/blog/raison-individuelle-ou-sarl-suisse"
+  to = "/it/blog/ditta-individuale-o-sagl-svizzera"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/it/blog/raison-individuelle-sarl-sa-quel-statut-batiment"
   to = "/blog/raison-individuelle-sarl-sa-quel-statut-batiment"
   status = 301
@@ -6276,6 +6336,12 @@
 [[redirects]]
   from = "/it/blog/tva-methode-effective-ou-tdfn-batiment"
   to = "/it/blog/iva-metodo-effettivo-o-aliquota-saldo"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/it/blog/tva-nouvelle-entreprise-assujettissement"
+  to = "/it/blog/iva-nuova-azienda-assoggettamento"
   status = 301
   force = true
 

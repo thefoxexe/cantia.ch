@@ -14,6 +14,10 @@ import { supabase } from '../../lib/supabase';
 import { AUTH_COPY } from '../../lib/site/auth';
 import { sans, site } from '../../lib/siteTheme';
 import { savePlanIntent } from '../../lib/planIntent';
+import { getInviteDetails } from '../../lib/api/invites';
+import { getPendingInvite, setPendingInvite } from '../../lib/pendingInvite';
+import { inviteRoleName } from '../../components/team/InviteAccess';
+import { fmt, teamCopy } from '../../lib/team/copy';
 
 export default function SignupScreen() {
   const { t } = useTranslation();
@@ -27,7 +31,7 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   // Cantia Accounting: arrived through a fiduciary's invitation link.
-  const params = useLocalSearchParams<{ fiduciary_invite?: string; plan?: string; billing?: string; code?: string; offer?: string }>();
+  const params = useLocalSearchParams<{ fiduciary_invite?: string; invite?: string; plan?: string; billing?: string; code?: string; offer?: string }>();
   // The plan picked on cantia.ch ("Essayer Équipe") waits for the plan screen.
   useEffect(() => {
     savePlanIntent(params);
@@ -49,6 +53,23 @@ export default function SignupScreen() {
       if (preview.email) setEmail((current) => current || preview.email!);
     });
   }, [params.fiduciary_invite]);
+
+  // Invited by a company: say which one and with which role, and keep the
+  // invitation with the account (signUp stores it in the user metadata, so
+  // it survives an e-mail confirmed on another device).
+  const [joining, setJoining] = useState<string | null>(null);
+  useEffect(() => {
+    (async () => {
+      const fromUrl = typeof params.invite === 'string' && /^[\w-]{8,128}$/.test(params.invite) ? params.invite : null;
+      if (fromUrl) await setPendingInvite(fromUrl);
+      const token = fromUrl ?? (await getPendingInvite());
+      if (!token) return;
+      const d = await getInviteDetails(token);
+      if (!d.valid || !d.organizationName) return;
+      setJoining(fmt(teamCopy().signupBanner, { org: d.organizationName, role: inviteRoleName(d) }));
+      if (d.invitedEmail) setEmail((current) => current || d.invitedEmail!);
+    })();
+  }, [params.invite]);
 
   // A partner link the visitor came through stays silent here: it is kept
   // in its cookie and applied at signup (lib/siteAnalytics.ts), without
@@ -96,6 +117,12 @@ export default function SignupScreen() {
   return (
     <AuthLayout backHref={siteHomeHref()}>
       <AuthHeading eyebrow={c.login.eyebrow.cantia} title={c.signup.title} text={c.signup.text} />
+      {joining ? (
+        <View style={styles.invited}>
+          <Feather name="users" size={15} color={site.copper} />
+          <Text style={[sans, styles.invitedText]}>{joining}</Text>
+        </View>
+      ) : null}
       {invitedBy ? (
         <View style={styles.invited}>
           <Feather name="briefcase" size={15} color={site.copper} />

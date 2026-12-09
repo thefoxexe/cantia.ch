@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
-import { acceptInvite, getInvitePreview } from '../../../lib/api/invites';
+import { acceptInvite, getInviteDetails, type InviteDetails } from '../../../lib/api/invites';
+import { InviteAccess, companyModules, inviteLevels, inviteRoleName } from '../../../components/team/InviteAccess';
+import { fmt, teamCopy } from '../../../lib/team/copy';
+import type { PermModule } from '../../../lib/permissions/modules';
 import { setPendingInvite, clearPendingInvite } from '../../../lib/pendingInvite';
 import { OnboardingShell } from '../../../components/site/OnboardingShell';
 import { sans, site } from '../../../lib/siteTheme';
@@ -25,6 +28,12 @@ export default function JoinScreen() {
   const [error, setError] = useState<string | null>(null);
   const [currentMemberCount, setCurrentMemberCount] = useState<number | null>(null);
   const [confirmSwitch, setConfirmSwitch] = useState(false);
+  const [details, setDetails] = useState<InviteDetails | null>(null);
+  // Joined: the welcome step (what shows in the menu) before entering.
+  const [joined, setJoined] = useState(false);
+  const [hidden, setHidden] = useState<PermModule[]>([]);
+  const [starting, setStarting] = useState(false);
+  const c = teamCopy();
 
   useEffect(() => {
     if (token) setPendingInvite(token);
@@ -32,15 +41,16 @@ export default function JoinScreen() {
 
   useEffect(() => {
     if (!token) return;
-    getInvitePreview(token).then(({ organizationName, valid: v }) => {
-      setOrgName(organizationName);
-      setValid(v);
+    getInviteDetails(token).then((d) => {
+      setDetails(d);
+      setOrgName(d.organizationName);
+      setValid(d.valid);
     });
   }, [token]);
 
   useEffect(() => {
-    if (organization) clearPendingInvite();
-  }, [organization]);
+    if (organization && !joined) clearPendingInvite();
+  }, [organization, joined]);
 
   const loadCurrentMemberCount = useCallback(async () => {
     if (!organization) return;
@@ -66,16 +76,86 @@ export default function JoinScreen() {
       setError(err);
       return;
     }
+    setJoined(true);
+  }
+
+  // Arriving from the invitation link with a fresh account (no company yet):
+  // the person joins straight away, without a second click. Someone who
+  // already runs a company still confirms below before leaving it.
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (!session || organization || valid !== true || joined || autoTried.current) return;
+    autoTried.current = true;
+    handleAccept();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, organization, valid, joined]);
+
+  // Welcome step done: what is unticked stays out of the menu (per person).
+  async function handleStart() {
+    setStarting(true);
+    if (hidden.length) await supabase.auth.updateUser({ data: { hidden_nav: hidden } }).catch(() => undefined);
     await clearPendingInvite();
     await refreshOrganization();
   }
 
-  async function handleCreateInstead() {
+  const levels = inviteLevels(details);
+  const modules = companyModules(details?.enabledModules ?? []);
+  const roleLine = (
+    <>
+      {details?.invitedBy ? <Text style={styles.inviter}>{fmt(c.invitedBy, { name: details.invitedBy })}</Text> : null}
+      <Text style={styles.orgName}>{orgName}</Text>
+      <View style={styles.rolePill}>
+        <Text style={styles.rolePillText}>{fmt(c.invitedAs, { role: inviteRoleName(details) })}</Text>
+      </View>
+    </>
+  );
+  const access = (
+    <View style={{ marginTop: spacing.lg, gap: 8 }}>
+      <Text style={styles.accessTitle}>{c.accessTitle}</Text>
+      <InviteAccess levels={levels} modules={modules} />
+    </View>
+  );
+
+  // Forget the invitation everywhere (storage and the account), so the app
+  // stops bringing the person back here.
+  async function forgetInvite() {
     await clearPendingInvite();
+    if (session) await supabase.auth.updateUser({ data: { org_invite: null } }).catch(() => undefined);
+  }
+
+  useEffect(() => {
+    if (valid === false) forgetInvite();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valid]);
+
+  async function handleCreateInstead() {
+    await forgetInvite();
     router.replace('/(auth)/onboarding');
   }
 
-  if (valid === null) {
+  if (joined) {
+    return (
+      <OnboardingShell contentContainerStyle={styles.scroll}>
+        <View style={[styles.container, { maxWidth: 520 }]}>
+          <BrandLogo height={36} style={{ alignSelf: 'center', marginBottom: 20 }} />
+          <Text style={styles.title}>{fmt(c.welcomeTitle, { org: orgName ?? '' })}</Text>
+          <Text style={styles.subtitle}>{c.welcomeText}</Text>
+          <View style={{ marginTop: spacing.lg }}>
+            <InviteAccess
+              levels={levels}
+              modules={modules}
+              hidden={hidden}
+              onToggle={(m) => setHidden((h) => (h.includes(m) ? h.filter((x) => x !== m) : [...h, m]))}
+            />
+          </View>
+          <Button title={c.start} onPress={handleStart} loading={starting} style={{ marginTop: spacing.xl }} />
+        </View>
+      </OnboardingShell>
+    );
+  }
+
+  // Joining on its own (see above): nothing to click, so nothing to show.
+  if (valid === null || (valid && session && !organization && !error && !joined)) {
     return (
       <OnboardingShell>
         <LoadingScreen />
@@ -92,7 +172,11 @@ export default function JoinScreen() {
             <Text style={styles.subtitle}>
               {t('authJoinToken.invalidText')}
             </Text>
-            <Button title={t('authJoinToken.goToLogin')} onPress={() => router.replace('/(auth)/login')} style={{ marginTop: spacing.xl }} />
+            <Button
+              title={session ? t('authJoinToken.createInsteadBtn') : t('authJoinToken.goToLogin')}
+              onPress={() => router.replace(session ? '/(auth)/onboarding' : '/(auth)/login')}
+              style={{ marginTop: spacing.xl }}
+            />
           </View>
         </OnboardingShell>
     );
@@ -104,9 +188,10 @@ export default function JoinScreen() {
           <View style={styles.container}>
             <BrandLogo height={36} style={{ alignSelf: 'center', marginBottom: 20 }} />
             <Text style={styles.title}>{t('authJoinToken.invitedTitle')}</Text>
-            <Text style={styles.orgName}>{orgName}</Text>
+            {roleLine}
             <Text style={styles.subtitle}>{t('authJoinToken.createAccountToJoin')}</Text>
-            <Button title={t('authJoinToken.createAccountBtn')} onPress={() => router.push('/(auth)/signup')} style={{ marginTop: spacing.xl }} />
+            {access}
+            <Button title={t('authJoinToken.createAccountBtn')} onPress={() => router.push(`/(auth)/signup?invite=${encodeURIComponent(token)}` as any)} style={{ marginTop: spacing.xl }} />
             <Button
               title={t('authJoinToken.alreadyHaveAccount')}
               variant="secondary"
@@ -191,8 +276,9 @@ export default function JoinScreen() {
         <View style={styles.container}>
           <BrandLogo height={36} style={{ alignSelf: 'center', marginBottom: 20 }} />
           <Text style={styles.title}>{t('authJoinToken.joinTitle')}</Text>
-          <Text style={styles.orgName}>{orgName}</Text>
+          {roleLine}
           <Text style={styles.subtitle}>{t('authJoinToken.joinSubtitle')}</Text>
+          {access}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Button title={t('authJoinToken.joinBtn')} onPress={() => handleAccept(false)} loading={joining} style={{ marginTop: spacing.xl }} />
           <Button
@@ -244,6 +330,35 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.md,
     lineHeight: 21,
+  },
+  inviter: {
+    ...sans,
+    fontSize: 13,
+    color: site.muted,
+    textAlign: 'center',
+    marginTop: spacing.md,
+  },
+  rolePill: {
+    alignSelf: 'center',
+    marginTop: spacing.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 4,
+    backgroundColor: '#F1EEE6',
+  },
+  rolePillText: {
+    ...sans,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1F2420',
+  },
+  accessTitle: {
+    ...sans,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    color: site.muted,
   },
   error: {
     color: colors.danger,

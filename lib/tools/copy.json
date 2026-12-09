@@ -50,7 +50,7 @@
  "hub": {
   "fr": {
    "title": "Outils gratuits pour les entreprises du bâtiment en Suisse | Cantia",
-   "description": "Calculateurs gratuits : salaire net et charges, taux horaire, TVA, marge, intérêts de retard, indemnité de vacances. Aux règles suisses 2026, sans inscription.",
+   "description": "Calculateurs gratuits : salaire net et charges, taux horaire, TVA, marge, intérêts de retard, indemnité de vacances, cotisations AVS d’indépendant. Aux règles suisses 2026, sans inscription.",
    "eyebrow": "Gratuit · Sans inscription",
    "plain": "Les calculs de la semaine.",
    "accent": "Aux règles suisses.",
@@ -59,7 +59,7 @@
   },
   "de": {
    "title": "Gratis-Rechner für Bau- und Handwerksbetriebe | Cantia",
-   "description": "Gratis-Rechner: Nettolohn und Abzüge, Stundensatz, MWST, Marge, Verzugszins, Ferienentschädigung. Nach den Schweizer Regeln 2026, ohne Anmeldung.",
+   "description": "Gratis-Rechner: Nettolohn und Abzüge, Stundensatz, MWST, Marge, Verzugszins, Ferienentschädigung, AHV-Beiträge Selbständiger. Nach den Schweizer Regeln 2026, ohne Anmeldung.",
    "eyebrow": "Gratis · Ohne Anmeldung",
    "plain": "Die Rechnungen der Woche.",
    "accent": "Nach Schweizer Regeln.",
@@ -68,7 +68,7 @@
   },
   "it": {
    "title": "Strumenti gratuiti per le imprese edili in Svizzera | Cantia",
-   "description": "Calcolatori gratuiti: salario netto e oneri, tariffa oraria, IVA, margine, interessi di mora, indennità per vacanze. Regole svizzere 2026, senza registrazione.",
+   "description": "Calcolatori gratuiti: salario netto e oneri, tariffa oraria, IVA, margine, interessi di mora, indennità per vacanze, contributi AVS degli indipendenti. Regole svizzere 2026, senza registrazione.",
    "eyebrow": "Gratis · Senza registrazione",
    "plain": "I calcoli della settimana.",
    "accent": "Con le regole svizzere.",
@@ -105,6 +105,10 @@
    "qr-facture": [
     "Générateur de QR code de paiement",
     "Le QR code de paiement suisse en image (PNG ou SVG) à partir de votre IBAN, sans facture ni inscription."
+   ],
+   "cotisations-avs-independant": [
+    "Cotisations AVS indépendant",
+    "Les cotisations AVS/AI/APG 2026 d’un indépendant selon le barème officiel, avec l’acompte par trimestre."
    ]
   },
   "de": {
@@ -135,6 +139,10 @@
    "qr-facture": [
     "Zahlungs-QR-Code erstellen",
     "Der Schweizer Zahlungs-QR-Code als Bild (PNG oder SVG) aus Ihrer IBAN, ohne Rechnung und ohne Anmeldung."
+   ],
+   "cotisations-avs-independant": [
+    "AHV-Beiträge Selbständige",
+    "Die AHV/IV/EO-Beiträge 2026 von Selbständigen nach der offiziellen Skala, mit der Akontozahlung pro Quartal."
    ]
   },
   "it": {
@@ -165,6 +173,10 @@
    "qr-facture": [
     "Generatore di codice QR di pagamento",
     "Il codice QR di pagamento svizzero come immagine (PNG o SVG) dal vostro IBAN, senza fattura né registrazione."
+   ],
+   "cotisations-avs-independant": [
+    "Contributi AVS indipendenti",
+    "I contributi AVS/AI/IPG 2026 di un indipendente secondo la tavola ufficiale, con l’acconto per trimestre."
    ]
   }
  },
@@ -1231,6 +1243,209 @@
    "buttonPdf": "Sezione pagamento da stampare (PDF)",
    "previewEmpty": "Il codice QR appare qui appena IBAN, nome, NPA e località sono compilati.",
    "previewAlt": "Codice QR di pagamento svizzero"
+  }
+ },
+ "cotisations-avs-independant": {
+  "fr": {
+   "metaTitle": "Cotisations AVS indépendant 2026 : calcul gratuit (barème officiel) | Cantia",
+   "metaDescription": "Calculez vos cotisations AVS/AI/APG d’indépendant en 2026 : barème dégressif officiel de CHF 10’100 à 60’500, taux de 10 % au-delà, minimum CHF 530, acomptes trimestriels.",
+   "kicker": "Outil gratuit · Indépendants",
+   "title": "Cotisations AVS d’un indépendant",
+   "lede": "Combien verser à la caisse de compensation sur votre revenu d’indépendant en 2026 : le barème officiel AVS/AI/APG, la part de chaque assurance et l’acompte par trimestre.",
+   "group": "Votre activité",
+   "income": "Revenu annuel de l’activité indépendante",
+   "incomeHint": "Bénéfice net de l’entreprise avant déduction des cotisations AVS personnelles.",
+   "admin": "Frais d’administration de votre caisse",
+   "adminHint": "Au maximum 5 % des cotisations. Le taux exact figure sur les factures de votre caisse.",
+   "status": "Âge",
+   "working": "Avant l’âge de référence",
+   "retired": "Rentier AVS (franchise)",
+   "result": "Cotisations AVS/AI/APG par an",
+   "sub": "Soit CHF {q} par trimestre · {p} % du revenu",
+   "rateLine": "Taux appliqué ({r} %)",
+   "minimumLine": "Cotisation minimale",
+   "avs": "Part AVS",
+   "ai": "Part AI",
+   "apg": "Part APG",
+   "adminLine": "Frais d’administration",
+   "total": "Total par an",
+   "quarter": "Acompte par trimestre",
+   "allowanceLine": "Franchise des rentiers déduite",
+   "noteFull": "Dès CHF 60’500 de revenu, le taux plein de 10 % s’applique. Les acomptes sont provisoires : la caisse fixe les cotisations définitives d’après votre taxation fiscale et facture ou rembourse la différence.",
+   "noteScale": "Votre revenu se situe dans le barème dégressif (CHF 10’100 à 60’500) : le taux augmente par paliers avec le revenu. Les acomptes sont provisoires et corrigés d’après la taxation fiscale.",
+   "noteMinimum": "Sous CHF 10’100 de revenu, la cotisation minimale de CHF 530 par an est due. En activité accessoire jusqu’à CHF 2’500 par an, les cotisations ne sont perçues qu’à votre demande.",
+   "noteRetired": "Après l’âge de référence, les cotisations ne sont dues que sur le revenu au-delà de CHF 16’800 par an. Vous pouvez renoncer à la franchise pour améliorer votre rente.",
+   "source": "Barème 2026 selon le mémento 2.02 du Centre d’information AVS/AI (état au 1er janvier 2026). Estimation : seule la décision de votre caisse de compensation fait foi.",
+   "pdfTitle": "Cotisations AVS/AI/APG d’un indépendant",
+   "pdfIncome": "Revenu annuel de l’activité",
+   "pdfAdmin": "Frais d’administration",
+   "pdfStatus": "Situation",
+   "pdfNote": "Calcul selon le barème AVS/AI/APG 2026 des indépendants (mémento 2.02). Les acomptes sont payables dans les 10 jours qui suivent la fin de chaque trimestre.",
+   "pdfHint": "Le détail du calcul sur une page, à garder pour votre budget ou votre fiduciaire.",
+   "pdfCta": "Devis, factures QR et suivi de ce qui rentre réellement avec Cantia : cantia.ch · 14 jours d’essai",
+   "ctaTitle": "Sachez ce que vous gagnez vraiment",
+   "ctaPoints": [
+    "Devis et factures conformes avec QR-facture dès le premier client",
+    "Encaissements et dépenses au même endroit, pour estimer votre revenu",
+    "Relances automatiques des factures impayées",
+    "Comptabilité et TVA partagées avec votre fiduciaire"
+   ],
+   "faq": [
+    {
+     "q": "Quel est le taux de cotisation AVS d’un indépendant en 2026 ?",
+     "a": "10 % du revenu de l’activité dès CHF 60’500 par an : 8,1 % pour l’AVS, 1,4 % pour l’AI et 0,5 % pour les APG. Entre CHF 10’100 et 60’500, un barème dégressif s’applique, de 5,371 % à 9,321 %. L’indépendant paie la totalité, sans part employeur."
+    },
+    {
+     "q": "Quelle est la cotisation minimale AVS d’un indépendant ?",
+     "a": "CHF 530 par an en 2026, due lorsque le revenu de l’activité est inférieur à CHF 10’100. Si l’activité indépendante est accessoire et rapporte au plus CHF 2’500 par an, les cotisations ne sont perçues que sur demande."
+    },
+    {
+     "q": "Comment sont calculés les acomptes AVS ?",
+     "a": "La caisse de compensation fixe des acomptes provisoires d’après le revenu estimé de l’année en cours. Ils sont facturés chaque trimestre et payables dans les 10 jours qui suivent la fin du trimestre. Les cotisations définitives sont ensuite calculées d’après la taxation fiscale, et la différence est facturée ou remboursée."
+    },
+    {
+     "q": "Sur quel revenu se calculent les cotisations ?",
+     "a": "Sur le revenu effectif de l’activité indépendante de l’année. La caisse part du revenu net de la taxation fiscale, y rajoute les cotisations AVS personnelles déjà déduites et retire un intérêt sur le capital propre investi dans l’entreprise."
+    },
+    {
+     "q": "Faut-il cotiser après l’âge de la retraite ?",
+     "a": "Oui, tant que vous exercez une activité lucrative. Une franchise de CHF 16’800 par an s’applique : seul le revenu au-delà est soumis aux cotisations. Vous pouvez y renoncer pour améliorer votre rente."
+    }
+   ]
+  },
+  "de": {
+   "metaTitle": "AHV-Beiträge Selbständige 2026: gratis berechnen (offizielle Skala) | Cantia",
+   "metaDescription": "Berechnen Sie Ihre AHV/IV/EO-Beiträge als Selbständige 2026: offizielle sinkende Beitragsskala von CHF 10’100 bis 60’500, 10 % darüber, Mindestbeitrag CHF 530, Akontozahlungen pro Quartal.",
+   "kicker": "Gratis-Tool · Selbständige",
+   "title": "AHV-Beiträge für Selbständige",
+   "lede": "Wie viel Sie 2026 auf Ihr Einkommen als Selbständige an die Ausgleichskasse zahlen: die offizielle AHV/IV/EO-Skala, der Anteil jeder Versicherung und die Akontozahlung pro Quartal.",
+   "group": "Ihre Tätigkeit",
+   "income": "Jahreseinkommen aus selbständiger Tätigkeit",
+   "incomeHint": "Reingewinn des Unternehmens vor Abzug der persönlichen AHV-Beiträge.",
+   "admin": "Verwaltungskosten Ihrer Ausgleichskasse",
+   "adminHint": "Höchstens 5 % der Beiträge. Der genaue Satz steht auf den Rechnungen Ihrer Kasse.",
+   "status": "Alter",
+   "working": "Vor dem Referenzalter",
+   "retired": "AHV-Rentner (Freibetrag)",
+   "result": "AHV/IV/EO-Beiträge pro Jahr",
+   "sub": "Also CHF {q} pro Quartal · {p} % des Einkommens",
+   "rateLine": "Angewendeter Satz ({r} %)",
+   "minimumLine": "Mindestbeitrag",
+   "avs": "Anteil AHV",
+   "ai": "Anteil IV",
+   "apg": "Anteil EO",
+   "adminLine": "Verwaltungskosten",
+   "total": "Total pro Jahr",
+   "quarter": "Akontozahlung pro Quartal",
+   "allowanceLine": "Abgezogener Rentner-Freibetrag",
+   "noteFull": "Ab CHF 60’500 Einkommen gilt der volle Satz von 10 %. Die Akontozahlungen sind provisorisch: Die Kasse setzt die definitiven Beiträge nach Ihrer Steuerveranlagung fest und stellt die Differenz in Rechnung oder erstattet sie.",
+   "noteScale": "Ihr Einkommen liegt in der sinkenden Beitragsskala (CHF 10’100 bis 60’500): Der Satz steigt stufenweise mit dem Einkommen. Die Akontozahlungen sind provisorisch und werden nach der Steuerveranlagung korrigiert.",
+   "noteMinimum": "Unter CHF 10’100 Einkommen ist der Mindestbeitrag von CHF 530 pro Jahr geschuldet. Bei einer Nebenerwerbstätigkeit bis CHF 2’500 pro Jahr werden die Beiträge nur auf Ihr Verlangen erhoben.",
+   "noteRetired": "Nach dem Referenzalter sind Beiträge nur auf dem Einkommen über CHF 16’800 pro Jahr geschuldet. Sie können auf den Freibetrag verzichten, um Ihre Rente zu verbessern.",
+   "source": "Skala 2026 nach Merkblatt 2.02 der Informationsstelle AHV/IV (Stand 1. Januar 2026). Schätzung: Massgebend ist allein die Verfügung Ihrer Ausgleichskasse.",
+   "pdfTitle": "AHV/IV/EO-Beiträge von Selbständigen",
+   "pdfIncome": "Jahreseinkommen aus der Tätigkeit",
+   "pdfAdmin": "Verwaltungskosten",
+   "pdfStatus": "Situation",
+   "pdfNote": "Berechnung nach der AHV/IV/EO-Skala 2026 für Selbständige (Merkblatt 2.02). Die Akontozahlungen sind innert 10 Tagen nach Ende jedes Quartals zu bezahlen.",
+   "pdfHint": "Die Berechnung auf einer Seite, für Ihr Budget oder Ihre Treuhand.",
+   "pdfCta": "Offerten, QR-Rechnungen und Überblick über die echten Einnahmen mit Cantia: cantia.ch · 14 Tage gratis",
+   "ctaTitle": "Wissen, was Sie wirklich verdienen",
+   "ctaPoints": [
+    "Korrekte Offerten und Rechnungen mit QR-Rechnung ab dem ersten Kunden",
+    "Einnahmen und Ausgaben am selben Ort, um Ihr Einkommen zu schätzen",
+    "Automatische Mahnungen für offene Rechnungen",
+    "Buchhaltung und MWST gemeinsam mit Ihrer Treuhand"
+   ],
+   "faq": [
+    {
+     "q": "Wie hoch ist der AHV-Beitragssatz für Selbständige 2026?",
+     "a": "10 % des Erwerbseinkommens ab CHF 60’500 pro Jahr: 8,1 % für die AHV, 1,4 % für die IV und 0,5 % für die EO. Zwischen CHF 10’100 und 60’500 gilt eine sinkende Beitragsskala von 5,371 % bis 9,321 %. Selbständige zahlen alles selbst, ohne Arbeitgeberanteil."
+    },
+    {
+     "q": "Wie hoch ist der AHV-Mindestbeitrag für Selbständige?",
+     "a": "CHF 530 pro Jahr im Jahr 2026, geschuldet bei einem Erwerbseinkommen unter CHF 10’100. Bei einer selbständigen Nebenerwerbstätigkeit mit höchstens CHF 2’500 pro Jahr werden Beiträge nur auf Verlangen erhoben."
+    },
+    {
+     "q": "Wie werden die AHV-Akontozahlungen berechnet?",
+     "a": "Die Ausgleichskasse setzt provisorische Akontobeiträge aufgrund des geschätzten Einkommens des laufenden Jahres fest. Sie werden quartalsweise in Rechnung gestellt und sind innert 10 Tagen nach Quartalsende zu bezahlen. Die definitiven Beiträge werden danach aufgrund der Steuerveranlagung berechnet und die Differenz in Rechnung gestellt oder erstattet."
+    },
+    {
+     "q": "Auf welchem Einkommen werden die Beiträge berechnet?",
+     "a": "Auf dem tatsächlichen Einkommen aus selbständiger Tätigkeit im Beitragsjahr. Die Kasse geht vom Reineinkommen der Steuerveranlagung aus, rechnet die bereits abgezogenen persönlichen AHV-Beiträge hinzu und zieht einen Zins auf dem im Betrieb investierten Eigenkapital ab."
+    },
+    {
+     "q": "Muss man nach dem Pensionsalter Beiträge zahlen?",
+     "a": "Ja, solange Sie erwerbstätig sind. Es gilt ein Freibetrag von CHF 16’800 pro Jahr: Nur das Einkommen darüber ist beitragspflichtig. Sie können darauf verzichten, um Ihre Rente zu verbessern."
+    }
+   ]
+  },
+  "it": {
+   "metaTitle": "Contributi AVS indipendenti 2026: calcolo gratuito (tavola ufficiale) | Cantia",
+   "metaDescription": "Calcolate i vostri contributi AVS/AI/IPG da indipendenti nel 2026: tavola scalare ufficiale da CHF 10’100 a 60’500, aliquota del 10 % oltre, minimo CHF 530, acconti trimestrali.",
+   "kicker": "Strumento gratuito · Indipendenti",
+   "title": "Contributi AVS di un indipendente",
+   "lede": "Quanto versare alla cassa di compensazione sul vostro reddito da indipendenti nel 2026: la tavola ufficiale AVS/AI/IPG, la quota di ogni assicurazione e l’acconto per trimestre.",
+   "group": "La vostra attività",
+   "income": "Reddito annuo dell’attività indipendente",
+   "incomeHint": "Utile netto dell’azienda prima della deduzione dei contributi AVS personali.",
+   "admin": "Spese amministrative della vostra cassa",
+   "adminHint": "Al massimo il 5 % dei contributi. L’aliquota esatta figura sulle fatture della vostra cassa.",
+   "status": "Età",
+   "working": "Prima dell’età di riferimento",
+   "retired": "Beneficiario di rendita AVS (franchigia)",
+   "result": "Contributi AVS/AI/IPG all’anno",
+   "sub": "Cioè CHF {q} per trimestre · {p} % del reddito",
+   "rateLine": "Aliquota applicata ({r} %)",
+   "minimumLine": "Contributo minimo",
+   "avs": "Quota AVS",
+   "ai": "Quota AI",
+   "apg": "Quota IPG",
+   "adminLine": "Spese amministrative",
+   "total": "Totale all’anno",
+   "quarter": "Acconto per trimestre",
+   "allowanceLine": "Franchigia dei beneficiari di rendita dedotta",
+   "noteFull": "Da CHF 60’500 di reddito si applica l’aliquota piena del 10 %. Gli acconti sono provvisori: la cassa fissa i contributi definitivi in base alla tassazione fiscale e fattura o rimborsa la differenza.",
+   "noteScale": "Il vostro reddito rientra nella tavola scalare (da CHF 10’100 a 60’500): l’aliquota aumenta a scaglioni con il reddito. Gli acconti sono provvisori e corretti in base alla tassazione fiscale.",
+   "noteMinimum": "Sotto CHF 10’100 di reddito è dovuto il contributo minimo di CHF 530 all’anno. Per un’attività accessoria fino a CHF 2’500 all’anno, i contributi sono riscossi solo su vostra richiesta.",
+   "noteRetired": "Dopo l’età di riferimento i contributi sono dovuti solo sul reddito oltre CHF 16’800 all’anno. Potete rinunciare alla franchigia per migliorare la rendita.",
+   "source": "Tavola 2026 secondo il promemoria 2.02 del Centro d’informazione AVS/AI (stato al 1° gennaio 2026). Stima: fa stato solo la decisione della vostra cassa di compensazione.",
+   "pdfTitle": "Contributi AVS/AI/IPG di un indipendente",
+   "pdfIncome": "Reddito annuo dell’attività",
+   "pdfAdmin": "Spese amministrative",
+   "pdfStatus": "Situazione",
+   "pdfNote": "Calcolo secondo la tavola AVS/AI/IPG 2026 degli indipendenti (promemoria 2.02). Gli acconti vanno pagati entro 10 giorni dalla fine di ogni trimestre.",
+   "pdfHint": "Il dettaglio del calcolo su una pagina, per il vostro budget o la fiduciaria.",
+   "pdfCta": "Preventivi, QR-fatture e controllo di ciò che entra davvero con Cantia: cantia.ch · 14 giorni di prova",
+   "ctaTitle": "Sapere quanto guadagnate davvero",
+   "ctaPoints": [
+    "Preventivi e fatture corretti con QR-fattura dal primo cliente",
+    "Incassi e spese nello stesso posto, per stimare il reddito",
+    "Solleciti automatici delle fatture non pagate",
+    "Contabilità e IVA condivise con la fiduciaria"
+   ],
+   "faq": [
+    {
+     "q": "Qual è l’aliquota dei contributi AVS di un indipendente nel 2026?",
+     "a": "Il 10 % del reddito dell’attività da CHF 60’500 all’anno: 8,1 % per l’AVS, 1,4 % per l’AI e 0,5 % per le IPG. Tra CHF 10’100 e 60’500 si applica una tavola scalare, dal 5,371 % al 9,321 %. L’indipendente paga tutto, senza quota del datore di lavoro."
+    },
+    {
+     "q": "Qual è il contributo minimo AVS di un indipendente?",
+     "a": "CHF 530 all’anno nel 2026, dovuto quando il reddito dell’attività è inferiore a CHF 10’100. Se l’attività indipendente è accessoria e rende al massimo CHF 2’500 all’anno, i contributi sono riscossi solo su richiesta."
+    },
+    {
+     "q": "Come sono calcolati gli acconti AVS?",
+     "a": "La cassa di compensazione fissa acconti provvisori in base al reddito stimato dell’anno in corso. Sono fatturati ogni trimestre e vanno pagati entro 10 giorni dalla fine del trimestre. I contributi definitivi sono poi calcolati in base alla tassazione fiscale, e la differenza è fatturata o rimborsata."
+    },
+    {
+     "q": "Su quale reddito si calcolano i contributi?",
+     "a": "Sul reddito effettivo dell’attività indipendente dell’anno. La cassa parte dal reddito netto della tassazione fiscale, vi aggiunge i contributi AVS personali già dedotti e sottrae un interesse sul capitale proprio investito nell’azienda."
+    },
+    {
+     "q": "Bisogna versare contributi dopo l’età della pensione?",
+     "a": "Sì, finché esercitate un’attività lucrativa. Si applica una franchigia di CHF 16’800 all’anno: solo il reddito oltre è soggetto ai contributi. Potete rinunciarvi per migliorare la rendita."
+    }
+   ]
   }
  }
 }

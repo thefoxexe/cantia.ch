@@ -49,6 +49,9 @@ test('taxes: Sàrl provisions profit × rate; RI shows AVS instead', () => {
   const ri = taxProvision({ legalForm: 'ri', profitBeforeTax: 90000, ratePercent: 14, alreadyProvisioned: 0 });
   assert.equal(ri.entry, null);
   assert.equal(ri.avsSelfEmployed, 9000);
+  // Official 2026 scale: 6,728 % at CHF 40'000, CHF 530 minimum below CHF 10'100.
+  assert.equal(taxProvision({ legalForm: 'ri', profitBeforeTax: 40000, ratePercent: 14, alreadyProvisioned: 0 }).avsSelfEmployed, 2691.2);
+  assert.equal(taxProvision({ legalForm: 'ri', profitBeforeTax: 5000, ratePercent: 14, alreadyProvisioned: 0 }).avsSelfEmployed, 530);
   assert.equal(taxProvision({ legalForm: 'sa', profitBeforeTax: -5000, ratePercent: 14, alreadyProvisioned: 0 }).entry, null);
 });
 

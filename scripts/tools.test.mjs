@@ -38,3 +38,26 @@ test('vacation supplement', () => {
   assert.equal(vacationPercent(6), 13.04);
   assert.equal(vacationPay(30, 5, 170).supplement, 3.19);
 });
+
+test('AVS of a self-employed person, 2026 scale', async () => {
+  const { avsIndependent, avsIndependentRate } = await import('../lib/tools/calcs.ts');
+  assert.equal(avsIndependentRate(10100), 5.371);
+  assert.equal(avsIndependentRate(17599), 5.371);
+  assert.equal(avsIndependentRate(17600), 5.494);
+  assert.equal(avsIndependentRate(60499), 9.321);
+  assert.equal(avsIndependentRate(60500), 10);
+  assert.equal(avsIndependent(5000).contribution, 530);
+  assert.equal(avsIndependent(5000).minimum, true);
+  assert.equal(avsIndependent(40000).contribution, 2691.2);
+  const full = avsIndependent(100000, 5);
+  assert.equal(full.contribution, 10000);
+  assert.equal(full.avs, 8100);
+  assert.equal(full.ai, 1400);
+  assert.equal(full.apg, 500);
+  assert.equal(full.admin, 500);
+  assert.equal(full.total, 10500);
+  assert.equal(avsIndependent(100000, 9).admin, 500);
+  assert.equal(avsIndependent(30000, 0, true).contribution, 708.97);
+  assert.equal(avsIndependent(16000, 0, true).contribution, 0);
+  assert.equal(avsIndependent(50000, 0, true).contribution, 33200 * 0.06235);
+});

@@ -1,4 +1,5 @@
 import { computeSwissPayroll, type SwissOverrides, type SwissSituation } from '../payroll/swissEngine.ts';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 import type { WhtSteps } from '../payroll/swissReferences.ts';
 import { supabase } from '../supabase';
 import { invokeFunction } from './functions';
@@ -1408,8 +1409,8 @@ export async function calculateAndSavePayrollSlip(
 }
 
 export async function validatePayrollSlip(slipId: string): Promise<{ error: string | null }> {
-  const { error } = await supabase.rpc('validate_payroll_slip', { p_slip_id: slipId });
-  return { error: error?.message ?? null };
+  const { error } = await withStepUp(() => supabase.rpc('validate_payroll_slip', { p_slip_id: slipId }));
+  return { error: stepUpText(error?.message) };
 }
 
 export async function markPayrollSlipPaid(slipId: string): Promise<{ error: string | null }> {
@@ -1422,8 +1423,8 @@ export async function markPayrollSlipPaid(slipId: string): Promise<{ error: stri
 // migration's comment: this is a narrow "undo and redo", not the full
 // §7.7 retroactive-correction workflow).
 export async function reversePayrollSlip(slipId: string): Promise<{ id: string | null; error: string | null }> {
-  const { data, error } = await supabase.rpc('reverse_payroll_slip', { p_slip_id: slipId });
-  return { id: data ?? null, error: error?.message ?? null };
+  const { data, error } = await withStepUp(() => supabase.rpc('reverse_payroll_slip', { p_slip_id: slipId }));
+  return { id: data ?? null, error: stepUpText(error?.message) };
 }
 
 // Sends the employee a branded e-mail (via Resend, no salary figures in the

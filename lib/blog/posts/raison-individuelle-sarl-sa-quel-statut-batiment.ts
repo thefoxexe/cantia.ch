@@ -78,6 +78,15 @@ export const post: BlogPost = {
       text: 'Le changement de statut en cours de route est courant et parfaitement possible : beaucoup d’entreprises du bâtiment démarrent en raison individuelle pour tester l’activité à moindre coût, puis basculent vers une Sàrl une fois le chiffre d’affaires stabilisé et le risque devenu réel. Ce n’est pas un échec de départ, c’est une trajectoire normale.',
     },
     {
+      type: 'linklist',
+      title: 'Pour aller plus loin',
+      items: [
+        { label: 'Raison individuelle ou Sàrl : le comparatif pour tous les métiers', slug: 'raison-individuelle-ou-sarl-suisse' },
+        { label: 'TVA : quand une nouvelle entreprise doit-elle s’inscrire ?', slug: 'tva-nouvelle-entreprise-assujettissement' },
+        { label: 'Comment immatriculer son entreprise au registre du commerce', slug: 'immatriculer-entreprise-construction-registre-commerce' },
+      ],
+    },
+    {
       type: 'cta',
       title: 'Le statut change, la façon de gérer votre entreprise, non',
       text: 'Que vous démarriez en raison individuelle ou que vous passiez en Sàrl plus tard, devis, factures et suivi de chantier fonctionnent exactement de la même façon sur Cantia.',

@@ -189,6 +189,9 @@ export const SHORT_TITLES = {
   // Titles of 61 to 66 characters with no brand suffix to drop (November 2026).
   'outils/calcul-marge': "Calcul de marge et prix de vente : majoration, coefficient",
   'outils/indemnite-vacances': "Indemnité de vacances au salaire horaire : 8,33 % à 13,04 %",
+  'outils/cotisations-avs-independant': "Cotisations AVS d’un indépendant 2026 : barème officiel",
+  'de/outils/cotisations-avs-independant': "AHV-Beiträge für Selbständige 2026: offizielle Skala",
+  'it/outils/cotisations-avs-independant': "Contributi AVS degli indipendenti 2026: tavola ufficiale",
   'calculateur-salaire': "Calculateur de salaire suisse 2026 : brut, net et charges",
   'blog/qr-facture-obligatoire-2026': "QR-facture obligatoire en Suisse : l’essentiel en 2026",
   'blog/bexio-vs-cantia-logiciel-batiment': "Bexio vs Cantia : quel logiciel pour le bâtiment ?",

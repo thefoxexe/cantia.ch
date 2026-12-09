@@ -102,22 +102,23 @@ export const BLOG_SEO_DE = [
   {
     "path": "de/blog/avs-ai-independant-batiment",
     "title": "AHV/IV für Selbständige im Bauwesen: So funktioniert es | Cantia",
-    "description": "AHV/IV/EO-Beiträge sind für jeden Schweizer Selbständigen ab 18 Jahren obligatorisch, berechnet auf dem Nettoeinkommen und degressiv unter CHF 60’500/Jahr. Der vollständige Leitfaden.",
+    "description": "AHV/IV/EO-Beiträge von Selbständigen 2026: 10 % ab CHF 60’500 Einkommen, darunter sinkende Skala von 5,371 % bis 9,321 %, Mindestbeitrag CHF 530. Leitfaden und offizielle Skala.",
     "faq": [
       {
-        "q": "Ab welchem Alter muss ein Selbständiger AHV/IV-Beiträge zahlen?",
-        "a": "Ab dem vollendeten 18. Altersjahr ist der Anschluss an die AHV/IV/EO für jede Person, die in der Schweiz eine selbständige Erwerbstätigkeit ausübt, obligatorisch."
+        "q": "Ab wann müssen Selbständige AHV/IV-Beiträge zahlen?",
+        "a": "Ab dem 1. Januar nach dem 17. Geburtstag, sofern sie erwerbstätig sind. Die Pflicht endet mit der Aufgabe jeder Erwerbstätigkeit; nach dem Referenzalter gilt ein Freibetrag von CHF 16’800 pro Jahr."
       },
       {
-        "q": "Ist der AHV/IV-Beitragssatz für alle Selbständigen gleich?",
-        "a": "Nein: Er ist degressiv unter einem Jahreseinkommen von rund CHF 60’500 (reduzierter Tarif) und erreicht darüber einen vollen Satz von rund 10 % des Nettoeinkommens."
+        "q": "Wie hoch ist der AHV-Beitragssatz für Selbständige 2026?",
+        "a": "10 % ab CHF 60’500 Jahreseinkommen (AHV 8,1 %, IV 1,4 %, EO 0,5 %). Zwischen CHF 10’100 und 60’500 reicht die sinkende Skala von 5,371 % bis 9,321 %. Dazu kommen die Verwaltungskosten der Kasse, höchstens 5 % der Beiträge."
       },
       {
-        "q": "Muss man auch ohne Gewinn in einem bestimmten Jahr Beiträge zahlen?",
-        "a": "Ja, ein jährlicher Mindestbeitrag bleibt auch bei sehr geringem oder keinem Einkommen geschuldet, um die Kontinuität der Ansprüche (AHV-Rente, IV-Deckung) zu wahren."
+        "q": "Muss man auch bei sehr tiefem Einkommen Beiträge zahlen?",
+        "a": "Ja. Unter CHF 10’100 Einkommen ist der Mindestbeitrag von CHF 530 pro Jahr geschuldet. Nur ein Nebenerwerb mit höchstens CHF 2’500 pro Jahr ist bloss auf Verlangen beitragspflichtig."
       }
     ],
-    "publishedAt": "2026-09-02"
+    "publishedAt": "2026-09-02",
+    "modifiedAt": "2026-12-09"
   },
   {
     "path": "de/blog/bexio-vs-cantia-logiciel-batiment",
@@ -780,6 +781,26 @@ export const BLOG_SEO_DE = [
     "publishedAt": "2026-09-03"
   },
   {
+    "path": "de/blog/faire-une-facture-suisse-independant",
+    "title": "Eine Rechnung in der Schweiz schreiben, wenn man startet: der Praxis-Leitfaden | Cantia",
+    "description": "Pflichtangaben, Nummerierung, mit oder ohne MWST, QR-Rechnung, Zahlungsfrist und Mahnungen: So schreiben Sie in der Schweiz ab dem ersten Kunden eine korrekte Rechnung.",
+    "faq": [
+      {
+        "q": "Braucht man eine MWST-Nummer, um in der Schweiz eine Rechnung zu schreiben?",
+        "a": "Nein. Ein nicht steuerpflichtiges Unternehmen verrechnet ohne MWST und ohne MWST-Nummer. Die UID-Nummer mit dem Zusatz MWST ist nur für steuerpflichtige Unternehmen Pflicht."
+      },
+      {
+        "q": "Ist die QR-Rechnung obligatorisch?",
+        "a": "Sie ist seit dem 1. Oktober 2022 der einzige Schweizer Einzahlungsschein. Eine einfache Überweisung ist möglich, doch die QR-Rechnung vermeidet Fehler und beschleunigt die Zahlung."
+      },
+      {
+        "q": "Wie lange muss man Rechnungen aufbewahren?",
+        "a": "Zehn Jahre, wie die übrigen Buchhaltungsbelege. Eine elektronische Aufbewahrung ist zulässig."
+      }
+    ],
+    "publishedAt": "2026-12-09"
+  },
+  {
     "path": "de/blog/fixer-prix-artisan-sans-brader-concurrence-suisse",
     "title": "Preise festlegen, ohne sie zu verramschen, selbst bei günstigerer Konkurrenz | Cantia",
     "description": "Die Preise systematisch zu senken, um wettbewerbsfähig zu bleiben, schwächt das Unternehmen am Ende immer. Wie man einen vertretbaren Preis aufbaut und ihn gegenüber einem Kunden begründet, der Offerten vergleicht.",
@@ -1361,6 +1382,26 @@ export const BLOG_SEO_DE = [
     "publishedAt": "2026-10-24"
   },
   {
+    "path": "de/blog/raison-individuelle-ou-sarl-suisse",
+    "title": "Einzelfirma oder GmbH: welche Rechtsform in der Schweiz | Cantia",
+    "description": "Haftung, Kapital, Steuern, AHV, Buchhaltung und Kosten: der konkrete Vergleich zwischen Einzelfirma und GmbH für die Gründung Ihres Unternehmens in der Schweiz.",
+    "faq": [
+      {
+        "q": "Wie viel braucht es, um in der Schweiz eine GmbH zu gründen?",
+        "a": "Ein Stammkapital von mindestens CHF 20’000, voll liberiert, dazu Notar- und Handelsregisterkosten. Die Einzelfirma verlangt kein Mindestkapital."
+      },
+      {
+        "q": "Muss eine Einzelfirma ins Handelsregister?",
+        "a": "Ja, ab CHF 100’000 Jahresumsatz. Darunter ist der Eintrag freiwillig, kann aber Kunden Vertrauen geben und schützt Ihren Firmennamen."
+      },
+      {
+        "q": "Kann man später von der Einzelfirma in eine GmbH wechseln?",
+        "a": "Ja, das ist häufig. Das Unternehmen kann umgewandelt werden, wenn es wächst. Der Wechsel hat steuerliche und soziale Folgen: Machen Sie ihn mit einer Treuhand."
+      }
+    ],
+    "publishedAt": "2026-12-09"
+  },
+  {
     "path": "de/blog/reception-travaux-proces-verbal-chantier",
     "title": "Bauabnahme: warum das Protokoll den Kunden ebenso schützt wie den Unternehmer | Cantia",
     "description": "Die Bauabnahme löst die Garantiefrist aus, überträgt die Gefahr und legt die festgestellten Mängel fest. Ohne schriftliches Protokoll wird dieser entscheidende Moment unmöglich zu beweisen.",
@@ -1683,6 +1724,26 @@ export const BLOG_SEO_DE = [
       }
     ],
     "publishedAt": "2026-09-22"
+  },
+  {
+    "path": "de/blog/tva-nouvelle-entreprise-assujettissement",
+    "title": "MWST: Wann muss sich eine neue Firma in der Schweiz anmelden | Cantia",
+    "description": "Schwelle von CHF 100’000, Schätzung des ersten Jahres, freiwillige Anmeldung, Rechnungen mit oder ohne MWST: Was jede neue Schweizer Firma zur MWST wissen muss.",
+    "faq": [
+      {
+        "q": "Ab welchem Umsatz muss man in der Schweiz MWST bezahlen?",
+        "a": "Ab CHF 100’000 Jahresumsatz aus steuerbaren Leistungen. Ein neues Unternehmen, das in den ersten zwölf Monaten mehr erwartet, ist von Anfang an steuerpflichtig."
+      },
+      {
+        "q": "Darf ein nicht steuerpflichtiges Unternehmen MWST verrechnen?",
+        "a": "Nein. Weist es MWST auf einer Rechnung aus, muss es diese der ESTV abliefern, auch ohne Anmeldung. Ein nicht steuerpflichtiges Unternehmen verrechnet seine Preise ohne MWST."
+      },
+      {
+        "q": "Kann man sich unter CHF 100’000 freiwillig für die MWST anmelden?",
+        "a": "Ja, durch Verzicht auf die Befreiung. Das lohnt sich vor allem, um die MWST auf grossen Investitionen zurückzuholen, oder wenn die Kunden steuerpflichtige Firmen sind."
+      }
+    ],
+    "publishedAt": "2026-12-09"
   },
   {
     "path": "de/blog/vacances-non-prises-fin-annee-batiment-cct",
@@ -2759,6 +2820,7 @@ export const BLOG_DATES_FR = {
   "facturer-petites-interventions-gerance-conciergerie": "2026-10-09",
   "facturer-support-informatique-temps-passe": "2026-10-09",
   "faillite-client-creance-impayee-que-faire": "2026-09-22",
+  "faire-une-facture-suisse-independant": "2026-12-09",
   "fixer-prix-artisan-sans-brader-concurrence-suisse": "2026-08-28",
   "forfait-ou-temps-passe-consultant-suisse": "2026-10-09",
   "formateur-independant-suisse-tva-facture": "2026-10-09",
@@ -2810,6 +2872,7 @@ export const BLOG_DATES_FR = {
   "quel-logiciel-choisir-demarrer-entreprise-construction": "2026-08-30",
   "rabais-escompte-tva-ordre-soumission": "2026-10-24",
   "racheter-entreprise-batiment-existante-suisse": "2026-09-22",
+  "raison-individuelle-ou-sarl-suisse": "2026-12-09",
   "raison-individuelle-sarl-sa-quel-statut-batiment": "2026-09-22",
   "reception-travaux-proces-verbal-chantier": "2026-08-27",
   "rediger-devis-qui-inspire-confiance-client": "2026-08-19",
@@ -2835,6 +2898,7 @@ export const BLOG_DATES_FR = {
   "travailleur-temporaire-interimaire-batiment-regles": "2026-08-27",
   "trouver-clients-artisan-batiment-suisse": "2026-08-28",
   "tva-methode-effective-ou-tdfn-batiment": "2026-09-22",
+  "tva-nouvelle-entreprise-assujettissement": "2026-12-09",
   "vacances-construction-suisse-dates-canton": "2026-09-22",
   "vacances-employe-batiment-cct-jours": "2026-09-22",
   "vacances-non-prises-fin-annee-batiment-cct": "2026-08-27",
@@ -3004,16 +3068,16 @@ export const BLOG_FAQ_FR = {
   ],
   "avs-ai-independant-batiment": [
     {
-      "q": "À partir de quel âge un indépendant doit-il cotiser à l’AVS/AI ?",
-      "a": "Dès 18 ans révolus, l’affiliation à l’AVS/AI/APG est obligatoire pour toute personne exerçant une activité lucrative indépendante en Suisse."
+      "q": "À partir de quand un indépendant doit-il cotiser à l’AVS/AI ?",
+      "a": "Dès le 1er janvier qui suit son 17e anniversaire, s’il exerce une activité lucrative. L’obligation prend fin lorsqu’il cesse toute activité lucrative ; après l’âge de référence, une franchise de CHF 16’800 par an s’applique."
     },
     {
-      "q": "Le taux de cotisation AVS/AI est-il le même pour tous les indépendants ?",
-      "a": "Non : il est dégressif sous un revenu annuel d’environ CHF 60’500 (barème réduit), puis atteint un taux plein d’environ 10 % du revenu net au-delà de ce seuil."
+      "q": "Quel est le taux de cotisation AVS d’un indépendant en 2026 ?",
+      "a": "10 % dès CHF 60’500 de revenu annuel (AVS 8,1 %, AI 1,4 %, APG 0,5 %). Entre CHF 10’100 et 60’500, le barème dégressif va de 5,371 % à 9,321 %. S’y ajoutent les frais d’administration de la caisse, au maximum 5 % des cotisations."
     },
     {
-      "q": "Faut-il cotiser même sans bénéfice une année donnée ?",
-      "a": "Oui, une cotisation minimale annuelle reste due même à revenu très faible ou nul, afin de préserver la continuité des droits (rente AVS, couverture AI)."
+      "q": "Faut-il cotiser même avec un revenu très faible ?",
+      "a": "Oui. Sous CHF 10’100 de revenu, la cotisation minimale de CHF 530 par an est due. Seule une activité accessoire qui rapporte au plus CHF 2’500 par an n’est soumise aux cotisations que sur demande."
     }
   ],
   "bexio-vs-cantia-logiciel-batiment": [
@@ -3858,6 +3922,20 @@ export const BLOG_FAQ_FR = {
       "a": "Dans certains cas, oui : une poursuite engagée avant l’ouverture de la faillite peut aboutir à une saisie de biens si le débiteur a encore des actifs. Une fois la faillite ouverte, la procédure devient collective et une démarche individuelle n’est plus possible."
     }
   ],
+  "faire-une-facture-suisse-independant": [
+    {
+      "q": "Faut-il un numéro de TVA pour faire une facture en Suisse ?",
+      "a": "Non. Une entreprise non assujettie facture sans TVA et sans numéro TVA. Le numéro IDE avec la mention TVA n’est obligatoire que pour les entreprises assujetties."
+    },
+    {
+      "q": "La QR-facture est-elle obligatoire ?",
+      "a": "Elle est le seul bulletin de paiement suisse depuis le 1er octobre 2022. Vous pouvez être payé par simple virement, mais la QR-facture évite les erreurs et accélère les paiements."
+    },
+    {
+      "q": "Combien de temps faut-il garder ses factures ?",
+      "a": "Dix ans, comme les autres pièces comptables. Une conservation électronique est admise."
+    }
+  ],
   "fixer-prix-artisan-sans-brader-concurrence-suisse": [
     {
       "q": "Faut-il s’aligner sur le devis le moins cher d’un concurrent ?",
@@ -4572,6 +4650,20 @@ export const BLOG_FAQ_FR = {
       "a": "Non, rien ne le garantit. Une partie de la clientèle peut être fidèle au patron sortant plus qu’à l’entreprise. C’est un risque à intégrer dans la valorisation du rachat."
     }
   ],
+  "raison-individuelle-ou-sarl-suisse": [
+    {
+      "q": "Combien faut-il pour créer une Sàrl en Suisse ?",
+      "a": "Un capital social d’au moins CHF 20’000, entièrement libéré, auquel s’ajoutent les frais de notaire et d’inscription au registre du commerce. La raison individuelle ne demande aucun capital minimum."
+    },
+    {
+      "q": "Une raison individuelle doit-elle être inscrite au registre du commerce ?",
+      "a": "Oui, dès CHF 100’000 de chiffre d’affaires annuel. En dessous, l’inscription est facultative, mais elle peut rassurer certains clients et protège votre raison de commerce."
+    },
+    {
+      "q": "Peut-on passer de la raison individuelle à la Sàrl plus tard ?",
+      "a": "Oui, c’est fréquent. L’entreprise peut être transformée quand l’activité grandit. Le passage a des conséquences fiscales et sociales : faites-le avec une fiduciaire."
+    }
+  ],
   "raison-individuelle-sarl-sa-quel-statut-batiment": [
     {
       "q": "Peut-on démarrer en raison individuelle et passer en Sàrl plus tard ?",
@@ -4926,6 +5018,20 @@ export const BLOG_FAQ_FR = {
       "a": "Cela dépend surtout du volume d’achats de matériel et d’investissements déductibles. Une entreprise qui achète beaucoup de matériel a souvent intérêt à rester en méthode effective pour récupérer l’impôt préalable réel plutôt qu’un taux forfaitaire."
     }
   ],
+  "tva-nouvelle-entreprise-assujettissement": [
+    {
+      "q": "À partir de quel chiffre d’affaires faut-il payer la TVA en Suisse ?",
+      "a": "Dès CHF 100’000 de chiffre d’affaires annuel provenant de prestations imposables. Une nouvelle entreprise qui prévoit de dépasser ce montant sur ses douze premiers mois est assujettie dès le début."
+    },
+    {
+      "q": "Une entreprise non assujettie peut-elle facturer la TVA ?",
+      "a": "Non. Si elle fait figurer de la TVA sur une facture, elle doit la verser à l’AFC, même sans être inscrite. Une entreprise non assujettie facture ses prix sans TVA."
+    },
+    {
+      "q": "Peut-on s’inscrire à la TVA sous le seuil de CHF 100’000 ?",
+      "a": "Oui, en renonçant à la libération. C’est intéressant surtout pour récupérer la TVA sur des investissements importants ou quand les clients sont des entreprises assujetties."
+    }
+  ],
   "vacances-construction-suisse-dates-canton": [
     {
       "q": "Les vacances de la construction sont-elles identiques dans tous les cantons romands ?",
@@ -5014,6 +5120,7 @@ export const BLOG_FAQ_FR = {
 
 export const BLOG_MODIFIED_FR = {
   "assurance-bris-machine-outillage-chantier": "2026-11-18",
+  "avs-ai-independant-batiment": "2026-12-09",
   "calculer-heures-travail-ouvrier-minutes-decimales": "2026-11-18",
   "chantier-propre-reduire-nuisances-voisinage": "2026-11-18",
   "construction-modulaire-prefabriquee-suisse": "2026-11-18",

@@ -57,38 +57,56 @@ export function Eyebrow({ children, color = site.ink, style, label }: { children
 // French typography: no line may start with « ? ! : ; ».
 const nbsp = (s: string) => s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 
-// The accent line of the home title, turning through the words customers
-// use for their work (projets, chantiers, mandats…): a fade every few
-// seconds. The first one is the one pre-rendered for search engines; still
-// for people who ask their system for less motion.
-function RotatingAccent({ lines, style }: { lines: string[]; style: StyleProp<TextStyle> }) {
-  const [index, setIndex] = useState(0);
-  const [shown, setShown] = useState(true);
+// The accent line of the home title: « de vos » fixed and the word after it
+// on a 3D wheel (projets, chantiers, mandats…) that turns up every few
+// seconds, the word leaving backwards at the top and the next one coming up
+// from below. Always one line. The first word is the one pre-rendered for
+// search engines; still for people who ask their system for less motion.
+const WHEEL_CSS = `
+.hw-line{white-space:nowrap}
+.hw-wheel{display:inline-block;position:relative;perspective:4em;vertical-align:top}
+.hw-word{display:inline-block;backface-visibility:hidden;transform-origin:50% 50% -0.42em}
+.hw-out{position:absolute;left:0;top:0;animation:hw-out .62s cubic-bezier(.45,0,.2,1) forwards}
+.hw-in{animation:hw-in .62s cubic-bezier(.45,0,.2,1) both}
+@keyframes hw-out{from{transform:rotateX(0)}to{transform:rotateX(90deg)}}
+@keyframes hw-in{from{transform:rotateX(-90deg)}to{transform:rotateX(0)}}
+@media (prefers-reduced-motion: reduce){.hw-out{display:none}.hw-in{animation:none}}
+`;
+
+function AccentWheel({ prefix, words }: { prefix: string; words: string[] }) {
+  const [{ index, prev }, setTurn] = useState<{ index: number; prev: number | null }>({ index: 0, prev: null });
   useEffect(() => {
-    if (lines.length < 2) return;
+    if (words.length < 2) return;
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    let swap: ReturnType<typeof setTimeout> | null = null;
     const timer = setInterval(() => {
-      setShown(false);
-      swap = setTimeout(() => {
-        setIndex((i) => (i + 1) % lines.length);
-        setShown(true);
-      }, 350);
+      setTurn((t) => ({ index: (t.index + 1) % words.length, prev: t.index }));
     }, 2600);
-    return () => {
-      clearInterval(timer);
-      if (swap) clearTimeout(swap);
-    };
-  }, [lines.length]);
-  // Always one line (non-breaking spaces): the title must not jump when a
-  // longer word comes in.
-  return <Text style={[style, { opacity: shown ? 1 : 0, transitionProperty: 'opacity', transitionDuration: '350ms' } as any]}>{lines[index]}</Text>;
+    return () => clearInterval(timer);
+  }, [words.length]);
+  if (Platform.OS !== 'web') return <>{`${prefix} ${words[0]}`}</>;
+  return (
+    <span className="hw-line">
+      <style dangerouslySetInnerHTML={{ __html: WHEEL_CSS }} />
+      {prefix}
+      {'\u00a0'}
+      <span className="hw-wheel">
+        {prev !== null ? (
+          <span key={`o${prev}-${index}`} className="hw-word hw-out" aria-hidden>
+            {words[prev]}
+          </span>
+        ) : null}
+        <span key={`i${index}`} className={prev !== null ? 'hw-word hw-in' : 'hw-word'}>
+          {words[index]}
+        </span>
+      </span>
+    </span>
+  );
 }
 
 export function Headline({
   plain: rawPlain,
   accent: rawAccent,
-  accentLines,
+  accentWheel,
   level = 2,
   size,
   accentColor = site.copper,
@@ -108,8 +126,9 @@ export function Headline({
   color?: string;
   style?: StyleProp<TextStyle>;
   inline?: boolean;
-  // Several accent lines shown in turn (level 1 only); accent stays the first.
-  accentLines?: string[];
+  // The home title's accent as a fixed start and words on a wheel (level 1
+  // only); accent stays the first line, for search engines.
+  accentWheel?: { prefix: string; words: string[] };
 }) {
   const plain = nbsp(rawPlain);
   const accent = rawAccent === undefined ? undefined : nbsp(rawAccent);
@@ -130,8 +149,10 @@ export function Headline({
       {accent ? (
         <>
           {inline ? ' ' : '\n'}
-          {accentLines && accentLines.length > 1 ? (
-            <RotatingAccent lines={accentLines.map((l) => nbsp(l).replace(/ /g, '\u00a0'))} style={[serif, { color: accentColor, letterSpacing: -size * 0.027, lineHeight: size * 1.12 }]} />
+          {accentWheel && accentWheel.words.length > 1 ? (
+            <Text style={[serif, { color: accentColor, letterSpacing: -size * 0.027, lineHeight: size * 1.12 }]}>
+              <AccentWheel prefix={accentWheel.prefix} words={accentWheel.words} />
+            </Text>
           ) : (
             <Text style={[serif, { color: accentColor, letterSpacing: level === 1 ? -size * 0.027 : -size * 0.02, lineHeight: size * 1.12 }]}>{accent}</Text>
           )}

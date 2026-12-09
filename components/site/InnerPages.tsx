@@ -10,6 +10,7 @@ import { EXPORTS } from './exports';
 import { INNER_COPY } from '../../lib/site/inner';
 import { SETUP_OFFER_COPY } from '../../lib/site/setupOffer';
 import { COMPARE_COPY, COMPARE_GUIDE_SLUG } from '../../lib/site/compare';
+import { START_COPY } from '../../lib/site/startup';
 import { blogHref, isListed } from '../../lib/blog/triage';
 import { SITE_PAGES } from '../../lib/site/pages';
 import { SITE_COPY } from '../../lib/site/copy';
@@ -438,6 +439,78 @@ export function ComparePage() {
   );
 }
 
+// ─── Créer son entreprise ───────────────────────────────────────────────────
+// cantia.ch/creer-entreprise (/de/firma-gruenden, /it/aprire-azienda): the
+// steps to start a business, all trades (lib/site/startup.ts). A step links
+// to its article only when that article is published in this language.
+
+export function StartPage() {
+  const locale = useSiteLocale();
+  const c = START_COPY[locale];
+  const href = useHref();
+  const { phone } = useSiteLayout();
+  const accounting = locale === 'fr' ? 'https://accounting.cantia.ch' : `https://accounting.cantia.ch/${locale}`;
+  return (
+    <SitePage title={c.seoTitle} description={c.seoDescription}>
+      <PageHero crumb={c.crumb} eyebrow={c.eyebrow} plain={c.h1Plain} accent={c.h1Accent} lead={c.lead}>
+        <Actions>
+          <View>
+            <Btn label={c.ctaSignup} href={authHref('signup', { ref: 'creer-entreprise' })} small={phone} />
+          </View>
+          <View>
+            <TextLink label={c.ctaSetup} href={href('mise-en-route')} size={phone ? 11 : 12} />
+          </View>
+        </Actions>
+      </PageHero>
+
+      <Section white>
+        <SectionHead eyebrow={c.stepsEyebrow} plain={c.stepsPlain} text={c.stepsText} />
+        <Grid>
+          {c.steps.map((s) => {
+            const to = s.article ? articleHref(s.article, locale) : s.page ? href(s.page) : null;
+            return <Card key={s.title} icon={s.icon} title={s.title} text={s.text} link={to ? <TextLink label={s.link} href={to} /> : undefined} />;
+          })}
+        </Grid>
+      </Section>
+
+      <Section>
+        <SectionHead eyebrow={c.cantiaEyebrow} plain={c.cantiaPlain} text={c.cantiaText} />
+        <Grid>
+          {c.cantia.map((it) => (
+            <Card key={it.title} title={it.title} text={it.text} />
+          ))}
+        </Grid>
+        <View style={{ marginTop: 36 }}>
+          <Actions>
+            <View>
+              <Btn label={c.ctaSignup} href={authHref('signup', { ref: 'creer-entreprise' })} small={phone} />
+            </View>
+            <View>
+              <TextLink label={c.ctaSetup} href={href('mise-en-route')} size={phone ? 11 : 12} />
+            </View>
+          </Actions>
+        </View>
+      </Section>
+
+      <Section white>
+        <SectionHead eyebrow={c.toolsEyebrow} plain={c.toolsPlain} />
+        <Grid>
+          {c.tools.map((t) => (
+            <Card key={t.title} title={t.title} text={t.text} link={<TextLink label={t.link} href={href(t.href)} />} />
+          ))}
+        </Grid>
+        <View style={{ marginTop: 40 }}>
+          <Callout strong={c.fiduciaryStrong} text={c.fiduciaryText} link={<TextLink label={c.fiduciaryLink} href={accounting} />} />
+        </View>
+      </Section>
+
+      <Section>
+        <Faq eyebrow={c.faqEyebrow} title={c.faqTitle} items={c.faq} />
+      </Section>
+    </SitePage>
+  );
+}
+
 // ─── Ordinateur & téléphone ─────────────────────────────────────────────────
 
 export function AppPage() {
@@ -548,7 +621,7 @@ export function ResourcesPage() {
   const locale = useSiteLocale();
   const c = INNER_COPY[locale].resources;
   const href = useHref();
-  const icons: IconName[] = ['help-circle', 'smartphone', 'grid', 'book-open', 'percent', 'mail'];
+  const icons: IconName[] = ['help-circle', 'smartphone', 'grid', 'book-open', 'percent', 'flag', 'mail'];
   return (
     <SitePage title={c.seoTitle} description={c.seoDescription}>
       <PageHero crumb={c.crumb} eyebrow={c.eyebrow} plain={c.h1Plain} accent={c.h1Accent} lead={c.lead} />

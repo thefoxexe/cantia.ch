@@ -1,3 +1,4 @@
+import { ServiceLogo } from '../../../components/brand/ServiceLogo';
 import { useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -33,7 +34,8 @@ type MenuKey =
   | 'automatisations'
   | 'import'
   | 'miseEnRoute'
-  | 'application';
+  | 'application'
+  | 'securite';
 
 interface MenuItem {
   href: string;
@@ -59,6 +61,8 @@ const ITEMS = {
   profil: { href: '/(app)/compte/profil', icon: 'user', key: 'profil' },
   notifications: { href: '/(app)/compte/notifications', icon: 'bell', key: 'notifications' },
   application: { href: '/(app)/compte/application', icon: 'monitor', key: 'application' },
+  // Two-step sign-in (authenticator app) and the checked actions.
+  securite: { href: '/(app)/compte/securite', icon: 'lock', key: 'securite' },
   aide: { href: helpHref(), icon: 'help-circle', key: 'aide', external: true },
   partenaires: { href: PARTNERS_URL, icon: 'gift', key: 'partenaires', external: true },
   // « Laisser un avis »: opens a choice between Google and Trustpilot below
@@ -90,8 +94,8 @@ const ITEMS = {
 // Where customers write a review: the Cantia place on Google Maps and the
 // Trustpilot page for cantia.ch.
 const REVIEW_LINKS = [
-  { label: 'Google', href: 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6' },
-  { label: 'Trustpilot', href: 'https://www.trustpilot.com/evaluate/cantia.ch' },
+  { label: 'Google', logo: 'googleMaps' as const, href: 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6' },
+  { label: 'Trustpilot', logo: 'trustpilot' as const, href: 'https://www.trustpilot.com/evaluate/cantia.ch' },
 ];
 
 export default function CompteIndexScreen() {
@@ -115,7 +119,7 @@ export default function CompteIndexScreen() {
     const manager = role === 'owner' || role === 'admin';
     const payroll = canManagePayroll && isModuleEnabled(organization?.enabled_modules, 'payroll');
     const raw: MenuSection[] = [
-      { id: 'account', titleKey: 'compteMenu.secAccount', descriptionKey: 'compteMenu.secAccountDesc', items: [ITEMS.profil, ITEMS.application, ITEMS.notifications] },
+      { id: 'account', titleKey: 'compteMenu.secAccount', descriptionKey: 'compteMenu.secAccountDesc', items: [ITEMS.profil, ITEMS.securite, ITEMS.application, ITEMS.notifications] },
       ...(manager
         ? [
             { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.emails] },
@@ -213,6 +217,7 @@ export default function CompteIndexScreen() {
                         accessibilityRole="link"
                         style={({ hovered }: any) => [styles.reviewButton, hovered && styles.rowHovered]}
                       >
+                        <ServiceLogo name={r.logo} size={16} />
                         <Text style={styles.reviewButtonText}>{r.label}</Text>
                         <Feather name="arrow-up-right" size={14} color={colors.textMuted} />
                       </Pressable>

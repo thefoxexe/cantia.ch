@@ -20,13 +20,15 @@ import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
 import { HeroRating, ReviewsSection } from '../components/site/Reviews';
 
-// The title's second line turns through the words customers use for their
-// work: Cantia is for a building site as much as for a mandate or a file.
-const HERO_WORDS: Record<'fr' | 'de' | 'it', string[]> = {
-  fr: ['de vos projets.', 'de vos chantiers.', 'de vos mandats.', 'de vos dossiers.'],
-  de: ['Ihrer Projekte.', 'Ihrer Baustellen.', 'Ihrer Mandate.', 'Ihrer Aufträge.'],
-  it: ['dei suoi progetti.', 'dei suoi cantieri.', 'dei suoi mandati.', 'dei suoi incarichi.'],
+// The title's second line: « de vos » stays, the word after it turns on a
+// wheel through the words customers use for their work. Cantia is for a
+// building site as much as for a mandate or a file.
+const HERO_WHEEL: Record<'fr' | 'de' | 'it', { prefix: string; words: string[] }> = {
+  fr: { prefix: 'de vos', words: ['projets.', 'chantiers.', 'mandats.', 'dossiers.'] },
+  de: { prefix: 'Ihrer', words: ['Projekte.', 'Baustellen.', 'Mandate.', 'Aufträge.'] },
+  it: { prefix: 'dei suoi', words: ['progetti.', 'cantieri.', 'mandati.', 'incarichi.'] },
 };
+
 // Width of the longest of those lines, in title font sizes (measured in the
 // browser, plus a margin): the title is sized so it always holds on one line.
 const HERO_WORDS_EM: Record<'fr' | 'de' | 'it', number> = { fr: 6.85, de: 6.8, it: 7.25 };
@@ -96,7 +98,7 @@ function LandingContent() {
           <Wrap style={{ flex: 1, justifyContent: 'space-between' }}>
             <View style={[styles.heroTop, { flex: 1, alignItems: 'center' }, phone ? { flexDirection: 'column', alignItems: 'stretch', gap: 28 } : { gap: heroGap }]}>
               <View style={phone ? undefined : { flex: heroFlex[0], minWidth: 0 }}>
-                <Headline level={1} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} accentLines={HERO_WORDS[locale]} style={{ marginBottom: phone ? 22 : 28 }} />
+                <Headline level={1} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} accentWheel={HERO_WHEEL[locale]} style={{ marginBottom: phone ? 22 : 28 }} />
                 <Text style={[sans, styles.lead, { fontSize: phone || tablet ? (tablet ? 13 : 14) : 15 }]}>
                   <Text style={{ color: site.ink, fontWeight: '500' }}>{h.leadStrong}</Text> {h.lead}
                 </Text>

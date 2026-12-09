@@ -1,3 +1,6 @@
+import { StepUpHost } from '../../components/security/StepUp';
+import { ModuleLockScreen, isLockedNow, useModuleLocks } from '../../components/security/ModuleLock';
+import { lockedModuleOfPath, type PermModule } from '../../lib/permissions/modules';
 import { useEffect, useState } from 'react';
 import { releaseHydrationViewport } from '../../lib/hydrationViewport';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -44,6 +47,24 @@ function SafeNotificationBell() {
 // composer's own controls (reported: mic button unreachable in Notes).
 function isFeedScreen(pathname: string): boolean {
   return /\/chantiers\/[^/]+\/feed$/.test(pathname);
+}
+
+// The permission module behind a menu entry.
+function moduleOfHref(href: string): PermModule | null {
+  const path = href.replace('/(app)', '');
+  if (path === '/planning') return 'planning';
+  if (path === '/soumissions' || path === '/metres') return 'metre';
+  if (path === '/rh/salaires') return 'payroll';
+  return lockedModuleOfPath(path);
+}
+
+function hideModules(sections: NavSection[], hidden: PermModule[]): NavSection[] {
+  return sections
+    .map((s) => ({ ...s, links: s.links.filter((l) => {
+      const m = moduleOfHref(l.href);
+      return !m || !hidden.includes(m);
+    }) }))
+    .filter((s) => s.links.length > 0);
 }
 
 function buildSections(
@@ -147,7 +168,7 @@ export default function AppLayout() {
   const { width } = useWindowDimensions();
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { organization, canViewFinances, canManageDevis, canManagePayroll, permissions } = useAuth();
+  const { organization, canViewFinances, canManageDevis, canManagePayroll, permissions, levels, user } = useAuth();
   // Super Admin › Entreprises: which screens this company uses.
   const segments = useSegments();
   const area = routeArea(segments as string[]);
@@ -166,7 +187,7 @@ export default function AppLayout() {
   // it isn't naturally "owned" by any single existing module. Still gated
   // on canViewFinances like Trésorerie: it's the same class of sensitive
   // data.
-  const accountingEnabled = isModuleEnabled(organization?.enabled_modules, 'accounting') && canViewFinances;
+  const accountingEnabled = isModuleEnabled(organization?.enabled_modules, 'accounting') && (canViewFinances || levels.accounting !== 'none');
   // A standard member without the "voir devis & factures" permission (see
   // équipe screen) doesn't get the FACTURATION section at all — Trames and
   // Inventaire live under the same /devis route subtree and only make sense
@@ -178,7 +199,10 @@ export default function AppLayout() {
   useEffect(() => {
     salesTrackingReady().then(setSalesReady);
   }, []);
-  const sections = buildSections(t, devisVisible, planningEnabled, permissions.subcontractors, payrollEnabled, canManagePayroll, treasuryEnabled, accountingEnabled, devisVisible && canViewFinances && salesReady, fillsSoumissions(organization) && permissions.metre, fillsSoumissions(organization) && permissions.metre && isModuleEnabled(organization?.enabled_modules, 'metres'));
+  const built = buildSections(t, devisVisible, planningEnabled, permissions.subcontractors, payrollEnabled, canManagePayroll, treasuryEnabled, accountingEnabled, devisVisible && canViewFinances && salesReady, fillsSoumissions(organization) && permissions.metre, fillsSoumissions(organization) && permissions.metre && isModuleEnabled(organization?.enabled_modules, 'metres'));
+  // What the person unticked at their welcome step stays out of their menu.
+  const hiddenNav = (user?.user_metadata as { hidden_nav?: unknown } | undefined)?.hidden_nav;
+  const sections = Array.isArray(hiddenNav) && hiddenNav.length ? hideModules(built, hiddenNav as PermModule[]) : built;
   // The signed-in app is private: its build-time HTML serves no one, and
   // hydrating it against the visitor's real session, screen and date only
   // produced mismatches (React error #418). Render it in the browser only.
@@ -204,8 +228,14 @@ function GuardedSlot() {
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useTranslation();
-  const { organization, canViewFinances, canManageDevis, canCreateProjects, permissions, loading } = useAuth();
+  const { organization, canViewFinances, canManageDevis, canCreateProjects, permissions, loading, levels } = useAuth();
   const [notice, setNotice] = useState(() => Date.now() - deniedAt < 8000);
+  // A module the company locked: the code first (only for people the module
+  // is open to; for the others the route guard above already sends them home).
+  const locks = useModuleLocks(organization?.id);
+  const lockModule = lockedModuleOfPath(pathname);
+  const lockedNow = !!lockModule && levels[lockModule] !== 'none' && isLockedNow(locks, lockModule);
+  const [unlockKey, setUnlockKey] = useState(0);
   const denied = !loading && !!organization && !canOpenRoute(pathname, { canViewFinances, canManageDevis, canCreateProjects, permissions });
   useEffect(() => {
     if (!denied) return;
@@ -231,7 +261,18 @@ function GuardedSlot() {
           <Feather name="x" size={16} color={colors.textMuted} />
         </Pressable>
       ) : null}
-      <Slot />
+      <View key={unlockKey} style={{ flex: 1 }}>
+        <Slot />
+      </View>
+      {lockedNow && lockModule ? (
+        <ModuleLockScreen
+          module={lockModule}
+          onUnlocked={async () => {
+            await locks.refresh();
+            setUnlockKey((k) => k + 1);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -266,6 +307,7 @@ function MobileShell({ sections }: { sections: NavSection[] }) {
       <NavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} sections={sections} activeHref={activeHref} />
       {!isFeedScreen(pathname) ? <VoiceAssistant /> : null}
       <ReviewPrompt />
+      <StepUpHost />
     </View>
   );
 }
@@ -391,6 +433,7 @@ function DesktopShell({ sections }: { sections: NavSection[] }) {
       </View>
       {!isFeedScreen(pathname) ? <VoiceAssistant /> : null}
       <ReviewPrompt />
+      <StepUpHost />
     </View>
   );
 }

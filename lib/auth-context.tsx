@@ -1,10 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { getPendingInvite } from './pendingInvite';
+import { DEFAULT_MEMBER_LEVELS, FULL_LEVELS, levelsOf, type Levels } from './permissions/modules';
 import { AppState, Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { ORG_COLUMNS } from './orgColumns';
 import { isPlatformAdmin as checkIsPlatformAdmin } from './api/admin';
 import { updateMyMember } from './api/members';
 import { applyLocaleFromUrlParam, AVAILABLE_LOCALES, getAppLocale, i18next, restoreCachedLocale, setAppLocale, type AppLocale } from './translations';
@@ -64,6 +67,8 @@ interface AuthContextValue {
   canCreateProjects: boolean;
   canManagePayroll: boolean;
   permissions: RolePermissions;
+  // Level per module (none / view / manage) of the signed-in member.
+  levels: Levels;
   // Cantia's own platform role (super-admin panel), entirely separate from
   // org-level owner/admin — resolved server-side via is_platform_admin(),
   // never derived from anything in the organization/role payload above.
@@ -75,6 +80,10 @@ interface AuthContextValue {
   // instead of wherever the session/organization state would otherwise
   // send them.
   isPasswordRecovery: boolean;
+  // The user has an authenticator app and this session has not yet given
+  // its code (signed in with the password, Google or Microsoft only): the
+  // root layout keeps them on /(auth)/mfa until it is entered.
+  mfaPending: boolean;
   refreshOrganization: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   // needsVerification is true when Supabase's "Confirm email" setting is on
@@ -109,6 +118,22 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+// Whether a session still owes the code of its authenticator app: the user
+// has a verified TOTP factor and the access token is not at level aal2 yet.
+// Read from the session itself (no network call).
+function sessionNeedsMfa(session: Session | null): boolean {
+  if (!session?.user) return false;
+  const hasTotp = (session.user.factors ?? []).some((f) => f.factor_type === 'totp' && f.status === 'verified');
+  if (!hasTotp) return false;
+  try {
+    const part = session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = typeof atob === 'function' ? atob(part) : Buffer.from(part, 'base64').toString('utf8');
+    return JSON.parse(json).aal !== 'aal2';
+  } catch {
+    return true;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [organization, setOrganization] = useState<Organization | null>(null);
@@ -134,23 +159,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [canCreateProjects, setCanCreateProjects] = useState(false);
   const [canManagePayroll, setCanManagePayroll] = useState(false);
   const [permissions, setPermissions] = useState<RolePermissions>(FULL_ACCESS);
+  const [levels, setLevels] = useState<Levels>({ ...DEFAULT_MEMBER_LEVELS });
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   const loadOrganization = useCallback(async (userId: string) => {
     try {
-      const { data: membership } = await supabase
+      const { data: membershipRaw } = await supabase
         .from('organization_members')
         .select(
-          'role, role_id, organization_id, locale, organizations(*), organization_roles(can_view_finances, can_manage_devis, can_view_metre, can_view_planning, can_view_documents, can_view_subcontractors, can_create_projects, can_manage_payroll)',
+          (`role, role_id, organization_id, locale, organizations(${ORG_COLUMNS}), organization_roles(*)`) as string,
         )
         .eq('user_id', userId)
         .limit(1)
         .maybeSingle();
+      const membership = membershipRaw as unknown as {
+        role: string;
+        role_id: string | null;
+        locale: string | null;
+        organizations: unknown;
+        organization_roles: unknown;
+      } | null;
 
       if (membership?.organizations) {
         const orgData = membership.organizations as unknown as Organization;
+        // The company IBAN is not readable from the table: org_iban() returns
+        // it to the owner, the admins and the roles that make invoices, pay
+        // or run payroll, and null to everyone else.
+        const { data: iban, error: ibanError } = await supabase.rpc('org_iban', { p_org: orgData.id });
+        if (!ibanError) orgData.iban = (iban as string | null) ?? null;
+        else {
+          // Database not migrated yet (no org_iban): the column is still readable.
+          const { data: row } = await supabase.from('organizations').select('iban').eq('id', orgData.id).maybeSingle();
+          orgData.iban = (row as { iban: string | null } | null)?.iban ?? null;
+        }
         // Keep the same object reference when nothing actually changed —
         // see lastOrgSnapshotRef above for why this matters far beyond a
         // wasted render.
@@ -183,6 +226,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } | null;
         const isStructuralAdmin = membership.role !== 'member';
         const hasNoCustomRole = !membership.role_id;
+        setLevels(isStructuralAdmin ? { ...FULL_LEVELS } : levelsOf(hasNoCustomRole ? null : (membership.organization_roles as any)));
         const financeAccess = isStructuralAdmin || !!assignedRole?.can_view_finances;
         setCanViewFinances(financeAccess);
         setCanManageDevis(financeAccess || !!assignedRole?.can_manage_devis);
@@ -358,6 +402,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // An offer code of the sign-up link (Black Friday BF2026…) also travels
     // with the account: the plan screen still finds it on another device.
     const offerCode = readPlanIntent().offer;
+    // An invitation to join a company: the same, read back by app/_layout.tsx
+    // when the account has no company yet.
+    const orgInvite = await getPendingInvite().catch(() => null);
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -369,6 +416,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ...(referral ? { referral } : {}),
           ...(fiduciaryInvite ? { fiduciary_invite: fiduciaryInvite } : {}),
           ...(offerCode ? { offer_code: offerCode } : {}),
+          ...(orgInvite ? { org_invite: orgInvite } : {}),
         },
       },
     });
@@ -586,6 +634,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       session,
       user: session?.user ?? null,
+      mfaPending: sessionNeedsMfa(session),
       organization,
       role,
       canViewFinances,
@@ -593,6 +642,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       canCreateProjects,
       canManagePayroll,
       permissions,
+      levels,
       isPlatformAdmin,
       loading,
       isPasswordRecovery,
@@ -619,6 +669,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       canCreateProjects,
       canManagePayroll,
       permissions,
+      levels,
       isPlatformAdmin,
       loading,
       isPasswordRecovery,

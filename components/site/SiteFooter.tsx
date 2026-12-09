@@ -49,6 +49,7 @@ export function SiteFooter({ languageSwitcher }: { languageSwitcher?: React.Reac
         { label: f.ecosystemLink, href: `${p}/a-propos` },
         { label: f.devicesLink, href: `${p}/telechargement` },
         { label: f.compareLink, href: `${p}/comparatifs` },
+        { label: f.startLink, href: localHref(`${p}/creer-entreprise`) },
       ],
     },
     {

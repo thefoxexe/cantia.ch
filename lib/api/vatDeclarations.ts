@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 import type { AfcForm, VatAdjustments, VatMethod } from '../vat/afcForm.ts';
 
 export interface VatDeclaration {
@@ -49,15 +50,17 @@ export async function saveVatDeclaration(
   period: { start: string; end: string },
   patch: Partial<Pick<VatDeclaration, 'method' | 'status' | 'adjustments' | 'figures' | 'amount_due' | 'afc_reference' | 'filed_at' | 'paid_at'>> & { method: VatMethod },
 ): Promise<{ declaration: VatDeclaration | null; error: string | null }> {
-  const { data, error } = await supabase
-    .from('vat_declarations')
-    .upsert(
-      { organization_id: organizationId, period_start: period.start, period_end: period.end, created_by: userId, ...patch },
-      { onConflict: 'organization_id,period_start,period_end' },
-    )
-    .select('*')
-    .single();
-  return { declaration: (data as VatDeclaration) ?? null, error: error?.message ?? null };
+  const { data, error } = await withStepUp(() =>
+    supabase
+      .from('vat_declarations')
+      .upsert(
+        { organization_id: organizationId, period_start: period.start, period_end: period.end, created_by: userId, ...patch },
+        { onConflict: 'organization_id,period_start,period_end' },
+      )
+      .select('*')
+      .single(),
+  );
+  return { declaration: (data as VatDeclaration) ?? null, error: stepUpText(error?.message) };
 }
 
 // Posted entries still in draft inside the period: they are not in the

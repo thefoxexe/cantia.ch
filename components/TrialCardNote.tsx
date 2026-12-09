@@ -1,3 +1,4 @@
+import { ServiceLogo } from './brand/ServiceLogo';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from './ui';
 import { useTranslation } from '../lib/translations';
@@ -52,6 +53,7 @@ export function TrialCardNote({
             <Button title={t('trialCard.continue')} onPress={onClose} />
           </View>
           <View style={styles.secure}>
+            <ServiceLogo name="stripe" size={14} />
             <Text style={styles.secureText}>{t('trialCard.secure')}</Text>
           </View>
         </Pressable>
