@@ -49,7 +49,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: membership } = await userClient
       .from('organization_members')
-      .select('organization_id, role, locale, organizations(*)')
+      .select('organization_id, role, locale, organizations(id, name, email, stripe_customer_id, stripe_subscription_id, trial_used)')
       .eq('user_id', user.id)
       .limit(1)
       .maybeSingle();

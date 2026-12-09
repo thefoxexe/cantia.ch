@@ -1,3 +1,4 @@
+import { ServiceLogo } from '../../../components/brand/ServiceLogo';
 import { useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -93,8 +94,8 @@ const ITEMS = {
 // Where customers write a review: the Cantia place on Google Maps and the
 // Trustpilot page for cantia.ch.
 const REVIEW_LINKS = [
-  { label: 'Google', href: 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6' },
-  { label: 'Trustpilot', href: 'https://www.trustpilot.com/evaluate/cantia.ch' },
+  { label: 'Google', logo: 'googleMaps' as const, href: 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6' },
+  { label: 'Trustpilot', logo: 'trustpilot' as const, href: 'https://www.trustpilot.com/evaluate/cantia.ch' },
 ];
 
 export default function CompteIndexScreen() {
@@ -216,6 +217,7 @@ export default function CompteIndexScreen() {
                         accessibilityRole="link"
                         style={({ hovered }: any) => [styles.reviewButton, hovered && styles.rowHovered]}
                       >
+                        <ServiceLogo name={r.logo} size={16} />
                         <Text style={styles.reviewButtonText}>{r.label}</Text>
                         <Feather name="arrow-up-right" size={14} color={colors.textMuted} />
                       </Pressable>

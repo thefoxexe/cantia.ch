@@ -6,6 +6,7 @@ import { AppScreen, Button, Container, PageHeader } from '../../../components/ui
 import { CodeBoxes } from '../../../components/security/CodeBoxes';
 import { TotpQr } from '../../../components/security/TotpQr';
 import { AppLogo } from '../../../components/security/AppLogo';
+import { ServiceLogo } from '../../../components/brand/ServiceLogo';
 import { confirm } from '../../../lib/confirm';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { formatDate } from '../../../lib/translations';
@@ -114,27 +115,8 @@ export default function SecuriteScreen() {
         <Container>
           <PageHeader title={c.pageTitle} subtitle={c.pageSubtitle} backTo="/(app)/compte" />
 
-          {/* How the account is protected */}
-          <View style={[styles.status, { backgroundColor: on ? GREEN_SOFT : AMBER_SOFT, borderColor: on ? '#CFE0CB' : '#EED9B6' }, wide && styles.statusWide]}>
-            <View style={[styles.shield, { backgroundColor: on ? GREEN : AMBER }]}>
-              <Feather name={on ? 'shield' : 'shield-off'} size={30} color="#fff" />
-              {on ? (
-                <View style={styles.shieldCheck}>
-                  <Feather name="check" size={12} color={GREEN} />
-                </View>
-              ) : null}
-            </View>
-            <View style={{ flex: 1, gap: 6 }}>
-              <Text style={[styles.statusTitle, { color: on ? GREEN : AMBER }]}>{on ? c.statusOnTitle : c.statusOffTitle}</Text>
-              <Text style={styles.statusText}>{on ? c.statusOnText : c.statusOffText}</Text>
-              <View style={styles.layers}>
-                <Layer done label={c.layerPassword} />
-                <Layer done={on} label={c.layerApp} />
-                <Layer done label={c.layerChecks} />
-                <Layer done label={c.layerAlerts} />
-              </View>
-            </View>
-          </View>
+          {/* Security level: 1 password, 2 + e-mail checks (everyone), 3 + authenticator app */}
+          <SecurityLevel level={on ? 3 : 2} wide={wide} />
 
           {/* Authenticator app */}
           <View style={styles.card}>
@@ -220,8 +202,8 @@ export default function SecuriteScreen() {
                         {chosen.ios || chosen.android ? (
                           <View style={styles.stores}>
                             <Text style={styles.muted}>{c.download}</Text>
-                            {chosen.ios ? <StoreLink label="App Store" icon="smartphone" href={chosen.ios} /> : null}
-                            {chosen.android ? <StoreLink label="Google Play" icon="play" href={chosen.android} /> : null}
+                            {chosen.ios ? <StoreLink label="App Store" logo="appStore" href={chosen.ios} /> : null}
+                            {chosen.android ? <StoreLink label="Google Play" logo="googlePlay" href={chosen.android} /> : null}
                           </View>
                         ) : null}
                         <View style={styles.keyBox}>
@@ -311,11 +293,45 @@ export default function SecuriteScreen() {
   );
 }
 
-function Layer({ done, label }: { done?: boolean; label: string }) {
+function SecurityLevel({ level, wide }: { level: 1 | 2 | 3; wide: boolean }) {
+  const c = securityCopy();
+  const max = level === 3;
+  const tint = max ? GREEN : AMBER;
   return (
-    <View style={styles.layer}>
-      <View style={[styles.layerDot, { backgroundColor: done ? GREEN : 'transparent', borderColor: done ? GREEN : '#C9A56F' }]}>{done ? <Feather name="check" size={10} color="#fff" /> : null}</View>
-      <Text style={[styles.layerText, !done && { color: AMBER }]}>{label}</Text>
+    <View style={[styles.level, { borderColor: max ? '#CFE0CB' : '#EED9B6', backgroundColor: max ? GREEN_SOFT : AMBER_SOFT }]}>
+      <View style={[styles.levelHead, !wide && { alignItems: 'flex-start' }]}>
+        <View style={[styles.shield, { backgroundColor: tint }]}>
+          <Feather name="shield" size={26} color="#fff" />
+          <Text style={styles.shieldNum}>{level}</Text>
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[styles.statusTitle, { color: tint }]}>{c.levelOf.replace('{n}', String(level))}</Text>
+          <Text style={styles.statusText}>{max ? c.levelMax : c.levelNext}</Text>
+        </View>
+      </View>
+      <View style={styles.meter}>
+        {[1, 2, 3].map((i) => (
+          <View key={i} style={[styles.meterBar, { backgroundColor: i <= level ? tint : 'rgba(0,0,0,0.08)' }]} />
+        ))}
+      </View>
+      <View style={[styles.levelSteps, wide && { flexDirection: 'row' }]}>
+        {c.levels.map((l, i) => {
+          const done = i + 1 <= level;
+          return (
+            <View key={l.name} style={[styles.levelStep, wide && { flex: 1 }]}>
+              <View style={[styles.layerDot, { backgroundColor: done ? tint : 'transparent', borderColor: done ? tint : '#C9A56F' }]}>
+                {done ? <Feather name="check" size={10} color="#fff" /> : <Text style={styles.layerNum}>{i + 1}</Text>}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.layerText, !done && { color: AMBER }]}>
+                  {i + 1}. {l.name}
+                </Text>
+                <Text style={styles.layerSub}>{l.text}</Text>
+              </View>
+            </View>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -333,25 +349,29 @@ function Progress({ step, label }: { step: number; label: string }) {
   );
 }
 
-function StoreLink({ label, icon, href }: { label: string; icon: keyof typeof Feather.glyphMap; href: string }) {
+function StoreLink({ label, logo, href }: { label: string; logo: 'appStore' | 'googlePlay'; href: string }) {
   return (
     <Pressable onPress={() => Linking.openURL(href)} style={styles.store}>
-      <Feather name={icon} size={13} color={colors.text} />
+      <ServiceLogo name={logo} size={15} />
       <Text style={styles.storeText}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  status: { flexDirection: 'row', gap: spacing.lg, padding: spacing.lg, borderRadius: radius.xl, borderWidth: 1, marginBottom: spacing.lg, alignItems: 'flex-start' },
-  statusWide: { padding: spacing.xl, alignItems: 'center' },
-  shield: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  shieldCheck: { position: 'absolute', right: -4, bottom: -4, width: 22, height: 22, borderRadius: 11, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: GREEN_SOFT },
+  level: { padding: spacing.lg, borderRadius: radius.xl, borderWidth: 1, marginBottom: spacing.lg, gap: spacing.md },
+  levelHead: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
+  shield: { width: 60, height: 60, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  shieldNum: { position: 'absolute', color: '#fff', fontWeight: '800', fontSize: 12, top: 23 },
+  meter: { flexDirection: 'row', gap: 6 },
+  meterBar: { flex: 1, height: 8, borderRadius: 4 },
+  levelSteps: { gap: spacing.md },
+  levelStep: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
+  layerNum: { fontSize: 9, fontWeight: '700', color: AMBER },
+  layerSub: { fontSize: 12, color: colors.textMuted, lineHeight: 17, marginTop: 2 },
   statusTitle: { fontSize: fontSize.lg, fontWeight: '800' },
   statusText: { fontSize: fontSize.sm, color: colors.text, lineHeight: 21 },
-  layers: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: 6, marginTop: 4 },
-  layer: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  layerDot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  layerDot: { marginTop: 1, width: 16, height: 16, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   layerText: { fontSize: 13, color: colors.text, fontWeight: '600' },
 
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginBottom: spacing.lg, gap: spacing.sm },

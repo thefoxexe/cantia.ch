@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as QueryParams from 'expo-auth-session/build/QueryParams';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { ORG_COLUMNS } from './orgColumns';
 import { isPlatformAdmin as checkIsPlatformAdmin } from './api/admin';
 import { updateMyMember } from './api/members';
 import { applyLocaleFromUrlParam, AVAILABLE_LOCALES, getAppLocale, i18next, restoreCachedLocale, setAppLocale, type AppLocale } from './translations';
@@ -160,17 +161,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loadOrganization = useCallback(async (userId: string) => {
     try {
-      const { data: membership } = await supabase
+      const { data: membershipRaw } = await supabase
         .from('organization_members')
         .select(
-          'role, role_id, organization_id, locale, organizations(*), organization_roles(can_view_finances, can_manage_devis, can_view_metre, can_view_planning, can_view_documents, can_view_subcontractors, can_create_projects, can_manage_payroll)',
+          (`role, role_id, organization_id, locale, organizations(${ORG_COLUMNS}), organization_roles(can_view_finances, can_manage_devis, can_view_metre, can_view_planning, can_view_documents, can_view_subcontractors, can_create_projects, can_manage_payroll)`) as string,
         )
         .eq('user_id', userId)
         .limit(1)
         .maybeSingle();
+      const membership = membershipRaw as unknown as {
+        role: string;
+        role_id: string | null;
+        locale: string | null;
+        organizations: unknown;
+        organization_roles: unknown;
+      } | null;
 
       if (membership?.organizations) {
         const orgData = membership.organizations as unknown as Organization;
+        // The company IBAN is not readable from the table: org_iban() returns
+        // it to the owner, the admins and the roles that make invoices, pay
+        // or run payroll, and null to everyone else.
+        const { data: iban, error: ibanError } = await supabase.rpc('org_iban', { p_org: orgData.id });
+        if (!ibanError) orgData.iban = (iban as string | null) ?? null;
+        else {
+          // Database not migrated yet (no org_iban): the column is still readable.
+          const { data: row } = await supabase.from('organizations').select('iban').eq('id', orgData.id).maybeSingle();
+          orgData.iban = (row as { iban: string | null } | null)?.iban ?? null;
+        }
         // Keep the same object reference when nothing actually changed —
         // see lastOrgSnapshotRef above for why this matters far beyond a
         // wasted render.
