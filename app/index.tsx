@@ -19,7 +19,8 @@ import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/si
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
 import { HeroRating, ReviewsSection } from '../components/site/Reviews';
-import { TeamPrice, TeamPriceHeroLine } from '../components/site/TeamPrice';
+import { TeamPriceHeroLine } from '../components/site/TeamPrice';
+import { TeamPriceCallout, TeamPriceRow, TeamPriceTeamCard } from '../components/site/TeamPriceVariants';
 
 // The title's second line: « de vos » stays, the word after it turns on a
 // wheel through the words customers use for their work. Cantia is for a
@@ -141,13 +142,6 @@ function LandingContent() {
           </Wrap>
         </View>
 
-        {/* One price for the whole team */}
-        <View style={[styles.section, { paddingVertical: phone ? 53 : 86 }]}>
-          <Wrap>
-            <TeamPrice />
-          </Wrap>
-        </View>
-
         {/* Real exports */}
         <View style={[styles.section, { paddingVertical: phone ? 53 : 86 }]}>
           <Wrap>
@@ -198,8 +192,18 @@ function LandingContent() {
           </Wrap>
         </View>
 
-        {/* Questions asked before starting (FAQPage JSON-LD from scripts/seo-routes.mjs) */}
+        {/* One price for the whole team (preview: ?tp=1, 2 or 3) */}
         <View style={[styles.section, { paddingVertical: phone ? 53 : 86 }]}>
+          <Wrap>
+            {(() => {
+              const tp = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tp') : null;
+              return tp === '2' ? <TeamPriceRow /> : tp === '3' ? <TeamPriceCallout /> : <TeamPriceTeamCard />;
+            })()}
+          </Wrap>
+        </View>
+
+        {/* Questions asked before starting (FAQPage JSON-LD from scripts/seo-routes.mjs) */}
+        <View style={[styles.section, { backgroundColor: site.white, paddingVertical: phone ? 53 : 86 }]}>
           <Wrap>
             <View style={styles.faq}>
               <Eyebrow>{HOME_FAQ[locale].eyebrow}</Eyebrow>
