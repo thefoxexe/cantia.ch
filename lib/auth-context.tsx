@@ -1,4 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { getPendingInvite } from './pendingInvite';
+import { DEFAULT_MEMBER_LEVELS, FULL_LEVELS, levelsOf, type Levels } from './permissions/modules';
 import { AppState, Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -65,6 +67,8 @@ interface AuthContextValue {
   canCreateProjects: boolean;
   canManagePayroll: boolean;
   permissions: RolePermissions;
+  // Level per module (none / view / manage) of the signed-in member.
+  levels: Levels;
   // Cantia's own platform role (super-admin panel), entirely separate from
   // org-level owner/admin — resolved server-side via is_platform_admin(),
   // never derived from anything in the organization/role payload above.
@@ -155,6 +159,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [canCreateProjects, setCanCreateProjects] = useState(false);
   const [canManagePayroll, setCanManagePayroll] = useState(false);
   const [permissions, setPermissions] = useState<RolePermissions>(FULL_ACCESS);
+  const [levels, setLevels] = useState<Levels>({ ...DEFAULT_MEMBER_LEVELS });
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
@@ -164,7 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data: membershipRaw } = await supabase
         .from('organization_members')
         .select(
-          (`role, role_id, organization_id, locale, organizations(${ORG_COLUMNS}), organization_roles(can_view_finances, can_manage_devis, can_view_metre, can_view_planning, can_view_documents, can_view_subcontractors, can_create_projects, can_manage_payroll)`) as string,
+          (`role, role_id, organization_id, locale, organizations(${ORG_COLUMNS}), organization_roles(*)`) as string,
         )
         .eq('user_id', userId)
         .limit(1)
@@ -221,6 +226,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } | null;
         const isStructuralAdmin = membership.role !== 'member';
         const hasNoCustomRole = !membership.role_id;
+        setLevels(isStructuralAdmin ? { ...FULL_LEVELS } : levelsOf(hasNoCustomRole ? null : (membership.organization_roles as any)));
         const financeAccess = isStructuralAdmin || !!assignedRole?.can_view_finances;
         setCanViewFinances(financeAccess);
         setCanManageDevis(financeAccess || !!assignedRole?.can_manage_devis);
@@ -396,6 +402,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // An offer code of the sign-up link (Black Friday BF2026…) also travels
     // with the account: the plan screen still finds it on another device.
     const offerCode = readPlanIntent().offer;
+    // An invitation to join a company: the same, read back by app/_layout.tsx
+    // when the account has no company yet.
+    const orgInvite = await getPendingInvite().catch(() => null);
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -407,6 +416,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ...(referral ? { referral } : {}),
           ...(fiduciaryInvite ? { fiduciary_invite: fiduciaryInvite } : {}),
           ...(offerCode ? { offer_code: offerCode } : {}),
+          ...(orgInvite ? { org_invite: orgInvite } : {}),
         },
       },
     });
@@ -632,6 +642,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       canCreateProjects,
       canManagePayroll,
       permissions,
+      levels,
       isPlatformAdmin,
       loading,
       isPasswordRecovery,
@@ -658,6 +669,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       canCreateProjects,
       canManagePayroll,
       permissions,
+      levels,
       isPlatformAdmin,
       loading,
       isPasswordRecovery,

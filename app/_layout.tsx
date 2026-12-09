@@ -57,9 +57,15 @@ function RootNavigation() {
   // undefined = not read from storage yet, null = no pending invite.
   const [pendingInvite, setPendingInvite] = useState<string | null | undefined>(undefined);
 
+  // Read again whenever the session changes: the invitation link may have
+  // been opened after this layout mounted (sign-up in the same tab). Without
+  // anything stored here (e-mail confirmed on another device), the
+  // invitation kept in the account at sign-up takes over.
+  const sessionUserId = session?.user?.id;
+  const metaInvite = (session?.user?.user_metadata as { org_invite?: unknown } | undefined)?.org_invite;
   useEffect(() => {
-    getPendingInvite().then(setPendingInvite);
-  }, []);
+    getPendingInvite().then((stored) => setPendingInvite(stored ?? (typeof metaInvite === 'string' ? metaInvite : null)));
+  }, [sessionUserId, metaInvite, pathname]);
 
   useEffect(() => {
     excludeAppHostFromIndexing();

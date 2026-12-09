@@ -1,5 +1,6 @@
 import { supabase } from '../supabase';
 import { invokeFunction } from './functions';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 import type { Organization, OrganizationInvite, OrganizationSearchResult } from '../types';
 
 export async function listActiveInvites(organizationId: string): Promise<OrganizationInvite[]> {
@@ -14,17 +15,79 @@ export async function listActiveInvites(organizationId: string): Promise<Organiz
   return data ?? [];
 }
 
+export interface InviteRole {
+  // 'admin' or 'member'; a member may also get a custom role.
+  role: 'admin' | 'member';
+  roleId: string | null;
+}
+
 export async function createInvite(
   organizationId: string,
   userId: string | undefined,
   invitedEmail?: string,
+  as: InviteRole = { role: 'member', roleId: null },
 ): Promise<{ invite: OrganizationInvite | null; error: string | null }> {
-  const { data, error } = await supabase
-    .from('organization_invites')
-    .insert({ organization_id: organizationId, created_by: userId, invited_email: invitedEmail?.trim() || null })
-    .select()
-    .single();
-  return { invite: data ?? null, error: error?.message ?? null };
+  const row: Record<string, unknown> = {
+    organization_id: organizationId,
+    created_by: userId,
+    invited_email: invitedEmail?.trim() || null,
+    role: as.role,
+  };
+  if (as.role === 'member' && as.roleId) row.role_id = as.roleId;
+  // Inviting an administrator is a checked action (step-up).
+  const { data, error } = await withStepUp(() => supabase.from('organization_invites').insert(row).select().single());
+  return { invite: data ?? null, error: stepUpText(error?.message) };
+}
+
+export interface InviteDetails {
+  valid: boolean;
+  organizationName: string | null;
+  logoUrl: string | null;
+  enabledModules: string[];
+  invitedEmail: string | null;
+  invitedBy: string | null;
+  role: 'owner' | 'admin' | 'member';
+  roleName: string | null;
+  roleColor: string | null;
+  // Levels of the custom role; null for a plain member or an administrator.
+  levels: Record<string, string> | null;
+  flags: Record<string, boolean> | null;
+}
+
+// Who invites, with which role and what it opens. Falls back to the older
+// preview (company name only) while invite_details() is not deployed.
+export async function getInviteDetails(token: string): Promise<InviteDetails> {
+  const { data, error } = await supabase.rpc('invite_details', { invite_token: token });
+  if (!error && data) {
+    const d = data as any;
+    return {
+      valid: !!d.valid,
+      organizationName: d.organization_name ?? null,
+      logoUrl: d.logo_url ?? null,
+      enabledModules: Array.isArray(d.enabled_modules) ? d.enabled_modules : [],
+      invitedEmail: d.invited_email ?? null,
+      invitedBy: d.invited_by ?? null,
+      role: d.role ?? 'member',
+      roleName: d.role_name ?? null,
+      roleColor: d.role_color ?? null,
+      levels: d.levels ?? null,
+      flags: d.flags ?? null,
+    };
+  }
+  const preview = await getInvitePreview(token);
+  return {
+    valid: preview.valid,
+    organizationName: preview.organizationName,
+    logoUrl: null,
+    enabledModules: [],
+    invitedEmail: null,
+    invitedBy: null,
+    role: 'member',
+    roleName: null,
+    roleColor: null,
+    levels: null,
+    flags: null,
+  };
 }
 
 // Separate from createInvite so a plain "copy link" invite never triggers

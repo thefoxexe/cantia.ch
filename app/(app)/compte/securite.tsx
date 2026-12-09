@@ -14,6 +14,7 @@ import { finishTotpEnrollment, listTotpFactors, removeTotp, startTotpEnrollment,
 import { AUTH_APPS, appIdFromFactorName, authApp, authAppHowTo, authAppName, type AuthAppId } from '../../../lib/security/apps';
 import { securityCopy } from '../../../lib/security/copy';
 import { useAuth } from '../../../lib/auth-context';
+import { ModuleLocksCard } from '../../../components/security/ModuleLocksCard';
 
 // Compte > Sécurité. On top, how the account is protected (the layers, green
 // once the authenticator app is on). Then the set-up in three steps: choose
@@ -29,7 +30,7 @@ type Enroll = { factorId: string; uri: string; secret: string };
 
 export default function SecuriteScreen() {
   const c = securityCopy();
-  const { role } = useAuth();
+  const { role, organization } = useAuth();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
   const [factors, setFactors] = useState<TotpFactor[] | null>(null);
@@ -267,6 +268,8 @@ export default function SecuriteScreen() {
               <Text style={styles.trustText}>{c.standard}</Text>
             </View>
           </View>
+
+          {(role === 'owner' || role === 'admin') && organization ? <ModuleLocksCard organizationId={organization.id} /> : null}
 
           {/* Checked actions */}
           <View style={styles.card}>

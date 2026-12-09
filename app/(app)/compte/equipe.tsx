@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { stepUpText, withStepUp } from '../../../components/security/StepUp';
-import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
@@ -15,126 +14,85 @@ import {
   sendInviteEmail,
   type PendingJoinRequest,
 } from '../../../lib/api/invites';
-import {
-  assignMemberRole,
-  createOrgRole,
-  deleteOrgRole,
-  listOrgRoles,
-  updateOrgRole,
-  type RolePermissions,
-} from '../../../lib/api/roles';
-import { Button, Card, Container, Field, PageHeader, AppScreen, Switch } from '../../../components/ui';
+import { assignMemberRole, createOrgRole, deleteOrgRole, listOrgRoles, removeMember, setMemberAdmin, updateOrgRole } from '../../../lib/api/roles';
+import { AppScreen, Button, Container, PageHeader } from '../../../components/ui';
 import { showSavedCheckmark } from '../../../components/SaveConfirmation';
-import { formatDate, useTranslation } from '../../../lib/translations';
+import { formatDate } from '../../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { confirm } from '../../../lib/confirm';
 import { isOnline } from '../../../lib/presence';
-import type { OrganizationInvite, OrganizationRole, OrgRole, OrganizationMember } from '../../../lib/types';
+import { fmt, teamCopy } from '../../../lib/team/copy';
+import {
+  DEFAULT_MEMBER_LEVELS,
+  DOMAINS,
+  FULL_LEVELS,
+  LEVEL_NAMES,
+  MODULES,
+  levelText,
+  levelsOf,
+  normalizeLevels,
+  tr,
+  type Level,
+  type Levels,
+  type PermModule,
+} from '../../../lib/permissions/modules';
+import type { OrganizationInvite, OrganizationMember, OrganizationRole } from '../../../lib/types';
 
-// Fixed pills for the two structural roles — always full access, never
-// editable/deletable, so they need to read as visually distinct from the
-// custom roles admins create below (which are meaningful only for 'member'
-// rows). Custom roles pick from ROLE_COLORS instead.
-const OWNER_PILL = { bg: '#F3E8D6', fg: '#9C6510' };
-const ADMIN_PILL = { bg: colors.primarySoft, fg: colors.primary };
-const NO_ROLE_PILL = { bg: colors.surfaceAlt, fg: colors.textMuted };
+// Équipe: who is in the company, what each role opens module by module
+// (none / view / manage, enforced by the database, see
+// 20261209190000_roles_levels_and_locks.sql) and who is invited with which
+// role. Sober on purpose: a table, a list of roles, a matrix of rights.
 
-// A curated, muted palette in the same family as the app's own brand
-// tokens (terracotta/clay/olive/slate) rather than saturated Discord-style
-// primaries — enough hues to tell roles apart at a glance without any of
-// them reading as louder than the product's own accent color.
 const ROLE_COLORS = ['#A95C30', '#2E6B4F', '#3F5D7D', '#9C6510', '#7C3B21', '#6B4E8E', '#5C7A5C', '#AB3327'];
+const INK = '#1F2420';
+const LINE = colors.border;
 
-type IconName = keyof typeof Feather.glyphMap;
-
-// One checkbox per real, cleanly-isolated feature area — see
-// 20260812160000_role_permission_catalog.sql for why "Photos" isn't in
-// this list (same underlying data as the always-open Rapports tab).
-// Finance, devis & factures, création de chantier et gestion RH sont
-// opt-in-only pour un membre sans rôle (default false) ; les autres
-// défaultent à true pour qu'un rôle n'ait besoin de décocher que ce qui
-// doit être restreint, sans devoir tout re-accorder ailleurs. Finance et
-// devis & factures sont deux permissions distinctes délibérément : un chef
-// de chantier peut avoir besoin de créer des devis sans pour autant voir la
-// santé financière globale de l'entreprise — avoir Finance suffit à
-// débloquer aussi les devis/factures (la permission large implique la
-// restreinte), mais pas l'inverse.
-const PERMISSION_CATALOG: { key: keyof RolePermissions; icon: IconName }[] = [
-  { key: 'canViewFinances', icon: 'trending-up' },
-  { key: 'canManageDevis', icon: 'file-text' },
-  { key: 'canViewMetre', icon: 'list' },
-  { key: 'canViewPlanning', icon: 'calendar' },
-  { key: 'canViewDocuments', icon: 'folder' },
-  { key: 'canViewSubcontractors', icon: 'users' },
-  { key: 'canCreateProjects', icon: 'plus-circle' },
-  { key: 'canManagePayroll', icon: 'dollar-sign' },
-];
+type Tab = 'members' | 'roles' | 'invites';
+// A role choice: administrator, plain member, or a custom role (its id).
+type RoleChoice = 'admin' | 'member' | string;
 
 interface RoleDraft {
   id: string | null;
   name: string;
   color: string;
-  permissions: RolePermissions;
+  levels: Levels;
 }
 
-const EMPTY_DRAFT: RoleDraft = {
-  id: null,
-  name: '',
-  color: ROLE_COLORS[0],
-  permissions: {
-    canViewFinances: false,
-    canManageDevis: false,
-    canViewMetre: true,
-    canViewPlanning: true,
-    canViewDocuments: true,
-    canViewSubcontractors: true,
-    canCreateProjects: false,
-    canManagePayroll: false,
-  },
-};
-
 export default function EquipeScreen() {
-  const { t } = useTranslation();
+  const c = teamCopy();
+  const { width } = useWindowDimensions();
+  const wide = width >= 980;
   const { organization, role, user } = useAuth();
+  const isAdmin = role === 'owner' || role === 'admin';
+  const [tab, setTab] = useState<Tab>('members');
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [roles, setRoles] = useState<OrganizationRole[]>([]);
   const [invites, setInvites] = useState<OrganizationInvite[]>([]);
-  const [joinRequests, setJoinRequests] = useState<PendingJoinRequest[]>([]);
+  const [requests, setRequests] = useState<PendingJoinRequest[]>([]);
   const [maxMembers, setMaxMembers] = useState<number | null>(null);
-  const [maxOrgRoles, setMaxOrgRoles] = useState<number | null>(null);
-  const [inviting, setInviting] = useState(false);
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [sendingInviteEmail, setSendingInviteEmail] = useState(false);
-  const [inviteEmailError, setInviteEmailError] = useState<string | null>(null);
-  const [inviteEmailSent, setInviteEmailSent] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [respondingId, setRespondingId] = useState<string | null>(null);
-  const [requestError, setRequestError] = useState<string | null>(null);
-  const [roleDraft, setRoleDraft] = useState<RoleDraft | null>(null);
-  const [roleDraftError, setRoleDraftError] = useState<string | null>(null);
-  const [savingRole, setSavingRole] = useState(false);
-  const [assigningMember, setAssigningMember] = useState<OrganizationMember | null>(null);
-  // A refused role change must say so instead of silently snapping back.
-  const [memberError, setMemberError] = useState<string | null>(null);
-  const isAdmin = role === 'owner' || role === 'admin';
-  const atCapacity = maxMembers != null && members.length >= maxMembers;
-  const rolesAtCapacity = maxOrgRoles != null && roles.length >= maxOrgRoles;
+  const [maxRoles, setMaxRoles] = useState<number | null>(null);
+  const [locked, setLocked] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  // Role picker: for a member, a join request or the invitation form.
+  const [picker, setPicker] = useState<{ title: string; current: RoleChoice; onPick: (r: RoleChoice) => void } | null>(null);
 
   const load = useCallback(async () => {
     if (!organization) return;
-    const [{ data: memberRows }, { data: planRow }, roleRows, inviteRows, requestRows] = await Promise.all([
+    const [{ data: memberRows }, { data: planRow }, roleRows, inviteRows, requestRows, lockRes] = await Promise.all([
       supabase.from('organization_members').select('*').eq('organization_id', organization.id).order('created_at'),
       supabase.from('plans').select('max_members, max_org_roles').eq('id', organization.plan_id).maybeSingle(),
       listOrgRoles(organization.id),
-      listActiveInvites(organization.id),
+      isAdmin ? listActiveInvites(organization.id) : Promise.resolve([]),
       isAdmin ? listPendingRequestsForOrg(organization.id) : Promise.resolve([]),
+      supabase.rpc('module_lock_status', { p_org: organization.id }),
     ]);
     setMembers(memberRows ?? []);
     setRoles(roleRows);
     setMaxMembers(planRow?.max_members ?? null);
-    setMaxOrgRoles(planRow?.max_org_roles ?? null);
+    setMaxRoles(planRow?.max_org_roles ?? null);
     setInvites(inviteRows);
-    setJoinRequests(requestRows);
+    setRequests(requestRows);
+    setLocked(Array.isArray((lockRes.data as any)?.locked) ? (lockRes.data as any).locked : []);
   }, [organization, isAdmin]);
 
   useFocusEffect(
@@ -144,93 +102,685 @@ export default function EquipeScreen() {
   );
 
   const rolesById = useMemo(() => new Map(roles.map((r) => [r.id, r])), [roles]);
-  const memberCountByRole = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const m of members) {
-      if (m.role_id) counts.set(m.role_id, (counts.get(m.role_id) ?? 0) + 1);
+  const countByRole = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const x of members) {
+      const key = x.role === 'member' ? x.role_id ?? 'member' : x.role;
+      m.set(key, (m.get(key) ?? 0) + 1);
     }
-    return counts;
+    return m;
   }, [members]);
+  const atCapacity = maxMembers != null && members.length + invites.length >= maxMembers;
 
-  function pillFor(member: OrganizationMember): { bg: string; fg: string; label: string } {
-    if (member.role === 'owner') return { ...OWNER_PILL, label: t('equipe.owner') };
-    if (member.role === 'admin') return { ...ADMIN_PILL, label: t('equipe.admin') };
-    const custom = member.role_id ? rolesById.get(member.role_id) : null;
-    if (custom) return { bg: `${custom.color}22`, fg: custom.color, label: custom.name };
-    return { ...NO_ROLE_PILL, label: t('common.member') };
+  function choiceOf(m: OrganizationMember): RoleChoice {
+    if (m.role === 'admin') return 'admin';
+    return m.role_id ?? 'member';
   }
 
-  async function toggleMemberRole(member: OrganizationMember) {
-    if (!isAdmin || member.role === 'owner') return;
-    const nextRole: OrgRole = member.role === 'admin' ? 'member' : 'admin';
-    const { error } = await withStepUp(() => supabase.from('organization_members').update({ role: nextRole }).eq('id', member.id));
-    setMemberError(stepUpText(error?.message));
-    load();
+  function choiceLabel(ch: RoleChoice): { label: string; color: string } {
+    if (ch === 'admin') return { label: c.admin, color: colors.primary };
+    if (ch === 'member') return { label: c.member, color: colors.textMuted };
+    const r = rolesById.get(ch);
+    return r ? { label: r.name, color: r.color } : { label: c.member, color: colors.textMuted };
   }
 
-  async function removeMember(member: OrganizationMember) {
-    if (!isAdmin || member.role === 'owner' || member.user_id === user?.id) return;
-    await supabase.from('organization_members').delete().eq('id', member.id);
-    load();
-  }
-
-  async function handleInvite() {
-    if (!organization || !isAdmin || inviting || atCapacity) return;
-    setInviting(true);
-    await createInvite(organization.id, user?.id);
-    setInviting(false);
-    load();
-  }
-
-  // Distinct flow from handleInvite above (that one is copy-link-only,
-  // silent): this creates the invite WITH an e-mail address attached, then
-  // immediately sends it — one admin action instead of "create, then find
-  // this exact row again to copy its link into your own mail client".
-  async function handleSendInviteEmail() {
-    if (!organization || !isAdmin || sendingInviteEmail || atCapacity) return;
-    const email = inviteEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setInviteEmailError(t('equipe.sendInviteEmailInvalid'));
-      return;
+  async function applyChoice(m: OrganizationMember, ch: RoleChoice) {
+    setError(null);
+    if (ch === 'admin') {
+      const { error: e } = await setMemberAdmin(m.id, true);
+      if (e) return setError(e);
+    } else {
+      if (m.role === 'admin') {
+        const { error: e } = await setMemberAdmin(m.id, false);
+        if (e) return setError(e);
+      }
+      const { error: e } = await assignMemberRole(m.id, ch === 'member' ? null : ch);
+      if (e) return setError(e);
     }
-    setInviteEmailError(null);
-    setSendingInviteEmail(true);
-    const { invite, error: createError } = await createInvite(organization.id, user?.id, email);
-    if (createError || !invite) {
-      setInviteEmailError(createError);
-      setSendingInviteEmail(false);
-      return;
+    load();
+  }
+
+  async function handleRemove(m: OrganizationMember) {
+    const ok = await confirm(fmt(c.removeConfirmTitle, { name: m.full_name || c.member }), c.removeConfirmText);
+    if (!ok) return;
+    const { error: e } = await removeMember(m.id);
+    setError(e);
+    load();
+  }
+
+  async function handleRequest(r: PendingJoinRequest, approve: boolean, ch: RoleChoice = 'member') {
+    setError(null);
+    const { error: e } = await respondToJoinRequest(r.id, approve);
+    if (e) return setError(e);
+    if (approve && ch !== 'member') {
+      const { data } = await supabase.from('organization_members').select('*').eq('organization_id', organization!.id).eq('user_id', r.user_id).maybeSingle();
+      if (data) await applyChoice(data as OrganizationMember, ch);
+    }
+    load();
+  }
+
+  const summary = fmt(maxMembers != null ? c.summary : c.summaryNoMax, { members: members.length, max: maxMembers ?? 0, roles: roles.length + 2 });
+
+  return (
+    <AppScreen>
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3 }}>
+        <Container>
+          <PageHeader title={c.title} subtitle={summary} backTo="/(app)/compte" />
+
+          {isAdmin ? (
+            <View style={styles.tabs}>
+              {(
+                [
+                  ['members', c.tabMembers, members.length],
+                  ['roles', c.tabRoles, null],
+                  ['invites', c.tabInvites, invites.length || null],
+                ] as const
+              ).map(([key, label, count]) => (
+                <Pressable key={key} onPress={() => setTab(key)} style={[styles.tab, tab === key && styles.tabActive]}>
+                  <Text style={[styles.tabText, tab === key && styles.tabTextActive]}>{label}</Text>
+                  {count ? <Text style={[styles.tabCount, tab === key && styles.tabCountActive]}>{count}</Text> : null}
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+
+          {error ? (
+            <View style={styles.errorBox}>
+              <Feather name="alert-circle" size={14} color={colors.danger} />
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
+
+          {tab === 'members' || !isAdmin ? (
+            <View style={{ gap: spacing.lg }}>
+              {isAdmin && requests.length > 0 ? (
+                <View style={styles.panel}>
+                  <Text style={styles.panelTitle}>{c.requestsTitle}</Text>
+                  {requests.map((r) => (
+                    <RequestRow
+                      key={r.id}
+                      request={r}
+                      label={(ch) => choiceLabel(ch)}
+                      onPickRole={(current, done) => setPicker({ title: c.requestRole, current, onPick: done })}
+                      onAnswer={(approve, ch) => handleRequest(r, approve, ch)}
+                    />
+                  ))}
+                </View>
+              ) : null}
+
+              <View style={styles.table}>
+                <View style={[styles.tr, styles.th]}>
+                  <Text style={[styles.thText, { flex: 1 }]}>{c.colName}</Text>
+                  <Text style={[styles.thText, { width: wide ? 260 : 150 }]}>{c.colRole}</Text>
+                  {isAdmin ? <View style={{ width: 36 }} /> : null}
+                </View>
+                {members.map((m) => {
+                  const ch = choiceOf(m);
+                  const lab = m.role === 'owner' ? { label: c.owner, color: colors.warning } : choiceLabel(ch);
+                  const editable = isAdmin && m.role !== 'owner' && m.user_id !== user?.id;
+                  const online = isOnline(m.last_seen_at);
+                  return (
+                    <View key={m.id} style={styles.tr}>
+                      <View style={styles.person}>
+                        <View style={styles.avatar}>
+                          <Text style={styles.avatarText}>{initials(m.full_name)}</Text>
+                        </View>
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={styles.personName} numberOfLines={1}>
+                            {m.full_name || c.member}
+                            {m.user_id === user?.id ? <Text style={styles.you}>{`  ${c.you}`}</Text> : null}
+                          </Text>
+                          <View style={styles.presence}>
+                            <View style={[styles.dot, { backgroundColor: online ? colors.success : '#C9C7BE' }]} />
+                            <Text style={styles.muted}>{online ? c.online : c.offline}</Text>
+                          </View>
+                        </View>
+                      </View>
+                      <Pressable
+                        disabled={!editable}
+                        onPress={() => setPicker({ title: c.changeRole, current: ch, onPick: (next) => applyChoice(m, next) })}
+                        style={({ hovered }: any) => [styles.roleCell, { width: wide ? 260 : 150 }, editable && styles.roleCellEditable, editable && hovered && styles.roleCellHover]}
+                      >
+                        <View style={[styles.swatch, { backgroundColor: lab.color }]} />
+                        <Text style={styles.roleCellText} numberOfLines={1}>
+                          {lab.label}
+                        </Text>
+                        {editable ? <Feather name="chevron-down" size={14} color={colors.textMuted} /> : null}
+                      </Pressable>
+                      {isAdmin ? (
+                        <View style={{ width: 36, alignItems: 'flex-end' }}>
+                          {editable ? (
+                            <Pressable hitSlop={8} onPress={() => handleRemove(m)} accessibilityLabel={c.removeFromCompany}>
+                              <Feather name="user-x" size={16} color={colors.textMuted} />
+                            </Pressable>
+                          ) : null}
+                        </View>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+
+          {isAdmin && tab === 'roles' ? (
+            <RolesTab
+              wide={wide}
+              roles={roles}
+              countByRole={countByRole}
+              locked={locked}
+              maxRoles={maxRoles}
+              organizationId={organization?.id ?? ''}
+              onChanged={load}
+            />
+          ) : null}
+
+          {isAdmin && tab === 'invites' ? (
+            <InvitesTab
+              wide={wide}
+              invites={invites}
+              atCapacity={atCapacity}
+              maxMembers={maxMembers}
+              label={choiceLabel}
+              onPickRole={(current, done) => setPicker({ title: c.inviteRole, current, onPick: done })}
+              organizationId={organization?.id ?? ''}
+              userId={user?.id}
+              onChanged={load}
+            />
+          ) : null}
+        </Container>
+      </ScrollView>
+
+      <RolePicker
+        open={!!picker}
+        title={picker?.title ?? ''}
+        current={picker?.current ?? 'member'}
+        roles={roles}
+        onClose={() => setPicker(null)}
+        onPick={(ch) => {
+          const fn = picker?.onPick;
+          setPicker(null);
+          fn?.(ch);
+        }}
+      />
+    </AppScreen>
+  );
+}
+
+function initials(name: string | null): string {
+  const parts = (name || '?').trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+
+// "Gère : Chantiers, Planning · Voit : Devis et factures"
+function levelsSummary(levels: Levels): string {
+  const c = teamCopy();
+  const manage = MODULES.filter((m) => levels[m.key] === 'manage').map((m) => tr(m.name));
+  const view = MODULES.filter((m) => levels[m.key] === 'view').map((m) => tr(m.name));
+  const parts = [];
+  if (manage.length) parts.push(`${c.manages} : ${manage.join(', ')}`);
+  if (view.length) parts.push(`${c.sees} : ${view.join(', ')}`);
+  return parts.join(' · ') || c.nothing;
+}
+
+// ─── Join request ───────────────────────────────────────────────────────────
+function RequestRow({
+  request,
+  label,
+  onPickRole,
+  onAnswer,
+}: {
+  request: PendingJoinRequest;
+  label: (ch: RoleChoice) => { label: string; color: string };
+  onPickRole: (current: RoleChoice, done: (ch: RoleChoice) => void) => void;
+  onAnswer: (approve: boolean, ch: RoleChoice) => void;
+}) {
+  const c = teamCopy();
+  const [ch, setCh] = useState<RoleChoice>('member');
+  const [busy, setBusy] = useState(false);
+  const lab = label(ch);
+  return (
+    <View style={styles.requestRow}>
+      <View style={{ flex: 1, minWidth: 180 }}>
+        <Text style={styles.personName}>{request.requester_name || request.requester_email}</Text>
+        <Text style={styles.muted}>{request.requester_email}</Text>
+      </View>
+      <Pressable onPress={() => onPickRole(ch, setCh)} style={[styles.roleCell, styles.roleCellEditable, { width: 200 }]}>
+        <View style={[styles.swatch, { backgroundColor: lab.color }]} />
+        <Text style={styles.roleCellText} numberOfLines={1}>
+          {lab.label}
+        </Text>
+        <Feather name="chevron-down" size={14} color={colors.textMuted} />
+      </Pressable>
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        <Pressable
+          disabled={busy}
+          style={[styles.smallBtn, styles.smallBtnPrimary]}
+          onPress={async () => {
+            setBusy(true);
+            await onAnswer(true, ch);
+            setBusy(false);
+          }}
+        >
+          <Text style={[styles.smallBtnText, { color: '#fff' }]}>{c.accept}</Text>
+        </Pressable>
+        <Pressable
+          disabled={busy}
+          style={styles.smallBtn}
+          onPress={async () => {
+            setBusy(true);
+            await onAnswer(false, ch);
+            setBusy(false);
+          }}
+        >
+          <Text style={styles.smallBtnText}>{c.decline}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+// ─── Roles and rights ───────────────────────────────────────────────────────
+type Selected = 'owner' | 'admin' | 'member' | 'new' | string;
+
+function RolesTab({
+  wide,
+  roles,
+  countByRole,
+  locked,
+  maxRoles,
+  organizationId,
+  onChanged,
+}: {
+  wide: boolean;
+  roles: OrganizationRole[];
+  countByRole: Map<string, number>;
+  locked: string[];
+  maxRoles: number | null;
+  organizationId: string;
+  onChanged: () => void;
+}) {
+  const c = teamCopy();
+  const [selected, setSelected] = useState<Selected | null>(wide ? 'member' : null);
+  const [compare, setCompare] = useState(false);
+  const [draft, setDraft] = useState<RoleDraft | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const atCapacity = maxRoles != null && roles.length >= maxRoles;
+
+  function people(key: string) {
+    const n = countByRole.get(key) ?? 0;
+    return n === 0 ? c.peopleNone : n === 1 ? c.peopleOne : fmt(c.peopleCount, { count: n });
+  }
+
+  function open(sel: Selected) {
+    setCompare(false);
+    setSelected(sel);
+    setDraftError(null);
+    if (sel === 'new') setDraft({ id: null, name: '', color: ROLE_COLORS[roles.length % ROLE_COLORS.length], levels: { ...DEFAULT_MEMBER_LEVELS } });
+    else {
+      const r = roles.find((x) => x.id === sel);
+      setDraft(r ? { id: r.id, name: r.name, color: r.color, levels: levelsOf(r) } : null);
+    }
+  }
+
+  async function save() {
+    if (!draft) return;
+    const name = draft.name.trim();
+    if (!name) return setDraftError(c.nameRequired);
+    setSaving(true);
+    setDraftError(null);
+    const levels = normalizeLevels(draft.levels);
+    const res = draft.id ? await updateOrgRole(draft.id, name, draft.color, levels) : await createOrgRole(organizationId, name, draft.color, levels);
+    setSaving(false);
+    if (res.error) return setDraftError(res.error.includes('duplicate') ? c.duplicateName : res.error);
+    showSavedCheckmark();
+    const created = (res as { role?: OrganizationRole | null }).role;
+    if (!draft.id && created) setSelected(created.id);
+    setDraft({ ...draft, id: draft.id ?? created?.id ?? null, levels });
+    onChanged();
+  }
+
+  async function remove() {
+    if (!draft?.id) return;
+    const n = countByRole.get(draft.id) ?? 0;
+    const ok = await confirm(fmt(c.deleteConfirmTitle, { name: draft.name }), n > 0 ? fmt(c.deleteConfirmMembers, { count: n }) : c.deleteConfirmNone);
+    if (!ok) return;
+    setSaving(true);
+    await deleteOrgRole(draft.id);
+    setSaving(false);
+    setDraft(null);
+    setSelected(wide ? 'member' : null);
+    onChanged();
+  }
+
+  const list = (
+    <View style={[styles.roleList, wide && { width: 300 }]}>
+      <Text style={styles.groupLabel}>{c.fixedRoles}</Text>
+      <RoleListItem name={c.owner} color={colors.warning} meta={people('owner')} active={selected === 'owner' && !compare} onPress={() => open('owner')} />
+      <RoleListItem name={c.admin} color={colors.primary} meta={people('admin')} active={selected === 'admin' && !compare} onPress={() => open('admin')} />
+      <RoleListItem name={c.memberDefault} color={colors.textMuted} meta={people('member')} active={selected === 'member' && !compare} onPress={() => open('member')} />
+      <Text style={[styles.groupLabel, { marginTop: spacing.lg }]}>{c.customRoles}</Text>
+      {roles.map((r) => (
+        <RoleListItem key={r.id} name={r.name} color={r.color} meta={people(r.id)} active={selected === r.id && !compare} onPress={() => open(r.id)} />
+      ))}
+      {atCapacity ? (
+        <Text style={[styles.muted, { marginTop: spacing.sm }]}>{fmt(c.capacityRoles, { count: maxRoles ?? 0 })}</Text>
+      ) : (
+        <Pressable onPress={() => open('new')} style={({ hovered }: any) => [styles.addRow, hovered && styles.rowHover, selected === 'new' && !compare && styles.roleItemActive]}>
+          <Feather name="plus" size={14} color={colors.primary} />
+          <Text style={styles.addRowText}>{c.newRole}</Text>
+        </Pressable>
+      )}
+      <Pressable onPress={() => setCompare(true)} style={({ hovered }: any) => [styles.compareBtn, compare && styles.compareBtnActive, hovered && !compare && styles.rowHover]}>
+        <Feather name="grid" size={14} color={compare ? '#fff' : INK} />
+        <Text style={[styles.compareText, compare && { color: '#fff' }]}>{c.compare}</Text>
+      </Pressable>
+    </View>
+  );
+
+  let detail: React.ReactNode = null;
+  if (compare) {
+    detail = <CompareMatrix roles={roles} locked={locked} />;
+  } else if (selected === 'owner' || selected === 'admin' || selected === 'member') {
+    const fixed = {
+      owner: { name: c.owner, color: colors.warning, text: c.ownerText, levels: FULL_LEVELS },
+      admin: { name: c.admin, color: colors.primary, text: c.adminText, levels: FULL_LEVELS },
+      member: { name: c.memberDefault, color: colors.textMuted, text: c.memberText, levels: DEFAULT_MEMBER_LEVELS },
+    }[selected];
+    detail = (
+      <View style={styles.editor}>
+        <View style={styles.editorHead}>
+          <View style={[styles.swatchLg, { backgroundColor: fixed.color }]} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.editorTitle}>{fixed.name}</Text>
+            <Text style={styles.muted}>{fixed.text}</Text>
+          </View>
+        </View>
+        <RightsMatrix levels={fixed.levels} locked={locked} />
+        <View style={styles.note}>
+          <Feather name="lock" size={13} color={colors.textMuted} />
+          <Text style={styles.noteText}>{c.fixedNote}</Text>
+        </View>
+      </View>
+    );
+  } else if (draft) {
+    detail = (
+      <View style={styles.editor}>
+        <View style={styles.nameRow}>
+          <View style={{ flex: 1, minWidth: 220 }}>
+            <Text style={styles.label}>{c.roleName}</Text>
+            <TextInput
+              value={draft.name}
+              onChangeText={(v) => setDraft({ ...draft, name: v })}
+              placeholder={c.roleNamePlaceholder}
+              placeholderTextColor={colors.textMuted}
+              style={styles.input}
+            />
+          </View>
+          <View>
+            <Text style={styles.label}>{c.color}</Text>
+            <View style={styles.colors}>
+              {ROLE_COLORS.map((col) => (
+                <Pressable key={col} onPress={() => setDraft({ ...draft, color: col })} style={[styles.colorDot, { backgroundColor: col }, draft.color === col && styles.colorDotActive]} />
+              ))}
+            </View>
+          </View>
+        </View>
+        <View>
+          <Text style={styles.label}>{c.rights}</Text>
+          <Text style={[styles.muted, { marginBottom: spacing.sm }]}>{c.rightsHint}</Text>
+        </View>
+        <RightsMatrix
+          levels={draft.levels}
+          locked={locked}
+          onChange={(key, level) => setDraft({ ...draft, levels: normalizeLevels({ ...draft.levels, [key]: level }) })}
+        />
+        {draftError ? <Text style={styles.errorText}>{draftError}</Text> : null}
+        <View style={styles.editorActions}>
+          {draft.id ? (
+            <Pressable onPress={remove} disabled={saving} style={styles.dangerLink}>
+              <Feather name="trash-2" size={14} color={colors.danger} />
+              <Text style={styles.dangerLinkText}>{c.delete}</Text>
+            </Pressable>
+          ) : (
+            <View />
+          )}
+          <Button title={c.save} onPress={save} loading={saving} />
+        </View>
+      </View>
+    );
+  }
+
+  if (!wide) {
+    if (detail && (selected || compare)) {
+      return (
+        <View style={{ gap: spacing.md }}>
+          <Pressable
+            onPress={() => {
+              setSelected(null);
+              setCompare(false);
+            }}
+            style={styles.backRow}
+          >
+            <Feather name="arrow-left" size={15} color={INK} />
+            <Text style={styles.backText}>{c.back}</Text>
+          </Pressable>
+          {detail}
+        </View>
+      );
+    }
+    return list;
+  }
+  return (
+    <View style={{ flexDirection: 'row', gap: spacing.xl, alignItems: 'flex-start' }}>
+      {list}
+      <View style={{ flex: 1, minWidth: 0 }}>{detail}</View>
+    </View>
+  );
+}
+
+function RoleListItem({ name, color, meta, active, onPress }: { name: string; color: string; meta: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ hovered }: any) => [styles.roleItem, hovered && !active && styles.rowHover, active && styles.roleItemActive]}>
+      <View style={[styles.swatch, { backgroundColor: color }]} />
+      <Text style={styles.roleItemName} numberOfLines={1}>
+        {name}
+      </Text>
+      <Text style={styles.roleItemMeta}>{meta}</Text>
+      <Feather name="chevron-right" size={14} color={active ? INK : '#B5B3AA'} />
+    </Pressable>
+  );
+}
+
+// Modules grouped by domain, one segmented control per module.
+function RightsMatrix({ levels, locked, onChange }: { levels: Levels; locked: string[]; onChange?: (key: PermModule, level: Level) => void }) {
+  const c = teamCopy();
+  return (
+    <View style={styles.matrix}>
+      {DOMAINS.map((d) => (
+        <View key={d.key}>
+          <View style={styles.domainHead}>
+            <Text style={styles.domainText}>{tr(d.name)}</Text>
+          </View>
+          {MODULES.filter((m) => m.domain === d.key).map((m) => {
+            const value = levels[m.key];
+            const salesFloor = m.key === 'sales' && levels.finances !== 'none';
+            return (
+              <View key={m.key} style={styles.moduleRow}>
+                <View style={{ flex: 1, minWidth: 200 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={styles.moduleName}>{tr(m.name)}</Text>
+                    {locked.includes(m.key) ? (
+                      <View style={styles.lockTag}>
+                        <Feather name="lock" size={10} color={colors.success} />
+                        <Text style={styles.lockTagText}>{c.locked}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                  <Text style={styles.moduleDoes}>{salesFloor && onChange && value === 'view' ? c.financeIncludesSales : levelText(m.key, value)}</Text>
+                </View>
+                <Segmented
+                  options={m.levels}
+                  value={value}
+                  disabled={!onChange}
+                  disabledOptions={salesFloor ? ['none'] : []}
+                  onChange={(l) => onChange?.(m.key, l)}
+                />
+              </View>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Segmented({
+  options,
+  value,
+  disabled,
+  disabledOptions,
+  onChange,
+}: {
+  options: Level[];
+  value: Level;
+  disabled?: boolean;
+  disabledOptions: Level[];
+  onChange: (l: Level) => void;
+}) {
+  const all: Level[] = ['none', 'view', 'manage'];
+  return (
+    <View style={[styles.seg, disabled && { opacity: 0.85 }]}>
+      {all.map((l) => {
+        const offered = options.includes(l);
+        const off = !offered || disabledOptions.includes(l);
+        const active = value === l;
+        return (
+          <Pressable
+            key={l}
+            disabled={disabled || off}
+            onPress={() => onChange(l)}
+            style={({ hovered }: any) => [styles.segItem, active && styles.segItemActive, !active && hovered && !disabled && !off && styles.segItemHover]}
+          >
+            <Text style={[styles.segText, active && styles.segTextActive, off && !active && styles.segTextOff]}>{offered ? tr(LEVEL_NAMES[l]) : '—'}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// Every role side by side.
+function CompareMatrix({ roles, locked }: { roles: OrganizationRole[]; locked: string[] }) {
+  const c = teamCopy();
+  const cols: { key: string; name: string; color: string; levels: Levels }[] = [
+    { key: 'admin', name: c.admin, color: colors.primary, levels: FULL_LEVELS },
+    { key: 'member', name: c.member, color: colors.textMuted, levels: DEFAULT_MEMBER_LEVELS },
+    ...roles.map((r) => ({ key: r.id, name: r.name, color: r.color, levels: levelsOf(r) })),
+  ];
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator>
+      <View style={styles.cmp}>
+        <View style={[styles.cmpRow, styles.cmpHead]}>
+          <Text style={[styles.thText, styles.cmpFirst]}>{c.module}</Text>
+          {cols.map((col) => (
+            <View key={col.key} style={styles.cmpCell}>
+              <View style={[styles.swatch, { backgroundColor: col.color }]} />
+              <Text style={styles.cmpRoleName} numberOfLines={1}>
+                {col.name}
+              </Text>
+            </View>
+          ))}
+        </View>
+        {DOMAINS.map((d) => (
+          <View key={d.key}>
+            <View style={styles.cmpDomain}>
+              <Text style={styles.domainText}>{tr(d.name)}</Text>
+            </View>
+            {MODULES.filter((m) => m.domain === d.key).map((m) => (
+              <View key={m.key} style={styles.cmpRow}>
+                <View style={[styles.cmpFirst, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+                  <Text style={styles.moduleName}>{tr(m.name)}</Text>
+                  {locked.includes(m.key) ? <Feather name="lock" size={11} color={colors.success} /> : null}
+                </View>
+                {cols.map((col) => {
+                  const l = col.levels[m.key];
+                  return (
+                    <View key={col.key} style={styles.cmpCell}>
+                      <Text style={[styles.cmpLevel, l === 'manage' && styles.cmpManage, l === 'none' && styles.cmpNone]}>{l === 'none' ? '—' : tr(LEVEL_NAMES[l])}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+// ─── Invitations ────────────────────────────────────────────────────────────
+function InvitesTab({
+  wide,
+  invites,
+  atCapacity,
+  maxMembers,
+  label,
+  onPickRole,
+  organizationId,
+  userId,
+  onChanged,
+}: {
+  wide: boolean;
+  invites: OrganizationInvite[];
+  atCapacity: boolean;
+  maxMembers: number | null;
+  label: (ch: RoleChoice) => { label: string; color: string };
+  onPickRole: (current: RoleChoice, done: (ch: RoleChoice) => void) => void;
+  organizationId: string;
+  userId: string | undefined;
+  onChanged: () => void;
+}) {
+  const c = teamCopy();
+  const [ch, setCh] = useState<RoleChoice>('member');
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState<'send' | 'link' | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const lab = label(ch);
+  const as = ch === 'admin' ? { role: 'admin' as const, roleId: null } : { role: 'member' as const, roleId: ch === 'member' ? null : ch };
+
+  async function send() {
+    const e = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return setMsg({ ok: false, text: c.inviteInvalidEmail });
+    setBusy('send');
+    setMsg(null);
+    const { invite, error } = await createInvite(organizationId, userId, e, as);
+    if (error || !invite) {
+      setBusy(null);
+      return setMsg({ ok: false, text: error ?? '' });
     }
     const { error: sendError } = await sendInviteEmail(invite.id);
-    setSendingInviteEmail(false);
-    if (sendError) {
-      setInviteEmailError(sendError);
-      return;
-    }
-    setInviteEmail('');
-    setInviteEmailSent(true);
-    setTimeout(() => setInviteEmailSent(false), 2500);
-    load();
+    setBusy(null);
+    if (sendError) return setMsg({ ok: false, text: sendError });
+    setEmail('');
+    setMsg({ ok: true, text: fmt(c.inviteSent, { email: e }) });
+    onChanged();
   }
 
-  async function handleRevoke(invite: OrganizationInvite) {
-    await revokeInvite(invite.id);
-    load();
+  async function link() {
+    setBusy('link');
+    setMsg(null);
+    const { invite, error } = await createInvite(organizationId, userId, undefined, as);
+    setBusy(null);
+    if (error || !invite) return setMsg({ ok: false, text: error ?? '' });
+    await copy(invite);
+    onChanged();
   }
 
-  async function handleRespond(request: PendingJoinRequest, approve: boolean) {
-    setRequestError(null);
-    setRespondingId(request.id);
-    const { error } = await respondToJoinRequest(request.id, approve);
-    setRespondingId(null);
-    if (error) {
-      setRequestError(error);
-      return;
-    }
-    load();
-  }
-
-  async function handleShare(invite: OrganizationInvite) {
+  async function copy(invite: OrganizationInvite) {
     const url = inviteUrl(invite.token);
     if (Platform.OS === 'web') {
       try {
@@ -238,797 +788,270 @@ export default function EquipeScreen() {
         setCopiedId(invite.id);
         setTimeout(() => setCopiedId(null), 2000);
       } catch {
-        // clipboard API unavailable — the link is still shown on screen to copy manually
+        // No clipboard: the link stays visible to copy by hand.
       }
       return;
     }
     try {
       await Share.share({ message: url });
     } catch {
-      // user dismissed the share sheet
+      // Share sheet dismissed.
     }
   }
 
-  async function saveRoleDraft() {
-    if (!organization || !roleDraft) return;
-    const name = roleDraft.name.trim();
-    if (!name) {
-      setRoleDraftError(t('equipe.nameRequired'));
-      return;
-    }
-    setSavingRole(true);
-    setRoleDraftError(null);
-    const { error } = roleDraft.id
-      ? await updateOrgRole(roleDraft.id, name, roleDraft.color, roleDraft.permissions)
-      : await createOrgRole(organization.id, name, roleDraft.color, roleDraft.permissions);
-    setSavingRole(false);
-    if (error) {
-      setRoleDraftError(error.includes('duplicate') ? t('equipe.duplicateName') : error);
-      return;
-    }
-    setRoleDraft(null);
-    load();
-    showSavedCheckmark();
-  }
-
-  async function handleDeleteRole() {
-    if (!roleDraft?.id) return;
-    const count = memberCountByRole.get(roleDraft.id) ?? 0;
-    const ok = await confirm(
-      t('equipe.deleteRoleConfirmTitle'),
-      count > 0 ? t('equipe.deleteRoleWithMembers', { count }) : t('equipe.deleteRoleNoMembers'),
-    );
-    if (!ok) return;
-    setSavingRole(true);
-    await deleteOrgRole(roleDraft.id);
-    setSavingRole(false);
-    setRoleDraft(null);
-    load();
-  }
-
-  async function handleAssignRole(roleId: string | null) {
-    if (!assigningMember) return;
-    const { error } = await assignMemberRole(assigningMember.id, roleId);
-    setMemberError(error);
-    setAssigningMember(null);
-    load();
-  }
-
-  return (
-    <AppScreen>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3 }}>
-        <Container>
-          <PageHeader title={t('equipe.title')} backTo="/(app)/compte" />
-
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>
-                {members.length}
-                {maxMembers != null ? <Text style={styles.statValueMuted}> / {maxMembers}</Text> : null}
-              </Text>
-              <Text style={styles.statLabel}>{t('equipe.statsMembers')}</Text>
-            </View>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>{roles.length}</Text>
-              <Text style={styles.statLabel}>{t('equipe.statsRoles')}</Text>
-            </View>
-            {isAdmin ? (
-              <View style={styles.statCard}>
-                <Text style={[styles.statValue, invites.length > 0 && styles.statValueAccent]}>{invites.length}</Text>
-                <Text style={styles.statLabel}>{t('equipe.statsPendingInvites')}</Text>
-              </View>
-            ) : null}
+  const form = (
+    <View style={[styles.panel, wide && { width: 420 }]}>
+      <Text style={styles.panelTitle}>{c.inviteTitle}</Text>
+      <Text style={styles.muted}>{c.inviteText}</Text>
+      {atCapacity ? (
+        <View style={styles.note}>
+          <Feather name="info" size={13} color={colors.textMuted} />
+          <Text style={styles.noteText}>{fmt(c.capacityMembers, { count: maxMembers ?? 0 })}</Text>
+        </View>
+      ) : (
+        <View style={{ gap: spacing.md, marginTop: spacing.sm }}>
+          <View>
+            <Text style={styles.label}>{c.inviteRole}</Text>
+            <Pressable onPress={() => onPickRole(ch, setCh)} style={[styles.roleCell, styles.roleCellEditable, styles.selectLike]}>
+              <View style={[styles.swatch, { backgroundColor: lab.color }]} />
+              <Text style={styles.roleCellText}>{lab.label}</Text>
+              <Feather name="chevron-down" size={14} color={colors.textMuted} />
+            </Pressable>
+            {ch === 'admin' ? <Text style={[styles.muted, { marginTop: 6 }]}>{c.adminInviteNote}</Text> : null}
           </View>
-
-          {isAdmin && joinRequests.length > 0 ? (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <View style={styles.sectionIcon}>
-                  <Feather name="user-check" size={15} color={colors.primary} />
-                </View>
-                <Text style={styles.sectionTitle}>{t('equipe.joinRequestsTitle')}</Text>
-              </View>
-              {requestError ? <Text style={styles.error}>{requestError}</Text> : null}
-              {joinRequests.map((r) => (
-                <Card key={r.id} style={styles.requestCard}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.memberName}>{r.requester_name || r.requester_email}</Text>
-                    <Text style={styles.memberMeta}>{r.requester_email}</Text>
-                  </View>
-                  <View style={styles.requestActions}>
-                    <Pressable
-                      style={[styles.requestButton, styles.requestButtonAccept]}
-                      onPress={() => handleRespond(r, true)}
-                      disabled={respondingId === r.id}
-                    >
-                      <Feather name="check" size={13} color={colors.success} />
-                      <Text style={[styles.requestButtonText, { color: colors.success }]}>{t('equipe.accept')}</Text>
-                    </Pressable>
-                    <Pressable
-                      style={[styles.requestButton, styles.requestButtonReject]}
-                      onPress={() => handleRespond(r, false)}
-                      disabled={respondingId === r.id}
-                    >
-                      <Feather name="x" size={13} color={colors.danger} />
-                      <Text style={[styles.requestButtonText, { color: colors.danger }]}>{t('equipe.reject')}</Text>
-                    </Pressable>
-                  </View>
-                </Card>
-              ))}
-            </View>
-          ) : null}
-
-          {isAdmin ? (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <View style={styles.sectionIcon}>
-                  <Feather name="user-plus" size={15} color={colors.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>{t('equipe.inviteSectionTitle')}</Text>
-                  <Text style={styles.sectionSubtitle}>{t('equipe.inviteSectionHint')}</Text>
-                </View>
-              </View>
-              <Button
-                title={t('equipe.inviteMember')}
-                icon="user-plus"
-                variant="secondary"
-                onPress={handleInvite}
-                loading={inviting}
-                disabled={atCapacity}
-              />
-              {atCapacity ? (
-                <Text style={styles.capacityHint}>{t('equipe.capacityMembersHint', { count: maxMembers ?? 0 })}</Text>
-              ) : (
-                <View style={styles.inviteEmailBlock}>
-                  <View style={styles.inviteEmailRow}>
-                    <View style={styles.inviteEmailFieldWrap}>
-                      <Field
-                        label={t('equipe.sendInviteEmailLabel')}
-                        value={inviteEmail}
-                        onChangeText={(v) => {
-                          setInviteEmail(v);
-                          setInviteEmailError(null);
-                        }}
-                        placeholder={t('equipe.sendInviteEmailPlaceholder')}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                      />
-                    </View>
-                    <Button
-                      title={inviteEmailSent ? t('equipe.sendInviteEmailSent') : t('equipe.sendInviteEmailButton')}
-                      variant="secondary"
-                      onPress={handleSendInviteEmail}
-                      loading={sendingInviteEmail}
-                      disabled={!inviteEmail.trim()}
-                      style={styles.inviteEmailButton}
-                    />
-                  </View>
-                  {inviteEmailError ? <Text style={styles.error}>{inviteEmailError}</Text> : null}
-                </View>
-              )}
-
-              {invites.map((invite) => (
-                <Card key={invite.id} style={styles.inviteCard}>
-                  {invite.invited_email ? (
-                    <Text style={styles.inviteLink} numberOfLines={1}>
-                      {t('equipe.invitedTo', { email: invite.invited_email })}
-                    </Text>
-                  ) : (
-                    <Text style={styles.inviteLink} numberOfLines={1}>
-                      {inviteUrl(invite.token)}
-                    </Text>
-                  )}
-                  <Text style={styles.inviteMeta}>
-                    {t('equipe.expiresOn', { date: formatDate(invite.expires_at) })}
-                  </Text>
-                  <View style={styles.inviteActions}>
-                    <Pressable style={styles.inviteActionButton} onPress={() => handleShare(invite)}>
-                      <Feather name={Platform.OS === 'web' ? 'copy' : 'share'} size={13} color={colors.primary} />
-                      <Text style={styles.inviteActionText}>
-                        {copiedId === invite.id ? t('equipe.copied') : Platform.OS === 'web' ? t('equipe.copyLink') : t('equipe.share')}
-                      </Text>
-                    </Pressable>
-                    <Pressable style={styles.inviteActionButton} onPress={() => handleRevoke(invite)}>
-                      <Feather name="x" size={13} color={colors.danger} />
-                      <Text style={[styles.inviteActionText, { color: colors.danger }]}>{t('equipe.revoke')}</Text>
-                    </Pressable>
-                  </View>
-                </Card>
-              ))}
-            </View>
-          ) : null}
-
-          {isAdmin ? (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <View style={styles.sectionIcon}>
-                  <Feather name="shield" size={15} color={colors.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.sectionTitle}>{t('equipe.rolesTitle')}</Text>
-                  <Text style={styles.sectionSubtitle}>{t('equipe.rolesHint')}</Text>
-                </View>
-              </View>
-              <View style={styles.roleChipRow}>
-                {roles.map((r) => (
-                  <Pressable
-                    key={r.id}
-                    style={[styles.roleChip, { backgroundColor: `${r.color}22`, borderColor: `${r.color}55` }]}
-                    onPress={() =>
-                      setRoleDraft({
-                        id: r.id,
-                        name: r.name,
-                        color: r.color,
-                        permissions: {
-                          canViewFinances: r.can_view_finances,
-                          canManageDevis: r.can_manage_devis,
-                          canViewMetre: r.can_view_metre,
-                          canViewPlanning: r.can_view_planning,
-                          canViewDocuments: r.can_view_documents,
-                          canViewSubcontractors: r.can_view_subcontractors,
-                          canCreateProjects: r.can_create_projects,
-                          canManagePayroll: r.can_manage_payroll,
-                        },
-                      })
-                    }
-                  >
-                    <View style={[styles.roleChipDot, { backgroundColor: r.color }]} />
-                    <Text style={[styles.roleChipText, { color: r.color }]}>{r.name}</Text>
-                    <Text style={[styles.roleChipCount, { color: r.color }]}>
-                      {memberCountByRole.get(r.id) ?? 0}
-                    </Text>
-                  </Pressable>
-                ))}
-                {rolesAtCapacity ? null : (
-                  <Pressable style={styles.roleChipNew} onPress={() => setRoleDraft(EMPTY_DRAFT)}>
-                    <Feather name="plus" size={13} color={colors.textMuted} />
-                    <Text style={styles.roleChipNewText}>{t('equipe.newRole')}</Text>
-                  </Pressable>
-                )}
-              </View>
-              {rolesAtCapacity ? (
-                <Text style={styles.capacityHint}>{t('equipe.capacityRolesHint', { count: maxOrgRoles ?? 0 })}</Text>
-              ) : null}
-            </View>
-          ) : null}
-
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={styles.sectionIcon}>
-                <Feather name="users" size={15} color={colors.primary} />
-              </View>
-              <Text style={styles.sectionTitle}>{t('equipe.membersTitle', { count: members.length })}</Text>
-            </View>
-            {memberError ? <Text style={styles.memberError}>{memberError}</Text> : null}
-            {members.map((m) => {
-              const pill = pillFor(m);
-              const assignable = isAdmin && m.role === 'member';
-              return (
-                <Card key={m.id} style={styles.memberRow}>
-                  <View style={styles.memberIdentity}>
-                    <View style={styles.avatar}>
-                      <Text style={styles.avatarText}>{(m.full_name || '?').trim().slice(0, 1).toUpperCase()}</Text>
-                      <View style={[styles.presenceDot, isOnline(m.last_seen_at) && styles.presenceDotOnline]} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.memberName}>{m.full_name || t('common.member')}</Text>
-                      <Text style={styles.memberMeta}>{isOnline(m.last_seen_at) ? t('equipe.online') : t('equipe.offline')}</Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.memberRight}>
-                    <Pressable
-                      style={[styles.rolePill, { backgroundColor: pill.bg }, assignable && styles.rolePillTappable]}
-                      onPress={() => (assignable ? setAssigningMember(m) : undefined)}
-                    >
-                      <Text style={[styles.rolePillText, { color: pill.fg }]}>{pill.label}</Text>
-                      {assignable ? <Feather name="chevron-down" size={12} color={pill.fg} /> : null}
-                    </Pressable>
-
-                    {isAdmin && m.role !== 'owner' ? (
-                      <View style={styles.memberActions}>
-                        <Pressable style={styles.memberActionButton} onPress={() => toggleMemberRole(m)}>
-                          <Text style={styles.memberActionText}>{m.role === 'admin' ? t('equipe.demote') : t('equipe.promote')}</Text>
-                        </Pressable>
-                        {m.user_id !== user?.id ? (
-                          <Pressable hitSlop={8} onPress={() => removeMember(m)}>
-                            <Feather name="user-x" size={16} color={colors.danger} />
-                          </Pressable>
-                        ) : null}
-                      </View>
-                    ) : null}
-                  </View>
-                </Card>
-              );
-            })}
+          <View>
+            <Text style={styles.label}>{c.inviteEmail}</Text>
+            <TextInput
+              value={email}
+              onChangeText={(v) => {
+                setEmail(v);
+                setMsg(null);
+              }}
+              placeholder={c.inviteEmailPlaceholder}
+              placeholderTextColor={colors.textMuted}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={styles.input}
+              onSubmitEditing={send}
+            />
           </View>
-        </Container>
-      </ScrollView>
+          <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
+            <Button title={c.inviteSend} icon="send" onPress={send} loading={busy === 'send'} disabled={!email.trim() || !!busy} />
+            <Button title={c.inviteLink} icon="link" variant="secondary" onPress={link} loading={busy === 'link'} disabled={!!busy} />
+          </View>
+          <Text style={styles.muted}>{c.inviteLinkHint}</Text>
+          {msg ? <Text style={msg.ok ? styles.okText : styles.errorText}>{msg.text}</Text> : null}
+        </View>
+      )}
+    </View>
+  );
 
-      {/* Assign a custom role (or none) to one standard member. */}
-      <Modal visible={!!assigningMember} animationType="slide" transparent onRequestClose={() => setAssigningMember(null)}>
-        <View style={styles.sheetOverlay}>
-          <View style={styles.sheet}>
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>{t('equipe.roleOf', { name: assigningMember?.full_name || t('equipe.thisMember') })}</Text>
-              <Pressable onPress={() => setAssigningMember(null)} hitSlop={10}>
-                <Feather name="x" size={22} color={colors.text} />
-              </Pressable>
-            </View>
-            <ScrollView contentContainerStyle={styles.sheetScrollBody}>
-              <Pressable style={styles.roleOption} onPress={() => handleAssignRole(null)}>
-                <View style={[styles.roleChipDot, { backgroundColor: colors.textMuted }]} />
-                <Text style={styles.roleOptionText}>{t('equipe.noRoleMember')}</Text>
-                {!assigningMember?.role_id ? <Feather name="check" size={16} color={colors.primary} /> : null}
-              </Pressable>
-              {roles.map((r) => (
-                <Pressable key={r.id} style={styles.roleOption} onPress={() => handleAssignRole(r.id)}>
-                  <View style={[styles.roleChipDot, { backgroundColor: r.color }]} />
-                  <Text style={styles.roleOptionText}>{r.name}</Text>
-                  {assigningMember?.role_id === r.id ? <Feather name="check" size={16} color={colors.primary} /> : null}
+  const pending = (
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Text style={[styles.groupLabel, { marginBottom: spacing.sm }]}>{`${c.pending} · ${invites.length}`}</Text>
+      <View style={styles.table}>
+        {invites.length === 0 ? (
+          <View style={[styles.tr, { borderBottomWidth: 0 }]}>
+            <Text style={styles.muted}>{c.noPending}</Text>
+          </View>
+        ) : null}
+        {invites.map((inv) => {
+          const l = label(inv.role === 'admin' ? 'admin' : inv.role_id ?? 'member');
+          return (
+            <View key={inv.id} style={[styles.tr, { alignItems: 'flex-start' }]}>
+              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                <Text style={styles.personName} numberOfLines={1}>
+                  {inv.invited_email || c.linkInvite}
+                </Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <View style={[styles.swatch, { backgroundColor: l.color }]} />
+                  <Text style={styles.muted}>{l.label}</Text>
+                  <Text style={styles.muted}>·</Text>
+                  <Text style={styles.muted}>{fmt(c.expires, { date: formatDate(inv.expires_at) })}</Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
+                <Pressable onPress={() => copy(inv)} style={styles.linkBtn}>
+                  <Feather name={Platform.OS === 'web' ? 'copy' : 'share'} size={13} color={colors.primary} />
+                  <Text style={styles.linkBtnText}>{copiedId === inv.id ? c.copied : Platform.OS === 'web' ? c.copy : c.share}</Text>
                 </Pressable>
-              ))}
-              {roles.length === 0 ? (
-                <Text style={styles.rolesHint}>{t('equipe.createRoleHint')}</Text>
-              ) : null}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Create/edit a role — name, color, and its permission(s). Header and
-          footer stay fixed, the middle scrolls, and the whole sheet is
-          capped to a share of the viewport — otherwise a tall permission
-          list can push the footer (or even the top of the sheet) off
-          screen with no way to reach it, especially on a short window. */}
-      <Modal visible={!!roleDraft} animationType="slide" transparent onRequestClose={() => setRoleDraft(null)}>
-        <View style={styles.sheetOverlay}>
-          <View style={styles.sheet}>
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>{roleDraft?.id ? t('equipe.editRole') : t('equipe.newRole')}</Text>
-              <Pressable onPress={() => setRoleDraft(null)} hitSlop={10}>
-                <Feather name="x" size={22} color={colors.text} />
-              </Pressable>
-            </View>
-
-            <ScrollView contentContainerStyle={styles.sheetScrollBody} keyboardShouldPersistTaps="handled">
-              <Field
-                label={t('equipe.nameLabel')}
-                value={roleDraft?.name ?? ''}
-                onChangeText={(v) => setRoleDraft((d) => (d ? { ...d, name: v } : d))}
-                placeholder={t('equipe.namePlaceholder')}
-              />
-
-              <Text style={styles.fieldLabel}>{t('equipe.colorLabel')}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.colorRow}>
-                {ROLE_COLORS.map((c) => (
-                  <Pressable
-                    key={c}
-                    style={[styles.colorSwatch, { backgroundColor: c }, roleDraft?.color === c && styles.colorSwatchActive]}
-                    onPress={() => setRoleDraft((d) => (d ? { ...d, color: c } : d))}
-                  >
-                    {roleDraft?.color === c ? <Feather name="check" size={16} color="#fff" /> : null}
-                  </Pressable>
-                ))}
-              </ScrollView>
-
-              <Text style={styles.fieldLabel}>{t('equipe.accessLabel')}</Text>
-              <View style={{ gap: spacing.sm }}>
-                {PERMISSION_CATALOG.map((p) => (
-                  <View key={p.key} style={styles.permissionRow}>
-                    <Feather name={p.icon} size={15} color={colors.textMuted} />
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.permissionTitle}>{t(`equipe.permissions.${p.key}.label` as any)}</Text>
-                      <Text style={styles.permissionSubtitle}>{t(`equipe.permissions.${p.key}.description` as any)}</Text>
-                    </View>
-                    <Switch
-                      value={roleDraft?.permissions[p.key] ?? false}
-                      onChange={(v) =>
-                        setRoleDraft((d) => (d ? { ...d, permissions: { ...d.permissions, [p.key]: v } } : d))
-                      }
-                    />
-                  </View>
-                ))}
+                <Pressable
+                  onPress={async () => {
+                    await revokeInvite(inv.id);
+                    onChanged();
+                  }}
+                  style={styles.linkBtn}
+                >
+                  <Text style={[styles.linkBtnText, { color: colors.danger }]}>{c.revoke}</Text>
+                </Pressable>
               </View>
-
-              {roleDraftError ? <Text style={styles.error}>{roleDraftError}</Text> : null}
-            </ScrollView>
-
-            <View style={styles.sheetActions}>
-              {roleDraft?.id ? (
-                <Button title={t('equipe.delete')} variant="danger" onPress={handleDeleteRole} disabled={savingRole} style={{ flex: 1 }} />
-              ) : null}
-              <Button title={t('common.save')} onPress={saveRoleDraft} loading={savingRole} style={{ flex: 1 }} />
             </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+
+  return wide ? (
+    <View style={{ flexDirection: 'row', gap: spacing.xl, alignItems: 'flex-start' }}>
+      {form}
+      {pending}
+    </View>
+  ) : (
+    <View style={{ gap: spacing.xl }}>
+      {form}
+      {pending}
+    </View>
+  );
+}
+
+// ─── Role picker ────────────────────────────────────────────────────────────
+function RolePicker({
+  open,
+  title,
+  current,
+  roles,
+  onClose,
+  onPick,
+}: {
+  open: boolean;
+  title: string;
+  current: RoleChoice;
+  roles: OrganizationRole[];
+  onClose: () => void;
+  onPick: (ch: RoleChoice) => void;
+}) {
+  const c = teamCopy();
+  const options: { key: RoleChoice; name: string; color: string; text: string }[] = [
+    { key: 'admin', name: c.admin, color: colors.primary, text: c.adminText },
+    { key: 'member', name: c.memberDefault, color: colors.textMuted, text: levelsSummary(DEFAULT_MEMBER_LEVELS) },
+    ...roles.map((r) => ({ key: r.id, name: r.name, color: r.color, text: levelsSummary(levelsOf(r)) })),
+  ];
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.sheet} onPress={() => undefined}>
+          <View style={styles.sheetHead}>
+            <Text style={styles.sheetTitle}>{title}</Text>
+            <Pressable onPress={onClose} hitSlop={10}>
+              <Feather name="x" size={20} color={INK} />
+            </Pressable>
           </View>
-        </View>
-      </Modal>
-    </AppScreen>
+          <ScrollView style={{ maxHeight: 460 }}>
+            {options.map((o) => (
+              <Pressable key={o.key} onPress={() => onPick(o.key)} style={({ hovered }: any) => [styles.option, hovered && styles.rowHover]}>
+                <View style={[styles.swatch, { backgroundColor: o.color, marginTop: 5 }]} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.optionName}>{o.name}</Text>
+                  <Text style={styles.optionText}>{o.text}</Text>
+                </View>
+                {current === o.key ? <Feather name="check" size={16} color={colors.primary} /> : null}
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  memberError: { color: colors.danger, fontSize: fontSize.sm, marginBottom: spacing.sm },
-  statsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-    marginBottom: spacing.xl,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-  },
-  statValue: {
-    fontSize: fontSize.xl,
-    fontWeight: '800',
-    color: colors.text,
-    fontVariant: ['tabular-nums'],
-  },
-  statValueMuted: {
-    fontSize: fontSize.md,
-    fontWeight: '600',
-    color: colors.textMuted,
-  },
-  statValueAccent: {
-    color: colors.accent,
-  },
-  statLabel: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  section: {
-    marginBottom: spacing.xl,
-    gap: spacing.sm,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    marginBottom: spacing.xs,
-  },
-  sectionIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  sectionSubtitle: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-    marginTop: 2,
-    lineHeight: 16,
-  },
-  sectionTitle: {
-    fontSize: fontSize.md,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  requestCard: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  requestActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  requestButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  requestButtonAccept: {
-    borderColor: colors.successSoft,
-    backgroundColor: colors.successSoft,
-  },
-  requestButtonReject: {
-    borderColor: colors.dangerSoft,
-    backgroundColor: colors.dangerSoft,
-  },
-  requestButtonText: {
-    fontSize: fontSize.xs,
-    fontWeight: '600',
-  },
-  error: {
-    color: colors.danger,
-    fontSize: fontSize.sm,
-  },
-  capacityHint: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-  },
-  inviteEmailBlock: {
-    marginTop: spacing.md,
-    gap: 6,
-  },
-  inviteEmailRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-end',
-    gap: spacing.sm,
-  },
-  inviteEmailFieldWrap: {
-    flexGrow: 1,
-    flexBasis: 220,
-  },
-  inviteEmailButton: {
-    flexGrow: 1,
-    flexBasis: 120,
-    marginBottom: 2,
-  },
-  inviteCard: {
-    gap: 2,
-  },
-  inviteLink: {
-    fontSize: fontSize.sm,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  inviteMeta: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-  },
-  inviteActions: {
-    flexDirection: 'row',
-    gap: spacing.lg,
-    marginTop: spacing.sm,
-  },
-  inviteActionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  inviteActionText: {
-    fontSize: fontSize.xs,
-    fontWeight: '600',
-    color: colors.primary,
-  },
-  rolesHint: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-  },
-  roleChipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  roleChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  roleChipDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  roleChipText: {
-    fontSize: fontSize.sm,
-    fontWeight: '700',
-  },
-  roleChipCount: {
-    fontSize: fontSize.xs,
-    fontWeight: '700',
-    opacity: 0.65,
-  },
-  roleChipNew: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  roleChipNewText: {
-    fontSize: fontSize.sm,
-    fontWeight: '600',
-    color: colors.textMuted,
-  },
-  memberRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  memberIdentity: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    flexShrink: 1,
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontSize: fontSize.sm,
-    fontWeight: '800',
-    color: colors.primary,
-  },
-  presenceDot: {
-    position: 'absolute',
-    right: -1,
-    bottom: -1,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.border,
-    borderWidth: 2,
-    borderColor: colors.surface,
-  },
-  presenceDotOnline: {
-    backgroundColor: colors.success,
-  },
-  memberName: {
-    fontSize: fontSize.md,
-    color: colors.text,
-    fontWeight: '600',
-  },
-  memberMeta: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  memberRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  rolePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-  },
-  rolePillTappable: {
-    // Purely a hit-target/affordance cue — the chevron icon already signals
-    // it's interactive, this just keeps tappable pills a hair taller.
-    paddingVertical: 7,
-  },
-  rolePillText: {
-    fontSize: fontSize.xs,
-    fontWeight: '700',
-  },
-  memberActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  memberActionButton: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  memberActionText: {
-    fontSize: fontSize.xs,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  sheetOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    padding: spacing.lg,
-    paddingBottom: spacing.xxl,
-    maxWidth: 560,
-    maxHeight: '85%',
-    width: '100%',
-    alignSelf: 'center',
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  sheetScrollBody: {
-    gap: spacing.sm,
-    paddingBottom: spacing.sm,
-  },
-  sheetTitle: {
-    fontSize: fontSize.lg,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  sheetActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  roleOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  roleOptionText: {
-    flex: 1,
-    fontSize: fontSize.md,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  fieldLabel: {
-    fontSize: fontSize.sm,
-    fontWeight: '700',
-    color: colors.text,
-    marginTop: spacing.sm,
-  },
-  colorRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingVertical: 4,
-    paddingRight: spacing.md,
-  },
-  colorSwatch: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  colorSwatchActive: {
-    borderWidth: 2,
-    borderColor: colors.text,
-  },
-  permissionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  permissionTitle: {
-    fontSize: fontSize.sm,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  permissionSubtitle: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-    marginTop: 2,
-  },
+  tabs: { flexDirection: 'row', gap: spacing.lg, borderBottomWidth: 1, borderBottomColor: LINE, marginTop: spacing.md, marginBottom: spacing.lg, flexWrap: 'wrap' },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
+  tabActive: { borderBottomColor: INK },
+  tabText: { fontSize: fontSize.sm, fontWeight: '600', color: colors.textMuted },
+  tabTextActive: { color: INK },
+  tabCount: { fontSize: 11, fontWeight: '700', color: colors.textMuted, backgroundColor: colors.surfaceAlt, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 999, overflow: 'hidden' },
+  tabCountActive: { color: '#fff', backgroundColor: INK },
+  errorBox: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.dangerSoft, padding: spacing.md, borderRadius: radius.sm, marginBottom: spacing.md },
+  errorText: { color: colors.danger, fontSize: fontSize.sm, flex: 1 },
+  okText: { color: colors.success, fontSize: fontSize.sm, fontWeight: '600' },
+  panel: { backgroundColor: colors.surface, borderWidth: 1, borderColor: LINE, borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
+  panelTitle: { fontSize: fontSize.md, fontWeight: '700', color: INK },
+  table: { backgroundColor: colors.surface, borderWidth: 1, borderColor: LINE, borderRadius: radius.md, overflow: 'hidden' },
+  tr: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: LINE },
+  th: { backgroundColor: '#FAF8F3', paddingVertical: 9 },
+  thText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.textMuted },
+  person: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, minWidth: 0 },
+  avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: LINE },
+  avatarText: { fontSize: 12, fontWeight: '700', color: INK },
+  personName: { fontSize: fontSize.sm, fontWeight: '600', color: INK },
+  you: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
+  presence: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  muted: { fontSize: 12.5, color: colors.textMuted, lineHeight: 18 },
+  roleCell: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 7, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent' },
+  roleCellEditable: { borderColor: LINE, backgroundColor: colors.surface },
+  roleCellHover: { borderColor: '#BDBBB2' },
+  roleCellText: { flex: 1, fontSize: fontSize.sm, color: INK, fontWeight: '500' },
+  selectLike: { paddingVertical: 10 },
+  swatch: { width: 8, height: 8, borderRadius: 2 },
+  swatchLg: { width: 12, height: 12, borderRadius: 3, marginTop: 5 },
+  requestRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap', paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: LINE },
+  smallBtn: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.sm, borderWidth: 1, borderColor: LINE, backgroundColor: colors.surface },
+  smallBtnPrimary: { backgroundColor: INK, borderColor: INK },
+  smallBtnText: { fontSize: 13, fontWeight: '600', color: INK },
+  roleList: { gap: 2 },
+  groupLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.textMuted, marginBottom: 6 },
+  roleItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent' },
+  roleItemActive: { backgroundColor: colors.surface, borderColor: LINE },
+  rowHover: { backgroundColor: '#EFECE4' },
+  roleItemName: { flex: 1, fontSize: fontSize.sm, fontWeight: '600', color: INK },
+  roleItemMeta: { fontSize: 12, color: colors.textMuted },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent' },
+  addRowText: { fontSize: fontSize.sm, fontWeight: '600', color: colors.primary },
+  compareBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: spacing.lg, paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.sm, borderWidth: 1, borderColor: LINE },
+  compareBtnActive: { backgroundColor: INK, borderColor: INK },
+  compareText: { fontSize: fontSize.sm, fontWeight: '600', color: INK },
+  editor: { backgroundColor: colors.surface, borderWidth: 1, borderColor: LINE, borderRadius: radius.md, padding: spacing.lg, gap: spacing.lg },
+  editorHead: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
+  editorTitle: { fontSize: 18, fontWeight: '700', color: INK, marginBottom: 2 },
+  nameRow: { flexDirection: 'row', gap: spacing.xl, flexWrap: 'wrap', alignItems: 'flex-end' },
+  label: { fontSize: 12, fontWeight: '700', color: INK, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: LINE, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, fontSize: fontSize.sm, color: INK, backgroundColor: '#fff' },
+  colors: { flexDirection: 'row', gap: 8, paddingVertical: 8 },
+  colorDot: { width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: 'transparent' },
+  colorDotActive: { borderColor: INK },
+  matrix: { borderWidth: 1, borderColor: LINE, borderRadius: radius.sm, overflow: 'hidden' },
+  domainHead: { backgroundColor: '#FAF8F3', paddingHorizontal: spacing.md, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: LINE },
+  domainText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.textMuted },
+  moduleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: LINE, flexWrap: 'wrap' },
+  moduleName: { fontSize: fontSize.sm, fontWeight: '600', color: INK },
+  moduleDoes: { fontSize: 12.5, color: colors.textMuted, marginTop: 2, lineHeight: 17 },
+  lockTag: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: colors.successSoft, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 3 },
+  lockTagText: { fontSize: 10.5, fontWeight: '700', color: colors.success },
+  seg: { flexDirection: 'row', borderWidth: 1, borderColor: LINE, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: '#fff' },
+  segItem: { minWidth: 70, paddingHorizontal: 12, paddingVertical: 7, alignItems: 'center', borderLeftWidth: 1, borderLeftColor: LINE, marginLeft: -1 },
+  segItemActive: { backgroundColor: INK },
+  segItemHover: { backgroundColor: '#F3F1EA' },
+  segText: { fontSize: 12.5, fontWeight: '600', color: INK },
+  segTextActive: { color: '#fff' },
+  segTextOff: { color: '#C2C0B7' },
+  note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: '#FAF8F3', padding: spacing.md, borderRadius: radius.sm },
+  noteText: { flex: 1, fontSize: 12.5, color: colors.textMuted, lineHeight: 18 },
+  editorActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  dangerLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dangerLinkText: { fontSize: fontSize.sm, fontWeight: '600', color: colors.danger },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  backText: { fontSize: fontSize.sm, fontWeight: '600', color: INK },
+  cmp: { backgroundColor: colors.surface, borderWidth: 1, borderColor: LINE, borderRadius: radius.md, overflow: 'hidden' },
+  cmpRow: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: LINE, minHeight: 42 },
+  cmpHead: { backgroundColor: '#FAF8F3' },
+  cmpFirst: { width: 210, paddingHorizontal: spacing.md, paddingVertical: 10 },
+  cmpCell: { width: 130, paddingHorizontal: 10, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 6, borderLeftWidth: 1, borderLeftColor: LINE },
+  cmpRoleName: { fontSize: 12.5, fontWeight: '700', color: INK, flex: 1 },
+  cmpDomain: { backgroundColor: '#FAF8F3', paddingHorizontal: spacing.md, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: LINE },
+  cmpLevel: { fontSize: 12.5, color: INK },
+  cmpManage: { fontWeight: '700' },
+  cmpNone: { color: '#B5B3AA' },
+  linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  linkBtnText: { fontSize: 13, fontWeight: '600', color: colors.primary },
+  overlay: { flex: 1, backgroundColor: 'rgba(20,22,18,0.35)', alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  sheet: { width: '100%', maxWidth: 480, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: LINE, overflow: 'hidden' },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: LINE },
+  sheetTitle: { fontSize: fontSize.md, fontWeight: '700', color: INK },
+  option: { flexDirection: 'row', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: LINE, alignItems: 'flex-start' },
+  optionName: { fontSize: fontSize.sm, fontWeight: '600', color: INK },
+  optionText: { fontSize: 12.5, color: colors.textMuted, marginTop: 2, lineHeight: 17 },
 });

@@ -130,6 +130,14 @@ const T = {
       it: '{who} ha modificato l’IBAN di {name} il {when}. Conto precedente: {before}. Nuovo conto: {after}. I prossimi salari andranno su questo conto.',
     },
   },
+  module_locks_changed: {
+    subject: { fr: '{org} : les modules verrouillés ont changé', de: '{org}: Die gesperrten Module wurden geändert', it: '{org}: i moduli bloccati sono cambiati' },
+    body: {
+      fr: '{who} a changé les modules protégés par un code de {org} le {when}. Modules verrouillés désormais : {after_modules}.',
+      de: '{who} hat am {when} die mit einem Code geschützten Module von {org} geändert. Jetzt gesperrt: {after_modules}.',
+      it: '{who} ha modificato i moduli protetti da un codice di {org} il {when}. Ora bloccati: {after_modules}.',
+    },
+  },
 } as const;
 
 const COMMON = {
@@ -149,6 +157,14 @@ const COMMON = {
     address: { fr: 'l’adresse légale', de: 'die Geschäftsadresse', it: 'l’indirizzo legale' },
   },
   and: { fr: 'et', de: 'und', it: 'e' },
+  modules: {
+    sales: { fr: 'Devis et factures', de: 'Offerten und Rechnungen', it: 'Preventivi e fatture' },
+    finances: { fr: 'Trésorerie et dépenses', de: 'Liquidität und Ausgaben', it: 'Tesoreria e spese' },
+    payroll: { fr: 'Salaires', de: 'Löhne', it: 'Salari' },
+    accounting: { fr: 'Comptabilité', de: 'Buchhaltung', it: 'Contabilità' },
+    documents: { fr: 'Documents', de: 'Dokumente', it: 'Documenti' },
+    subcontractors: { fr: 'Sous-traitants', de: 'Subunternehmer', it: 'Subappaltatori' },
+  },
 } as const;
 
 function esc(s: string) {
@@ -222,6 +238,7 @@ Deno.serve(async (req) => {
         name: d.name || d.member || COMMON.person[l],
         fields: listOf((Array.isArray(d.fields) ? d.fields : []).map((f: string) => (COMMON.fields as any)[f]?.[l]).filter(Boolean), l),
         period: [d.start, d.end].filter(Boolean).map((x: string) => new Date(x).toLocaleDateString(`${l}-CH`, { timeZone: 'Europe/Zurich' })).join(' – '),
+        after_modules: listOf((Array.isArray(d.after) ? d.after : []).map((m: string) => (COMMON.modules as any)[m]?.[l]).filter(Boolean), l) || COMMON.none[l],
         amount: d.amount != null ? `CHF ${Number(d.amount).toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '',
       };
       const html = shell(`

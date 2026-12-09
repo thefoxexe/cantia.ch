@@ -132,6 +132,8 @@ export interface Organization {
   promo_code_used: string | null;
   subscription_status: string | null;
   enabled_modules: string[];
+  // Modules behind the identity check (Sécurité page).
+  locked_modules?: string[];
   plan_selected: boolean;
   // True once the post-payment setup wizard (company profile + module
   // picks, app/(auth)/onboarding/setup.tsx) has been completed or skipped —
@@ -159,6 +161,8 @@ export interface OrganizationInvite {
   used_at: string | null;
   revoked: boolean;
   invited_email: string | null;
+  // Custom role the person will have once in (members only).
+  role_id?: string | null;
 }
 
 export type JoinRequestStatus = 'pending' | 'accepted' | 'rejected';
@@ -199,6 +203,12 @@ export interface OrganizationRole {
   can_view_subcontractors: boolean;
   can_create_projects: boolean;
   can_manage_payroll: boolean;
+  can_view_survey?: boolean;
+  can_view_accounting?: boolean;
+  can_manage_accounting_drafts?: boolean;
+  can_post_accounting_entries?: boolean;
+  // Level per module (none / view / manage), see lib/permissions/modules.ts.
+  levels?: Record<string, string> | null;
   created_at: string;
 }
 

@@ -1,29 +1,13 @@
 import { supabase } from '../supabase';
 import type { OrganizationRole } from '../types';
 import { apiText } from '../apiText';
+import { flagsFromLevels, normalizeLevels, type Levels } from '../permissions/modules';
+import { stepUpText, withStepUp } from '../../components/security/StepUp';
 
-export interface RolePermissions {
-  canViewFinances: boolean;
-  canManageDevis: boolean;
-  canViewMetre: boolean;
-  canViewPlanning: boolean;
-  canViewDocuments: boolean;
-  canViewSubcontractors: boolean;
-  canCreateProjects: boolean;
-  canManagePayroll: boolean;
-}
-
-function toRow(permissions: RolePermissions) {
-  return {
-    can_view_finances: permissions.canViewFinances,
-    can_manage_devis: permissions.canManageDevis,
-    can_view_metre: permissions.canViewMetre,
-    can_view_planning: permissions.canViewPlanning,
-    can_view_documents: permissions.canViewDocuments,
-    can_view_subcontractors: permissions.canViewSubcontractors,
-    can_create_projects: permissions.canCreateProjects,
-    can_manage_payroll: permissions.canManagePayroll,
-  };
+// A role is saved as levels per module; the flags the read policies rely
+// on are derived from them (lib/permissions/modules.ts).
+function toRow(levels: Levels) {
+  return flagsFromLevels(normalizeLevels(levels));
 }
 
 export async function listOrgRoles(organizationId: string): Promise<OrganizationRole[]> {
@@ -39,7 +23,7 @@ export async function createOrgRole(
   organizationId: string,
   name: string,
   color: string,
-  permissions: RolePermissions,
+  levels: Levels,
 ): Promise<{ role: OrganizationRole | null; error: string | null }> {
   // Belt-and-suspenders: equipe.tsx already hides "Nouveau rôle" once the
   // plan's cap is reached, but this closes the same gate at the API layer
@@ -58,7 +42,7 @@ export async function createOrgRole(
 
   const { data, error } = await supabase
     .from('organization_roles')
-    .insert({ organization_id: organizationId, name: name.trim(), color, ...toRow(permissions) })
+    .insert({ organization_id: organizationId, name: name.trim(), color, ...toRow(levels) })
     .select('*')
     .single();
   return { role: data ?? null, error: error?.message ?? null };
@@ -68,11 +52,11 @@ export async function updateOrgRole(
   roleId: string,
   name: string,
   color: string,
-  permissions: RolePermissions,
+  levels: Levels,
 ): Promise<{ error: string | null }> {
   const { error } = await supabase
     .from('organization_roles')
-    .update({ name: name.trim(), color, ...toRow(permissions) })
+    .update({ name: name.trim(), color, ...toRow(levels) })
     .eq('id', roleId);
   return { error: error?.message ?? null };
 }
@@ -86,5 +70,19 @@ export async function deleteOrgRole(roleId: string): Promise<{ error: string | n
 
 export async function assignMemberRole(memberId: string, roleId: string | null): Promise<{ error: string | null }> {
   const { error } = await supabase.from('organization_members').update({ role_id: roleId }).eq('id', memberId);
+  return { error: error?.message ?? null };
+}
+
+// Owner/administrator vs member. Naming an administrator is a checked
+// action (step-up); taking the role back is not.
+export async function setMemberAdmin(memberId: string, admin: boolean): Promise<{ error: string | null }> {
+  const { error } = await withStepUp(() =>
+    supabase.from('organization_members').update({ role: admin ? 'admin' : 'member' }).eq('id', memberId),
+  );
+  return { error: stepUpText(error?.message) };
+}
+
+export async function removeMember(memberId: string): Promise<{ error: string | null }> {
+  const { error } = await supabase.from('organization_members').delete().eq('id', memberId);
   return { error: error?.message ?? null };
 }
