@@ -5298,7 +5298,7 @@ export function jsonLdFor(url, route) {
       image: ogImageUrl(routePath),
       inLanguage: locale,
       ...(publishedAt ? { datePublished: publishedAt, dateModified: modifiedAt ?? publishedAt } : {}),
-      author: { '@type': 'Person', '@id': `${SITE}/#bastien`, name: 'Bastien', worksFor: { '@id': `${SITE}/#organization` } },
+      author: { '@id': `${SITE}/#organization` },
       publisher: { '@id': `${SITE}/#organization` },
       mainEntityOfPage: url,
     });

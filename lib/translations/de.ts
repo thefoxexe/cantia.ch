@@ -4468,6 +4468,7 @@ export const de: TranslationDict = {
     allArticles: 'Alle Artikel',
     minRead: '{{count}} Min. Lesezeit',
     byAuthor: 'Von {{name}}',
+    byTeam: 'Vom Cantia-Team',
     faqEyebrow: 'Häufige Fragen',
     tradeLinkText: 'So passt sich Cantia diesem Beruf an',
     sectorLinkText: 'Cantia für {{sector}}',

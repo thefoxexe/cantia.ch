@@ -4476,6 +4476,7 @@ export const it: TranslationDict = {
     allArticles: 'Tutti gli articoli',
     minRead: '{{count}} min di lettura',
     byAuthor: 'Di {{name}}',
+    byTeam: 'Dal team Cantia',
     faqEyebrow: 'Domande frequenti',
     tradeLinkText: 'Veda come Cantia si adatta a questo mestiere',
     sectorLinkText: 'Cantia per {{sector}}',

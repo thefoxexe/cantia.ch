@@ -44,11 +44,16 @@ const T = {
 
 // "Saurez-vous payer les salaires dans trois semaines ?" -> plain + accent:
 // the last sentence (or the part after a dash) becomes the serif accent.
-function splitTitle(title: string): [string, string | undefined] {
-  const dash = title.lastIndexOf(' : ');
-  if (dash > 0) return [title.slice(0, dash), title.slice(dash + 3)];
+export function splitTitle(title: string): [string, string | undefined] {
+  // " : " with a normal or non-breaking space (French typography).
+  const colon = title.match(/^(.+)\s:\s(\S.*)$/);
+  if (colon) return [colon[1], colon[2]];
   const m = title.match(/^(.+?[.?!:])\s+(\S.+)$/);
   if (m) return [m[1], m[2]];
+  // "Des devis chiffrés en quelques minutes, pas en fin de soirée": the part
+  // after the last comma becomes the copper italic accent, like the home page.
+  const comma = title.lastIndexOf(', ');
+  if (comma > 0 && title.length - comma <= 48) return [title.slice(0, comma + 1), title.slice(comma + 2)];
   return [title, undefined];
 }
 

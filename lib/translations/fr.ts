@@ -4457,6 +4457,7 @@ export const fr = {
     allArticles: 'Tous les articles',
     minRead: '{{count}} min de lecture',
     byAuthor: 'Par {{name}}',
+    byTeam: 'Par l’équipe Cantia',
     faqEyebrow: 'Questions fréquentes',
     tradeLinkText: 'Voir comment Cantia s’adapte à ce métier',
     sectorLinkText: 'Cantia pour {{sector}}',

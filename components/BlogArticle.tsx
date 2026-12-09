@@ -19,9 +19,21 @@ import { trackBlogCtaClick } from '../lib/blogAnalytics';
 import { BlogPost } from '../lib/blog/types';
 import { getCategoryNeighbours, getRelatedPosts } from '../lib/blog';
 import { blogHref } from '../lib/blog/triage';
+import { splitTitle } from './SolutionPage';
 
-// Same name as the Article author in scripts/seo-routes.mjs (JSON-LD).
-const BLOG_AUTHOR = 'Bastien';
+// Articles are signed by the team, like every Cantia text (the JSON-LD
+// author in scripts/seo-routes.mjs is the organisation too).
+// The question line under the title is shown only when it adds something:
+// many articles restate their title as a question, which read twice.
+function sameWords(a: string, b: string): boolean {
+  const words = (x: string) => new Set(x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2));
+  const A = words(a);
+  const B = words(b);
+  if (!A.size || !B.size) return false;
+  let common = 0;
+  A.forEach((w) => { if (B.has(w)) common++; });
+  return common / Math.min(A.size, B.size) >= 0.7;
+}
 import { getAppLocale, useTranslation } from '../lib/translations';
 import { localHref } from '../lib/site/localPaths';
 
@@ -150,7 +162,7 @@ export function BlogArticle({ post }: { post: BlogPost }) {
         post={post}
         crumbs={[{ label: L.labels.home, href: tradeHrefPrefix === '/' ? '/' : tradeHrefPrefix.slice(0, -1) }, { label: 'Blog', href: blogHrefPrefix }, { label: t(`blogCategories.${post.category}`) }]}
         category={t(`blogCategories.${post.category}`)}
-        meta={`${t('blogArticlePage.byAuthor', { name: BLOG_AUTHOR })} · ${formatDate(post.publishedAt)} · ${t('blogArticlePage.minRead', { count: post.readMinutes })}`}
+        meta={`${t('blogArticlePage.byTeam')} · ${formatDate(post.publishedAt)} · ${t('blogArticlePage.minRead', { count: post.readMinutes })}`}
       >
         {post.blocks.map((block, i) => (
           <BlockRenderer key={i} block={block} sourceSlug={post.slug} category={post.category} />
@@ -252,8 +264,8 @@ function ArticleBody({ post, crumbs, category, meta, children }: { post: BlogPos
         <Breadcrumbs items={crumbs} />
         <View style={styles2.column}>
           <Eyebrow style={{ marginTop: phone ? 24 : 32 }}>{category}</Eyebrow>
-          <Headline level={1} plain={post.title} size={phone ? 34 : tablet ? 42 : 50} style={{ marginTop: 16 }} />
-          <Text style={[sans, styles2.question, phone && { fontSize: 16, lineHeight: 26 }]}>{post.question}</Text>
+          <Headline level={1} plain={splitTitle(post.title)[0]} accent={splitTitle(post.title)[1]} size={phone ? 34 : tablet ? 42 : 50} style={{ marginTop: 16 }} />
+          {sameWords(post.title, post.question) ? null : <Text style={[sans, styles2.question, phone && { fontSize: 16, lineHeight: 26 }]}>{post.question}</Text>}
           <Text style={[sans, styles2.meta]}>{meta}</Text>
           <View style={styles2.body}>{children}</View>
         </View>
