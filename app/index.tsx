@@ -19,6 +19,7 @@ import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/si
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
 import { HeroRating, ReviewsSection } from '../components/site/Reviews';
+import { TeamPrice, TeamPriceHeroLine } from '../components/site/TeamPrice';
 
 // The title's second line: « de vos » stays, the word after it turns on a
 // wheel through the words customers use for their work. Cantia is for a
@@ -113,7 +114,8 @@ function LandingContent() {
                     <TextLink label={h.explore} href={`${p}/fonctionnalites`} size={phone || width <= 900 ? 11 : 12} />
                   </View>
                 </View>
-                <View style={{ marginTop: phone ? 22 : 24 }}>
+                <TeamPriceHeroLine small={phone || width <= 900} />
+                <View style={{ marginTop: phone ? 18 : 20 }}>
                   <HeroRating locale={locale} small={phone || width <= 900} />
                 </View>
               </View>
@@ -136,6 +138,13 @@ function LandingContent() {
                 <TextLink label={h.allFeatures} href={`${p}/fonctionnalites`} />
               </View>
             </View>
+          </Wrap>
+        </View>
+
+        {/* One price for the whole team */}
+        <View style={[styles.section, { paddingVertical: phone ? 53 : 86 }]}>
+          <Wrap>
+            <TeamPrice />
           </Wrap>
         </View>
 
