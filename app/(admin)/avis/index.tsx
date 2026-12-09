@@ -100,9 +100,9 @@ function ScoreCard({ settings, onChange }: { settings: SiteReviewSettings; onCha
   return (
     <AdminCard style={{ gap: spacing.sm }}>
       <Text style={styles.cardTitle}>Note Trustpilot sous le héros</Text>
-      <Text style={styles.muted}>Recopiez la note affichée sur Trustpilot (TrustScore), par exemple 4,2. Le site affiche « 4,2/5 sur Trustpilot » avec les étoiles. Vide : le site affiche les avis ci-dessous (« 4 avis, tous 5 étoiles »).</Text>
+      <Text style={styles.muted}>Recopiez la note affichée sur Trustpilot (TrustScore), par exemple 4,5. Le site affiche « 4,5/5 sur Trustpilot » (auf Trustpilot, su Trustpilot selon la langue), avec quatre étoiles vertes et la cinquième à moitié. Vide : la moyenne des avis ci-dessous.</Text>
       <View style={styles.row}>
-        <TextInput style={[styles.input, { width: 90 }]} value={text} onChangeText={setText} placeholder="4,2" placeholderTextColor={colors.textMuted} keyboardType="decimal-pad" />
+        <TextInput style={[styles.input, { width: 90 }]} value={text} onChangeText={setText} placeholder="4,5" placeholderTextColor={colors.textMuted} keyboardType="decimal-pad" />
         <AdminButton label="Enregistrer la note" icon="check" tone="primary" disabled={!valid} onPress={() => save({ rating: parsed === null ? null : Math.round(parsed * 10) / 10 })} />
         <AdminButton
           label={settings.show_in_hero ? 'Masquer du héros' : 'Afficher dans le héros'}

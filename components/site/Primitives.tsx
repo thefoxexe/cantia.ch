@@ -80,6 +80,8 @@ function RotatingAccent({ lines, style }: { lines: string[]; style: StyleProp<Te
       if (swap) clearTimeout(swap);
     };
   }, [lines.length]);
+  // Always one line (non-breaking spaces): the title must not jump when a
+  // longer word comes in.
   return <Text style={[style, { opacity: shown ? 1 : 0, transitionProperty: 'opacity', transitionDuration: '350ms' } as any]}>{lines[index]}</Text>;
 }
 
@@ -129,7 +131,7 @@ export function Headline({
         <>
           {inline ? ' ' : '\n'}
           {accentLines && accentLines.length > 1 ? (
-            <RotatingAccent lines={accentLines.map(nbsp)} style={[serif, { color: accentColor, letterSpacing: -size * 0.027, lineHeight: size * 1.12 }]} />
+            <RotatingAccent lines={accentLines.map((l) => nbsp(l).replace(/ /g, '\u00a0'))} style={[serif, { color: accentColor, letterSpacing: -size * 0.027, lineHeight: size * 1.12 }]} />
           ) : (
             <Text style={[serif, { color: accentColor, letterSpacing: level === 1 ? -size * 0.027 : -size * 0.02, lineHeight: size * 1.12 }]}>{accent}</Text>
           )}

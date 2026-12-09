@@ -75,12 +75,13 @@ function Stars({ rating, size }: { rating: number; size?: number }) {
 }
 
 // One line under the hero buttons: the Trustpilot score set in the super
-// admin (« 4,2/5 sur Trustpilot »), linking to the Trustpilot page. Without a
-// score set, the reviews themselves (« 4 avis, tous 5 étoiles »).
-const HERO: Record<Locale, { score: (a: string) => string; all5: (n: number) => string; avg: (a: string, n: number) => string }> = {
-  fr: { score: (a) => `${a}/5 sur Trustpilot`, all5: (n) => `${n} avis, tous 5 étoiles, sur Trustpilot`, avg: (a, n) => `${a}/5 sur ${n} avis Trustpilot` },
-  de: { score: (a) => `${a}/5 auf Trustpilot`, all5: (n) => `${n} Bewertungen, alle mit 5 Sternen, auf Trustpilot`, avg: (a, n) => `${a}/5 aus ${n} Bewertungen auf Trustpilot` },
-  it: { score: (a) => `${a}/5 su Trustpilot`, all5: (n) => `${n} recensioni, tutte a 5 stelle, su Trustpilot`, avg: (a, n) => `${a}/5 su ${n} recensioni Trustpilot` },
+// admin (« 4,5/5 sur Trustpilot »), with the stars filled to the score,
+// linking to the Trustpilot page. Without a score set, the average of the
+// reviews shown, written the same way.
+const HERO: Record<Locale, (a: string) => string> = {
+  fr: (a) => `${a}/5 sur Trustpilot`,
+  de: (a) => `${a}/5 auf Trustpilot`,
+  it: (a) => `${a}/5 su Trustpilot`,
 };
 
 function formatScore(value: number, locale: Locale) {
@@ -92,17 +93,13 @@ export function HeroRating({ locale, small }: { locale: Locale; small?: boolean 
   const { reviews, settings } = useSiteReviews();
   if (!settings.show_in_hero) return null;
   let stars: number;
-  let label: string;
   if (settings.rating != null) {
     stars = settings.rating;
-    label = HERO[locale].score(formatScore(settings.rating, locale));
   } else {
-    const n = reviews.length;
-    if (!n) return null;
-    const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / n;
-    stars = avg;
-    label = avg === 5 ? HERO[locale].all5(n) : HERO[locale].avg(formatScore(Math.round(avg * 10) / 10, locale), n);
+    if (!reviews.length) return null;
+    stars = Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10;
   }
+  const label = HERO[locale](formatScore(stars, locale));
   return (
     <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex', alignSelf: 'flex-start' } as any}>
       <Hover>
