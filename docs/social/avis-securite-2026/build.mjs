@@ -105,10 +105,10 @@ const secu = [
   `<body class="paper">${top(false, 1, SN)}
 <div style="position:absolute;left:80px;right:80px;top:190px">
   <div class="eyebrow">Sécurité</div>
-  <h1 style="font-size:132px;margin-top:28px">Cantia,<br><em>encore plus sûr.</em></h1>
+  <h1 style="font-size:112px;margin-top:24px">Cantia,<br><em>encore plus sûr.</em></h1>
   <p class="lead" style="margin-top:26px">Un QR code à scanner, et votre téléphone devient votre clé.</p>
 </div>
-${phone('qr', 560, 560)}
+${phone('qr', 520, 640)}
 </body>`,
   `<body class="paper">${head(2, 'Connexion', 'Une application<br><em>d’authentification.</em>', 'Après le mot de passe, un code à 6 chiffres créé par votre téléphone. Sans lui, personne n’entre.')}
 ${phone('totp', 470, 650)}</body>`,
