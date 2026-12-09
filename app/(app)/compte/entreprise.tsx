@@ -6,6 +6,9 @@ import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
 import { compactIban, formatIbanInput, isValidSwissIban } from '../../../lib/iban';
 import { IbanField, ibanMessage } from '../../../components/IbanField';
+import { withStepUp } from '../../../components/security/StepUp';
+import { isStepUpError } from '../../../lib/security/api';
+import { securityCopy } from '../../../lib/security/copy';
 import { VatQuestion, useVatQuestionCopy } from '../../../components/VatQuestion';
 import { hasValidIde } from '../../../lib/vat/vatStatus';
 import { Card, Container, Field, PageHeader, AppScreen } from '../../../components/ui';
@@ -137,12 +140,14 @@ export default function EntrepriseScreen() {
         locale: docLocale,
         work_term: workTerm,
     };
-    let { error } = await supabase.from('organizations').update(patch).eq('id', organization.id);
+    // Changing an IBAN already set needs the identity check (migration
+    // 20261209120000_security_step_up.sql); withStepUp asks for the code.
+    let { error } = await withStepUp(() => supabase.from('organizations').update(patch).eq('id', organization.id));
     // A dropped connection or an expired session (tablets left open): renew
     // the session once and retry before giving up.
     if (error && /fetch|load failed|network|jwt|token/i.test(error.message)) {
       await supabase.auth.refreshSession();
-      ({ error } = await supabase.from('organizations').update(patch).eq('id', organization.id));
+      ({ error } = await withStepUp(() => supabase.from('organizations').update(patch).eq('id', organization.id)));
     }
     // Separate write: VAT registration (grant from migration 20261002090000).
     if (!error && vatLiable !== null && vatLiable !== !!organization.vat_liable) {
@@ -151,7 +156,7 @@ export default function EntrepriseScreen() {
     }
     if (error) {
       // Keep the bar up (returning false) so the edits aren't lost.
-      setSaveError(`${t('entreprise.saveFailed')} (${error.message})`);
+      setSaveError(isStepUpError(error.message) ? securityCopy().stepNeeded : `${t('entreprise.saveFailed')} (${error.message})`);
       return false;
     }
     // Reloads the organization, which also switches the vocabulary

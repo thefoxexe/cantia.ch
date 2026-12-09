@@ -1,3 +1,6 @@
+import { withStepUp } from '../../../components/security/StepUp';
+import { isStepUpError } from '../../../lib/security/api';
+import { securityCopy } from '../../../lib/security/copy';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -63,9 +66,11 @@ export default function FiduciaireScreen() {
   async function run(action: () => Promise<{ error: string | null }>, success: string) {
     setBusy(true);
     setMessage(null);
-    const { error } = await action();
+    // Granting access or widening it needs the identity check (migration
+    // 20261209120000_security_step_up.sql); withStepUp asks for the code.
+    const { error } = await withStepUp(action);
     setBusy(false);
-    setMessage(error ? { text: error, error: true } : { text: success, error: false });
+    setMessage(error ? { text: isStepUpError(error) ? securityCopy().stepNeeded : error, error: true } : { text: success, error: false });
     await load();
   }
 
@@ -73,9 +78,9 @@ export default function FiduciaireScreen() {
     if (!organization || !email.trim()) return;
     setBusy(true);
     setMessage(null);
-    const { kind, error } = await inviteFiduciary(organization.id, email.trim(), invitePerms);
+    const { kind, error } = await withStepUp(() => inviteFiduciary(organization.id, email.trim(), invitePerms));
     setBusy(false);
-    if (error) return setMessage({ text: error, error: true });
+    if (error) return setMessage({ text: isStepUpError(error) ? securityCopy().stepNeeded : error, error: true });
     setEmail('');
     setCustomize(false);
     setInvitePerms(STANDARD_PERMISSIONS);

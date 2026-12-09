@@ -75,6 +75,10 @@ interface AuthContextValue {
   // instead of wherever the session/organization state would otherwise
   // send them.
   isPasswordRecovery: boolean;
+  // The user has an authenticator app and this session has not yet given
+  // its code (signed in with the password, Google or Microsoft only): the
+  // root layout keeps them on /(auth)/mfa until it is entered.
+  mfaPending: boolean;
   refreshOrganization: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   // needsVerification is true when Supabase's "Confirm email" setting is on
@@ -108,6 +112,22 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+// Whether a session still owes the code of its authenticator app: the user
+// has a verified TOTP factor and the access token is not at level aal2 yet.
+// Read from the session itself (no network call).
+function sessionNeedsMfa(session: Session | null): boolean {
+  if (!session?.user) return false;
+  const hasTotp = (session.user.factors ?? []).some((f) => f.factor_type === 'totp' && f.status === 'verified');
+  if (!hasTotp) return false;
+  try {
+    const part = session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = typeof atob === 'function' ? atob(part) : Buffer.from(part, 'base64').toString('utf8');
+    return JSON.parse(json).aal !== 'aal2';
+  } catch {
+    return true;
+  }
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -586,6 +606,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       session,
       user: session?.user ?? null,
+      mfaPending: sessionNeedsMfa(session),
       organization,
       role,
       canViewFinances,

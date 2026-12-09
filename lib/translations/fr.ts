@@ -1787,6 +1787,7 @@ export const fr = {
     facturation: { label: 'Abonnement', description: 'Votre plan et vos moyens de paiement.' },
     integrations: { label: 'Intégrations', description: 'Connectez Bexio pour synchroniser clients, produits et factures.' },
     modules: { label: 'Modules activés', description: "Sections de l'application activées pour votre équipe." },
+    securite: { label: 'Sécurité', description: 'Connexion en deux étapes avec une application d’authentification.' },
     application: { label: 'Application', description: 'Langue de l’application et réglages de l’app pour vous.' },
     notifications: { label: 'Notifications', description: 'Choisissez ce qui vous alerte, et par quel canal.' },
     apparence: { label: 'Devis & factures', description: 'Modèle, couleurs, numérotation, TVA par défaut, validité et conditions.' },

@@ -33,7 +33,8 @@ type MenuKey =
   | 'automatisations'
   | 'import'
   | 'miseEnRoute'
-  | 'application';
+  | 'application'
+  | 'securite';
 
 interface MenuItem {
   href: string;
@@ -59,6 +60,8 @@ const ITEMS = {
   profil: { href: '/(app)/compte/profil', icon: 'user', key: 'profil' },
   notifications: { href: '/(app)/compte/notifications', icon: 'bell', key: 'notifications' },
   application: { href: '/(app)/compte/application', icon: 'monitor', key: 'application' },
+  // Two-step sign-in (authenticator app) and the checked actions.
+  securite: { href: '/(app)/compte/securite', icon: 'lock', key: 'securite' },
   aide: { href: helpHref(), icon: 'help-circle', key: 'aide', external: true },
   partenaires: { href: PARTNERS_URL, icon: 'gift', key: 'partenaires', external: true },
   // « Laisser un avis »: opens a choice between Google and Trustpilot below
@@ -115,7 +118,7 @@ export default function CompteIndexScreen() {
     const manager = role === 'owner' || role === 'admin';
     const payroll = canManagePayroll && isModuleEnabled(organization?.enabled_modules, 'payroll');
     const raw: MenuSection[] = [
-      { id: 'account', titleKey: 'compteMenu.secAccount', descriptionKey: 'compteMenu.secAccountDesc', items: [ITEMS.profil, ITEMS.application, ITEMS.notifications] },
+      { id: 'account', titleKey: 'compteMenu.secAccount', descriptionKey: 'compteMenu.secAccountDesc', items: [ITEMS.profil, ITEMS.securite, ITEMS.application, ITEMS.notifications] },
       ...(manager
         ? [
             { id: 'company', titleKey: 'compteMenu.secCompany', descriptionKey: 'compteMenu.secCompanyDesc', items: [ITEMS.entreprise, ITEMS.apparence, ITEMS.emails] },

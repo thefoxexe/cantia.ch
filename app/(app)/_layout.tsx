@@ -1,3 +1,4 @@
+import { StepUpHost } from '../../components/security/StepUp';
 import { useEffect, useState } from 'react';
 import { releaseHydrationViewport } from '../../lib/hydrationViewport';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -266,6 +267,7 @@ function MobileShell({ sections }: { sections: NavSection[] }) {
       <NavDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} sections={sections} activeHref={activeHref} />
       {!isFeedScreen(pathname) ? <VoiceAssistant /> : null}
       <ReviewPrompt />
+      <StepUpHost />
     </View>
   );
 }
@@ -391,6 +393,7 @@ function DesktopShell({ sections }: { sections: NavSection[] }) {
       </View>
       {!isFeedScreen(pathname) ? <VoiceAssistant /> : null}
       <ReviewPrompt />
+      <StepUpHost />
     </View>
   );
 }

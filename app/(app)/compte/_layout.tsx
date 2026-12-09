@@ -6,7 +6,7 @@ import { useAuth } from '../../../lib/auth-context';
 // granted. The company's settings belong to the owner and admins: a member
 // who opens one by its address is sent back to the list (compte/index.tsx
 // shows them the same set).
-const OWN = new Set(['compte', 'index', 'profil', 'application', 'notifications', 'danger']);
+const OWN = new Set(['compte', 'index', 'profil', 'securite', 'application', 'notifications', 'danger']);
 
 export default function CompteLayout() {
   const { role, canManagePayroll, canViewFinances } = useAuth();

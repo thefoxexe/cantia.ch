@@ -1801,6 +1801,7 @@ export const de: TranslationDict = {
     facturation: { label: 'Abonnement', description: 'Ihr Plan und Ihre Zahlungsmittel.' },
     integrations: { label: 'Integrationen', description: 'Verbinden Sie Bexio, um Kunden, Produkte und Rechnungen zu synchronisieren.' },
     modules: { label: 'Aktivierte Module', description: 'Für Ihr Team aktivierte Bereiche der Anwendung.' },
+    securite: { label: 'Sicherheit', description: 'Zweistufige Anmeldung mit einer Authenticator-App.' },
     application: { label: 'App', description: 'Sprache der App und App-Einstellungen für Sie.' },
     notifications: { label: 'Benachrichtigungen', description: 'Wählen Sie, worüber und über welchen Kanal Sie benachrichtigt werden.' },
     apparence: { label: 'Offerten & Rechnungen', description: 'Vorlage, Farben, Nummerierung, Standard-MWST, Gültigkeit und Bedingungen.' },
