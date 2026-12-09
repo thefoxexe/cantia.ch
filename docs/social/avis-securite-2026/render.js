@@ -1,10 +1,12 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const shots = [
-  ['avis-feed', 'cantia-avis-post-1080x1350', 1],
+  ['avis-1', 'cantia-avis-carrousel-1', 1], ['avis-2', 'cantia-avis-carrousel-2', 1],
+  ['avis-3', 'cantia-avis-carrousel-3', 1], ['avis-4', 'cantia-avis-carrousel-4', 1],
+  ['avis-5', 'cantia-avis-carrousel-5', 1],
   ['avis-story', 'cantia-avis-story-1080x1920', 1],
   ['avis-li', 'cantia-avis-linkedin-2400x1254', 2],
-  ['secu-feed', 'cantia-securite-post-1080x1350', 1],
+  ['secu-1', 'cantia-securite-carrousel-1', 1], ['secu-2', 'cantia-securite-carrousel-2', 1],
   ['secu-story', 'cantia-securite-story-1080x1920', 1],
   ['secu-li', 'cantia-securite-linkedin-2400x1254', 2],
 ];

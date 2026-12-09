@@ -1,9 +1,10 @@
 # Avis clients et sécurité — décembre 2026
 
 Visuels :
-- `cantia-avis-post-1080x1350.png`, `cantia-securite-post-1080x1350.png` : Instagram et Facebook (fil)
-- `cantia-avis-story-1080x1920.png`, `cantia-securite-story-1080x1920.png` : stories Instagram et Facebook
-- `cantia-avis-linkedin-2400x1254.png`, `cantia-securite-linkedin-2400x1254.png` : LinkedIn
+- Avis, carrousel Instagram et Facebook (1080x1350) : `cantia-avis-carrousel-1.png` à `-5.png` (couverture 5,0 puis une citation par image)
+- Sécurité, carrousel Instagram et Facebook (1080x1350) : `cantia-securite-carrousel-1.png` et `-2.png`
+- Stories : `cantia-avis-story-1080x1920.png`, `cantia-securite-story-1080x1920.png`
+- LinkedIn : `cantia-avis-linkedin-2400x1254.png`, `cantia-securite-linkedin-2400x1254.png`
 
 Les avis cités sont des avis réels laissés dans l'application, repris mot pour mot (passages raccourcis signalés par la coupe, sans reformulation).
 
