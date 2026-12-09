@@ -24,7 +24,22 @@ export async function startTotpEnrollment(name: string): Promise<{ factorId: str
   for (const f of list?.all ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `${name} ${new Date().toISOString().slice(0, 16)}` });
   if (error || !data) return { error: error?.message ?? 'enroll_failed' };
-  return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+  return { factorId: data.id, qr: qrDataUri(data.totp.qr_code), secret: data.totp.secret };
+}
+
+// Supabase gives the QR code as a raw SVG in a data URI ("utf-8,<svg …>"),
+// which an image does not always display; turn it into base64.
+export function qrDataUri(raw: string): string {
+  const comma = raw.indexOf(',');
+  if (!raw.startsWith('data:image/svg+xml') || raw.slice(0, comma).includes('base64')) return raw;
+  let svg = raw.slice(comma + 1);
+  try {
+    svg = decodeURIComponent(svg);
+  } catch {}
+  const bytes = new TextEncoder().encode(svg);
+  let bin = '';
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return `data:image/svg+xml;base64,${btoa(bin)}`;
 }
 
 export async function verifyTotp(factorId: string, code: string): Promise<{ error: string | null }> {
