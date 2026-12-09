@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../soumissions-2026/fonts/fonts.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#333;font-family:'Archivo',sans-serif}
+  .post{position:relative;overflow:hidden;margin:0 0 40px;display:flex;flex-direction:column}
+  .feed{width:1080px;height:1350px;padding:92px 96px 76px}
+  .story{width:1080px;height:1920px;padding:200px 96px 150px}
+  .li{width:1200px;height:627px;padding:56px 64px 44px;flex-direction:row;gap:48px}
+  .mono{font-family:'Martian Mono',monospace;text-transform:uppercase;letter-spacing:.14em}
+  .display{font-stretch:extra-condensed;font-weight:900;line-height:.9;letter-spacing:-.005em}
+  .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+  .foot img{height:44px}
+  .foot .mono{font-size:20px}
+  .kicker{font-size:22px}
+  h1{margin-top:26px}
+  h1 em{font-style:normal}
+  .stars{display:flex;gap:4px}
+  .stars svg{width:24px;height:24px}
+
+  /* Avis — crème */
+  .av{background:#F7F1E6;color:#231A12}
+  .av .kicker{color:#A95C30}
+  .av h1 em{color:#A95C30}
+  .av .foot .mono{color:#6E6153}
+  .cards{display:flex;flex-direction:column;gap:22px;margin-top:48px}
+  .card{background:#fff;border:2px solid #E6D8C2;border-radius:18px;padding:26px 32px;box-shadow:0 18px 40px rgba(35,26,18,.07)}
+  .card q{display:block;font-size:27px;line-height:1.38;quotes:"« " " »"}
+  .card .who{margin-top:16px;display:flex;align-items:center;justify-content:space-between}
+  .card .who b{font-size:21px}
+  .card .who span{font-family:'Martian Mono',monospace;font-size:15px;color:#6E6153;letter-spacing:.06em;text-transform:uppercase;margin-left:10px}
+  .score{display:flex;align-items:baseline;gap:18px;margin-top:22px;font-size:25px;color:#6E6153}
+  .score b{font-stretch:extra-condensed;font-weight:900;font-size:64px;color:#231A12;line-height:1}
+
+  /* Sécurité — sombre */
+  .se{background:#16120E;color:#F7F1E6}
+  .se .kicker{color:#D9895A}
+  .se h1 em{color:#D9895A}
+  .se .sub{margin-top:24px;font-size:28px;line-height:1.38;color:#C9BBA8}
+  .se .foot .mono{color:#9C8D7A}
+  .code{gap:28px;margin-top:44px;background:#221C16;border:2px solid #3A3027;border-radius:22px;padding:30px 36px;display:flex;align-items:center;justify-content:space-between}
+  .code .lab{font-size:22px;color:#C9BBA8;line-height:1.35}
+  .code .lab b{display:block;color:#F7F1E6;font-size:25px;margin-bottom:4px}
+  .digits{display:flex;gap:10px}
+  .digits i{font-style:normal;width:58px;height:76px;border-radius:12px;background:#16120E;border:2px solid #A95C30;display:flex;align-items:center;justify-content:center;font-family:'Martian Mono',monospace;font-size:36px;font-weight:600;color:#F7F1E6}
+  .digits i.gap{width:14px;border:none;background:none}
+  .list{margin-top:36px;display:flex;flex-direction:column}
+  .item{display:grid;grid-template-columns:52px 1fr;gap:20px;align-items:start;padding:20px 0;border-bottom:1px solid #2E261F}
+  .item:last-child{border-bottom:none}
+  .item svg{width:34px;height:34px;stroke:#D9895A;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+  .item b{display:block;font-size:27px}
+  .item span{display:block;margin-top:4px;font-size:21px;line-height:1.38;color:#9C8D7A}
+
+  /* LinkedIn */
+  .li .left{width:470px;display:flex;flex-direction:column}
+  .li .right{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .li .kicker{font-size:15px}
+  .li h1{font-size:84px;margin-top:18px}
+  .li .foot img{height:32px}
+  .li .foot .mono{font-size:14px}
+  .li .score{font-size:18px;margin-top:18px}
+  .li .score b{font-size:46px}
+  .li .cards{margin-top:0;gap:14px}
+  .li .card{padding:16px 22px;border-radius:14px}
+  .li .card q{font-size:18px}
+  .li .card .who{margin-top:10px}
+  .li .card .who b{font-size:15px}
+  .li .card .who span{font-size:11px}
+  .li .stars svg{width:17px;height:17px}
+  .li .sub{font-size:19px;margin-top:16px}
+  .li .code{margin-top:0;padding:18px 22px;border-radius:16px}
+  .li .code .lab{font-size:15px}.li .code .lab b{font-size:17px}
+  .li .digits{gap:6px}.li .digits i{width:38px;height:50px;font-size:23px;border-radius:9px}.li .digits i.gap{width:8px}
+  .li .list{margin-top:10px}
+  .li .item{grid-template-columns:34px 1fr;gap:14px;padding:11px 0}
+  .li .item svg{width:24px;height:24px}
+  .li .item b{font-size:18px}.li .item span{font-size:14px;margin-top:2px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="#D98A2B" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</defs></svg>
+<template id="st"><div class="stars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div></template>
+
+<!-- ===== AVIS : feed 1080x1350 ===== -->
+<section class="post feed av" id="avis-feed">
+  <div class="kicker mono">Avis clients · Cantia</div>
+  <h1 class="display" style="font-size:132px">Nos clients nous <em>disent ça.</em></h1>
+  <div class="cards">
+    <div class="card"><q>Je suis à mon compte et l'application simplifie énormément de choses. Je suis content d'avoir choisi cantia dès mes début, ça me fait gagner du temps</q><div class="who"><div><b>Romain Rochat</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel. C'est un plus de sentir que son avis est prit en compte.</q><div class="who"><div><b>Thomas B</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait</q><div class="who"><div><b>Anthony</b></div><div class="s"></div></div></div>
+  </div>
+  <div class="score"><b>5 / 5</b> sur tous les avis laissés dans l'application</div>
+  <div class="foot"><img src="../../../assets/brand/logo.png" alt="Cantia"><span class="mono">cantia.ch</span></div>
+</section>
+
+<!-- ===== AVIS : story 1080x1920 ===== -->
+<section class="post story av" id="avis-story">
+  <div class="kicker mono">Avis clients · Cantia</div>
+  <h1 class="display" style="font-size:150px">Nos clients nous <em>disent ça.</em></h1>
+  <div class="cards">
+    <div class="card"><q>Je suis à mon compte et l'application simplifie énormément de choses. Je suis content d'avoir choisi cantia dès mes début, ça me fait gagner du temps</q><div class="who"><div><b>Romain Rochat</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel.</q><div class="who"><div><b>Thomas B</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Application très intuitive et simple d'utilisation. Ca m'a aidé pour différents projets. Je recommande.</q><div class="who"><div><b>Flo</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Cantia.ch est un accompagnant fiable et efficace!</q><div class="who"><div><b>Prabakar Arul</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait</q><div class="who"><div><b>Anthony</b></div><div class="s"></div></div></div>
+  </div>
+  <div class="score"><b>5 / 5</b> sur tous les avis laissés dans l'application</div>
+  <div class="foot"><img src="../../../assets/brand/logo.png" alt="Cantia"><span class="mono">cantia.ch</span></div>
+</section>
+
+<!-- ===== AVIS : LinkedIn 1200x627 (x2) ===== -->
+<section class="post li av" id="avis-li">
+  <div class="left">
+    <div class="kicker mono">Avis clients · Cantia</div>
+    <h1 class="display">Nos clients nous <em>disent ça.</em></h1>
+    <div class="score"><b>5 / 5</b> sur tous les avis</div>
+    <div class="foot"><img src="../../../assets/brand/logo.png" alt="Cantia"><span class="mono">cantia.ch</span></div>
+  </div>
+  <div class="right"><div class="cards">
+    <div class="card"><q>Je suis à mon compte et l'application simplifie énormément de choses. Ça me fait gagner du temps</q><div class="who"><div><b>Romain Rochat</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Le service client est au top et l'équipe écoute nos besoins pour faire évoluer le logiciel.</q><div class="who"><div><b>Thomas B</b></div><div class="s"></div></div></div>
+    <div class="card"><q>Logiciel très complet ! Tout au même endroit pour pas me perdre, c'est ce qu'il me fallait</q><div class="who"><div><b>Anthony</b></div><div class="s"></div></div></div>
+  </div></div>
+</section>
+
+<!-- ===== SÉCURITÉ : feed ===== -->
+<section class="post feed se" id="secu-feed">
+  <div class="kicker mono">Sécurité · Nouveau</div>
+  <h1 class="display" style="font-size:132px">Cantia, encore <em>mieux protégé.</em></h1>
+  <div class="sub">Vos chiffres, vos salaires et vos coordonnées bancaires méritent plus qu'un mot de passe.</div>
+  <div class="code"><div class="lab"><b>Application d'authentification</b>Un code à 6 chiffres, sur votre téléphone</div><div class="digits"><i>4</i><i>8</i><i>2</i><i class="gap"></i><i>9</i><i>1</i><i>3</i></div></div>
+  <div class="list">
+    <div class="item"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>Code avant les actions sensibles</b><span>IBAN, fichier de paiement, validation des salaires, données de l'entreprise.</span></div></div>
+    <div class="item"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><div><b>Chacun voit ce qu'il doit voir</b><span>Droits Aucun, Voir ou Gérer par module, appliqués jusque dans la base de données.</span></div></div>
+    <div class="item"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><div><b>Modules verrouillables</b><span>Protégez un module par un code, valable 30 minutes.</span></div></div>
+    <div class="item"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><div><b>Alertes aux administrateurs</b><span>Un e-mail dès qu'une action importante est faite sur le compte.</span></div></div>
+  </div>
+  <div class="foot"><img src="../../../assets/brand/logo-on-dark.png" alt="Cantia"><span class="mono">cantia.ch</span></div>
+</section>
+
+<!-- ===== SÉCURITÉ : story ===== -->
+<section class="post story se" id="secu-story">
+  <div class="kicker mono">Sécurité · Nouveau</div>
+  <h1 class="display" style="font-size:150px">Cantia, encore <em>mieux protégé.</em></h1>
+  <div class="sub">Vos chiffres, vos salaires et vos coordonnées bancaires méritent plus qu'un mot de passe.</div>
+  <div class="code"><div class="lab"><b>Application d'authentification</b>Un code à 6 chiffres, sur votre téléphone</div><div class="digits"><i>4</i><i>8</i><i>2</i><i class="gap"></i><i>9</i><i>1</i><i>3</i></div></div>
+  <div class="list">
+    <div class="item"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>Code avant les actions sensibles</b><span>IBAN, fichier de paiement, validation des salaires, données de l'entreprise.</span></div></div>
+    <div class="item"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><div><b>Chacun voit ce qu'il doit voir</b><span>Droits Aucun, Voir ou Gérer par module, appliqués jusque dans la base de données.</span></div></div>
+    <div class="item"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg><div><b>Modules verrouillables</b><span>Protégez un module par un code, valable 30 minutes.</span></div></div>
+    <div class="item"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><div><b>Alertes aux administrateurs</b><span>Un e-mail dès qu'une action importante est faite sur le compte.</span></div></div>
+  </div>
+  <div class="foot"><img src="../../../assets/brand/logo-on-dark.png" alt="Cantia"><span class="mono">cantia.ch</span></div>
+</section>
+
+<!-- ===== SÉCURITÉ : LinkedIn ===== -->
+<section class="post li se" id="secu-li">
+  <div class="left">
+    <div class="kicker mono">Sécurité · Nouveau</div>
+    <h1 class="display">Cantia, encore <em>mieux protégé.</em></h1>
+    <div class="sub">Vos chiffres, vos salaires et vos coordonnées bancaires méritent plus qu'un mot de passe.</div>
+    <div class="foot"><img src="../../../assets/brand/logo-on-dark.png" alt="Cantia"><span class="mono">cantia.ch</span></div>
+  </div>
+  <div class="right">
+    <div class="code"><div class="lab"><b>Application d'authentification</b>Un code à 6 chiffres</div><div class="digits"><i>4</i><i>8</i><i>2</i><i class="gap"></i><i>9</i><i>1</i><i>3</i></div></div>
+    <div class="list">
+      <div class="item"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><b>Code avant les actions sensibles</b><span>IBAN, paiements, salaires, données de l'entreprise.</span></div></div>
+      <div class="item"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><div><b>Droits par module</b><span>Aucun, Voir ou Gérer, appliqués par la base de données.</span></div></div>
+      <div class="item"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><div><b>Alertes aux administrateurs</b><span>Un e-mail à chaque action importante.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const t = document.getElementById('st');
+  document.querySelectorAll('.who .s').forEach(el => el.replaceWith(t.content.cloneNode(true)));
+</script>
+</body>
+</html>
