@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useAuth } from '../../lib/auth-context';
 import { supabase } from '../../lib/supabase';
-import { AuthField, AuthHeading, AuthLayout, AuthNote, AuthSubmit, authStyles } from '../../components/site/AuthLayout';
+import { AuthHeading, AuthLayout, AuthNote, AuthSubmit, authStyles } from '../../components/site/AuthLayout';
 import { siteHomeHref } from '../../lib/appHost';
 import { listTotpFactors, verifyTotp } from '../../lib/security/api';
+import { CodeBoxes } from '../../components/security/CodeBoxes';
 import { securityCopy } from '../../lib/security/copy';
 
 // Second step of the sign-in for an account protected by an authenticator
@@ -23,9 +24,9 @@ export default function MfaScreen() {
     listTotpFactors().then((f) => setFactorId(f[0]?.id ?? null));
   }, []);
 
-  async function submit() {
+  async function submit(value = code) {
     if (loading || !factorId) return;
-    const digits = code.replace(/\D/g, '');
+    const digits = value.replace(/\D/g, '');
     if (digits.length !== 6) {
       setError(c.wrongCode);
       return;
@@ -48,20 +49,11 @@ export default function MfaScreen() {
   return (
     <AuthLayout backHref={siteHomeHref()}>
       <AuthHeading eyebrow={c.mfaEyebrow} title={c.mfaTitle} text={c.mfaText} />
-      <AuthField
-        label={c.codeLabel}
-        value={code}
-        onChangeText={(v: string) => setCode(v.replace(/[^\d ]/g, '').slice(0, 7))}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        placeholder="123 456"
-        returnKeyType="go"
-        onSubmitEditing={submit}
-        autoFocus
-      />
+      <View style={{ marginBottom: 18 }}>
+        <CodeBoxes value={code} onChange={setCode} onComplete={(v) => submit(v)} error={!!error} autoFocus label={c.codeLabel} />
+      </View>
       {error ? <AuthNote tone="error">{error}</AuthNote> : null}
-      <AuthSubmit label={c.confirm} onPress={submit} loading={loading} />
+      <AuthSubmit label={c.confirm} onPress={() => submit()} loading={loading} />
       <View style={{ gap: 14, marginTop: 6 }}>
         <Pressable onPress={() => signOut()} accessibilityRole="button">
           <Text style={authStyles.smallLink}>{c.otherAccount}</Text>

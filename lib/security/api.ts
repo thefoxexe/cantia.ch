@@ -19,12 +19,34 @@ export async function listTotpFactors(): Promise<TotpFactor[]> {
 // Starts adding an authenticator app: returns the QR code (SVG data URI) and
 // the secret to type by hand. Unfinished attempts are cleaned first, since
 // Supabase refuses a second unverified factor with the same name.
-export async function startTotpEnrollment(name: string): Promise<{ factorId: string; qr: string; secret: string } | { error: string }> {
+export async function startTotpEnrollment(name: string): Promise<{ factorId: string; qr: string; uri: string; secret: string } | { error: string }> {
   const { data: list } = await supabase.auth.mfa.listFactors();
   for (const f of list?.all ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `${name} ${new Date().toISOString().slice(0, 16)}` });
   if (error || !data) return { error: error?.message ?? 'enroll_failed' };
-  return { factorId: data.id, qr: qrDataUri(data.totp.qr_code), secret: data.totp.secret };
+  return { factorId: data.id, qr: qrDataUri(data.totp.qr_code), uri: cantiaUri(data.totp.uri), secret: data.totp.secret };
+}
+
+// The otpauth:// link behind the QR code, with "Cantia" as the name the
+// authenticator app shows (the secret and settings stay as Supabase made them).
+export function cantiaUri(uri: string): string {
+  try {
+    const u = new URL(uri);
+    const label = decodeURIComponent(u.pathname.replace(/^\/+/, ''));
+    const account = label.includes(':') ? label.split(':').slice(1).join(':') : label;
+    // SHA1, 6 digits and 30 seconds are what every app assumes: leaving
+    // them out keeps the QR code smaller and easier to scan.
+    const params = new URLSearchParams();
+    params.set('secret', u.searchParams.get('secret') ?? '');
+    params.set('issuer', 'Cantia');
+    for (const [k, d] of [['algorithm', 'SHA1'], ['digits', '6'], ['period', '30']]) {
+      const v = u.searchParams.get(k);
+      if (v && v.toUpperCase() !== d) params.set(k, v);
+    }
+    return `otpauth://totp/${encodeURIComponent('Cantia:' + account.trim())}?${params.toString()}`;
+  } catch {
+    return uri;
+  }
 }
 
 // Supabase gives the QR code as a raw SVG in a data URI ("utf-8,<svg …>"),
