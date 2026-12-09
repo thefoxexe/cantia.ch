@@ -3011,6 +3011,7 @@ export const fr = {
     modulesSubtitle: "Choisissez ce qui apparaît dans votre menu. Seuls les outils compris dans votre formule sont proposés ; vous pourrez tout changer plus tard.",
     moduleUpgradeHint: 'Disponible à partir du plan Équipe',
     modulesChangeLaterHint: 'Modifiable à tout moment dans Paramètres › Outils & modules.',
+    companyMenuTitle: 'Menu de l’entreprise',
     recapTitle: 'Votre espace est prêt',
     recapSubtitle: 'Voici un dernier coup d’œil avant de démarrer.',
     recapCompany: 'Entreprise',

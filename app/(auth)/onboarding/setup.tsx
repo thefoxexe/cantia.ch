@@ -6,7 +6,7 @@ import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
 import { OnboardingShell } from '../../../components/site/OnboardingShell';
 import { sans, site } from '../../../lib/siteTheme';
-import { Button } from '../../../components/ui';
+import { Button, Switch } from '../../../components/ui';
 import { useTranslation } from '../../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { ORG_MODULES, defaultProjectModules, isModuleEnabled, type ModuleKey } from '../../../lib/modules';
@@ -112,14 +112,12 @@ export default function OnboardingSetupScreen() {
 
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-      <View style={styles.footer}>
-        <View />
+      <View style={styles.actions}>
         <Pressable onPress={() => finish(DEFAULT_ACTIVE_MODULES, null)} hitSlop={8} disabled={finishing}>
           <Text style={styles.skipText}>{t('authOnboardingSetup.skip')}</Text>
         </Pressable>
+        <Button title={t('authOnboardingSetup.finish')} onPress={() => finish(enabledModules, projectTools)} loading={finishing} disabled={plan === undefined} />
       </View>
-
-      <Button title={t('authOnboardingSetup.finish')} onPress={() => finish(enabledModules, projectTools)} loading={finishing} disabled={plan === undefined} style={{ marginTop: spacing.lg }} />
     </OnboardingShell>
   );
 }
@@ -142,52 +140,59 @@ function StepModules({
   onProjectTools: (next: string[]) => void;
 }) {
   const { t } = useTranslation();
+  const shown = ORG_MODULES.filter((m) => m.key !== 'metres' && !(plan !== undefined && isPlanGated(m.key)));
+  const onCount = shown.filter((m) => isModuleEnabled(enabledModules, m.key)).length;
   return (
     <View>
       <Text style={styles.title}>{t('authOnboardingSetup.modulesTitle')}</Text>
       <Text style={styles.subtitle}>{t('authOnboardingSetup.modulesSubtitle')}</Text>
 
-      <View style={{ gap: spacing.md }}>
-        {/* Métrés is switched on later, from Paramètres › Modules. */}
-        {/* Modules outside the plan are not shown at all. */}
-        {ORG_MODULES.filter((m) => m.key !== 'metres' && !(plan !== undefined && isPlanGated(m.key))).map((m) => {
+      {/* Métrés is switched on later, from Paramètres › Modules. */}
+      {/* Modules outside the plan are not shown at all. */}
+      <View style={styles.sectionHead}>
+        <Text style={styles.sectionTitle}>{t('authOnboardingSetup.companyMenuTitle')}</Text>
+        <Text style={styles.sectionCount}>{`${onCount} / ${shown.length}`}</Text>
+      </View>
+      <View style={styles.panel}>
+        {shown.map((m, i) => {
           const active = isModuleEnabled(enabledModules, m.key);
           return (
-            <Pressable
-              key={m.key}
-              onPress={() => onToggle(m.key)}
-              style={[styles.moduleCard, active && styles.moduleCardActive]}
-            >
-              <View style={[styles.moduleIcon, active && styles.moduleIconActive]}>
-                <Feather name={MODULE_ICONS[m.key]} size={18} color={active ? '#fff' : colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
+            <Pressable key={m.key} onPress={() => onToggle(m.key)} style={[styles.row, i > 0 && styles.rowSep]}>
+              <Feather name={MODULE_ICONS[m.key]} size={17} color={active ? colors.primary : colors.textMuted} style={{ marginTop: 2 }} />
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.moduleLabel}>{t(`modules.${m.key}.label` as any)}</Text>
                 <Text style={styles.moduleDesc}>{t(`modules.${m.key}.description` as any)}</Text>
               </View>
-              <View style={[styles.moduleCheck, active && styles.moduleCheckActive]}>
-                {active ? <Feather name="check" size={13} color="#fff" /> : null}
-              </View>
+              <Switch value={active} onChange={() => onToggle(m.key)} />
             </Pressable>
           );
         })}
       </View>
 
       {/* the tools of each chantier, kept as the default for new ones */}
-      <Text style={[styles.title, { fontSize: 20, marginTop: spacing.xl }]}>{t('authOnboardingSetup.projectToolsTitle')}</Text>
-      <Text style={styles.subtitle}>{t('authOnboardingSetup.projectToolsSubtitle')}</Text>
+      <View style={[styles.sectionHead, { marginTop: spacing.xl }]}>
+        <Text style={styles.sectionTitle}>{t('authOnboardingSetup.projectToolsTitle')}</Text>
+      </View>
+      <Text style={styles.sectionText}>{t('authOnboardingSetup.projectToolsSubtitle')}</Text>
       <ProjectToolsPicker organization={organization} plan={plan ?? null} value={projectTools} onChange={onProjectTools} />
-      <Text style={styles.hint}>{t('authOnboardingSetup.modulesChangeLaterHint')}</Text>
+      <Text style={[styles.hint, { marginTop: spacing.sm }]}>{t('authOnboardingSetup.modulesChangeLaterHint')}</Text>
     </View>
   );
 }
 
-
 const styles = StyleSheet.create({
+  sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: spacing.sm },
+  sectionTitle: { ...sans, fontSize: 15, fontWeight: '600', color: site.ink },
+  sectionCount: { fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+  sectionText: { ...sans, fontSize: 13, color: site.muted, lineHeight: 20, marginBottom: spacing.md },
+  panel: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.md },
+  rowSep: { borderTopWidth: 1, borderTopColor: colors.border },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginTop: spacing.xl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
   container: {
     flexGrow: 1,
     padding: spacing.xl,
-    maxWidth: 480,
+    maxWidth: 600,
     width: '100%',
     alignSelf: 'center',
     justifyContent: 'center',
@@ -396,8 +401,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   moduleLabel: {
-    fontSize: fontSize.md,
-    fontWeight: '700',
+    fontSize: fontSize.sm,
+    fontWeight: '600',
     color: colors.text,
   },
   moduleDesc: {

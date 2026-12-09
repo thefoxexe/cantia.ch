@@ -3033,6 +3033,7 @@ export const it: TranslationDict = {
     modulesSubtitle: 'Scelga cosa appare nel suo menu. Sono proposti solo gli strumenti inclusi nel suo piano; potrà cambiare tutto più tardi.',
     moduleUpgradeHint: 'Disponibile a partire dal piano Team',
     modulesChangeLaterHint: 'Modificabile in qualsiasi momento in Impostazioni › Strumenti e moduli.',
+    companyMenuTitle: 'Menu dell’azienda',
     recapTitle: 'Il suo spazio è pronto',
     recapSubtitle: "Un'ultima occhiata prima di iniziare.",
     recapCompany: 'Azienda',

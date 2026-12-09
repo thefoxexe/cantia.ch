@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Switch } from './ui';
 import { Feather } from '@expo/vector-icons';
 import { PROJECT_MODULE_PLAN_GATED, isModuleEnabled, projectModulesFor, type ModuleKey } from '../lib/modules';
 import { useTranslation } from '../lib/translations';
@@ -32,27 +33,26 @@ export function ProjectToolsPicker({
 }) {
   const { t } = useTranslation();
   return (
-    <View style={{ gap: spacing.sm }}>
-      {projectModulesFor(organization).map((m) => {
+    <View style={styles.panel}>
+      {projectModulesFor(organization).map((m, i) => {
         const field = PROJECT_MODULE_PLAN_GATED[m.key];
         const gated = !!field && !!plan && !plan[field];
         const on = !gated && isModuleEnabled(value, m.key);
+        const toggle = () => onChange(on ? value.filter((k) => k !== m.key) : [...value, m.key]);
         return (
           <Pressable
             key={m.key}
             disabled={disabled || gated}
-            onPress={() => onChange(on ? value.filter((k) => k !== m.key) : [...value, m.key])}
-            style={[styles.row, on && styles.rowOn, gated && { opacity: 0.55 }]}
+            onPress={toggle}
+            style={[styles.row, i > 0 && styles.rowSep, gated && { opacity: 0.5 }]}
           >
-            <View style={[styles.icon, on && { backgroundColor: colors.primary }]}>
-              <Feather name={ICONS[m.key] ?? 'box'} size={16} color={on ? '#fff' : colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
+            <Feather name={ICONS[m.key] ?? 'box'} size={17} color={on ? colors.primary : colors.textMuted} style={{ marginTop: 2 }} />
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.label}>{t(`modules.${m.key}.label` as any)}</Text>
               <Text style={styles.desc}>{t(`modules.${m.key}.description` as any)}</Text>
               {gated ? <Text style={[styles.desc, { color: colors.primaryDark }]}>{t('newChantier.modulePlanGatedHint')}</Text> : null}
             </View>
-            <View style={[styles.check, on && styles.checkOn]}>{on ? <Feather name="check" size={13} color="#fff" /> : null}</View>
+            <Switch value={on} onChange={toggle} disabled={disabled || gated} />
           </Pressable>
         );
       })}
@@ -61,11 +61,9 @@ export function ProjectToolsPicker({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  rowOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  icon: { width: 34, height: 34, borderRadius: radius.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  label: { fontSize: fontSize.md, fontWeight: '700', color: colors.text },
-  desc: { fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 },
-  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  panel: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surface, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, paddingVertical: 14, paddingHorizontal: spacing.md },
+  rowSep: { borderTopWidth: 1, borderTopColor: colors.border },
+  label: { fontSize: fontSize.sm, fontWeight: '600', color: colors.text },
+  desc: { fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2, lineHeight: 17 },
 });

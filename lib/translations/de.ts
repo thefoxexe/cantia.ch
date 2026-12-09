@@ -3025,6 +3025,7 @@ export const de: TranslationDict = {
     modulesSubtitle: 'Wählen Sie, was in Ihrem Menü erscheint. Angezeigt werden nur die Werkzeuge Ihres Abos; Sie können später alles ändern.',
     moduleUpgradeHint: 'Verfügbar ab dem Team-Plan',
     modulesChangeLaterHint: 'Jederzeit änderbar unter Einstellungen › Werkzeuge & Module.',
+    companyMenuTitle: 'Menü des Unternehmens',
     recapTitle: 'Ihr Bereich ist bereit',
     recapSubtitle: 'Ein letzter Blick, bevor es losgeht.',
     recapCompany: 'Unternehmen',
