@@ -129,7 +129,7 @@ export function PricingPage() {
           </View>
           <Text style={[sans, styles.proof]}>{c.proof}</Text>
           <View style={{ marginTop: phone ? 40 : 56 }}>
-            <TeamPrice initial={6} showTitle={false} />
+            <TeamPrice showTitle={false} />
           </View>
           <View style={{ marginTop: 26 }}>
             <Callout strong={c.calloutStrong} text="" link={<TextLink label={c.calloutLink} href={`${p}/sur-mesure`} />} />

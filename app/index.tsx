@@ -19,8 +19,7 @@ import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/si
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
 import { HeroRating, ReviewsSection } from '../components/site/Reviews';
-import { TeamPriceHeroLine } from '../components/site/TeamPrice';
-import { TeamPriceCallout, TeamPriceRow, TeamPriceTeamCard } from '../components/site/TeamPriceVariants';
+import { TeamPrice, TeamPriceHeroLine } from '../components/site/TeamPrice';
 
 // The title's second line: « de vos » stays, the word after it turns on a
 // wheel through the words customers use for their work. Cantia is for a
@@ -192,13 +191,10 @@ function LandingContent() {
           </Wrap>
         </View>
 
-        {/* One price for the whole team (preview: ?tp=1, 2 or 3) */}
+        {/* One price for the whole team (components/site/TeamPrice.tsx) */}
         <View style={[styles.section, { paddingVertical: phone ? 53 : 86 }]}>
           <Wrap>
-            {(() => {
-              const tp = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tp') : null;
-              return tp === '2' ? <TeamPriceRow /> : tp === '3' ? <TeamPriceCallout /> : <TeamPriceTeamCard />;
-            })()}
+            <TeamPrice />
           </Wrap>
         </View>
 
