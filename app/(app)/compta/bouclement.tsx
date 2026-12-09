@@ -540,7 +540,7 @@ export default function ClosingAssistantScreen() {
                     {legalForm === 'ri' ? (
                       <View style={[styles.notice, { backgroundColor: colors.surfaceAlt }]}>
                         <Feather name="info" size={14} color={colors.textMuted} />
-                        <Text style={styles.noticeText}>{fill(c.riTax, { v: chf(pTax.avsSelfEmployed || Math.max(0, profitBeforeTax) * 0.1) })}</Text>
+                        <Text style={styles.noticeText}>{fill(c.riTax, { v: chf(pTax.avsSelfEmployed) })}</Text>
                       </View>
                     ) : (
                       <>

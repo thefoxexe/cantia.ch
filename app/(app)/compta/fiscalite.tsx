@@ -12,6 +12,7 @@ import { Card, LoadingScreen, PageHeader, AppScreen } from '../../../components/
 import { getAppLocale } from '../../../lib/translations';
 import { breakpoints, colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { displayType, monoType } from '../../../lib/marketingTheme';
+import { avsIndependent } from '../../../lib/tools/calcs';
 
 // Fiscalité & provisions: where the year is heading (profit so far and
 // projected), what to put aside for taxes, VAT and — for a sole
@@ -34,7 +35,7 @@ const COPY = {
     forms: { ri: 'Raison individuelle', sarl: 'Sàrl', sa: 'SA' },
     rate: 'Taux effectif d’impôt (%) · {{canton}}',
     rateHint: 'Taux indicatif du chef-lieu (Confédération + canton + commune). Votre commune et votre fiduciaire font foi.',
-    riHint: 'Raison individuelle : l’entreprise ne paie pas d’impôt sur le bénéfice. Le titulaire est imposé sur ce bénéfice avec ses autres revenus, et paie l’AVS/AI/APG d’indépendant (jusqu’à 10 %).',
+    riHint: 'Raison individuelle : l’entreprise ne paie pas d’impôt sur le bénéfice. Le titulaire est imposé sur ce bénéfice avec ses autres revenus, et paie l’AVS/AI/APG d’indépendant : 10 % dès CHF 60’500 de bénéfice, moins en dessous, au minimum CHF 530 par an.',
     avs: 'AVS d’indépendant estimée',
     vat: 'TVA de la période en cours',
     vatDue: 'à payer avant le {{date}}',
@@ -75,7 +76,7 @@ const COPY = {
     forms: { ri: 'Einzelunternehmen', sarl: 'GmbH', sa: 'AG' },
     rate: 'Effektiver Steuersatz (%) · {{canton}}',
     rateHint: 'Indikativer Satz des Kantonshauptorts (Bund + Kanton + Gemeinde). Massgebend sind Ihre Gemeinde und Ihr Treuhänder.',
-    riHint: 'Einzelunternehmen: das Unternehmen zahlt keine Gewinnsteuer. Der Inhaber versteuert den Gewinn mit seinen übrigen Einkünften und zahlt AHV/IV/EO als Selbständigerwerbender (bis 10 %).',
+    riHint: 'Einzelunternehmen: das Unternehmen zahlt keine Gewinnsteuer. Der Inhaber versteuert den Gewinn mit seinen übrigen Einkünften und zahlt AHV/IV/EO als Selbständigerwerbender: 10 % ab CHF 60’500 Gewinn, darunter weniger, mindestens CHF 530 pro Jahr.',
     avs: 'Geschätzte AHV als Selbständigerwerbender',
     vat: 'MWST der laufenden Periode',
     vatDue: 'zahlbar bis {{date}}',
@@ -116,7 +117,7 @@ const COPY = {
     forms: { ri: 'Ditta individuale', sarl: 'Sagl', sa: 'SA' },
     rate: 'Aliquota d’imposta effettiva (%) · {{canton}}',
     rateHint: 'Aliquota indicativa del capoluogo (Confederazione + cantone + comune). Fanno stato il vostro comune e la fiduciaria.',
-    riHint: 'Ditta individuale: l’impresa non paga l’imposta sull’utile. Il titolare è tassato su questo utile insieme agli altri redditi e paga l’AVS/AI/IPG da indipendente (fino al 10 %).',
+    riHint: 'Ditta individuale: l’impresa non paga l’imposta sull’utile. Il titolare è tassato su questo utile insieme agli altri redditi e paga l’AVS/AI/IPG da indipendente: 10 % da CHF 60’500 di utile, meno al di sotto, almeno CHF 530 all’anno.',
     avs: 'AVS da indipendente stimata',
     vat: 'IVA del periodo in corso',
     vatDue: 'da pagare entro il {{date}}',
@@ -237,9 +238,13 @@ export default function FiscalityScreen() {
   const remaining = fy ? Math.max(1, Math.ceil(monthsBetween(today, nextDay(fy.end_date)))) : 1;
   const projected = (profitYtd / elapsed) * total;
   const tax = useMemo(() => (legalForm === 'ri' ? 0 : Math.max(0, projected) * (rate / 100)), [legalForm, projected, rate]);
-  const avs = legalForm === 'ri' ? Math.max(0, projected) * 0.1 : 0;
+  // Owner's AVS/AI/APG on the projected yearly profit, official scale (10 %
+  // from CHF 60'500, less below, CHF 530 minimum); the reserve takes the
+  // share already earned.
+  const avs = legalForm === 'ri' ? avsIndependent(projected).contribution : 0;
+  const avsShare = projected > 0 ? Math.min(1, Math.max(0, profitYtd) / projected) : 0;
   const perMonth = Math.max(0, tax + avs - provisioned) / remaining;
-  const reserve = Math.max(0, (profitYtd > 0 ? (legalForm === 'ri' ? profitYtd * 0.1 : profitYtd * (rate / 100)) : 0) - provisioned) + Math.max(0, vatNow?.amount ?? 0);
+  const reserve = Math.max(0, (profitYtd > 0 ? (legalForm === 'ri' ? avs * avsShare : profitYtd * (rate / 100)) : 0) - provisioned) + Math.max(0, vatNow?.amount ?? 0);
   const year = fy ? fy.end_date.slice(0, 4) : today.slice(0, 4);
   const fmtDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(`${locale}-CH`, { day: 'numeric', month: 'long', year: 'numeric' });
 
