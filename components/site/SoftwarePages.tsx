@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { Btn, Eyebrow, Headline, Hover, TextLink, Wrap } from './Primitives';
 import { Breadcrumbs, Callout, Section, SectionHead, SitePage, useSiteLayout, usePrefix } from './Sections';
 import { FAMILY_ICONS, useSiteLocale } from './SiteNav';
+import { ProductGallery } from './ProductGallery';
 import { ModuleMockup } from '../solutions/ModuleMockup';
 import { SITE_PAGES, FAMILY_KEYS, type FamilyKey } from '../../lib/site/pages';
 import { sans, site } from '../../lib/siteTheme';
@@ -156,6 +157,8 @@ export function FeaturesPage() {
               <Text style={[sans, { fontSize: 14, color: site.ink, textAlign: 'center' }]}>{c.empty}</Text>
             </View>
           ) : null}
+
+          <ProductGallery />
 
           <View style={{ marginTop: 36 }}>
             <Callout strong={c.calloutStrong} text={c.callout} link={<TextLink label={c.calloutLink} href={`${p}/assistant`} />} />

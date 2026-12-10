@@ -2,7 +2,7 @@
 // two builds' SEO meta tags (scripts/seo-routes.mjs) — so a new /blog
 // article only needs adding there once, instead of being hand-copied into
 // a third place. Run manually after adding routes or changing a page: `node scripts/generate-sitemap.mjs`.
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -92,15 +92,26 @@ function priorityFor(routePath) {
 // app.cantia.ch (the signed-in app, which is noindex). The Black Friday page
 // is kept in the build for next year but redirected to the prices meanwhile
 // (netlify.toml), so it is left out too.
+// Product pictures (lib/site/productImages.json) shown on the features page of
+// each language, listed as <image:image> so that search engines index them.
+const PRODUCT_IMAGES = JSON.parse(readFileSync(path.join(rootDir, 'lib/site/productImages.json'), 'utf8'));
+function imagesFor(route) {
+  const { locale, bare } = localeAndBareOf(route.path);
+  if (bare !== 'fonctionnalites') return '';
+  return (PRODUCT_IMAGES[locale] ?? [])
+    .map((img) => `\n    <image:image>\n      <image:loc>${SITE}/images/produit/${img.file}</image:loc>\n    </image:image>`)
+    .join('');
+}
+
 const urls = ROUTES.filter((r) => !isNoindex(r.path) && localeAndBareOf(r.path).bare !== 'black-friday').map((r) => {
   const lastmod = lastmodFor(r);
   return `  <url>
     <loc>${SITE}/${r.path}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}
-    <priority>${priorityFor(r.path)}</priority>
+    <priority>${priorityFor(r.path)}</priority>${imagesFor(r)}
   </url>`;
 });
 
-const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 
 writeFileSync(path.join(rootDir, 'public/sitemap.xml'), xml);
 console.log(`sitemap.xml regenerated with ${urls.length} URLs.`);
