@@ -19,74 +19,56 @@ const CREAM = { bg: '#f6f4ef', ink: '#1f1a17', accent: '#a65d36', muted: '#5c534
 const COPPER = { bg: '#a65d36', ink: '#ffffff', accent: '#f3dcc8', muted: '#f6e7da', card: '#ffffff' };
 const INK = { bg: '#1f1a17', ink: '#ffffff', accent: '#d9946c', muted: '#cfc6bd', card: '#ffffff' };
 
-// visual: { type: 'doc' | 'screen' | 'phone', src, pos }
+// Version 3: plain and product-first. No numbers, dots, « Glissez » pill or
+// two-tone serif titles: a small label, one plain sentence, and the real
+// product large, running off the edge of the tile.
+// visual: { type: 'doc' | 'screen' | 'phone', src, size, pos }
 const POSTS = [
-  { theme: CREAM, n: '01', plain: 'Le devis', accent: 'en quelques minutes.', visual: { type: 'doc', src: f('assets/marketing/site/devis-complet.jpg') } },
-  { theme: COPPER, n: '02', plain: 'Le planning', accent: 'de toute l’équipe.', visual: { type: 'screen', src: E('desk-planning'), pos: '34% 10%' } },
-  { theme: CREAM, n: '03', plain: 'La facture', accent: 'avec QR suisse.', visual: { type: 'doc', src: f('assets/marketing/site/facture-qr.jpg'), pos: 'bottom' } },
-  { theme: COPPER, n: '04', plain: 'Le terrain', accent: 'dans la poche.', visual: { type: 'phone', src: E('phone-chantiers_p1_feed') } },
+  { theme: CREAM, label: 'Devis', text: 'Un devis propre, signé en ligne par le client.', visual: { type: 'doc', src: f('assets/marketing/site/devis-complet.jpg'), size: '980px', pos: '0 0' } },
+  { theme: COPPER, label: 'Planning', text: 'Toute l’équipe sur un seul&nbsp;planning.', visual: { type: 'screen', src: E('desk-planning'), size: '1700px', pos: '-40px -60px' } },
+  { theme: CREAM, label: 'Factures', text: 'Des factures avec QR suisse, prêtes à payer.', visual: { type: 'doc', src: f('assets/marketing/site/facture-qr.jpg'), size: '1500px', pos: '-40px -1150px' } },
+  { theme: COPPER, label: 'Sur le terrain', text: 'Notes et rapports depuis le&nbsp;terrain.', visual: { type: 'phone', src: E('phone-chantiers_p1_feed') } },
   { theme: INK, brand: true },
-  { theme: COPPER, n: '06', plain: 'Les heures', accent: 'saisies sur place.', visual: { type: 'phone', src: E('phone-rh') } },
-  { theme: CREAM, n: '07', plain: 'Les salaires', accent: 'aux taux suisses.', visual: { type: 'doc', src: f('public/showcase/fiche-salaire.webp') } },
-  { theme: COPPER, n: '08', plain: 'La trésorerie', accent: 'sur 90 jours.', visual: { type: 'phone', src: E('phone-tresorerie') } },
-  { theme: CREAM, n: '09', plain: 'La marge', accent: 'de chaque projet.', visual: { type: 'screen', src: E('desk-chantiers_p1_profitability'), pos: '30% 6%' } },
+  { theme: COPPER, label: 'Heures', text: 'Les heures saisies sur&nbsp;place.', visual: { type: 'phone', src: E('phone-rh') } },
+  { theme: CREAM, label: 'Salaires', text: 'Des fiches de salaire aux taux&nbsp;suisses.', visual: { type: 'doc', src: f('public/showcase/fiche-salaire.webp'), size: '980px', pos: '0 0' } },
+  { theme: COPPER, label: 'Trésorerie', text: 'Votre trésorerie prévue sur 90&nbsp;jours.', visual: { type: 'phone', src: E('phone-tresorerie') } },
+  { theme: CREAM, label: 'Rentabilité', text: 'La marge réelle de chaque&nbsp;projet.', visual: { type: 'screen', src: E('desk-chantiers_p1_profitability'), size: '1700px', pos: '-260px -80px' } },
 ];
 
 const css = (t) => `
 @font-face{font-family:DM;src:url(${f('public/fonts/dm-sans-latin.woff2')})}
 @font-face{font-family:DM;src:url(${f('public/fonts/dm-sans-latin-ext.woff2')});unicode-range:U+0100-024F}
-@font-face{font-family:Serif;font-style:italic;src:url(${f('public/fonts/dm-serif-display-latin-italic.woff2')})}
 *{box-sizing:border-box;margin:0}
 body{width:1080px;height:1440px;position:relative;overflow:hidden;background:${t.bg};font-family:DM,sans-serif;color:${t.ink}}
-.top{position:absolute;left:84px;right:84px;top:80px;display:flex;justify-content:space-between;align-items:center;font-size:30px;font-weight:500;color:${t.muted}}
-.top img{height:38px}
-.t1{position:absolute;left:84px;top:190px;font-size:118px;line-height:1;letter-spacing:-5px;font-weight:500}
-.t2{position:absolute;left:88px;top:310px;font-family:Serif;font-style:italic;font-size:112px;line-height:1.05;color:${t.accent};letter-spacing:-2px}
-.vis{position:absolute;left:84px;right:84px;top:520px;bottom:170px}
-.doc{position:absolute;left:50%;top:0;width:600px;transform:translateX(-50%) rotate(-2deg);background:#fff;border-radius:8px;box-shadow:0 40px 90px rgba(0,0,0,.25);overflow:hidden;height:100%}
-.doc img{display:block;width:100%;height:100%;object-fit:cover}
-.screen{position:absolute;left:0;top:0;width:1040px;height:100%;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.22)}
-.screen img{width:100%;height:100%;object-fit:cover;transform:scale(1.55);transform-origin:var(--pos)}
-.phone{position:absolute;left:50%;top:0;transform:translateX(-50%);width:430px;padding:14px;background:#141210;border-radius:58px;box-shadow:0 40px 90px rgba(0,0,0,.3);height:calc(100% + 240px)}
-.phone img{display:block;width:100%;border-radius:46px}
-.foot{position:absolute;left:84px;right:84px;bottom:70px;display:flex;justify-content:space-between;align-items:center;font-size:32px;font-weight:500;color:${t.ink}}
-.swipe{display:flex;align-items:center;gap:18px;padding:18px 30px;border-radius:999px;background:${t.bg === '#f6f4ef' ? '#1f1a17' : '#ffffff'};color:${t.bg === '#f6f4ef' ? '#ffffff' : '#1f1a17'}}
-.swipe svg{width:34px;height:34px}
-.dots{display:flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;background:${t.ink};opacity:.3}.dots i:first-child{opacity:1}
+.label{position:absolute;left:84px;top:96px;font-size:34px;font-weight:500;color:${t.muted}}
+.mk{position:absolute;right:84px;top:88px;height:52px}
+.text{position:absolute;left:84px;top:156px;width:860px;font-size:80px;line-height:1.06;letter-spacing:-2.5px;font-weight:500}
+.doc{position:absolute;left:150px;right:150px;top:520px;bottom:-40px;background-color:#fff;background-repeat:no-repeat;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.14)}
+.screen{position:absolute;left:84px;right:-120px;top:520px;bottom:-40px;background-color:#fff;background-repeat:no-repeat;border-radius:18px 0 0 0;box-shadow:0 24px 60px rgba(0,0,0,.16)}
+.phone{position:absolute;left:300px;top:470px;width:480px;padding:14px;background:#141210;border-radius:62px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.phone img{display:block;width:100%;border-radius:50px}
 `;
-
-const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
 
 function page(p) {
   const t = p.theme;
   if (p.brand) {
     return `<!doctype html><html><head><meta charset="utf-8"><style>${css(t)}
-.mark{position:absolute;left:50%;top:330px;transform:translateX(-50%);width:300px}
-.mark{top:220px!important;width:240px!important}
-.w{position:absolute;left:0;right:0;top:560px;text-align:center;font-size:92px;letter-spacing:-4px;font-weight:500;line-height:1.05}
-.wheel{position:absolute;left:0;right:0;top:770px;text-align:center;font-family:Serif;font-style:italic;font-size:84px;line-height:1.08;color:${t.accent}}
-.wheel span{display:block}
-.ch{position:absolute;left:0;right:0;top:1170px;display:flex;justify-content:center;align-items:center;gap:20px;font-size:34px;color:${t.muted}}
-.flag{width:40px;height:40px;background:#d52b1e;border-radius:6px;position:relative}
-.flag:before{content:'';position:absolute;left:16px;top:8px;width:8px;height:24px;background:#fff}
-.flag:after{content:'';position:absolute;left:8px;top:16px;width:24px;height:8px;background:#fff}
+.big{position:absolute;left:50%;top:400px;transform:translateX(-50%);width:300px}
+.w{position:absolute;left:0;right:0;top:800px;text-align:center;font-size:80px;letter-spacing:-2.5px;font-weight:500;line-height:1.06}
+.u{position:absolute;left:0;right:0;bottom:110px;text-align:center;font-size:34px;color:${t.muted}}
 </style></head><body>
-<img class="mark" src="${f('assets/brand/mark.png')}">
-<div class="w">La suite logique<br>de vos</div>
-<div class="wheel"><span style="opacity:.28">projets.</span><span style="opacity:.55">chantiers.</span><span>mandats.</span><span style="opacity:.45">dossiers.</span></div>
-<div class="ch"><span class="flag"></span>Logiciel suisse · cantia.ch</div>
-<div class="foot"><span></span><span class="swipe">Découvrir ${arrow}</span></div>
+<img class="big" src="${f('assets/brand/mark.png')}">
+<div class="w">La suite logique<br>de vos projets.</div>
+<div class="u">Logiciel suisse · cantia.ch</div>
 </body></html>`;
   }
   const v = p.visual;
-  const vis = v.type === 'doc' ? `<div class="doc"><img src="${v.src}" style="object-position:${v.pos ?? 'top'}"></div>`
-    : v.type === 'phone' ? `<div class="phone"><img src="${v.src}"></div>`
-    : `<div class="screen" style="--pos:${v.pos}"><img src="${v.src}"></div>`;
+  const vis = v.type === 'phone' ? `<div class="phone"><img src="${v.src}"></div>`
+    : `<div class="${v.type}" style="background-image:url('${v.src}');background-size:${v.size} auto;background-position:${v.pos}"></div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css(t)}</style></head><body>
-<div class="top"><img src="${f(t === CREAM ? 'assets/brand/logo.png' : 'assets/brand/logo-white.png')}"><span>${p.n}</span></div>
-<div class="t1">${p.plain}</div><div class="t2">${p.accent}</div>
-<div class="vis">${vis}</div>
-<div class="foot"><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="swipe">Glissez ${arrow}</span></div>
+<div class="label">${p.label}</div><img class="mk" src="${f(t === CREAM ? 'assets/brand/mark.png' : 'assets/brand/mark-white.png')}">
+<div class="text">${p.text}</div>
+${vis}
 </body></html>`;
 }
 
