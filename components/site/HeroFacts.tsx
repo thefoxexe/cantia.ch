@@ -38,17 +38,17 @@ const MODULES: Record<SiteLocale, { icon: FeatherName; label: string }[]> = {
 const FACTS: Record<SiteLocale, { trial: [string, string]; price: (from: string) => [string, string]; swiss: [string, string] }> = {
   fr: {
     trial: ['14 jours', 'd’essai, rien n’est débité'],
-    price: (from) => [`CHF ${from}.–`, 'par mois, pour toute l’entreprise'],
+    price: (from) => [`CHF ${from}.–`, 'par mois, par entreprise et non par personne'],
     swiss: ['Zurich', 'vos données restent en Suisse'],
   },
   de: {
     trial: ['14 Tage', 'Testphase, nichts wird belastet'],
-    price: (from) => [`CHF ${from}.–`, 'pro Monat, für das ganze Unternehmen'],
+    price: (from) => [`CHF ${from}.–`, 'pro Monat, pro Unternehmen statt pro Person'],
     swiss: ['Zürich', 'Ihre Daten bleiben in der Schweiz'],
   },
   it: {
     trial: ['14 giorni', 'di prova, nessun addebito'],
-    price: (from) => [`CHF ${from}.–`, 'al mese, per tutta l’azienda'],
+    price: (from) => [`CHF ${from}.–`, 'al mese, per azienda e non per persona'],
     swiss: ['Zurigo', 'i suoi dati restano in Svizzera'],
   },
 };
