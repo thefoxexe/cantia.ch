@@ -64,6 +64,8 @@ export interface SiteCopy {
     explore: string;
     demo: string;
     micro: string;
+    trialNote: string;
+    swissNote: string;
     stageTag: string;
     stageNote: string;
     stageCaption: string;
@@ -164,12 +166,14 @@ const fr: SiteCopy = {
     h1: 'Logiciel de gestion de projets et de chantiers pour les PME suisses',
     titlePlain: 'La suite logique',
     titleAccent: 'de vos projets.',
-    leadStrong: 'Du devis à la facture, chaque information trouve sa place.',
-    lead: 'Cantia relie vos projets, votre équipe et vos finances dans un même espace.',
+    leadStrong: 'Le logiciel suisse pour gérer votre entreprise.',
+    lead: 'Devis, factures QR, planning, heures et salaires, dans une seule app. Pour les artisans, les indépendants et les PME.',
     tryCta: 'Essayer 14 jours',
     explore: 'Explorer le logiciel',
     demo: 'Voir la démo',
     micro: 'Dès CHF 39.– / mois · Carte bancaire requise pour l’essai',
+    trialNote: 'Carte demandée, rien n’est débité pendant 14 jours · Résiliable en deux clics',
+    swissNote: 'Conçu en Suisse · Données hébergées à Zurich',
     stageTag: 'Votre journée, dans Cantia.',
     stageNote: 'Données d’exemple',
     stageCaption: 'Signé en ligne par le client, sans créer de compte.',
@@ -270,12 +274,14 @@ const de: SiteCopy = {
     h1: 'Software für Projekte, Baustellen, Offerten und Rechnungen für Schweizer KMU',
     titlePlain: 'Die logische Fortsetzung',
     titleAccent: 'Ihrer Projekte.',
-    leadStrong: 'Von der Offerte bis zur Rechnung hat jede Information ihren Platz.',
-    lead: 'Cantia verbindet Ihre Projekte, Ihr Team und Ihre Finanzen an einem Ort.',
+    leadStrong: 'Die Schweizer Software für Ihr Unternehmen.',
+    lead: 'Offerten, QR-Rechnungen, Planung, Stunden und Löhne in einer einzigen App. Für Handwerker, Selbstständige und KMU.',
     tryCta: '14 Tage testen',
     explore: 'Software entdecken',
     demo: 'Demo ansehen',
     micro: 'Ab CHF 39.– / Monat · Kreditkarte für die Testphase erforderlich',
+    trialNote: 'Karte erforderlich, 14 Tage lang wird nichts belastet · Mit zwei Klicks kündbar',
+    swissNote: 'In der Schweiz entwickelt · Daten in Zürich gespeichert',
     stageTag: 'Ihr Tag, in Cantia.',
     stageNote: 'Beispieldaten',
     stageCaption: 'Vom Kunden online unterschrieben, ohne Konto.',
@@ -376,12 +382,14 @@ const it: SiteCopy = {
     h1: 'Software di gestione progetti e cantieri, preventivi e fatture per PMI svizzere',
     titlePlain: 'Il seguito logico',
     titleAccent: 'dei suoi progetti.',
-    leadStrong: 'Dal preventivo alla fattura, ogni informazione trova il suo posto.',
-    lead: 'Cantia collega i suoi progetti, il suo team e le sue finanze in un unico spazio.',
+    leadStrong: 'Il software svizzero per gestire la sua azienda.',
+    lead: 'Preventivi, fatture QR, pianificazione, ore e salari in un’unica app. Per artigiani, indipendenti e PMI.',
     tryCta: 'Provare 14 giorni',
     explore: 'Esplorare il software',
     demo: 'Vedere la demo',
     micro: 'Da CHF 39.– / mese · Carta di credito richiesta per la prova',
+    trialNote: 'Carta richiesta, nessun addebito per 14 giorni · Disdetta in due clic',
+    swissNote: 'Sviluppato in Svizzera · Dati ospitati a Zurigo',
     stageTag: 'La vostra giornata, in Cantia.',
     stageNote: 'Dati di esempio',
     stageCaption: 'Firmato online dal cliente, senza creare un account.',

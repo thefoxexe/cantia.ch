@@ -66,7 +66,7 @@ const COPY: Record<SiteLocale, Copy> = {
     perYear: (a) => `CHF ${a}.– par an`,
     savingSmall: 'Dès la deuxième personne, chaque membre en plus est gratuit.',
     footnote: `Comparaison avec un logiciel facturé CHF ${PER_USER_REFERENCE}.– par personne et par mois, un prix courant pour les logiciels de chantier en Suisse. Prix Cantia en facturation mensuelle.`,
-    heroLine: (from) => `Prix par entreprise, pas par personne · dès CHF ${from}.– / mois`,
+    heroLine: (from) => `Prix par entreprise, pas par personne · dès CHF\u00a0${from}.–\u2060\u00a0/\u00a0mois`,
     perPerson: (a, max) => `soit CHF ${a} par personne, à ${max}`,
     planNames: { solo: 'Essentiel', equipe: 'Équipe', pro: 'Entreprise' },
   },
@@ -89,7 +89,7 @@ const COPY: Record<SiteLocale, Copy> = {
     perYear: (a) => `CHF ${a}.– pro Jahr`,
     savingSmall: 'Ab der zweiten Person ist jedes weitere Mitglied gratis.',
     footnote: `Vergleich mit einer Software zu CHF ${PER_USER_REFERENCE}.– pro Person und Monat, ein üblicher Preis für Bausoftware in der Schweiz. Preise von Cantia bei monatlicher Abrechnung.`,
-    heroLine: (from) => `Preis pro Unternehmen, nicht pro Person · ab CHF ${from}.– / Monat`,
+    heroLine: (from) => `Preis pro Unternehmen, nicht pro Person · ab CHF\u00a0${from}.–\u2060\u00a0/\u00a0Monat`,
     perPerson: (a, max) => `also CHF ${a} pro Person, bei ${max}`,
     planNames: { solo: 'Essentiel', equipe: 'Team', pro: 'Entreprise' },
   },
@@ -112,7 +112,7 @@ const COPY: Record<SiteLocale, Copy> = {
     perYear: (a) => `CHF ${a}.– all’anno`,
     savingSmall: 'Dalla seconda persona, ogni membro in più è gratuito.',
     footnote: `Confronto con un software a CHF ${PER_USER_REFERENCE}.– per persona e al mese, un prezzo comune per i software di cantiere in Svizzera. Prezzi Cantia con fatturazione mensile.`,
-    heroLine: (from) => `Prezzo per azienda, non per persona · da CHF ${from}.– / mese`,
+    heroLine: (from) => `Prezzo per azienda, non per persona · da CHF\u00a0${from}.–\u2060\u00a0/\u00a0mese`,
     perPerson: (a, max) => `cioè CHF ${a} a persona, in ${max}`,
     planNames: { solo: 'Essentiel', equipe: 'Team', pro: 'Entreprise' },
   },
@@ -133,8 +133,21 @@ export function TeamPriceHeroLine({ small }: { small?: boolean }) {
   const figures = usePlanFigures();
   return (
     <View style={styles.heroLine}>
-      <Feather name="users" size={small ? 12 : 13} color={site.copper} />
-      <Text style={[sans, { fontSize: small ? 11 : 12, color: site.muted }]}>{COPY[locale].heroLine(group(figures.solo.monthly))}</Text>
+      <Feather name="users" size={small ? 13 : 14} color={site.copper} />
+      <Text style={[sans, { fontSize: small ? 13 : 14, color: site.ink, fontWeight: '500', flexShrink: 1 }]}>
+        {(() => {
+          // The price after the last « · » never splits across two lines.
+          const line = COPY[locale].heroLine(group(figures.solo.monthly));
+          const cut = line.lastIndexOf(' · ');
+          if (cut < 0) return line;
+          return (
+            <>
+              {line.slice(0, cut + 3)}
+              <Text style={{ whiteSpace: 'nowrap' } as any}>{line.slice(cut + 3)}</Text>
+            </>
+          );
+        })()}
+      </Text>
     </View>
   );
 }

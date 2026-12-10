@@ -1,0 +1,570 @@
+{
+ "fr": [
+  {
+   "file": "cantia-devis-artisan.jpg",
+   "key": "devis",
+   "modules": [
+    "devis"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-devis_new.jpg",
+   "side": "assets/marketing/site/devis-complet.jpg",
+   "kind": "doc",
+   "tag": "Devis",
+   "caption": "Créer un devis et l’envoyer au client",
+   "alt": "Création d’un devis dans le logiciel Cantia, avec l’aperçu en direct, à côté du devis PDF envoyé au client"
+  },
+  {
+   "file": "cantia-devis-signe-en-ligne.jpg",
+   "key": "devis-signe",
+   "modules": [
+    "devis"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-devis_d1.jpg",
+   "side": "public/showcase/devis-signe.webp",
+   "kind": "doc",
+   "tag": "Devis",
+   "caption": "Le client signe le devis en ligne",
+   "alt": "Devis envoyé depuis Cantia et devis signé en ligne par le client"
+  },
+  {
+   "file": "cantia-planning-chantier.jpg",
+   "key": "planning",
+   "modules": [
+    "planning",
+    "rapports-chantier"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-planning.jpg",
+   "side": "public/showcase/rapport-chantier.webp",
+   "kind": "doc",
+   "tag": "Chantier",
+   "caption": "Planning de l’équipe et rapport de chantier",
+   "alt": "Planning de l’équipe par semaine dans Cantia et rapport de chantier en PDF"
+  },
+  {
+   "file": "cantia-planning-chantier-pdf.jpg",
+   "key": "dossier",
+   "modules": [
+    "planning",
+    "rapports-chantier"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-chantiers_p1.jpg",
+   "side": "public/showcase/planning-chantier.webp",
+   "kind": "wide",
+   "tag": "Planning",
+   "caption": "Le dossier du chantier et son planning en PDF",
+   "alt": "Dossier de chantier dans Cantia et planning de chantier (diagramme de Gantt) exporté en PDF"
+  },
+  {
+   "file": "cantia-notes-chantier-telephone.jpg",
+   "key": "notes",
+   "modules": [
+    "rapports-chantier",
+    "dictee-vocale"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-chantiers_p1.jpg",
+   "side": "marketing/ecrans-app/fr-phone-chantiers_p1_feed.jpg",
+   "kind": "phone",
+   "tag": "Chantier",
+   "caption": "Notes, photos et vocaux du chantier, depuis le téléphone",
+   "alt": "Fil de chantier dans Cantia sur téléphone : notes, messages vocaux et photos de l’équipe"
+  },
+  {
+   "file": "cantia-travaux-supplementaires.jpg",
+   "key": "travaux",
+   "modules": [
+    "travaux-supplementaires"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-chantiers_p1_travaux-supplementaires.jpg",
+   "side": "public/showcase/travaux-supplementaires.webp",
+   "kind": "doc",
+   "tag": "Chantier",
+   "caption": "Les travaux supplémentaires signés par le client",
+   "alt": "Liste des travaux supplémentaires d’un chantier dans Cantia et bon signé par le client"
+  },
+  {
+   "file": "cantia-facture-qr-suisse.jpg",
+   "key": "facture",
+   "modules": [
+    "facturation"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-devis_factures_f1.jpg",
+   "side": "assets/marketing/site/facture-qr.jpg",
+   "kind": "doc",
+   "tag": "Facture QR",
+   "caption": "Facturer le client avec une QR-facture suisse",
+   "alt": "Facture dans Cantia et facture PDF avec section de paiement QR suisse"
+  },
+  {
+   "file": "cantia-heures-facturees.jpg",
+   "key": "heures-fact",
+   "modules": [
+    "facturation",
+    "rh-salaires"
+   ],
+   "app": "public/help-shots/heures-admin-facturation.jpg",
+   "side": "public/showcase/facture-exemple.png",
+   "kind": "doc",
+   "tag": "Heures",
+   "caption": "Facturer les heures passées sur chaque chantier",
+   "alt": "Heures regroupées par chantier dans Cantia et facture QR qui en découle"
+  },
+  {
+   "file": "cantia-saisie-heures.jpg",
+   "key": "heures",
+   "modules": [
+    "rh-salaires"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-rh.jpg",
+   "side": "marketing/ecrans-app/fr-phone-rh.jpg",
+   "kind": "phone",
+   "tag": "Heures",
+   "caption": "Les heures saisies sur le chantier, depuis le téléphone",
+   "alt": "Saisie des heures de travail dans Cantia, sur ordinateur et sur téléphone"
+  },
+  {
+   "file": "cantia-fiche-de-salaire.jpg",
+   "key": "fiche",
+   "modules": [
+    "rh-salaires"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-rh.jpg",
+   "side": "public/showcase/fiche-salaire.webp",
+   "kind": "doc",
+   "tag": "Salaires",
+   "caption": "Des heures à la fiche de salaire",
+   "alt": "Heures de l’équipe dans Cantia et fiche de salaire suisse avec AVS, AC, LAA et LPP"
+  },
+  {
+   "file": "cantia-certificat-de-salaire.jpg",
+   "key": "certificat",
+   "modules": [
+    "rh-salaires"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-rh.jpg",
+   "side": "public/showcase/certificat-salaire.webp",
+   "kind": "doc",
+   "tag": "Salaires",
+   "caption": "Le certificat de salaire en fin d’année",
+   "alt": "Certificat de salaire suisse (formulaire 11) généré par Cantia"
+  },
+  {
+   "file": "cantia-rentabilite-chantier.jpg",
+   "key": "rentabilite",
+   "modules": [
+    "rentabilite"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-chantiers_p1_profitability.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Rentabilité",
+   "caption": "La marge de chaque chantier, au franc près",
+   "alt": "Rentabilité d’un chantier dans Cantia : devis, travaux supplémentaires, matériel, main-d’œuvre et marge"
+  },
+  {
+   "file": "cantia-soumissions.jpg",
+   "key": "soumissions",
+   "modules": [
+    "soumissions",
+    "metres"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-soumissions.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Soumissions",
+   "caption": "Les soumissions reçues, remplies et suivies au même endroit",
+   "alt": "Liste des soumissions dans Cantia, avec leur montant et leur état"
+  },
+  {
+   "file": "cantia-tableau-de-bord.jpg",
+   "key": "tableau",
+   "modules": [],
+   "app": "marketing/ecrans-app/fr-desk-home.jpg",
+   "side": "marketing/ecrans-app/fr-phone-home.jpg",
+   "kind": "phone",
+   "tag": "Tableau de bord",
+   "caption": "Toute l’entreprise sur un seul écran",
+   "alt": "Tableau de bord de Cantia sur ordinateur et sur téléphone : planning, chantiers en cours, tâches et équipe du jour"
+  },
+  {
+   "file": "cantia-tresorerie.jpg",
+   "key": "tresorerie",
+   "modules": [
+    "tresorerie"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-tresorerie.jpg",
+   "side": "marketing/ecrans-app/fr-phone-tresorerie.jpg",
+   "kind": "phone",
+   "tag": "Trésorerie",
+   "caption": "Ce qui rentre, ce qui sort, sur 90 jours",
+   "alt": "Trésorerie dans Cantia : solde actuel et prévision sur 90 jours, sur ordinateur et sur téléphone"
+  },
+  {
+   "file": "cantia-equipe-roles.jpg",
+   "key": "equipe",
+   "modules": [],
+   "app": "marketing/ecrans-app/fr-desk-compte_equipe.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Équipe",
+   "caption": "Inviter l’équipe et choisir le rôle de chacun",
+   "alt": "Gestion de l’équipe dans Cantia : membres, rôles et droits, invitations"
+  },
+  {
+   "file": "cantia-devis-nettoyage.jpg",
+   "key": "nettoyage",
+   "modules": [
+    "devis"
+   ],
+   "app": "marketing/ecrans-app/fr-desk-devis_d1.jpg",
+   "side": "public/showcase/devis-nettoyage.webp",
+   "kind": "doc",
+   "tag": "Devis",
+   "caption": "Un devis pour chaque métier, ici une entreprise de nettoyage",
+   "alt": "Devis d’une entreprise de nettoyage créé avec Cantia"
+  }
+ ],
+ "de": [
+  {
+   "file": "cantia-offerte-handwerker.jpg",
+   "key": "devis",
+   "modules": [
+    "devis"
+   ],
+   "app": "marketing/ecrans-app/de-desk-devis_new.jpg",
+   "side": "assets/marketing/site/devis-complet-de.jpg",
+   "kind": "doc",
+   "tag": "Offerte",
+   "caption": "Offerte erstellen und dem Kunden senden",
+   "alt": "Offerte in der Software Cantia erstellen, mit Live-Vorschau, daneben die PDF-Offerte für den Kunden"
+  },
+  {
+   "file": "cantia-offerte-online-unterschrieben.jpg",
+   "key": "devis-signe",
+   "modules": [
+    "devis"
+   ],
+   "app": "marketing/ecrans-app/de-desk-devis_d1.jpg",
+   "side": "pdf:devis-signe-de",
+   "kind": "doc",
+   "tag": "Offerte",
+   "caption": "Der Kunde unterschreibt die Offerte online",
+   "alt": "Aus Cantia versendete Offerte und vom Kunden online unterschriebene Offerte"
+  },
+  {
+   "file": "cantia-baustellenplanung.jpg",
+   "key": "planning",
+   "modules": [
+    "planning",
+    "rapports-chantier"
+   ],
+   "app": "marketing/ecrans-app/de-desk-planning.jpg",
+   "side": "pdf:rapport-chantier-de",
+   "kind": "doc",
+   "tag": "Baustelle",
+   "caption": "Teamplanung und Baustellenrapport",
+   "alt": "Wochenplanung des Teams in Cantia und Baustellenrapport als PDF"
+  },
+  {
+   "file": "cantia-bauprogramm-pdf.jpg",
+   "key": "dossier",
+   "modules": [
+    "planning",
+    "rapports-chantier"
+   ],
+   "app": "marketing/ecrans-app/de-desk-chantiers_p1.jpg",
+   "side": "pdf:planning-chantier-de",
+   "kind": "wide",
+   "tag": "Planung",
+   "caption": "Die Baustellenakte und das Bauprogramm als PDF",
+   "alt": "Baustellenakte in Cantia und Bauprogramm (Gantt-Diagramm) als PDF"
+  },
+  {
+   "file": "cantia-baustellennotizen-handy.jpg",
+   "key": "notes",
+   "modules": [
+    "rapports-chantier",
+    "dictee-vocale"
+   ],
+   "app": "marketing/ecrans-app/de-desk-chantiers_p1.jpg",
+   "side": "marketing/ecrans-app/de-phone-chantiers_p1_feed.jpg",
+   "kind": "phone",
+   "tag": "Baustelle",
+   "caption": "Notizen, Fotos und Sprachnachrichten von der Baustelle, mit dem Handy",
+   "alt": "Baustellenverlauf in Cantia auf dem Handy: Notizen, Sprachnachrichten und Fotos des Teams"
+  },
+  {
+   "file": "cantia-qr-rechnung-schweiz.jpg",
+   "key": "facture",
+   "modules": [
+    "facturation"
+   ],
+   "app": "marketing/ecrans-app/de-desk-devis_factures_f1.jpg",
+   "side": "assets/marketing/site/facture-qr-de.jpg",
+   "kind": "doc",
+   "tag": "QR-Rechnung",
+   "caption": "Dem Kunden eine Schweizer QR-Rechnung stellen",
+   "alt": "Rechnung in Cantia und PDF-Rechnung mit Schweizer QR-Zahlteil"
+  },
+  {
+   "file": "cantia-stunden-verrechnen.jpg",
+   "key": "heures-fact",
+   "modules": [
+    "facturation",
+    "rh-salaires"
+   ],
+   "app": "public/help-shots/heures-admin-facturation-de.jpg",
+   "side": "assets/marketing/site/facture-qr-de.jpg",
+   "kind": "doc",
+   "tag": "Stunden",
+   "caption": "Die Stunden jeder Baustelle verrechnen",
+   "alt": "In Cantia nach Baustelle gruppierte Stunden und die daraus erstellte QR-Rechnung"
+  },
+  {
+   "file": "cantia-stundenerfassung.jpg",
+   "key": "heures",
+   "modules": [
+    "rh-salaires"
+   ],
+   "app": "marketing/ecrans-app/de-desk-rh.jpg",
+   "side": "marketing/ecrans-app/de-phone-rh.jpg",
+   "kind": "phone",
+   "tag": "Stunden",
+   "caption": "Stunden direkt auf der Baustelle erfassen, mit dem Handy",
+   "alt": "Arbeitsstunden in Cantia erfassen, am Computer und auf dem Handy"
+  },
+  {
+   "file": "cantia-baustellen-rentabilitaet.jpg",
+   "key": "rentabilite",
+   "modules": [
+    "rentabilite"
+   ],
+   "app": "marketing/ecrans-app/de-desk-chantiers_p1_profitability.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Rentabilität",
+   "caption": "Die Marge jeder Baustelle, auf den Franken genau",
+   "alt": "Rentabilität einer Baustelle in Cantia: Offerte, Zusatzarbeiten, Material, Arbeit und Marge"
+  },
+  {
+   "file": "cantia-leistungsverzeichnisse.jpg",
+   "key": "soumissions",
+   "modules": [
+    "soumissions",
+    "metres"
+   ],
+   "app": "marketing/ecrans-app/de-desk-soumissions.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Leistungsverzeichnisse",
+   "caption": "Erhaltene Leistungsverzeichnisse, ausgefüllt und an einem Ort",
+   "alt": "Liste der Leistungsverzeichnisse in Cantia, mit Betrag und Stand"
+  },
+  {
+   "file": "cantia-dashboard.jpg",
+   "key": "tableau",
+   "modules": [],
+   "app": "marketing/ecrans-app/de-desk-home.jpg",
+   "side": "marketing/ecrans-app/de-phone-home.jpg",
+   "kind": "phone",
+   "tag": "Übersicht",
+   "caption": "Das ganze Unternehmen auf einem Bildschirm",
+   "alt": "Übersicht von Cantia am Computer und auf dem Handy: Planung, laufende Baustellen, Aufgaben und Team des Tages"
+  },
+  {
+   "file": "cantia-liquiditaet.jpg",
+   "key": "tresorerie",
+   "modules": [
+    "tresorerie"
+   ],
+   "app": "marketing/ecrans-app/de-desk-tresorerie.jpg",
+   "side": "marketing/ecrans-app/de-phone-tresorerie.jpg",
+   "kind": "phone",
+   "tag": "Liquidität",
+   "caption": "Was hereinkommt und was hinausgeht, auf 90 Tage",
+   "alt": "Liquidität in Cantia: aktueller Saldo und Prognose auf 90 Tage, am Computer und auf dem Handy"
+  },
+  {
+   "file": "cantia-team-rollen.jpg",
+   "key": "equipe",
+   "modules": [],
+   "app": "marketing/ecrans-app/de-desk-compte_equipe.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Team",
+   "caption": "Das Team einladen und jedem eine Rolle geben",
+   "alt": "Teamverwaltung in Cantia: Mitglieder, Rollen und Rechte, Einladungen"
+  }
+ ],
+ "it": [
+  {
+   "file": "cantia-preventivo-artigiano.jpg",
+   "key": "devis",
+   "modules": [
+    "devis"
+   ],
+   "app": "marketing/ecrans-app/it-desk-devis_new.jpg",
+   "side": "assets/marketing/site/devis-complet-it.jpg",
+   "kind": "doc",
+   "tag": "Preventivo",
+   "caption": "Creare un preventivo e inviarlo al cliente",
+   "alt": "Creazione di un preventivo nel software Cantia, con anteprima dal vivo, accanto al preventivo PDF inviato al cliente"
+  },
+  {
+   "file": "cantia-preventivo-firmato-online.jpg",
+   "key": "devis-signe",
+   "modules": [
+    "devis"
+   ],
+   "app": "marketing/ecrans-app/it-desk-devis_d1.jpg",
+   "side": "pdf:devis-signe-it",
+   "kind": "doc",
+   "tag": "Preventivo",
+   "caption": "Il cliente firma il preventivo online",
+   "alt": "Preventivo inviato da Cantia e preventivo firmato online dal cliente"
+  },
+  {
+   "file": "cantia-pianificazione-cantiere.jpg",
+   "key": "planning",
+   "modules": [
+    "planning",
+    "rapports-chantier"
+   ],
+   "app": "marketing/ecrans-app/it-desk-planning.jpg",
+   "side": "pdf:rapport-chantier-it",
+   "kind": "doc",
+   "tag": "Cantiere",
+   "caption": "Pianificazione della squadra e rapporto di cantiere",
+   "alt": "Pianificazione settimanale della squadra in Cantia e rapporto di cantiere in PDF"
+  },
+  {
+   "file": "cantia-programma-lavori-pdf.jpg",
+   "key": "dossier",
+   "modules": [
+    "planning",
+    "rapports-chantier"
+   ],
+   "app": "marketing/ecrans-app/it-desk-chantiers_p1.jpg",
+   "side": "pdf:planning-chantier-it",
+   "kind": "wide",
+   "tag": "Pianificazione",
+   "caption": "Il dossier del cantiere e il programma lavori in PDF",
+   "alt": "Dossier del cantiere in Cantia e programma dei lavori (diagramma di Gantt) in PDF"
+  },
+  {
+   "file": "cantia-note-cantiere-telefono.jpg",
+   "key": "notes",
+   "modules": [
+    "rapports-chantier",
+    "dictee-vocale"
+   ],
+   "app": "marketing/ecrans-app/it-desk-chantiers_p1.jpg",
+   "side": "marketing/ecrans-app/it-phone-chantiers_p1_feed.jpg",
+   "kind": "phone",
+   "tag": "Cantiere",
+   "caption": "Note, foto e vocali dal cantiere, dal telefono",
+   "alt": "Diario di cantiere in Cantia sul telefono: note, messaggi vocali e foto della squadra"
+  },
+  {
+   "file": "cantia-fattura-qr-svizzera.jpg",
+   "key": "facture",
+   "modules": [
+    "facturation"
+   ],
+   "app": "marketing/ecrans-app/it-desk-devis_factures_f1.jpg",
+   "side": "assets/marketing/site/facture-qr-it.jpg",
+   "kind": "doc",
+   "tag": "Fattura QR",
+   "caption": "Fatturare al cliente con una fattura QR svizzera",
+   "alt": "Fattura in Cantia e fattura PDF con sezione di pagamento QR svizzera"
+  },
+  {
+   "file": "cantia-ore-fatturate.jpg",
+   "key": "heures-fact",
+   "modules": [
+    "facturation",
+    "rh-salaires"
+   ],
+   "app": "public/help-shots/heures-admin-facturation-it.jpg",
+   "side": "assets/marketing/site/facture-qr-it.jpg",
+   "kind": "doc",
+   "tag": "Ore",
+   "caption": "Fatturare le ore di ogni cantiere",
+   "alt": "Ore raggruppate per cantiere in Cantia e fattura QR che ne risulta"
+  },
+  {
+   "file": "cantia-registrazione-ore.jpg",
+   "key": "heures",
+   "modules": [
+    "rh-salaires"
+   ],
+   "app": "marketing/ecrans-app/it-desk-rh.jpg",
+   "side": "marketing/ecrans-app/it-phone-rh.jpg",
+   "kind": "phone",
+   "tag": "Ore",
+   "caption": "Le ore registrate in cantiere, dal telefono",
+   "alt": "Registrazione delle ore di lavoro in Cantia, su computer e su telefono"
+  },
+  {
+   "file": "cantia-redditivita-cantiere.jpg",
+   "key": "rentabilite",
+   "modules": [
+    "rentabilite"
+   ],
+   "app": "marketing/ecrans-app/it-desk-chantiers_p1_profitability.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Redditività",
+   "caption": "Il margine di ogni cantiere, al franco",
+   "alt": "Redditività di un cantiere in Cantia: preventivo, lavori supplementari, materiale, manodopera e margine"
+  },
+  {
+   "file": "cantia-capitolati.jpg",
+   "key": "soumissions",
+   "modules": [
+    "soumissions",
+    "metres"
+   ],
+   "app": "marketing/ecrans-app/it-desk-soumissions.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Capitolati",
+   "caption": "I capitolati ricevuti, compilati e seguiti in un solo posto",
+   "alt": "Elenco dei capitolati in Cantia, con importo e stato"
+  },
+  {
+   "file": "cantia-cruscotto.jpg",
+   "key": "tableau",
+   "modules": [],
+   "app": "marketing/ecrans-app/it-desk-home.jpg",
+   "side": "marketing/ecrans-app/it-phone-home.jpg",
+   "kind": "phone",
+   "tag": "Panoramica",
+   "caption": "Tutta l’azienda su un solo schermo",
+   "alt": "Panoramica di Cantia su computer e su telefono: pianificazione, cantieri in corso, attività e squadra del giorno"
+  },
+  {
+   "file": "cantia-tesoreria.jpg",
+   "key": "tresorerie",
+   "modules": [
+    "tresorerie"
+   ],
+   "app": "marketing/ecrans-app/it-desk-tresorerie.jpg",
+   "side": "marketing/ecrans-app/it-phone-tresorerie.jpg",
+   "kind": "phone",
+   "tag": "Tesoreria",
+   "caption": "Entrate e uscite sui prossimi 90 giorni",
+   "alt": "Tesoreria in Cantia: saldo attuale e previsione su 90 giorni, su computer e su telefono"
+  },
+  {
+   "file": "cantia-squadra-ruoli.jpg",
+   "key": "equipe",
+   "modules": [],
+   "app": "marketing/ecrans-app/it-desk-compte_equipe.jpg",
+   "side": "",
+   "kind": "none",
+   "tag": "Squadra",
+   "caption": "Invitare la squadra e scegliere il ruolo di ognuno",
+   "alt": "Gestione della squadra in Cantia: membri, ruoli e diritti, inviti"
+  }
+ ]
+}

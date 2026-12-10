@@ -6,7 +6,7 @@ import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { SITE, ROUTES, blogBaseSlug, isNoindex, localeAndBareOf } from './seo-routes.mjs';
+import { SITE, ROUTES, TUTORIAL_VIDEOS, blogBaseSlug, isNoindex, localeAndBareOf, productImageUrl, productImagesFor } from './seo-routes.mjs';
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -92,15 +92,28 @@ function priorityFor(routePath) {
 // app.cantia.ch (the signed-in app, which is noindex). The Black Friday page
 // is kept in the build for next year but redirected to the prices meanwhile
 // (netlify.toml), so it is left out too.
+// Product pictures and tutorial videos of a page, as <image:image> and
+// <video:video> entries (scripts/seo-routes.mjs says which page shows which).
+function mediaFor(route) {
+  const images = productImagesFor(route.path)
+    .map((img) => `\n    <image:image>\n      <image:loc>${productImageUrl(img)}</image:loc>\n    </image:image>`)
+    .join('');
+  const videos = route.path === 'aide/videos'
+    ? TUTORIAL_VIDEOS.map((v) => `\n    <video:video>\n      <video:thumbnail_loc>https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg</video:thumbnail_loc>\n      <video:title>${xmlText(v.title)}</video:title>\n      <video:description>${xmlText(v.description)}</video:description>\n      <video:player_loc>https://www.youtube.com/embed/${v.youtubeId}</video:player_loc>\n      <video:family_friendly>yes</video:family_friendly>\n    </video:video>`).join('')
+    : '';
+  return images + videos;
+}
+const xmlText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 const urls = ROUTES.filter((r) => !isNoindex(r.path) && localeAndBareOf(r.path).bare !== 'black-friday').map((r) => {
   const lastmod = lastmodFor(r);
   return `  <url>
     <loc>${SITE}/${r.path}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}
-    <priority>${priorityFor(r.path)}</priority>
+    <priority>${priorityFor(r.path)}</priority>${mediaFor(r)}
   </url>`;
 });
 
-const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 
 writeFileSync(path.join(rootDir, 'public/sitemap.xml'), xml);
 console.log(`sitemap.xml regenerated with ${urls.length} URLs.`);

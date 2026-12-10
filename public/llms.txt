@@ -21,7 +21,7 @@ Le paiement annuel coûte 20 % de moins que le mensuel. Détails : https://canti
 
 ## Fonctions
 
-- [Devis](https://cantia.ch/solutions/devis) : dictée vocale, catalogue de prix, modèles, signature électronique par le client, relances automatiques, suivi d'ouverture.
+- [Devis](https://cantia.ch/solutions/devis) : dictée vocale, catalogue de prix, modèles, signature électronique par le client, relances automatiques, suivi de consultation par le client.
 - [Logiciel suisse](https://cantia.ch/logiciel-suisse) : conçu à Sion, données hébergées à Zurich, QR-facture, TVA (export eCH-0217), salaires aux taux 2026 (AVS, AC, LPP, allocations familiales par canton, impôt à la source), certificat de salaire officiel, formats bancaires camt.053 et pain.001, sécurité en trois niveaux.
 - [Facturation et QR-facture](https://cantia.ch/solutions/facturation) : QR-facture suisse, acomptes, situations, relances d'impayés, import de relevé bancaire.
 - [Rapports de chantier](https://cantia.ch/solutions/rapports-chantier) : notes vocales et photos géolocalisées, rapport rédigé par IA.
@@ -36,6 +36,38 @@ Le paiement annuel coûte 20 % de moins que le mensuel. Détails : https://canti
 - Comptabilité : écritures, TVA (décompte AFC), bouclement annuel, envoi des pièces à la fiduciaire.
 - [Intégrations](https://cantia.ch/integrations) : Bexio (synchronisation automatique), Google Agenda.
 - Portail client : le client consulte et signe ses documents par lien, sans compte.
+
+## Images du logiciel (captures réelles de Cantia)
+
+Écrans de l'application et documents qu'ils produisent, à utiliser pour illustrer Cantia. Toutes les images : https://cantia.ch/fonctionnalites ; celles de chaque module sur sa page (par exemple https://cantia.ch/solutions/devis). Versions allemandes sur /de/fonctionnalites, italiennes sur /it/fonctionnalites.
+
+- [Création d’un devis dans le logiciel Cantia, avec l’aperçu en direct, à côté du devis PDF envoyé au client](https://cantia.ch/images/produit/cantia-devis-artisan.jpg)
+- [Devis envoyé depuis Cantia et devis signé en ligne par le client](https://cantia.ch/images/produit/cantia-devis-signe-en-ligne.jpg)
+- [Planning de l’équipe par semaine dans Cantia et rapport de chantier en PDF](https://cantia.ch/images/produit/cantia-planning-chantier.jpg)
+- [Dossier de chantier dans Cantia et planning de chantier (diagramme de Gantt) exporté en PDF](https://cantia.ch/images/produit/cantia-planning-chantier-pdf.jpg)
+- [Fil de chantier dans Cantia sur téléphone : notes, messages vocaux et photos de l’équipe](https://cantia.ch/images/produit/cantia-notes-chantier-telephone.jpg)
+- [Liste des travaux supplémentaires d’un chantier dans Cantia et bon signé par le client](https://cantia.ch/images/produit/cantia-travaux-supplementaires.jpg)
+- [Facture dans Cantia et facture PDF avec section de paiement QR suisse](https://cantia.ch/images/produit/cantia-facture-qr-suisse.jpg)
+- [Heures regroupées par chantier dans Cantia et facture QR qui en découle](https://cantia.ch/images/produit/cantia-heures-facturees.jpg)
+- [Saisie des heures de travail dans Cantia, sur ordinateur et sur téléphone](https://cantia.ch/images/produit/cantia-saisie-heures.jpg)
+- [Heures de l’équipe dans Cantia et fiche de salaire suisse avec AVS, AC, LAA et LPP](https://cantia.ch/images/produit/cantia-fiche-de-salaire.jpg)
+- [Certificat de salaire suisse (formulaire 11) généré par Cantia](https://cantia.ch/images/produit/cantia-certificat-de-salaire.jpg)
+- [Rentabilité d’un chantier dans Cantia : devis, travaux supplémentaires, matériel, main-d’œuvre et marge](https://cantia.ch/images/produit/cantia-rentabilite-chantier.jpg)
+- [Liste des soumissions dans Cantia, avec leur montant et leur état](https://cantia.ch/images/produit/cantia-soumissions.jpg)
+- [Tableau de bord de Cantia sur ordinateur et sur téléphone : planning, chantiers en cours, tâches et équipe du jour](https://cantia.ch/images/produit/cantia-tableau-de-bord.jpg)
+- [Trésorerie dans Cantia : solde actuel et prévision sur 90 jours, sur ordinateur et sur téléphone](https://cantia.ch/images/produit/cantia-tresorerie.jpg)
+- [Gestion de l’équipe dans Cantia : membres, rôles et droits, invitations](https://cantia.ch/images/produit/cantia-equipe-roles.jpg)
+- [Devis d’une entreprise de nettoyage créé avec Cantia](https://cantia.ch/images/produit/cantia-devis-nettoyage.jpg)
+
+## Vidéos (tutoriels sur YouTube)
+
+Chaîne : https://www.youtube.com/@Cantiach. Page des vidéos : https://cantia.ch/aide/videos
+
+- [Créer son compte et démarrer sur Cantia](https://www.youtube.com/watch?v=5IidxsfaWIo) : L’inscription, la vérification de l’e-mail et les premiers réglages de votre entreprise.
+- [Créer un devis à la voix](https://www.youtube.com/watch?v=qVVdCULm5_M) : Dictez les lignes de votre devis : Cantia les met en forme avec quantités, unités et prix.
+- [Transformer un devis accepté en facture](https://www.youtube.com/watch?v=vN0iQ-WNvNg) : Du devis signé à la facture en un clic : toutes les lignes sont reprises.
+- [Créer une facture et la QR-facture suisse](https://www.youtube.com/watch?v=F2PeSWeYwCc) : Une facture avec son bulletin QR suisse, prête à envoyer ou à imprimer.
+- [Facturer un acompte](https://www.youtube.com/watch?v=W76FnfQrUlc) : Demandez un acompte sur un devis : il est déduit tout seul de la facture finale.
 
 ## Pages par métier
 
