@@ -1,3 +1,4 @@
+import { documentsFrom } from '../_shared/senders.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 // Self-contained (see generate-payslip-pdf's own comment for why).
@@ -139,7 +140,7 @@ Deno.serve(async (req: Request) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: `${orgName} <noreply@cantia.ch>`,
+        from: documentsFrom(orgName),
         to: [profile.personal_email],
         subject: t(locale, 'subject', { month: monthLabel }),
         html,

@@ -1,3 +1,4 @@
+import { documentsFrom } from '../_shared/senders.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 // Cantia Accounting emails (FR/DE/IT). The database writes what to send in
@@ -588,7 +589,7 @@ Deno.serve(async (req: Request) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: `${senderName} <noreply@cantia.ch>`,
+        from: documentsFrom(senderName),
         to: [row.to_email],
         reply_to: replyTo,
         subject: mail.subject.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'),

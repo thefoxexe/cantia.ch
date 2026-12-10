@@ -1,3 +1,4 @@
+import { documentsFrom } from '../_shared/senders.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { applyEmailVariables, buildDocumentEmailHtml, sendResendEmail } from '../_shared/resend.ts';
 import { pdfT, resolveDocLocale } from '../_shared/pdf-i18n.ts';
@@ -82,7 +83,7 @@ Deno.serve(async (req: Request) => {
 
     const { ok, error, id: resendId } = await sendResendEmail({
       apiKey,
-      from: `${orgName} <noreply@cantia.ch>`,
+      from: documentsFrom(orgName),
       to: [work.client_email],
       replyTo: org?.email,
       subject,
