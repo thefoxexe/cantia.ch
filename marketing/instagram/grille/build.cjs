@@ -24,12 +24,12 @@ const POSTS = [
   { theme: CREAM, n: '01', plain: 'Le devis', accent: 'en quelques minutes.', visual: { type: 'doc', src: f('assets/marketing/site/devis-complet.jpg') } },
   { theme: COPPER, n: '02', plain: 'Le planning', accent: 'de toute l’équipe.', visual: { type: 'screen', src: E('desk-planning'), pos: '34% 10%' } },
   { theme: CREAM, n: '03', plain: 'La facture', accent: 'avec QR suisse.', visual: { type: 'doc', src: f('assets/marketing/site/facture-qr.jpg'), pos: 'bottom' } },
-  { theme: COPPER, n: '04', plain: 'Le chantier', accent: 'dans la poche.', visual: { type: 'phone', src: E('phone-chantiers_p1_feed') } },
+  { theme: COPPER, n: '04', plain: 'Le terrain', accent: 'dans la poche.', visual: { type: 'phone', src: E('phone-chantiers_p1_feed') } },
   { theme: INK, brand: true },
   { theme: COPPER, n: '06', plain: 'Les heures', accent: 'saisies sur place.', visual: { type: 'phone', src: E('phone-rh') } },
   { theme: CREAM, n: '07', plain: 'Les salaires', accent: 'aux taux suisses.', visual: { type: 'doc', src: f('public/showcase/fiche-salaire.webp') } },
   { theme: COPPER, n: '08', plain: 'La trésorerie', accent: 'sur 90 jours.', visual: { type: 'phone', src: E('phone-tresorerie') } },
-  { theme: CREAM, n: '09', plain: 'La marge', accent: 'de chaque chantier.', visual: { type: 'screen', src: E('desk-chantiers_p1_profitability'), pos: '30% 6%' } },
+  { theme: CREAM, n: '09', plain: 'La marge', accent: 'de chaque projet.', visual: { type: 'screen', src: E('desk-chantiers_p1_profitability'), pos: '30% 6%' } },
 ];
 
 const css = (t) => `
@@ -62,15 +62,18 @@ function page(p) {
   if (p.brand) {
     return `<!doctype html><html><head><meta charset="utf-8"><style>${css(t)}
 .mark{position:absolute;left:50%;top:330px;transform:translateX(-50%);width:300px}
-.w{position:absolute;left:0;right:0;top:720px;text-align:center;font-size:96px;letter-spacing:-4px;font-weight:500}
-.s{position:absolute;left:0;right:0;top:830px;text-align:center;font-family:Serif;font-style:italic;font-size:92px;color:${t.accent}}
-.ch{position:absolute;left:0;right:0;top:1060px;display:flex;justify-content:center;align-items:center;gap:20px;font-size:34px;color:${t.muted}}
+.mark{top:220px!important;width:240px!important}
+.w{position:absolute;left:0;right:0;top:560px;text-align:center;font-size:92px;letter-spacing:-4px;font-weight:500;line-height:1.05}
+.wheel{position:absolute;left:0;right:0;top:770px;text-align:center;font-family:Serif;font-style:italic;font-size:84px;line-height:1.08;color:${t.accent}}
+.wheel span{display:block}
+.ch{position:absolute;left:0;right:0;top:1170px;display:flex;justify-content:center;align-items:center;gap:20px;font-size:34px;color:${t.muted}}
 .flag{width:40px;height:40px;background:#d52b1e;border-radius:6px;position:relative}
 .flag:before{content:'';position:absolute;left:16px;top:8px;width:8px;height:24px;background:#fff}
 .flag:after{content:'';position:absolute;left:8px;top:16px;width:24px;height:8px;background:#fff}
 </style></head><body>
-<img class="mark" src="${f('assets/brand/mark-white.png')}">
-<div class="w">La suite logique</div><div class="s">de vos chantiers.</div>
+<img class="mark" src="${f('assets/brand/mark.png')}">
+<div class="w">La suite logique<br>de vos</div>
+<div class="wheel"><span style="opacity:.28">projets.</span><span style="opacity:.55">chantiers.</span><span>mandats.</span><span style="opacity:.45">dossiers.</span></div>
 <div class="ch"><span class="flag"></span>Logiciel suisse · cantia.ch</div>
 <div class="foot"><span></span><span class="swipe">Découvrir ${arrow}</span></div>
 </body></html>`;
