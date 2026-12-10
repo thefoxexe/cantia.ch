@@ -43,7 +43,7 @@ export function SiteImage({
     width: typeof width === 'number' ? Math.round(width) : undefined,
     height: typeof height === 'number' ? Math.round(height) : undefined,
     loading: priority ? 'eager' : 'lazy',
-    fetchpriority: priority ? 'high' : undefined,
+    fetchPriority: priority ? 'high' : undefined,
     decoding: 'async',
     draggable: false,
     style: { ...flat, display: 'block', objectFit: FIT[resizeMode] ?? 'cover', maxWidth: 'none' },

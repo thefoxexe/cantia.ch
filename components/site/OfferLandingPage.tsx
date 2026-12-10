@@ -1,3 +1,4 @@
+import { ProductGallery } from './ProductGallery';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -14,6 +15,7 @@ const HOME = { de: 'Startseite', it: 'Home' } as const;
 // /de/offerte-erstellen and /it/creare-preventivo (lib/site/offerLanding.ts):
 // the quote page of each language, with steps, what goes on a quote, a free
 // template, the way to the QR invoice, an honest comparison and a FAQ.
+
 export function OfferLandingPage({ locale }: { locale: OfferLocale }) {
   const c = OFFER_LANDING[locale];
   const p = usePrefix();
@@ -104,6 +106,12 @@ export function OfferLandingPage({ locale }: { locale: OfferLocale }) {
             <Text style={[sans, styles.note, { marginTop: 4 }]}>{c.templateHint}</Text>
           </View>
         </View>
+      </Section>
+
+      {/* Real screens: the quote in the app and the PDF the customer gets */}
+      <Section>
+        <SectionHead eyebrow={locale === 'de' ? 'Offerte' : 'Preventivo'} plain={locale === 'de' ? 'Das Modul in Bildern.' : 'Il modulo in immagini.'} />
+        <ProductGallery module="devis" bare />
       </Section>
 
       {/* Quote to QR invoice */}

@@ -18,17 +18,31 @@ const TITLE: Record<SiteLocale, { plain: string; lead: string }> = {
   it: { plain: 'Cantia in immagini', lead: 'Le schermate dell’app e i documenti che producono, così come li ricevono i suoi clienti.' },
 };
 
-type Item = { file: string; caption: string; alt: string };
+const MODULE_TITLE: Record<SiteLocale, string> = { fr: 'En images', de: 'In Bildern', it: 'In immagini' };
 
-export function ProductGallery() {
+type Item = { file: string; caption: string; alt: string; modules: string[] };
+
+// Module slug (solutions/<slug>, or "devis" for the localized quote pages)
+// whose pictures to show; none: every picture (features page).
+export function productImages(locale: SiteLocale, module?: string): Item[] {
+  const all = (IMAGES as unknown as Record<SiteLocale, Item[]>)[locale] ?? [];
+  return module ? all.filter((it) => it.modules.includes(module)) : all;
+}
+
+export function ProductGallery({ module, bare }: { module?: string; bare?: boolean }) {
   const locale = useSiteLocale();
   const { phone } = useSiteLayout();
-  const items = (IMAGES as Record<SiteLocale, Item[]>)[locale];
+  const items = productImages(locale, module);
+  if (!items.length) return null;
   const t = TITLE[locale];
   return (
-    <View style={[styles.section, phone && { paddingTop: 30 }]}>
-      <Headline level={2} plain={t.plain} size={phone ? 26 : 29} style={{ letterSpacing: -1, marginBottom: 10 }} />
-      <Text style={[sans, styles.lead]}>{t.lead}</Text>
+    <View style={[!bare && styles.section, !bare && phone && { paddingTop: 30 }]}>
+      {bare ? null : (
+        <>
+          <Headline level={2} plain={module ? MODULE_TITLE[locale] : t.plain} size={phone ? 26 : 29} style={{ letterSpacing: -1, marginBottom: 10 }} />
+          <Text style={[sans, styles.lead]}>{t.lead}</Text>
+        </>
+      )}
       <View style={[styles.grid, { gap: phone ? 22 : 28 }]}>
         {items.map((it) => (
           <View key={it.file} style={[styles.item, { width: phone ? '100%' : 'calc(50% - 14px)' as unknown as number }]}>

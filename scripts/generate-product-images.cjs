@@ -32,7 +32,9 @@ const html = ({ app, side, kind, tag, caption }) => `<!doctype html><html><head>
 @font-face{font-family:DM;src:url(file://${R}/public/fonts/dm-sans-latin-ext.woff2);unicode-range:U+0100-024F}
 *{box-sizing:border-box;margin:0}
 body{width:1600px;height:1000px;background:#f6f4ef;font-family:DM,sans-serif;position:relative;overflow:hidden}
-.win{position:absolute;left:70px;top:90px;width:1060px;border-radius:14px;background:#fff;border:1px solid #dfe0d7;box-shadow:0 30px 70px rgba(37,41,33,.16);overflow:hidden}
+.win{position:absolute;left:70px;top:90px;width:1060px;}
+.win.solo{width:1460px;height:790px;}
+.win{border-radius:14px;background:#fff;border:1px solid #dfe0d7;box-shadow:0 30px 70px rgba(37,41,33,.16);overflow:hidden}
 .bar{height:22px;border-bottom:1px solid #ecece4}
 .win>img{display:block;width:100%}
 .doc,.wide{position:absolute;background:#fff;border-radius:6px;box-shadow:0 30px 70px rgba(37,41,33,.22);overflow:hidden;border:1px solid #e6e4dc}
@@ -46,8 +48,8 @@ body{width:1600px;height:1000px;background:#f6f4ef;font-family:DM,sans-serif;pos
 .tag{font-size:15px;font-weight:600;color:#a65d36;border:1px solid #e3cdbf;background:#fff;border-radius:999px;padding:6px 14px}
 .cap{font-size:22px;color:#252921;font-weight:500}
 </style></head><body>
-<div class="win"><div class="bar"></div><img src="file://${source(app)}"></div>
-${kind === 'phone' ? `<div class="phone"><img src="file://${source(side)}"></div>` : `<div class="${kind}"><img src="file://${source(side)}"></div>`}
+<div class="win${kind === 'none' ? ' solo' : ''}"><div class="bar"></div><img src="file://${source(app)}"></div>
+${kind === 'none' ? '' : kind === 'phone' ? `<div class="phone"><img src="file://${source(side)}"></div>` : `<div class="${kind}"><img src="file://${source(side)}"></div>`}
 <div class="foot"><img src="file://${R}/assets/brand/logo.png"><span class="tag">${tag}</span><span class="cap">${caption}</span></div>
 </body></html>`;
 

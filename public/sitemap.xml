@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://cantia.ch/</loc>
     <lastmod>2026-12-10</lastmod>
@@ -49,56 +49,116 @@
     <loc>https://cantia.ch/solutions/devis</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-devis-artisan.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-devis-signe-en-ligne.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-devis-nettoyage.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/facturation</loc>
     <lastmod>2026-11-25</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-facture-qr-suisse.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-heures-facturees.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/rapports-chantier</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier-pdf.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-notes-chantier-telephone.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/dictee-vocale</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-notes-chantier-telephone.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/planning</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier-pdf.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/rentabilite</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-rentabilite-chantier.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/rh-salaires</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-heures-facturees.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-saisie-heures.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-fiche-de-salaire.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-certificat-de-salaire.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/travaux-supplementaires</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-travaux-supplementaires.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/soumissions</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-soumissions.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/metres</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-soumissions.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/tresorerie</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-tresorerie.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/integrations</loc>
@@ -904,6 +964,41 @@
     <loc>https://cantia.ch/aide/videos</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.4</priority>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/5IidxsfaWIo/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>Créer son compte et démarrer sur Cantia</video:title>
+      <video:description>L’inscription, la vérification de l’e-mail et les premiers réglages de votre entreprise.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/5IidxsfaWIo</video:player_loc>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/qVVdCULm5_M/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>Créer un devis à la voix</video:title>
+      <video:description>Dictez les lignes de votre devis : Cantia les met en forme avec quantités, unités et prix.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/qVVdCULm5_M</video:player_loc>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/vN0iQ-WNvNg/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>Transformer un devis accepté en facture</video:title>
+      <video:description>Du devis signé à la facture en un clic : toutes les lignes sont reprises.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/vN0iQ-WNvNg</video:player_loc>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/F2PeSWeYwCc/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>Créer une facture et la QR-facture suisse</video:title>
+      <video:description>Une facture avec son bulletin QR suisse, prête à envoyer ou à imprimer.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/F2PeSWeYwCc</video:player_loc>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://i.ytimg.com/vi/W76FnfQrUlc/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>Facturer un acompte</video:title>
+      <video:description>Demandez un acompte sur un devis : il est déduit tout seul de la facture finale.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/W76FnfQrUlc</video:player_loc>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
   </url>
   <url>
     <loc>https://cantia.ch/aide/ressources</loc>
@@ -1059,46 +1154,91 @@
     <loc>https://cantia.ch/de/offerte-erstellen</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.4</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-offerte-handwerker.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-offerte-online-unterschrieben.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/facturation</loc>
     <lastmod>2026-11-25</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-qr-rechnung-schweiz.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-stunden-verrechnen.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/rapports-chantier</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-baustellenplanung.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-bauprogramm-pdf.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-baustellennotizen-handy.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/dictee-vocale</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-baustellennotizen-handy.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/planning</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-baustellenplanung.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-bauprogramm-pdf.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/rentabilite</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-baustellen-rentabilitaet.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/rh-salaires</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-stunden-verrechnen.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-stundenerfassung.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/soumissions</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-leistungsverzeichnisse.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/metres</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-leistungsverzeichnisse.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/travaux-supplementaires</loc>
@@ -1109,6 +1249,9 @@
     <loc>https://cantia.ch/de/solutions/tresorerie</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-liquiditaet.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/de/integrations</loc>
@@ -1844,46 +1987,91 @@
     <loc>https://cantia.ch/it/creare-preventivo</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.4</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-preventivo-artigiano.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-preventivo-firmato-online.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/facturation</loc>
     <lastmod>2026-11-25</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-fattura-qr-svizzera.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-ore-fatturate.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/rapports-chantier</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-pianificazione-cantiere.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-programma-lavori-pdf.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-note-cantiere-telefono.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/dictee-vocale</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-note-cantiere-telefono.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/planning</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-pianificazione-cantiere.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-programma-lavori-pdf.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/rentabilite</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-redditivita-cantiere.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/rh-salaires</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-ore-fatturate.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-registrazione-ore.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/soumissions</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-capitolati.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/metres</loc>
     <lastmod>2026-11-18</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-capitolati.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/travaux-supplementaires</loc>
@@ -1894,6 +2082,9 @@
     <loc>https://cantia.ch/it/solutions/tresorerie</loc>
     <lastmod>2026-11-10</lastmod>
     <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-tesoreria.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://cantia.ch/it/integrations</loc>
@@ -2784,10 +2975,13 @@
       <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://cantia.ch/images/produit/cantia-dossier-chantier.jpg</image:loc>
+      <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier-pdf.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier-pdf.jpg</image:loc>
+      <image:loc>https://cantia.ch/images/produit/cantia-notes-chantier-telephone.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-travaux-supplementaires.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-facture-qr-suisse.jpg</image:loc>
@@ -2805,10 +2999,19 @@
       <image:loc>https://cantia.ch/images/produit/cantia-certificat-de-salaire.jpg</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-rentabilite-chantier.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-soumissions.jpg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-tableau-de-bord.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-tresorerie.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-equipe-roles.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-devis-nettoyage.jpg</image:loc>
@@ -2861,16 +3064,31 @@
       <image:loc>https://cantia.ch/images/produit/cantia-bauprogramm-pdf.jpg</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-baustellennotizen-handy.jpg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-qr-rechnung-schweiz.jpg</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-stunden-verrechnen.jpg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-stundenerfassung.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-baustellen-rentabilitaet.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-leistungsverzeichnisse.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-dashboard.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-liquiditaet.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-team-rollen.jpg</image:loc>
     </image:image>
   </url>
   <url>
@@ -2920,16 +3138,31 @@
       <image:loc>https://cantia.ch/images/produit/cantia-programma-lavori-pdf.jpg</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-note-cantiere-telefono.jpg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-fattura-qr-svizzera.jpg</image:loc>
     </image:image>
     <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-ore-fatturate.jpg</image:loc>
+    </image:image>
+    <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-registrazione-ore.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-redditivita-cantiere.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-capitolati.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-cruscotto.jpg</image:loc>
     </image:image>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-tesoreria.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://cantia.ch/images/produit/cantia-squadra-ruoli.jpg</image:loc>
     </image:image>
   </url>
   <url>

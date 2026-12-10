@@ -54,6 +54,26 @@ const TRADE_SLUGS = new Set([
 ]);
 
 export const SITE = 'https://cantia.ch';
+
+// Product pictures (lib/site/productImages.json, built by
+// scripts/generate-product-images.cjs) shown on a page: every picture on the
+// features page, a module's own on its solutions/<slug> page (and the
+// localized DE/IT quote pages). Used for the ImageObjects of the JSON-LD and
+// the <image:image> entries of the sitemap.
+const PRODUCT_IMAGES = JSON.parse(readFileSync(new URL('../lib/site/productImages.json', import.meta.url), 'utf8'));
+export function productImagesFor(routePath) {
+  const { locale, bare } = localeAndBareOf(routePath);
+  const all = PRODUCT_IMAGES[locale] ?? [];
+  if (bare === 'fonctionnalites') return all;
+  const module = bare.match(/^solutions\/([a-z-]+)$/)?.[1] ?? (['offerte-erstellen', 'creare-preventivo'].includes(bare) ? 'devis' : null);
+  return module ? all.filter((img) => img.modules.includes(module)) : [];
+}
+export const productImageUrl = (img) => `${SITE}/images/produit/${img.file}`;
+
+// Tutorial videos published on YouTube and shown on the help center's video
+// page (snapshot of public_list_tutorial_videos, French). Refresh the file
+// when a video is added in the admin « Tutoriels » page.
+export const TUTORIAL_VIDEOS = JSON.parse(readFileSync(new URL('../lib/site/tutorialVideos.json', import.meta.url), 'utf8'));
 export const OG_IMAGE = `${SITE}/og-image.jpg`;
 
 // The share image of a page (scripts/generate-og-images.mjs writes it at build
@@ -5356,6 +5376,23 @@ export function jsonLdFor(url, route) {
       })),
     });
   }
+  const images = productImagesFor(routePath);
+  for (const img of images) {
+    graph.push({
+      '@type': 'ImageObject',
+      contentUrl: productImageUrl(img),
+      url: productImageUrl(img),
+      name: img.caption,
+      caption: img.alt,
+      inLanguage: locale,
+      width: '1600',
+      height: '1000',
+      creator: { '@id': `${SITE}/#organization` },
+      copyrightNotice: 'Cantia',
+      creditText: 'Cantia',
+    });
+  }
+
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 

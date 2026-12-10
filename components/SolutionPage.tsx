@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, usePathname } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Btn, Eyebrow, Headline, Hover, TextLink, Wrap } from './site/Primitives';
 import { Breadcrumbs, DocVisual, Section, SectionHead, SitePage, useSiteLayout, usePrefix } from './site/Sections';
 import { EXPORTS } from './site/exports';
 import { FaqItem } from './site/FamilyPage';
 import { useSiteLocale } from './site/SiteNav';
+import { ProductGallery, productImages } from './site/ProductGallery';
 import { SITE_PAGES } from '../lib/site/pages';
 import { sans, serif, site } from '../lib/siteTheme';
 import { useMarketingDict } from '../lib/i18n';
@@ -37,9 +38,9 @@ export interface SolutionRelatedLink {
 }
 
 const T = {
-  fr: { try: 'Essayer Cantia', pricing: 'Voir les tarifs', features: 'Ce que fait le module', featuresTitle: 'Tout ce qu’il faut, rien de plus.', steps: 'Dans votre quotidien', stepsTitle: 'Comment ça se passe.', faq: 'Les réponses utiles', faqTitle: 'Vos questions.', related: 'Voir aussi', relatedTitle: 'Les modules qui vont avec.', docTitle: 'Ce que montre le document.' },
-  de: { try: 'Cantia testen', pricing: 'Preise ansehen', features: 'Was das Modul macht', featuresTitle: 'Alles Nötige, nichts zu viel.', steps: 'In Ihrem Alltag', stepsTitle: 'So läuft es ab.', faq: 'Die wichtigsten Antworten', faqTitle: 'Ihre Fragen.', related: 'Siehe auch', relatedTitle: 'Die passenden Module.', docTitle: 'Was das Dokument zeigt.' },
-  it: { try: 'Provare Cantia', pricing: 'Vedere i prezzi', features: 'Cosa fa il modulo', featuresTitle: 'Tutto il necessario, niente di più.', steps: 'Nella vostra giornata', stepsTitle: 'Come funziona.', faq: 'Le risposte utili', faqTitle: 'Le vostre domande.', related: 'Vedi anche', relatedTitle: 'I moduli che vanno insieme.', docTitle: 'Cosa mostra il documento.' },
+  fr: { try: 'Essayer Cantia', pricing: 'Voir les tarifs', features: 'Ce que fait le module', featuresTitle: 'Tout ce qu’il faut, rien de plus.', steps: 'Dans votre quotidien', stepsTitle: 'Comment ça se passe.', faq: 'Les réponses utiles', faqTitle: 'Vos questions.', related: 'Voir aussi', relatedTitle: 'Les modules qui vont avec.', docTitle: 'Ce que montre le document.', imagesTitle: 'Le module en images.' },
+  de: { try: 'Cantia testen', pricing: 'Preise ansehen', features: 'Was das Modul macht', featuresTitle: 'Alles Nötige, nichts zu viel.', steps: 'In Ihrem Alltag', stepsTitle: 'So läuft es ab.', faq: 'Die wichtigsten Antworten', faqTitle: 'Ihre Fragen.', related: 'Siehe auch', relatedTitle: 'Die passenden Module.', docTitle: 'Was das Dokument zeigt.', imagesTitle: 'Das Modul in Bildern.' },
+  it: { try: 'Provare Cantia', pricing: 'Vedere i prezzi', features: 'Cosa fa il modulo', featuresTitle: 'Tutto il necessario, niente di più.', steps: 'Nella vostra giornata', stepsTitle: 'Come funziona.', faq: 'Le risposte utili', faqTitle: 'Le vostre domande.', related: 'Vedi anche', relatedTitle: 'I moduli che vanno insieme.', docTitle: 'Cosa mostra il documento.', imagesTitle: 'Il modulo in immagini.' },
 } as const;
 
 // "Saurez-vous payer les salaires dans trois semaines ?" -> plain + accent:
@@ -94,6 +95,7 @@ export function SolutionPage({
   closingText: string;
 }) {
   const locale = useSiteLocale();
+  const moduleSlug = usePathname().match(/\/solutions\/([a-z-]+)/)?.[1];
   const L = SITE_PAGES[locale].labels;
   const t = T[locale] ?? T.fr;
   const p = usePrefix();
@@ -167,6 +169,14 @@ export function SolutionPage({
             ))}
           </View>
           </View>
+        </Section>
+      ) : null}
+
+      {/* Real screens of the module and the documents they produce */}
+      {moduleSlug && productImages(locale, moduleSlug).length ? (
+        <Section white={!doc}>
+          <SectionHead eyebrow={kicker} plain={t.imagesTitle} />
+          <ProductGallery module={moduleSlug} bare />
         </Section>
       ) : null}
 
