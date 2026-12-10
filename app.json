@@ -63,6 +63,12 @@
       "favicon": "./assets/favicon.png",
       "output": "static",
       "bundler": "metro"
+    },
+    "owner": "bastiendevs-team",
+    "extra": {
+      "eas": {
+        "projectId": "d49836a0-e3bb-4117-b576-298b9a40a0a9"
+      }
     }
   }
 }
