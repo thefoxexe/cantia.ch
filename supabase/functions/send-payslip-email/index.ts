@@ -89,7 +89,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const [{ data: org }, { data: member }] = await Promise.all([
-      admin.from('organizations').select('name, logo_url, locale, email_signature').eq('id', slip.organization_id).single(),
+      admin.from('organizations').select('name, email, logo_url, locale, email_signature').eq('id', slip.organization_id).single(),
       profile.user_id
         ? admin.from('organization_members').select('full_name').eq('organization_id', slip.organization_id).eq('user_id', profile.user_id).maybeSingle()
         : admin.from('payroll_ghost_employees').select('full_name').eq('id', profile.ghost_employee_id).maybeSingle(),
@@ -142,6 +142,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         from: documentsFrom(orgName),
         to: [profile.personal_email],
+        ...(org?.email ? { reply_to: org.email } : {}),
         subject: t(locale, 'subject', { month: monthLabel }),
         html,
       }),
