@@ -60,7 +60,21 @@ function textToHtmlLines(text: string): string {
   return escapeHtml(text).split('\n').join('<br/>');
 }
 function applyEmailVariables(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key: string) => vars[key] ?? match);
+  // An empty value (a devis without chantier, a client without name) must
+  // not leave "pour ." or "Bonjour ," behind: the marker is dropped together
+  // with the little word that introduces it.
+  const EMPTY = '\u0000';
+  const filled = template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key: string) => {
+    const value = vars[key];
+    if (value === undefined) return match;
+    return value.trim() ? value : EMPTY;
+  });
+  if (!filled.includes(EMPTY)) return filled;
+  return filled
+    .replace(/[ \t]+(?:pour|pour le|pour la|pour les|du|de la|des|de|concernant|für|für das|für den|für die|betreffend|per|per il|per la|del|della|for)[ \t]+\u0000/gi, EMPTY)
+    .replace(/[ \t]*\u0000[ \t]*(?=[.,;:!?])/g, '')
+    .replace(/[ \t]*\u0000/g, '')
+    .replace(/[ \t]{2,}/g, ' ');
 }
 
 function buildDocumentEmailHtml(params: {
