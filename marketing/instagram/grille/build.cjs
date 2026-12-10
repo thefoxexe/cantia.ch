@@ -15,9 +15,9 @@ const OUT = path.join(__dirname, 'out');
 const f = (p) => `file://${path.join(R, p)}`;
 const E = (n) => f(`marketing/ecrans-app/fr-${n}.jpg`);
 
-const CREAM = { bg: '#f6f4ef', ink: '#252921', accent: '#a65d36', muted: '#53574e', card: '#ffffff' };
+const CREAM = { bg: '#f6f4ef', ink: '#1f1a17', accent: '#a65d36', muted: '#5c534c', card: '#ffffff' };
 const COPPER = { bg: '#a65d36', ink: '#ffffff', accent: '#f3dcc8', muted: '#f6e7da', card: '#ffffff' };
-const INK = { bg: '#252921', ink: '#ffffff', accent: '#d9946c', muted: '#c9cbc0', card: '#ffffff' };
+const INK = { bg: '#1f1a17', ink: '#ffffff', accent: '#d9946c', muted: '#cfc6bd', card: '#ffffff' };
 
 // visual: { type: 'doc' | 'screen' | 'phone', src, pos }
 const POSTS = [
@@ -47,10 +47,10 @@ body{width:1080px;height:1440px;position:relative;overflow:hidden;background:${t
 .doc img{display:block;width:100%;height:100%;object-fit:cover}
 .screen{position:absolute;left:0;top:0;width:1040px;height:100%;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.22)}
 .screen img{width:100%;height:100%;object-fit:cover;transform:scale(1.55);transform-origin:var(--pos)}
-.phone{position:absolute;left:50%;top:0;transform:translateX(-50%);width:430px;padding:14px;background:#1d201a;border-radius:58px;box-shadow:0 40px 90px rgba(0,0,0,.3);height:calc(100% + 240px)}
+.phone{position:absolute;left:50%;top:0;transform:translateX(-50%);width:430px;padding:14px;background:#141210;border-radius:58px;box-shadow:0 40px 90px rgba(0,0,0,.3);height:calc(100% + 240px)}
 .phone img{display:block;width:100%;border-radius:46px}
 .foot{position:absolute;left:84px;right:84px;bottom:70px;display:flex;justify-content:space-between;align-items:center;font-size:32px;font-weight:500;color:${t.ink}}
-.swipe{display:flex;align-items:center;gap:18px;padding:18px 30px;border-radius:999px;background:${t.bg === '#f6f4ef' ? '#252921' : '#ffffff'};color:${t.bg === '#f6f4ef' ? '#ffffff' : '#252921'}}
+.swipe{display:flex;align-items:center;gap:18px;padding:18px 30px;border-radius:999px;background:${t.bg === '#f6f4ef' ? '#1f1a17' : '#ffffff'};color:${t.bg === '#f6f4ef' ? '#ffffff' : '#1f1a17'}}
 .swipe svg{width:34px;height:34px}
 .dots{display:flex;gap:12px}.dots i{width:14px;height:14px;border-radius:50%;background:${t.ink};opacity:.3}.dots i:first-child{opacity:1}
 `;
