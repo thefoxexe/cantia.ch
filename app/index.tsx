@@ -14,6 +14,7 @@ import { marketingPageTitle } from '../lib/marketingSeoTitles';
 import { gutter, sans, site } from '../lib/siteTheme';
 import { authHref, useSyncMarketingLocaleFromPath } from '../lib/appHost';
 import { HeroDevices } from '../components/site/HeroDevices';
+import { SwissFlag } from '../components/site/SwissVisuals';
 import { FaqItem } from '../components/site/FamilyPage';
 import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/site/sectors';
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
@@ -114,9 +115,14 @@ function LandingContent() {
                     <TextLink label={h.explore} href={`${p}/fonctionnalites`} size={phone || width <= 900 ? 11 : 12} />
                   </View>
                 </View>
+                <Text style={[sans, styles.trialNote, { fontSize: phone || width <= 900 ? 11 : 12 }]}>{h.trialNote}</Text>
                 <TeamPriceHeroLine small={phone || width <= 900} />
-                <View style={{ marginTop: phone ? 18 : 20 }}>
+                <View style={[styles.trustRow, { marginTop: phone ? 18 : 20 }]}>
                   <HeroRating locale={locale} small={phone || width <= 900} />
+                  <View style={styles.swissNote}>
+                    <SwissFlag size={phone || width <= 900 ? 13 : 14} />
+                    <Text style={[sans, { fontSize: phone || width <= 900 ? 12 : 13, color: site.muted }]}>{h.swissNote}</Text>
+                  </View>
                 </View>
               </View>
               <View style={phone ? undefined : { flex: heroFlex[1], minWidth: 0 }}>
@@ -316,7 +322,10 @@ const SECTOR_ICON: Record<SectorKey, keyof typeof Feather.glyphMap> = { batiment
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: site.bg },
   heroTop: { flexDirection: 'row', alignItems: 'flex-end' },
-  lead: { lineHeight: 26, color: site.muted, maxWidth: 400 },
+  lead: { lineHeight: 26, color: site.muted, maxWidth: 440 },
+  trialNote: { color: site.muted, marginTop: 14, lineHeight: 18 },
+  trustRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 18, rowGap: 10 },
+  swissNote: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   stage: { backgroundColor: site.stage, borderWidth: 1, borderColor: site.stageBorder, overflow: 'hidden', position: 'relative' },
   stageTag: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
