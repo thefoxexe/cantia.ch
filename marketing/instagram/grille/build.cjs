@@ -1,4 +1,4 @@
-// Instagram profile grid, version 2: nine complete covers of 1080×1440 (3:4,
+// Instagram profile grid, version 2: nine complete covers of 1080×1350 (4:5,
 // the profile grid's ratio, nothing cropped). Each cover stands on its own —
 // one feature, its title, the real product, and a « Glissez » cue — and
 // together they draw a checkerboard in the brand colours (cream, copper, ink
@@ -39,7 +39,7 @@ const css = (t) => `
 @font-face{font-family:DM;src:url(${f('public/fonts/dm-sans-latin.woff2')})}
 @font-face{font-family:DM;src:url(${f('public/fonts/dm-sans-latin-ext.woff2')});unicode-range:U+0100-024F}
 *{box-sizing:border-box;margin:0}
-body{width:1080px;height:1440px;position:relative;overflow:hidden;background:${t.bg};font-family:DM,sans-serif;color:${t.ink}}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;background:${t.bg};font-family:DM,sans-serif;color:${t.ink}}
 .label{position:absolute;left:84px;top:96px;font-size:34px;font-weight:500;color:${t.muted}}
 .mk{position:absolute;right:84px;top:88px;height:52px}
 .text{position:absolute;left:84px;top:156px;width:860px;font-size:80px;line-height:1.06;letter-spacing:-2.5px;font-weight:500}
@@ -53,8 +53,8 @@ function page(p) {
   const t = p.theme;
   if (p.brand) {
     return `<!doctype html><html><head><meta charset="utf-8"><style>${css(t)}
-.big{position:absolute;left:50%;top:400px;transform:translateX(-50%);width:300px}
-.w{position:absolute;left:0;right:0;top:800px;text-align:center;font-size:80px;letter-spacing:-2.5px;font-weight:500;line-height:1.06}
+.big{position:absolute;left:50%;top:340px;transform:translateX(-50%);width:300px}
+.w{position:absolute;left:0;right:0;top:740px;text-align:center;font-size:80px;letter-spacing:-2.5px;font-weight:500;line-height:1.06}
 .u{position:absolute;left:0;right:0;bottom:110px;text-align:center;font-size:34px;color:${t.muted}}
 </style></head><body>
 <img class="big" src="${f('assets/brand/mark.png')}">
@@ -75,7 +75,7 @@ ${vis}
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();
-  const pg = await b.newPage({ viewport: { width: 1080, height: 1440 } });
+  const pg = await b.newPage({ viewport: { width: 1080, height: 1350 } });
   for (let i = 0; i < 9; i++) {
     const tmp = path.join(OUT, `p${i}.html`);
     fs.writeFileSync(tmp, page(POSTS[i]));
@@ -85,7 +85,7 @@ ${vis}
     fs.unlinkSync(tmp);
   }
   const tiles = [...Array(9)].map((_, i) => `<img src="file://${path.join(OUT, `post-${i + 1}.jpg`)}">`).join('');
-  await pg.setContent(`<style>body{margin:0;background:#fff}div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:1080px}img{width:100%;display:block}</style><div>${tiles}</div>`);
+  await pg.setContent(`<style>body{margin:0;background:#fff}div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:1080px}img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}</style><div>${tiles}</div>`);
   await pg.waitForTimeout(600);
   await pg.screenshot({ path: path.join(OUT, 'apercu-profil.jpg'), type: 'jpeg', quality: 90, fullPage: true });
   await b.close();

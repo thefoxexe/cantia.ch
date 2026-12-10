@@ -71,7 +71,7 @@ const BASE = `
 @font-face{font-family:DM;src:url(${f('public/fonts/dm-sans-latin.woff2')})}
 @font-face{font-family:DM;src:url(${f('public/fonts/dm-sans-latin-ext.woff2')});unicode-range:U+0100-024F}
 *{box-sizing:border-box;margin:0}
-body{width:1080px;height:1440px;position:relative;overflow:hidden;font-family:DM,sans-serif}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:DM,sans-serif}
 .label{position:absolute;left:84px;top:96px;font-size:34px;font-weight:500}
 .mk{position:absolute;right:84px;top:88px;height:52px}
 .text{position:absolute;left:84px;top:156px;width:880px;font-size:72px;line-height:1.08;letter-spacing:-2.2px;font-weight:500}
@@ -93,7 +93,7 @@ function visual(v) {
       : `<div class="doc" style="background-image:url('${v.src}')"></div>`;
   }
   const s = 912 / v.w;
-  const h = Math.min(v.h * s, 1440 - 480 - 60);
+  const h = Math.min(v.h * s, 1350 - 480 - 60);
   return `<div class="crop" style="height:${h}px;background-image:url('${v.src}');background-size:${v.sw * s}px auto;background-position:${-v.x * s}px ${-v.y * s}px"></div>`;
 }
 
@@ -120,7 +120,7 @@ function closing(c) {
 
 (async () => {
   const b = await chromium.launch();
-  const pg = await b.newPage({ viewport: { width: 1080, height: 1440 } });
+  const pg = await b.newPage({ viewport: { width: 1080, height: 1350 } });
   for (let i = 0; i < CAROUSELS.length; i++) {
     const c = CAROUSELS[i];
     const dir = path.join(OUT, `carrousel-${i + 1}`);
@@ -138,11 +138,11 @@ function closing(c) {
     }
     const n = pages.length + 1;
     const tiles = [...Array(n)].map((_, k) => `<img src="file://${path.join(dir, `slide-${k + 1}.jpg`)}">`).join('');
-    await pg.setViewportSize({ width: 360 * n + 8 * (n - 1), height: 480 });
+    await pg.setViewportSize({ width: 360 * n + 8 * (n - 1), height: 450 });
     await pg.setContent(`<style>body{margin:0;background:#fff}div{display:flex;gap:8px}img{width:360px;display:block}</style><div>${tiles}</div>`);
     await pg.waitForTimeout(400);
     await pg.screenshot({ path: path.join(dir, 'apercu.jpg'), type: 'jpeg', quality: 85 });
-    await pg.setViewportSize({ width: 1080, height: 1440 });
+    await pg.setViewportSize({ width: 1080, height: 1350 });
   }
   await b.close();
 })();

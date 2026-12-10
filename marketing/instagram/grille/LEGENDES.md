@@ -1,14 +1,14 @@
 # Instagram : 9 carrousels, légendes et ordre de publication
 
 Les images sont dans `out/carrousel-N/` (slide-1.jpg = couverture de la grille).
-Format 1080 × 1440 (3:4) : rien n'est rogné dans la grille du profil.
+Format 1080 × 1350 (4:5). Dans la grille du profil, Instagram affiche les cases en 3:4 et coupe un peu les bords gauche et droit ; le post s'ouvre en entier.
 
 ## Avant de publier
 
 1. Archiver les anciens posts (Profil → post → … → Archiver).
 2. Publier dans l'ordre ci-dessous, **du carrousel 9 au carrousel 1**. Le dernier publié se place en haut à gauche : la grille se dessine dans le bon sens.
 3. Publier les 9 le même jour, ou un par jour en gardant l'ordre. Ne rien publier d'autre entre-temps, sinon la grille se décale.
-4. À l'import, choisir le format 3:4 (sinon Instagram recadre en 4:5).
+4. À l'import, garder le format d'origine (4:5).
 
 ## Ordre et légendes
 
