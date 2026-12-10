@@ -14,13 +14,13 @@ import { marketingPageTitle } from '../lib/marketingSeoTitles';
 import { gutter, sans, site } from '../lib/siteTheme';
 import { authHref, useSyncMarketingLocaleFromPath } from '../lib/appHost';
 import { HeroDevices } from '../components/site/HeroDevices';
-import { SwissFlag } from '../components/site/SwissVisuals';
+import { HeroFacts, ModuleChips } from '../components/site/HeroFacts';
 import { FaqItem } from '../components/site/FamilyPage';
 import { SECTOR_KEYS, SECTORS_COPY, sectorHref, type SectorKey } from '../lib/site/sectors';
 import HOME_FAQ_JSON from '../lib/site/homeFaq.json';
 import { BeforeAfter } from '../components/site/BeforeAfter';
 import { HeroRating, ReviewsSection } from '../components/site/Reviews';
-import { TeamPrice, TeamPriceHeroLine } from '../components/site/TeamPrice';
+import { TeamPrice } from '../components/site/TeamPrice';
 
 // The title's second line: « de vos » stays, the word after it turns on a
 // wheel through the words customers use for their work. Cantia is for a
@@ -101,28 +101,23 @@ function LandingContent() {
             <View style={[styles.heroTop, { flex: 1, alignItems: 'center' }, phone ? { flexDirection: 'column', alignItems: 'stretch', gap: 28 } : { gap: heroGap }]}>
               <View style={phone ? undefined : { flex: heroFlex[0], minWidth: 0 }}>
                 <Headline level={1} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} accentWheel={HERO_WHEEL[locale]} style={{ marginBottom: phone ? 22 : 28 }} />
-                <Text style={[sans, styles.lead, { fontSize: phone || tablet ? (tablet ? 13 : 14) : 15 }]}>
-                  <Text style={{ color: site.ink, fontWeight: '500' }}>{h.leadStrong}</Text> {h.lead}
-                </Text>
-                <View style={[styles.actions, { gap: phone ? 23 : width <= 900 ? 15 : 25, marginTop: phone ? 24 : 26 }]}>
+                <Text style={[sans, styles.leadBig, { fontSize: phone ? 17 : tablet ? 17 : 19 }]}>{h.leadStrong}</Text>
+                <View style={{ marginTop: phone ? 14 : 16 }}>
+                  <ModuleChips small={phone || width <= 900} />
+                </View>
+                <View style={[styles.actions, { gap: phone ? 23 : width <= 900 ? 15 : 25, marginTop: phone ? 24 : 28 }]}>
                   <View>
                     <Btn label={h.tryCta} href={authHref('signup')} small={phone || width <= 900} />
                   </View>
                   <View>
                     <TextLink label={h.demo} href={`https://demo.cantia.ch/?locale=${locale}`} size={phone || width <= 900 ? 11 : 12} />
                   </View>
-                  <View>
-                    <TextLink label={h.explore} href={`${p}/fonctionnalites`} size={phone || width <= 900 ? 11 : 12} />
-                  </View>
                 </View>
-                <Text style={[sans, styles.trialNote, { fontSize: phone || width <= 900 ? 11 : 12 }]}>{h.trialNote}</Text>
-                <TeamPriceHeroLine small={phone || width <= 900} />
-                <View style={[styles.trustRow, { marginTop: phone ? 18 : 20 }]}>
+                <View style={[styles.factsWrap, { marginTop: phone ? 24 : 30, paddingTop: phone ? 18 : 22 }]}>
+                  <HeroFacts small={phone} />
+                </View>
+                <View style={{ marginTop: phone ? 18 : 20 }}>
                   <HeroRating locale={locale} small={phone || width <= 900} />
-                  <View style={styles.swissNote}>
-                    <SwissFlag size={phone || width <= 900 ? 13 : 14} />
-                    <Text style={[sans, { fontSize: phone || width <= 900 ? 12 : 13, color: site.muted }]}>{h.swissNote}</Text>
-                  </View>
                 </View>
               </View>
               <View style={phone ? undefined : { flex: heroFlex[1], minWidth: 0 }}>
@@ -323,9 +318,8 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: site.bg },
   heroTop: { flexDirection: 'row', alignItems: 'flex-end' },
   lead: { lineHeight: 26, color: site.muted, maxWidth: 440 },
-  trialNote: { color: site.muted, marginTop: 14, lineHeight: 18 },
-  trustRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 18, rowGap: 10 },
-  swissNote: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  leadBig: { color: site.ink, fontWeight: '600', lineHeight: 26, maxWidth: 460, letterSpacing: -0.2 },
+  factsWrap: { borderTopWidth: 1, borderTopColor: site.line, maxWidth: 620 },
   actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   stage: { backgroundColor: site.stage, borderWidth: 1, borderColor: site.stageBorder, overflow: 'hidden', position: 'relative' },
   stageTag: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
