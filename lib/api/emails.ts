@@ -16,7 +16,7 @@ export type EmailDocType = 'devis' | 'facture' | 'extra_work';
 // One word per e-mail: the furthest step it reached. A bounce overrides
 // everything, since the client never got it.
 export type EmailStatus = 'sent' | 'delivered' | 'opened' | 'viewed' | 'replied' | 'bounced';
-export const STATUS_STEPS: Exclude<EmailStatus, 'bounced'>[] = ['sent', 'delivered', 'opened', 'viewed', 'replied'];
+export const STATUS_STEPS: Exclude<EmailStatus, 'bounced'>[] = ['sent', 'delivered', 'viewed', 'replied'];
 
 export interface EmailMessage {
   id: string;
@@ -52,8 +52,9 @@ export function emailStatus(m: EmailMessage): EmailStatus {
   if (m.bounced_at || m.complained_at) return 'bounced';
   if (m.replied_at) return 'replied';
   if (m.viewed_at) return 'viewed';
-  if (m.opened_at || m.clicked_at) return 'opened';
-  if (m.delivered_at) return 'delivered';
+  // Open tracking is off (the pixel hurt inbox placement and was unreliable):
+  // a past open only proves delivery.
+  if (m.delivered_at || m.opened_at || m.clicked_at) return 'delivered';
   return 'sent';
 }
 

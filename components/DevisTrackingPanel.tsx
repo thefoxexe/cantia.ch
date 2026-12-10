@@ -73,7 +73,7 @@ export function DevisTrackingPanel({
     );
   }
 
-  const visible = (events ?? []).filter((e) => !(e.kind === 'clicked' && e.meta?.suspected_bot));
+  const visible = (events ?? []).filter((e) => e.kind !== 'opened' && !(e.kind === 'clicked' && e.meta?.suspected_bot));
   const views = visible.filter((e) => e.kind === 'portal_viewed').length;
   const downloads = visible.filter((e) => e.kind === 'pdf_downloaded').length;
 

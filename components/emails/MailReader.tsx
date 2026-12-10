@@ -188,8 +188,7 @@ export function MailReader({
               <Text style={styles.watch}>{t('emailHub.watchNotOpened', { count: Math.floor((Date.now() - new Date(sent.sent_at).getTime()) / 86400000) })}</Text>
             ) : null}
             <Text style={styles.counts}>
-              {sent.open_count} {t('emailHub.opens').toLowerCase()} · {sent.click_count} {t('emailHub.clicks').toLowerCase()} · {sent.view_count}{' '}
-              {t('emailHub.views').toLowerCase()}
+              {sent.view_count} {t('emailHub.views').toLowerCase()}
             </Text>
           </View>
         ) : null}
