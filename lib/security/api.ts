@@ -1,4 +1,5 @@
 import { supabase } from '../supabase';
+import { IS_DEMO } from '../demo';
 
 // Two-factor sign-in (Supabase MFA, authenticator app) and the check of
 // identity before a sensitive action (migration 20261209120000_security_step_up.sql).
@@ -20,6 +21,11 @@ export async function listTotpFactors(): Promise<TotpFactor[]> {
 // the secret to type by hand. Unfinished attempts are cleaned first, since
 // Supabase refuses a second unverified factor with the same name.
 export async function startTotpEnrollment(name: string): Promise<{ factorId: string; qr: string; uri: string; secret: string } | { error: string }> {
+  // Demo: no real account, so show the step with a made-up secret (it opens nothing).
+  if (IS_DEMO) {
+    const secret = 'JBSWY3DPEHPK3PXPMFRGGZDFMZTWQ2LK';
+    return { factorId: 'demo', qr: '', uri: `otpauth://totp/Cantia:lucie.martin%40atelier-martin.ch?secret=${secret}&issuer=Cantia`, secret };
+  }
   const { data: list } = await supabase.auth.mfa.listFactors();
   for (const f of list?.all ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `${name} ${new Date().toISOString().slice(0, 16)}` });

@@ -7,6 +7,7 @@ import { FaqItem } from './FamilyPage';
 import { useSiteLocale } from './SiteNav';
 import { PRICING_COPY, type PlanId } from '../../lib/site/pricing';
 import { sans, site } from '../../lib/siteTheme';
+import { TeamPrice, perPersonLine } from './TeamPrice';
 import { authHref, planHref } from '../../lib/appHost';
 import { supabase } from '../../lib/supabase';
 
@@ -108,7 +109,8 @@ export function PricingPage() {
                     <Text style={[sans, styles.price, { fontVariant: ['tabular-nums'] }]}>{chf(Math.round(shown * 100) / 100)}</Text>
                     <Text style={[sans, styles.priceSmall, { color: site.muted }]}>{c.perMonth}</Text>
                   </View>
-                  <Text style={[sans, styles.billed]}>{yearly && f.yearly != null ? c.billedYearly(chf(f.yearly)) : c.billedMonthly}</Text>
+                  <Text style={[sans, styles.perPerson]}>{perPersonLine(locale, shown, f.members)}</Text>
+                  <Text style={[sans, styles.billed, { marginTop: 4 }]}>{yearly && f.yearly != null ? c.billedYearly(chf(f.yearly)) : c.billedMonthly}</Text>
                   <Btn label={plan.cta} href={authHref('signup')} tone={featured ? 'copper' : 'light'} block />
                   <View style={styles.lines}>
                     {lines.map((l) => (
@@ -126,6 +128,9 @@ export function PricingPage() {
             })}
           </View>
           <Text style={[sans, styles.proof]}>{c.proof}</Text>
+          <View style={{ marginTop: phone ? 40 : 56 }}>
+            <TeamPrice showTitle={false} />
+          </View>
           <View style={{ marginTop: 26 }}>
             <Callout strong={c.calloutStrong} text="" link={<TextLink label={c.calloutLink} href={`${p}/sur-mesure`} />} />
           </View>
@@ -234,6 +239,7 @@ const styles = StyleSheet.create({
   price: { fontSize: 46, lineHeight: 55, letterSpacing: -1.8, color: site.ink },
   priceSmall: { fontSize: 11, color: site.ink },
   billed: { fontSize: 9, color: '#6b6f65', minHeight: 20, marginTop: 8, marginBottom: 22 },
+  perPerson: { fontSize: 12, color: site.copper, fontWeight: '500', marginTop: 6 },
   lines: { marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderTopColor: site.line, gap: 8 },
   lineRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   lineText: { fontSize: 11, color: site.ink, lineHeight: 19, flex: 1 },
