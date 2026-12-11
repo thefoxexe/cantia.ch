@@ -1,6 +1,14 @@
+import { Platform } from 'react-native';
 import { supabase } from './supabase';
 import { isMarketingHost } from './appHost';
 import { startSessionReplay, stopSessionReplay } from './sessionReplay';
+
+// A real browser page. On Android and iOS `window` exists too (it is the
+// global object) but has no location, document or cookies: every function
+// here must stop there, or the app crashes at startup (grey screen).
+function inBrowser(): boolean {
+  return Platform.OS === 'web' && typeof window !== 'undefined' && !!window.location && typeof document !== 'undefined';
+}
 
 // Self-hosted pageview logging for the marketing site — no third-party
 // script, no ad-tracking cookie. The visitor id is a random UUID kept in
@@ -52,7 +60,7 @@ export interface Attribution {
 }
 
 function readUrlAttribution(): Attribution | null {
-  if (typeof window === 'undefined') return null;
+  if (!inBrowser()) return null;
   const params = new URLSearchParams(window.location.search);
   const attr: Attribution = {
     utm_source: params.get('utm_source'),
@@ -78,7 +86,7 @@ function readCookie(name: string): string | null {
 // there — fine, since there's no cross-domain jump to survive in those
 // environments anyway.
 function writeSharedCookie(name: string, payload: unknown): void {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  if (!inBrowser()) return;
   try {
     const value = encodeURIComponent(JSON.stringify(payload));
     const maxAge = ATTR_MAX_AGE_DAYS * 24 * 60 * 60;
@@ -107,7 +115,7 @@ const PENDING_ATTR_KEY = 'cantia_attr_pending';
 // fallback) so that app.cantia.ch, where the signup conversion fires, knows
 // it too. app/+html.tsx reads that cookie before Google's tag loads.
 export function getCookieConsent(): CookieConsent | null {
-  if (typeof window === 'undefined') return null;
+  if (!inBrowser()) return null;
   const fromCookie = readCookie(CONSENT_KEY);
   if (fromCookie === 'accepted' || fromCookie === 'refused') return fromCookie;
   try {
@@ -119,7 +127,7 @@ export function getCookieConsent(): CookieConsent | null {
 }
 
 export function setCookieConsent(value: CookieConsent): void {
-  if (typeof window === 'undefined') return;
+  if (!inBrowser()) return;
   try {
     window.localStorage.setItem(CONSENT_KEY, value);
     const host = window.location.hostname;
@@ -345,7 +353,7 @@ export function getStoredAttribution(): Attribution | null {
 let lastTrackedPath: string | null = null;
 
 export function trackPageview(path: string): void {
-  if (typeof window === 'undefined') return;
+  if (!inBrowser()) return;
   // Partner links work on cantia.ch and on app.cantia.ch alike.
   if (isMarketingHost() || window.location.hostname.endsWith('cantia.ch')) captureReferral(path);
   captureFiduciaryInvite();
@@ -384,7 +392,7 @@ export function trackPageview(path: string): void {
 export type LandingEventKind = 'video_play' | 'cta_signup' | 'cta_call' | 'cta_email';
 
 export function trackLandingEvent(page: string, kind: LandingEventKind, location?: string): void {
-  if (typeof window === 'undefined' || !isMarketingHost()) return;
+  if (!inBrowser() || !isMarketingHost()) return;
   const urlAttr = readUrlAttribution();
   supabase
     .from('landing_events')
@@ -415,7 +423,7 @@ export function trackLandingEvent(page: string, kind: LandingEventKind, location
 //   contact_click  click on an e-mail or phone link
 //   starter_offer_click  click on the new-company offer (ref, cta)
 export function trackConversion(name: string, params: Record<string, unknown> = {}): void {
-  if (typeof window === 'undefined') return;
+  if (!inBrowser()) return;
   const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
   gtag?.('event', name, params);
 }
