@@ -46,5 +46,6 @@ Questions ou aide : cantia.ch
 - Icône : icone-512.png (512 × 512)
 - Image de présentation : image-presentation-1024x500.png
 - Captures téléphone : telephone-1.png à telephone-8.png (1080 × 1920, 9:16)
-- Captures tablette 7 et 10 pouces : les mêmes telephone-1 à 8
+- Captures tablette 7 pouces : tablette-7-1.png à tablette-7-8.png (1080 × 1920, 9:16, app vue sur une tablette 7 pouces)
+- Captures tablette 10 pouces : tablette-10-1.png à tablette-10-8.png (1440 × 2560, 9:16, app vue sur une tablette 10 pouces, avec le menu latéral)
 - Captures ordinateur : ordinateur-1.png à ordinateur-4.png (1920 × 1080, 16:9)
