@@ -8,6 +8,8 @@ import { Button, Container, Field, PageHeader, AppScreen } from '../../../compon
 import { useTranslation } from '../../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import type { ClientType } from '../../../lib/types';
+import { ClientAddressFields } from '../../../components/ClientAddressFields';
+import { EMPTY_ADDRESS, addressColumns, type AddressParts } from '../../../lib/clientAddress';
 
 type ContactType = ClientType | 'sous-traitant';
 
@@ -23,7 +25,7 @@ export default function NewClientScreen() {
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +68,7 @@ export default function NewClientScreen() {
       company_name: companyName.trim() || null,
       email: email.trim() || null,
       phone: phone.trim() || null,
-      address: address.trim() || null,
+      ...addressColumns(address),
       notes: notes.trim() || null,
     });
     setSaving(false);
@@ -110,7 +112,7 @@ export default function NewClientScreen() {
           )}
           <Field label={t('newClient.emailLabel')} value={email} onChangeText={setEmail} placeholder={t('newClient.emailPlaceholder')} keyboardType="email-address" autoCapitalize="none" />
           <Field label={t('newClient.phoneLabel')} value={phone} onChangeText={setPhone} placeholder="+41 79 000 00 00" keyboardType="phone-pad" />
-          {type !== 'sous-traitant' ? <Field label={t('newClient.addressLabel')} value={address} onChangeText={setAddress} placeholder={t('newClient.addressPlaceholder')} /> : null}
+          {type !== 'sous-traitant' ? <ClientAddressFields value={address} onChange={setAddress} /> : null}
           <Field label={t('newClient.notesLabel')} value={notes} onChangeText={setNotes} placeholder={t('newClient.notesPlaceholder')} multiline style={styles.notes} />
 
           {error ? <Text style={styles.error}>{error}</Text> : null}

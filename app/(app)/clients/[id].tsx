@@ -12,6 +12,8 @@ import { RowActionMenu } from '../../../components/RowActionMenu';
 import { getAppLocale, useTranslation } from '../../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import type { Client, ClientNote, ClientType } from '../../../lib/types';
+import { ClientAddressFields } from '../../../components/ClientAddressFields';
+import { EMPTY_ADDRESS, addressColumns, clientAddressParts, type AddressParts } from '../../../lib/clientAddress';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(`${getAppLocale()}-CH`, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -29,7 +31,7 @@ export default function ClientDetailScreen() {
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,7 +53,7 @@ export default function ClientDetailScreen() {
     setCompanyName(data.company_name ?? '');
     setEmail(data.email ?? '');
     setPhone(data.phone ?? '');
-    setAddress(data.address ?? '');
+    setAddress(clientAddressParts(data));
     const [h, n, linked] = await Promise.all([getClientHistory(id), listClientNotes(id), getClientBexioMapping(data.organization_id, id)]);
     setHistory(h);
     setNotes(n);
@@ -103,7 +105,7 @@ export default function ClientDetailScreen() {
       company_name: companyName.trim() || null,
       email: email.trim() || null,
       phone: phone.trim() || null,
-      address: address.trim() || null,
+      ...addressColumns(address),
       notes: client?.notes ?? null,
     });
     setSaving(false);
@@ -213,7 +215,7 @@ export default function ClientDetailScreen() {
           ) : null}
           <Field label={t('newClient.emailLabel')} value={email} onChangeText={setEmail} placeholder={t('newClient.emailPlaceholder')} keyboardType="email-address" autoCapitalize="none" />
           <Field label={t('newClient.phoneLabel')} value={phone} onChangeText={setPhone} placeholder="+41 79 000 00 00" keyboardType="phone-pad" />
-          <Field label={t('newClient.addressLabel')} value={address} onChangeText={setAddress} placeholder={t('newClient.addressPlaceholder')} />
+          <ClientAddressFields value={address} onChange={setAddress} />
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Button title={t('common.save')} icon="check" onPress={handleSave} loading={saving} style={{ marginTop: spacing.sm }} />

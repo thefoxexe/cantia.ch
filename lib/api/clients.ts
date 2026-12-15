@@ -9,7 +9,21 @@ export interface ClientInput {
   email: string | null;
   phone: string | null;
   address: string | null;
+  street?: string | null;
+  postal_code?: string | null;
+  locality?: string | null;
   notes: string | null;
+}
+
+// Until the structured-address migration is applied on a database, writing
+// street/postal_code/locality fails with "column does not exist": retry with
+// the composed `address` alone so saving a client never breaks.
+function withoutStructured(input: ClientInput): ClientInput {
+  const { street: _s, postal_code: _p, locality: _l, ...rest } = input;
+  return rest;
+}
+function missingStructuredColumn(message: string | undefined): boolean {
+  return !!message && /(street|postal_code|locality)/.test(message) && /column|schema cache/i.test(message);
 }
 
 export async function listClients(organizationId: string): Promise<Client[]> {
@@ -25,11 +39,18 @@ export async function createClient(
   organizationId: string,
   input: ClientInput,
 ): Promise<{ id: string | null; error: string | null }> {
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from('clients')
     .insert({ organization_id: organizationId, ...input })
     .select('id')
     .single();
+  if (error && missingStructuredColumn(error.message)) {
+    ({ data, error } = await supabase
+      .from('clients')
+      .insert({ organization_id: organizationId, ...withoutStructured(input) })
+      .select('id')
+      .single());
+  }
   if (data?.id) {
     // Best-effort, never blocks/fails client creation — if Bexio isn't
     // connected or entitled for this org, or the push itself fails, the
@@ -41,7 +62,10 @@ export async function createClient(
 }
 
 export async function updateClient(id: string, input: ClientInput): Promise<{ error: string | null }> {
-  const { error } = await supabase.from('clients').update(input).eq('id', id);
+  let { error } = await supabase.from('clients').update(input).eq('id', id);
+  if (error && missingStructuredColumn(error.message)) {
+    ({ error } = await supabase.from('clients').update(withoutStructured(input)).eq('id', id));
+  }
   return { error: error?.message ?? null };
 }
 
