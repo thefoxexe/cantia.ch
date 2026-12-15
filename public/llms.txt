@@ -126,6 +126,52 @@ Chaîne : https://www.youtube.com/@Cantiach. Page des vidéos : https://cantia.c
 - [Modèle de devis organisateur d’événements](https://cantia.ch/modeles-devis/organisateur-evenements) : Un devis d’organisateur d’événements suisse regroupe les prestations des fournisseurs (lieu, traiteur, technique, animation) et les honoraires d’organisation et de coordination, présentés séparément. Pour une soirée d’entreprise de 120 personnes, comptez environ CHF 28’000 à 40’000 TTC.
 - [Modèle de devis location de matériel](https://cantia.ch/modeles-devis/location-materiel) : Un devis de location de matériel suisse indique chaque article avec sa durée de location, puis la livraison, le montage, la caution et les conditions de casse ou de perte. Pour une tente de réception de 150 m² avec mobilier pour 100 personnes sur un week-end, comptez environ CHF 6’500 à 9’000 TTC.
 
+
+## Schweizer Offertvorlagen nach Branche (Deutsch)
+
+- [Alle Offertvorlagen](https://cantia.ch/de/offertvorlagen): 41 vollständige Schweizer Offerten mit BKP-Positionen, Einheitspreisen in CHF, MWST 8,1 % und Rundung auf 5 Rappen.
+- [Elektroinstallateur](https://cantia.ch/de/offertvorlagen/elektroinstallateur): Gesamtsanierung der Elektroinstallation einer 4,5-Zimmer-Wohnung (95 m²), Wohnung während der Arbeiten unbewohnt.
+- [Sanitärinstallateur](https://cantia.ch/de/offertvorlagen/sanitaerinstallateur): Sanitärsanierung eines Bads von 5 m²: Ersatz der Badewanne durch eine bodenebene Dusche, Wand-WC und Lavabo.
+- [Maler](https://cantia.ch/de/offertvorlagen/maler): Auffrischung einer 3,5-Zimmer-Wohnung vor der Wiedervermietung: Wände, Decken, Türen, Heizkörper und Sockelleisten.
+- [Plattenleger](https://cantia.ch/de/offertvorlagen/plattenleger): Ersatz des Bodenbelags in Wohnzimmer und Küche (45 m²) durch rektifiziertes Feinsteinzeug 60×60.
+- [Heizungsinstallateur](https://cantia.ch/de/offertvorlagen/heizungsinstallateur): Ersatz einer Ölheizung durch eine Luft-Wasser-Wärmepumpe in einem Einfamilienhaus von 160 m² mit Radiatoren.
+- [Schreiner](https://cantia.ch/de/offertvorlagen/schreiner): Ersatz der Innentüren einer Wohnung und Herstellung eines Einbauschranks nach Mass im Eingang.
+- [Maurer](https://cantia.ch/de/offertvorlagen/maurer): Erstellen einer Öffnung von 2,40 m zwischen Küche und Wohnzimmer in einer tragenden Stahlbetonwand von 20 cm, mit Stahlsturz nach Berechnung des Ingenieurs.
+- [Gipser](https://cantia.ch/de/offertvorlagen/gipser): Ausbau des Dachgeschosses: Trennwände, Vorsatzschalen an den Giebelwänden, Decke unter den Sparren und Oberflächen streichfertig.
+- [Dachdecker](https://cantia.ch/de/offertvorlagen/dachdecker): Vollständige Neueindeckung eines Einfamilienhauses, Satteldach von 160 m², mit neuem Unterdach und Tonziegeln.
+- [Spengler](https://cantia.ch/de/offertvorlagen/spengler): Ersatz von Dachrinnen, Ablaufrohren und Einfassungen eines Einfamilienhauses in vorbewittertem Titanzink.
+- [Zimmermann](https://cantia.ch/de/offertvorlagen/zimmermann): Lieferung und Montage eines Carports für zwei Autos, 6,00 × 6,00 m, Tragwerk aus Brettschichtholz Fichte, begrünbares Flachdach.
+- [Holzbau](https://cantia.ch/de/offertvorlagen/holzbau): Anbau an ein Einfamilienhaus von 25 m² in vorgefertigtem Holzrahmenbau, Flachdach, bereit für den Innenausbau.
+- [Parkettleger](https://cantia.ch/de/offertvorlagen/parkettleger): Ersatz der Bodenbeläge einer 4-Zimmer-Wohnung durch Eichen-Mehrschichtparkett, Wohnzimmer, Korridor und drei Zimmer.
+- [Glaser](https://cantia.ch/de/offertvorlagen/glaser): Ersatz beschlagener Isoliergläser in einem Mehrfamilienhaus, Küchenrückwand aus Glas und feste Duschwand.
+- [Metallbauer](https://cantia.ch/de/offertvorlagen/metallbauer): Terrassen- und Aussentreppengeländer aus feuerverzinktem, pulverbeschichtetem Stahl, mit passendem Gartentor.
+- [Abdichter](https://cantia.ch/de/offertvorlagen/abdichter): Vollständige Sanierung des Flachdachs eines Mehrfamilienhauses mit 8 Wohnungen, mit Wärmedämmung nach den heutigen Anforderungen.
+- [Fassadenbauer](https://cantia.ch/de/offertvorlagen/fassadenbauer): Aussenwärmedämmung eines Einfamilienhauses aus den 1970er-Jahren, Deckputz, mit Fördergesuch beim Gebäudeprogramm.
+- [Gerüstbauer](https://cantia.ch/de/offertvorlagen/geruestbau): Fassadengerüst für die Sanierung von Fassade und Dach eines viergeschossigen Mehrfamilienhauses.
+- [Erdbau](https://cantia.ch/de/offertvorlagen/erdbau): Erdarbeiten für ein Einfamilienhaus mit Untergeschoss: Humusabtrag, Aushub, Abtransport und Hinterfüllung.
+- [Rückbau und Abbruch](https://cantia.ch/de/offertvorlagen/rueckbau-abbruch): Rückbau eines Einfamilienhauses von 1965 vor einem Neubau, mit Asbestsanierung und Triage der Materialien.
+- [Tiefbau](https://cantia.ch/de/offertvorlagen/tiefbau): Bau einer Erschliessungsstrasse von 80 m zu einem Wohnquartier, mit Meteor- und Schmutzwasserkanalisation.
+- [Gartenbau](https://cantia.ch/de/offertvorlagen/gartenbau): Gestaltung des Gartens eines Neubaus: Terrasse aus Platten, Rasen, einheimische Hecke, Staudenbeete und automatische Bewässerung.
+- [Generalunternehmer](https://cantia.ch/de/offertvorlagen/generalunternehmer): Bau eines Einfamilienhauses mit 160 m² Wohnfläche, Untergeschoss und Garage, schlüsselfertig, nach Baubeschrieb vom 25.11.2026.
+- [Renovationsfirma](https://cantia.ch/de/offertvorlagen/renovationsfirma): Komplette Sanierung eines Bads von 6 m² in einer Wohnung: Ersatz der Badewanne durch eine bodenebene Dusche.
+- [Reinigungsfirma](https://cantia.ch/de/offertvorlagen/reinigungsfirma): Umzugsreinigung einer 4,5-Zimmer-Wohnung (95 m²) mit Abgabegarantie gegenüber der Verwaltung.
+- [Hauswartung](https://cantia.ch/de/offertvorlagen/hauswartung): Jahresvertrag Hauswartung für ein Mehrfamilienhaus mit 12 Wohnungen und Tiefgarage, vom 1. Januar bis 31. Dezember 2027.
+- [Umzugsfirma](https://cantia.ch/de/offertvorlagen/umzugsfirma): Umzug einer 3,5-Zimmer-Wohnung von Ostermundigen nach Bern, mit Verpacken der Küche und Möbellift am Zielort.
+- [Autogarage](https://cantia.ch/de/offertvorlagen/autogarage): 60’000-km-Service, Ersatz von Bremsscheiben und -belägen vorne, Winterreifen und Vorbereitung auf die Motorfahrzeugkontrolle. Fahrzeug: Kompaktwagen Benzin, 2019.
+- [Schneeräumung](https://cantia.ch/de/offertvorlagen/schneeraeumung): Vertrag für den Winterdienst 2026-2027 für den Aussenparkplatz (800 m²), die Garagenrampe und die Fusswege eines Mehrfamilienhauses.
+- [Architekt](https://cantia.ch/de/offertvorlagen/architekt): Umbau und Erweiterung eines Einfamilienhauses, geschätzte Baukosten CHF 800’000 exkl. MWST (BKP 2), vollständige Architekturleistungen.
+- [Bauingenieur](https://cantia.ch/de/offertvorlagen/bauingenieur): Bauingenieurleistungen für das Tragwerk eines neuen Einfamilienhauses mit Untergeschoss in Stahlbeton und Geschossen in Mauerwerk.
+- [Haustechnikplaner](https://cantia.ch/de/offertvorlagen/haustechnikplaner): Planung des Ersatzes der Ölheizung eines Mehrfamilienhauses mit 10 Wohnungen durch eine Luft-Wasser-Wärmepumpe, mit Lüftung von Küchen und Bädern.
+- [Geometer](https://cantia.ch/de/offertvorlagen/geometer): Geometerleistungen für den Bau eines Einfamilienhauses: Situationsplan, Absteckung, Kontrolle und Nachführung der amtlichen Vermessung.
+- [Berater](https://cantia.ch/de/offertvorlagen/berater): Organisationsmandat: Prozess von der Offerte bis zur Rechnung überarbeiten und Kennzahlen für die Geschäftsleitung einführen.
+- [Informatiker](https://cantia.ch/de/offertvorlagen/informatiker): Migration von E-Mail und Dateien zu Microsoft 365, neues WLAN, Backup und Schulung für ein Büro mit 8 Personen.
+- [Kommunikationsagentur](https://cantia.ch/de/offertvorlagen/kommunikationsagentur): Konzept und Umsetzung der zweisprachigen Website Deutsch-Französisch, 8 Seiten, mit Kontaktformular und Basis-SEO.
+- [Grafiker](https://cantia.ch/de/offertvorlagen/grafiker): Gestaltung des Corporate Designs: Logo, Farben, Schriften, Gestaltungsrichtlinien und Geschäftspapiere.
+- [Fotograf und Videograf](https://cantia.ch/de/offertvorlagen/fotograf): Foto- und Videoreportage für Website und soziale Medien: Teams bei der Arbeit, Porträts der Geschäftsleitung, Präsentationsvideo.
+- [Catering](https://cantia.ch/de/offertvorlagen/catering): Serviertes Apéro riche für 80 Personen zum Jahresendfest der Firma, von 18 bis 21 Uhr.
+- [Eventagentur](https://cantia.ch/de/offertvorlagen/eventagentur): Organisation des jährlichen Firmenanlasses für 120 Mitarbeitende: Location, Essen, Technik, Unterhaltung und Transport.
+- [Vermietung](https://cantia.ch/de/offertvorlagen/mietmaterial): Miete eines Festzelts und des Mobiliars für ein Dorffest, von Freitag bis Sonntag.
+
 ## Créer son entreprise en Suisse (nouvelles entreprises, tous métiers)
 
 Cantia convient aux entreprises qui démarrent, dès le premier client : devis et factures conformes avec QR-facture, TVA juste que l'entreprise soit assujettie ou non, relances automatiques, puis équipe, planning, salaires et comptabilité avec la fiduciaire quand l'activité grandit. Mise en route par l'équipe Cantia dès CHF 149.– (paiement unique) pour ceux qui veulent démarrer sans configurer eux-mêmes.

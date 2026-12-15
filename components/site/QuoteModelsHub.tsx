@@ -3,51 +3,45 @@ import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Eyebrow, Headline, Wrap } from './Primitives';
 import { Breadcrumbs, SitePage, useSiteLayout } from './Sections';
-import { QUOTE_MODELS, chf, quoteTotals, type QuoteGroup } from '../../lib/site/quoteModels';
+import { chf, quoteModelHref, quoteModelsFor, quoteTotals, type QuoteGroup, type QuoteLocale } from '../../lib/site/quoteModels';
+import HUB from '../../lib/site/quoteModelsHub.json';
 import { sans, site } from '../../lib/siteTheme';
 
-// cantia.ch/modeles-devis: the quote templates, one card per trade.
+// cantia.ch/modeles-devis (/de/offertvorlagen, /it/modelli-preventivo): the
+// quote templates, one card per trade. Texts in lib/site/quoteModelsHub.json,
+// also read by scripts/seo-routes.mjs.
 
-export const HUB_TITLE = 'Modèles de devis suisses par métier, chiffrés en CHF | Cantia';
-export const HUB_DESCRIPTION =
-  '41 exemples complets de devis suisses par métier, du bâtiment aux services : positions CFC, quantités, prix unitaires en CHF, TVA 8,1 %, arrondi aux 5 centimes, conditions et tarifs en régie.';
+const GROUP_KEYS: QuoteGroup[] = ['batiment', 'etudes', 'services', 'creatifs'];
 
-const GROUPS: { key: QuoteGroup; title: string }[] = [
-  { key: 'batiment', title: 'Bâtiment et second œuvre' },
-  { key: 'etudes', title: 'Architecture, ingénierie et conseil' },
-  { key: 'services', title: 'Nettoyage, entretien et services' },
-  { key: 'creatifs', title: 'Communication, événementiel et location' },
-];
-
-export function QuoteModelsHub() {
+export function QuoteModelsHub({ locale = 'fr' }: { locale?: QuoteLocale }) {
   const { phone, tablet } = useSiteLayout();
+  const c = HUB[locale];
   const h1 = phone ? 38 : tablet ? 46 : 56;
   const cols = phone ? 1 : tablet ? 2 : 3;
+  const models = quoteModelsFor(locale);
   return (
-    <SitePage title={HUB_TITLE} description={HUB_DESCRIPTION}>
+    <SitePage title={c.title} description={c.description}>
       <View style={{ paddingTop: phone ? 32 : 58, paddingBottom: phone ? 60 : 96 }}>
         <Wrap>
-          <Breadcrumbs items={[{ label: 'Accueil', href: '/' }, { label: 'Modèles de devis' }]} />
-          <Eyebrow style={{ marginTop: phone ? 20 : 28 }}>Modèles de devis</Eyebrow>
-          <Headline level={1} plain="Des devis suisses complets," accent="métier par métier." size={h1} style={{ marginTop: 16, marginBottom: 20, letterSpacing: phone ? -1.4 : -2.4 }} />
-          <Text style={[sans, styles.lede, phone && { fontSize: 15, lineHeight: 25 }]}>
-            Chaque modèle reprend un chantier typique avec ses positions classées par code CFC, les quantités, les prix unitaires en CHF, la TVA à 8,1 % et le total arrondi aux 5 centimes. Vous y trouvez aussi les conditions à écrire, les tarifs en régie et les postes que l’on oublie le plus souvent.
-          </Text>
+          <Breadcrumbs items={[{ label: c.home, href: locale === 'fr' ? '/' : `/${locale}` }, { label: c.section }]} />
+          <Eyebrow style={{ marginTop: phone ? 20 : 28 }}>{c.section}</Eyebrow>
+          <Headline level={1} plain={c.h1} accent={c.accent} size={h1} style={{ marginTop: 16, marginBottom: 20, letterSpacing: phone ? -1.4 : -2.4 }} />
+          <Text style={[sans, styles.lede, phone && { fontSize: 15, lineHeight: 25 }]}>{c.lede}</Text>
 
-          {GROUPS.map((g) => {
-            const items = QUOTE_MODELS.filter((m) => m.group === g.key);
+          {GROUP_KEYS.map((g) => {
+            const items = models.filter((m) => m.group === g);
             if (!items.length) return null;
             return (
-              <View key={g.key} style={{ marginTop: phone ? 40 : 60 }}>
-                <Headline plain={g.title} size={phone ? 24 : 30} style={{ marginBottom: 20 }} />
+              <View key={g} style={{ marginTop: phone ? 40 : 60 }}>
+                <Headline plain={c.groups[g]} size={phone ? 24 : 30} style={{ marginBottom: 20 }} />
                 <View style={styles.grid}>
                   {items.map((m) => (
-                    <Link key={m.slug} href={`/modeles-devis/${m.slug}` as any} style={[styles.card, { width: cols === 1 ? '100%' : cols === 2 ? '48.5%' : '32%' }] as any}>
+                    <Link key={m.slug} href={quoteModelHref(m.slug, locale) as any} style={[styles.card, { width: cols === 1 ? '100%' : cols === 2 ? '48.5%' : '32%' }] as any}>
                       <View>
                         <Text style={[sans, styles.trade]}>{m.trade}</Text>
                         <Text style={[sans, styles.object]} numberOfLines={3}>{m.quote.object}</Text>
                         <View style={styles.cardFoot}>
-                          <Text style={[sans, styles.total]}>{`CHF ${chf(quoteTotals(m).total)} TTC`}</Text>
+                          <Text style={[sans, styles.total]}>{`CHF ${chf(quoteTotals(m).total)} ${c.total}`}</Text>
                           <Feather name="arrow-right" size={16} color={site.copper} />
                         </View>
                       </View>

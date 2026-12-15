@@ -51,6 +51,7 @@ export function SiteFooter({ languageSwitcher }: { languageSwitcher?: React.Reac
         { label: f.compareLink, href: `${p}/comparatifs` },
         { label: f.startLink, href: localHref(`${p}/creer-entreprise`) },
         ...(locale === 'fr' ? [{ label: 'Logiciel suisse', href: '/logiciel-suisse' }, { label: 'Modèles de devis', href: '/modeles-devis' }] : []),
+        ...(locale === 'de' ? [{ label: 'Offertvorlagen', href: '/de/offertvorlagen' }] : []),
       ],
     },
     {

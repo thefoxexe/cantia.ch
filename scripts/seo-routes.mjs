@@ -5112,16 +5112,24 @@ ROUTES.push({ path: 'outils/qr-facture', title: TOOL_COPY['qr-facture'].fr.metaT
 ROUTES.push({ path: 'outils/cotisations-avs-independant', title: TOOL_COPY['cotisations-avs-independant'].fr.metaTitle, description: TOOL_COPY['cotisations-avs-independant'].fr.metaDescription, faq: TOOL_COPY['cotisations-avs-independant'].fr.faq });
 // Swiss quote templates by trade (/modeles-devis): the hub and one page per
 // trade, titles, descriptions and FAQ read from the data the pages show
-// (lib/site/quoteModels.fr.json). Hub texts are read from the hub component.
-const QUOTE_MODELS = JSON.parse(readFileSync(new URL('../lib/site/quoteModels.fr.json', import.meta.url), 'utf8'));
-const QUOTE_HUB_SRC = readFileSync(new URL('../components/site/QuoteModelsHub.tsx', import.meta.url), 'utf8');
-const quoteHubText = (name) => QUOTE_HUB_SRC.match(new RegExp(`export const ${name} =\\s*'([^']*)'`))[1];
-ROUTES.push({ path: 'modeles-devis', title: quoteHubText('HUB_TITLE'), description: quoteHubText('HUB_DESCRIPTION') });
-for (const m of QUOTE_MODELS) {
-  ROUTES.push({ path: `modeles-devis/${m.slug}`, title: m.seoTitle, description: m.seoDescription, faq: m.faq, modifiedAt: m.updated });
-  (CRUMB_NAMES.fr ??= {})[`modeles-devis/${m.slug}`] = m.trade;
+// (lib/site/quoteModels.<fr|de|it>.json, lib/site/quoteModelsHub.json). The
+// German and Italian pages have their own addresses (quoteModelSlugs.json).
+const QUOTE_HUB = JSON.parse(readFileSync(new URL('../lib/site/quoteModelsHub.json', import.meta.url), 'utf8'));
+const QUOTE_SLUGS = JSON.parse(readFileSync(new URL('../lib/site/quoteModelSlugs.json', import.meta.url), 'utf8'));
+const QUOTE_BASES = { fr: 'modeles-devis', de: 'offertvorlagen', it: 'modelli-preventivo' };
+for (const locale of ['fr', 'de', 'it']) {
+  const models = JSON.parse(readFileSync(new URL(`../lib/site/quoteModels.${locale}.json`, import.meta.url), 'utf8'));
+  if (!models.length) continue;
+  const prefix = locale === 'fr' ? '' : `${locale}/`;
+  const base = QUOTE_BASES[locale];
+  ROUTES.push({ path: `${prefix}${base}`, title: QUOTE_HUB[locale].title, description: QUOTE_HUB[locale].description });
+  (CRUMB_NAMES[locale] ??= {})[base] = QUOTE_HUB[locale].section;
+  for (const m of models) {
+    const slug = locale === 'fr' ? m.slug : QUOTE_SLUGS[locale][m.slug];
+    ROUTES.push({ path: `${prefix}${base}/${slug}`, title: m.seoTitle, description: m.seoDescription, faq: m.faq, modifiedAt: m.updated });
+    CRUMB_NAMES[locale][`${base}/${slug}`] = m.trade;
+  }
 }
-CRUMB_NAMES.fr['modeles-devis'] = 'Modèles de devis';
 
 for (const locale of ['de', 'it']) {
   ROUTES.push({ path: `${locale}/outils`, title: TOOL_COPY.hub[locale].title, description: TOOL_COPY.hub[locale].description });
@@ -5200,6 +5208,11 @@ const LOCAL_PAGES = {
 // Trade pages with an address in their own language (lib/site/tradeSlugs.json).
 for (const [locale, slugs] of Object.entries(LOCAL_TRADE_SLUGS)) {
   for (const [fr, local] of Object.entries(slugs)) (LOCAL_PAGES[fr] ??= {})[locale] = local;
+}
+// Quote templates (lib/site/quoteModelSlugs.json).
+for (const [locale, slugs] of Object.entries(QUOTE_SLUGS)) {
+  (LOCAL_PAGES['modeles-devis'] ??= {})[locale] = QUOTE_BASES[locale];
+  for (const [fr, local] of Object.entries(slugs)) (LOCAL_PAGES[`modeles-devis/${fr}`] ??= {})[locale] = `${QUOTE_BASES[locale]}/${local}`;
 }
 const LOCAL_PAGES_BASE = Object.fromEntries(
   Object.entries(LOCAL_PAGES).flatMap(([fr, byLocale]) => Object.entries(byLocale).map(([locale, local]) => [`${locale}:${local}`, fr])),

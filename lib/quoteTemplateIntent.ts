@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { router } from 'expo-router';
 import { createTrame } from './api/trames';
 import { quoteModel } from './site/quoteModels';
+import { getAppLocale } from './translations';
 
 // « Utiliser ce modèle dans Cantia » on cantia.ch/modeles-devis/<slug>: the
 // signup (or login) link carries ?template=<slug>. The slug waits in this
@@ -37,7 +38,8 @@ export function useApplyQuoteTemplateIntent(organizationId: string | undefined, 
     if (done.current || !organizationId || !ready || !canManageDevis) return;
     done.current = true;
     const slug = takeQuoteTemplateIntent();
-    const model = slug ? quoteModel(slug) : undefined;
+    // The model in the account's language when it exists, else the French one.
+    const model = slug ? quoteModel(slug, getAppLocale()) ?? quoteModel(slug) : undefined;
     if (!model) return;
     const items = model.chapters.flatMap((c) =>
       c.lines.map((l) => ({
@@ -46,7 +48,7 @@ export function useApplyQuoteTemplateIntent(organizationId: string | undefined, 
         unitPrice: l.price,
       })),
     );
-    createTrame(organizationId, `Modèle Cantia · ${model.trade}`, items).then(({ id }) => {
+    createTrame(organizationId, `${{ fr: 'Modèle Cantia', de: 'Cantia-Vorlage', it: 'Modello Cantia' }[getAppLocale()] ?? 'Modèle Cantia'} · ${model.trade}`, items).then(({ id }) => {
       if (id) router.push(`/(app)/devis/new?trameId=${id}` as any);
     });
   }, [organizationId, ready, canManageDevis]);

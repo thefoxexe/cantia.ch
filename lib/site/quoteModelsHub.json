@@ -1,0 +1,50 @@
+{
+  "fr": {
+    "title": "Modèles de devis suisses par métier, chiffrés en CHF | Cantia",
+    "description": "41 exemples complets de devis suisses par métier, du bâtiment aux services : positions CFC, quantités, prix unitaires en CHF, TVA 8,1 %, arrondi aux 5 centimes, conditions et tarifs en régie.",
+    "home": "Accueil",
+    "section": "Modèles de devis",
+    "h1": "Des devis suisses complets,",
+    "accent": "métier par métier.",
+    "lede": "Chaque modèle reprend un chantier typique avec ses positions classées par code CFC, les quantités, les prix unitaires en CHF, la TVA à 8,1 % et le total arrondi aux 5 centimes. Vous y trouvez aussi les conditions à écrire, les tarifs en régie et les postes que l’on oublie le plus souvent.",
+    "total": "TTC",
+    "groups": {
+      "batiment": "Bâtiment et second œuvre",
+      "etudes": "Architecture, ingénierie et conseil",
+      "services": "Nettoyage, entretien et services",
+      "creatifs": "Communication, événementiel et location"
+    }
+  },
+  "de": {
+    "title": "Offertvorlagen für Schweizer KMU nach Branche, in CHF | Cantia",
+    "description": "41 vollständige Schweizer Offertvorlagen nach Branche, vom Bau bis zu Dienstleistungen: BKP-Positionen, Mengen, Einheitspreise in CHF, MWST 8,1 %, Rundung auf 5 Rappen, Bedingungen und Regieansätze.",
+    "home": "Startseite",
+    "section": "Offertvorlagen",
+    "h1": "Vollständige Schweizer Offerten,",
+    "accent": "Branche für Branche.",
+    "lede": "Jede Vorlage zeigt einen typischen Auftrag mit Positionen nach BKP, Mengen, Einheitspreisen in CHF, MWST 8,1 % und dem auf 5 Rappen gerundeten Total. Dazu die Bedingungen, die Regieansätze und die Positionen, die am häufigsten vergessen werden.",
+    "total": "inkl. MWST",
+    "groups": {
+      "batiment": "Bau und Ausbau",
+      "etudes": "Architektur, Ingenieurwesen und Beratung",
+      "services": "Reinigung, Unterhalt und Dienstleistungen",
+      "creatifs": "Kommunikation, Events und Vermietung"
+    }
+  },
+  "it": {
+    "title": "Modelli di preventivo svizzeri per mestiere, in CHF | Cantia",
+    "description": "41 modelli completi di preventivo svizzero per mestiere, dall’edilizia ai servizi: posizioni CCC, quantità, prezzi unitari in CHF, IVA 8,1 %, arrotondamento ai 5 centesimi, condizioni e tariffe a regia.",
+    "home": "Home",
+    "section": "Modelli di preventivo",
+    "h1": "Preventivi svizzeri completi,",
+    "accent": "mestiere per mestiere.",
+    "lede": "Ogni modello riprende un lavoro tipico con le posizioni ordinate secondo il CCC, le quantità, i prezzi unitari in CHF, l’IVA all’8,1 % e il totale arrotondato ai 5 centesimi. Trovate anche le condizioni da scrivere, le tariffe a regia e le voci dimenticate più spesso.",
+    "total": "IVA incl.",
+    "groups": {
+      "batiment": "Edilizia e finiture",
+      "etudes": "Architettura, ingegneria e consulenza",
+      "services": "Pulizie, manutenzione e servizi",
+      "creatifs": "Comunicazione, eventi e noleggio"
+    }
+  }
+}

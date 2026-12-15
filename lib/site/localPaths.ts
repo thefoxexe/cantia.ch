@@ -1,4 +1,5 @@
 import TRADE_SLUGS from './tradeSlugs.json';
+import QUOTE_SLUGS from './quoteModelSlugs.json';
 
 // Pages whose German or Italian address is a word of that language, not the
 // French path (SEO, November 2026). The old address redirects in 301
@@ -14,6 +15,13 @@ export const LOCAL_PAGE_PATHS: Record<string, string> = {
 // Trade pages (lib/site/tradeSlugs.json): /de/electricien -> /de/elektroinstallateur.
 for (const [locale, slugs] of Object.entries(TRADE_SLUGS as Record<string, Record<string, string>>)) {
   for (const [fr, local] of Object.entries(slugs)) LOCAL_PAGE_PATHS[`/${locale}/${fr}`] = `/${locale}/${local}`;
+}
+
+// Quote templates: /de/modeles-devis/macon -> /de/offertvorlagen/maurer.
+const QUOTE_BASES: Record<string, string> = { de: 'offertvorlagen', it: 'modelli-preventivo' };
+for (const [locale, slugs] of Object.entries(QUOTE_SLUGS as Record<string, Record<string, string>>)) {
+  LOCAL_PAGE_PATHS[`/${locale}/modeles-devis`] = `/${locale}/${QUOTE_BASES[locale]}`;
+  for (const [fr, local] of Object.entries(slugs)) LOCAL_PAGE_PATHS[`/${locale}/modeles-devis/${fr}`] = `/${locale}/${QUOTE_BASES[locale]}/${local}`;
 }
 
 export function localHref(href: string): string {

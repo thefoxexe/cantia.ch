@@ -1,11 +1,16 @@
 import FR from './quoteModels.fr.json';
+import DE from './quoteModels.de.json';
+import IT from './quoteModels.it.json';
+import SLUGS from './quoteModelSlugs.json';
 
 // Quote templates per trade (cantia.ch/modeles-devis): a full Swiss quote
 // for a realistic job (fictitious company and client), with the CFC chapters,
 // quantities and unit prices, the VAT at 8.1 % and the total rounded to
 // 5 centimes, followed by how it is built, the day-work rates, the terms and
-// a FAQ. Texts in lib/site/quoteModels.fr.json, also read by
-// scripts/seo-routes.mjs (meta tags, FAQPage, sitemap).
+// a FAQ. Texts in lib/site/quoteModels.<fr|de|it>.json (same models, same
+// figures; `slug` is always the French one, the address in German and Italian
+// comes from quoteModelSlugs.json), also read by scripts/seo-routes.mjs
+// (meta tags, FAQPage, sitemap).
 
 export type QuoteGroup = 'batiment' | 'etudes' | 'services' | 'creatifs';
 
@@ -50,10 +55,43 @@ export interface QuoteModel {
 
 export const VAT_RATE = 8.1;
 
-export const QUOTE_MODELS: QuoteModel[] = FR as QuoteModel[];
+export type QuoteLocale = 'fr' | 'de' | 'it';
 
-export function quoteModel(slug: string): QuoteModel | undefined {
-  return QUOTE_MODELS.find((m) => m.slug === slug);
+export const QUOTE_MODELS: QuoteModel[] = FR as QuoteModel[];
+const BY_LOCALE: Record<QuoteLocale, QuoteModel[]> = { fr: QUOTE_MODELS, de: DE as QuoteModel[], it: IT as QuoteModel[] };
+
+export function quoteModelsFor(locale: QuoteLocale): QuoteModel[] {
+  return BY_LOCALE[locale] ?? [];
+}
+
+// By French slug, in a language (undefined when not translated yet).
+export function quoteModel(slug: string, locale: QuoteLocale = 'fr'): QuoteModel | undefined {
+  return quoteModelsFor(locale).find((m) => m.slug === slug);
+}
+
+// Section address per language: /modeles-devis, /de/offertvorlagen, /it/modelli-preventivo.
+export const QUOTE_BASE: Record<QuoteLocale, string> = { fr: '/modeles-devis', de: '/de/offertvorlagen', it: '/it/modelli-preventivo' };
+const LOCAL_SLUGS = SLUGS as Record<'de' | 'it', Record<string, string>>;
+
+export function quoteLocalSlug(slug: string, locale: QuoteLocale): string {
+  return locale === 'fr' ? slug : LOCAL_SLUGS[locale]?.[slug] ?? slug;
+}
+
+export function quoteModelHref(slug: string, locale: QuoteLocale): string {
+  return `${QUOTE_BASE[locale]}/${quoteLocalSlug(slug, locale)}`;
+}
+
+export function quoteModelByLocalSlug(localSlug: string, locale: QuoteLocale): QuoteModel | undefined {
+  return quoteModelsFor(locale).find((m) => quoteLocalSlug(m.slug, locale) === localSlug);
+}
+
+// Chapter heading: a bare cost-code number gets its system's name (CFC in
+// French, BKP in German, CCC in Italian); other codes (SIA phases, CAN/NPK
+// positions) are shown as written.
+const CODE_PREFIX: Record<QuoteLocale, string> = { fr: 'CFC', de: 'BKP', it: 'CCC' };
+export function chapterHeading(code: string | undefined, title: string, locale: QuoteLocale): string {
+  if (!code) return title;
+  return /^\d/.test(code) ? `${CODE_PREFIX[locale]} ${code} · ${title}` : `${code} · ${title}`;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
