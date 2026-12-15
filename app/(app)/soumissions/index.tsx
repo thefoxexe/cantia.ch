@@ -98,7 +98,7 @@ export default function SoumissionsScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.page, phone && { padding: spacing.lg }]}>
         <View style={styles.head}>
           <View style={[kit.row, { alignItems: 'center', flex: 1, minWidth: 220 }]}>
-            <PageHeader title={t('soumissionsPage.title')} style={{ marginBottom: 0 }} />
+            <PageHeader title={t('soumissionsPage.title')} style={{ marginBottom: 0, flexShrink: 1 }} />
             <View style={styles.beta}>
               <Text style={styles.betaText}>{t('soumissionsPage.beta')}</Text>
             </View>

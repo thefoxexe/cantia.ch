@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
-import { deleteOrganization } from '../../../lib/api/account';
+import { deleteOrganization, resetOrganizationData } from '../../../lib/api/account';
 import {
   cancelOwnershipTransfer,
   confirmOwnershipTransfer,
@@ -32,6 +32,9 @@ export default function EntrepriseDangerZoneScreen() {
   const [orgConfirm, setOrgConfirm] = useState('');
   const [deletingOrg, setDeletingOrg] = useState(false);
   const [orgError, setOrgError] = useState<string | null>(null);
+  const [resetConfirm, setResetConfirm] = useState('');
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   const [transferMembers, setTransferMembers] = useState<TransferableMember[]>([]);
   const [outgoingTransfer, setOutgoingTransfer] = useState<OwnershipTransferDetails | null>(null);
@@ -77,6 +80,22 @@ export default function EntrepriseDangerZoneScreen() {
     setTransferSentName(transferMembers.find((m) => m.userId === selectedMemberId)?.fullName ?? null);
     setSelectedMemberId(null);
     await loadTransfers();
+  }
+
+  async function handleResetData() {
+    if (!organization) return;
+    setResetting(true);
+    setResetError(null);
+    const { error } = await resetOrganizationData(organization.id);
+    setResetting(false);
+    if (error) {
+      setResetError(error);
+      return;
+    }
+    setResetConfirm('');
+    // onboarding_completed is false again: the root layout sends the
+    // owner back to the modules step on refresh.
+    await refreshOrganization();
   }
 
   async function handleCancelTransfer(id: string) {
@@ -137,7 +156,7 @@ export default function EntrepriseDangerZoneScreen() {
     <AppScreen>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3 }}>
         <Container>
-          <PageHeader title={t('compteMenu.entrepriseDanger.label')} backTo="/(app)/compte/entreprise" />
+          <PageHeader title={t('compteMenu.entrepriseDanger.label')} backTo="/(app)/compte" />
           <Text style={styles.intro}>{t('dangerZone.intro')}</Text>
 
           {incomingTransfer ? (
@@ -223,6 +242,30 @@ export default function EntrepriseDangerZoneScreen() {
                   ) : null}
                 </>
               )}
+            </Card>
+          ) : null}
+
+          {isOwner && organization ? (
+            <Card style={styles.card}>
+              <Text style={styles.cardTitle}>{t('dangerZone.resetTitle')}</Text>
+              <Text style={styles.cardText}>{t('dangerZone.resetText')}</Text>
+              <Text style={styles.cardText}>{t('dangerZone.resetKeep')}</Text>
+              <Text style={styles.cardText}>{t('dangerZone.resetLegal')}</Text>
+              <Field
+                label={t('dangerZone.typeToConfirm', { name: organization.name })}
+                value={resetConfirm}
+                onChangeText={setResetConfirm}
+                placeholder={organization.name}
+                autoCapitalize="none"
+              />
+              {resetError ? <Text style={styles.error}>{resetError}</Text> : null}
+              <Button
+                title={t('dangerZone.resetButton')}
+                variant="danger"
+                onPress={handleResetData}
+                loading={resetting}
+                disabled={resetConfirm.trim() !== organization.name}
+              />
             </Card>
           ) : null}
 

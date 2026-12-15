@@ -193,7 +193,7 @@ export default function FacturationScreen() {
     <AppScreen>
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3 }}>
         <Container>
-          <PageHeader title={t('facturationSettings.title')} subtitle={t('facturationSettings.pageSubtitle')} backTo="/(app)/compte/entreprise" />
+          <PageHeader title={t('facturationSettings.title')} subtitle={t('facturationSettings.pageSubtitle')} backTo="/(app)/compte" />
 
           {/* Notices first: trial, scheduled cancellation, result, error. */}
           {isTrialing ? (

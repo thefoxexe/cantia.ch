@@ -124,7 +124,7 @@ export async function importSoumission(
 
 export interface ImportJob {
   id: string;
-  project_id: string;
+  project_id: string | null;
   organization_id: string;
   tender_id: string | null;
   file_id: string | null;
