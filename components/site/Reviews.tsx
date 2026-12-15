@@ -94,15 +94,35 @@ function Stars({ rating, size, color = STAR.google }: { rating: number; size?: n
   );
 }
 
-// Under the hero buttons: the Google logo and the stars filled to the Google
-// score set in the super admin, no text (the score is read out to screen
-// readers), linking to the Cantia place on Google. Without a score set, the
-// average of the Google reviews shown; with none, nothing.
-const HERO: Record<Locale, (a: string, n: number | null) => string> = {
-  fr: (a, n) => `${a}/5 sur Google${n ? ` · ${n} avis` : ''}`,
-  de: (a, n) => `${a}/5 auf Google${n ? ` · ${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'}` : ''}`,
-  it: (a, n) => `${a}/5 su Google${n ? ` · ${n} ${n === 1 ? 'recensione' : 'recensioni'}` : ''}`,
+// Above the hero title: a rounded badge with the Google logo, the stars in
+// Google's gold and « 4,9 sur Google », linking to the Cantia place on
+// Google. The score set in the super admin; without one, the average of the
+// Google reviews shown; with none, nothing.
+const HERO: Record<Locale, { on: string; label: (a: string, n: number | null) => string }> = {
+  fr: { on: 'sur Google', label: (a, n) => `${a}/5 sur Google${n ? `, ${n} avis` : ''}` },
+  de: { on: 'auf Google', label: (a, n) => `${a}/5 auf Google${n ? `, ${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'}` : ''}` },
+  it: { on: 'su Google', label: (a, n) => `${a}/5 su Google${n ? `, ${n} ${n === 1 ? 'recensione' : 'recensioni'}` : ''}` },
 };
+
+// Plain gold stars as Google draws them (no boxes); a 4.6 fills the fifth
+// one to 60 %.
+function GlyphStars({ rating, size }: { rating: number; size: number }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 1 }}>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const fill = Math.max(0, Math.min(1, rating - i));
+        return (
+          <View key={i} style={{ width: size, height: size }}>
+            <Text style={{ position: 'absolute', left: 0, top: 0, fontSize: size, lineHeight: size, color: '#DADCE0' }}>★</Text>
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: size * fill, overflow: 'hidden' }}>
+              <Text style={{ fontSize: size, lineHeight: size, color: STAR.google }}>★</Text>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
 
 function formatScore(value: number, locale: Locale) {
   const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
@@ -122,14 +142,21 @@ export function HeroRating({ locale, small }: { locale: Locale; small?: boolean 
     stars = Math.round((google.reduce((sum, r) => sum + r.rating, 0) / google.length) * 10) / 10;
     count = count ?? google.length;
   }
-  const label = HERO[locale](formatScore(stars, locale), count);
+  const score = formatScore(stars, locale);
+  const label = HERO[locale].label(score, count);
   return (
     <a href={googleUrl(settings)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex', alignSelf: 'flex-start' } as any}>
       <Hover>
         {(hovered) => (
-          <View style={[styles.heroRating, { opacity: hovered ? 0.8 : 1 }]} accessibilityLabel={label}>
+          <View
+            style={[styles.heroRating, small && styles.heroRatingSmall, hovered && styles.heroRatingHover]}
+            accessibilityLabel={label}
+          >
             <SiteImage source={{ uri: LOGO.google }} alt="Google" style={{ width: small ? 16 : 18, height: small ? 16 : 18 }} resizeMode="contain" />
-            <Stars rating={stars} size={small ? 15 : 17} />
+            <GlyphStars rating={stars} size={small ? 14 : 16} />
+            <Text style={[sans, styles.heroRatingText, small && { fontSize: 13 }]}>
+              <Text style={{ fontWeight: '700', color: site.ink }}>{score}</Text> {HERO[locale].on}
+            </Text>
           </View>
         )}
       </Hover>
@@ -282,8 +309,22 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
 }
 
 const styles = StyleSheet.create({
-  heroRating: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  heroRatingText: { fontSize: 13, color: site.muted },
+  heroRating: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 7,
+    paddingLeft: 12,
+    paddingRight: 16,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: site.line,
+    backgroundColor: site.white,
+    boxShadow: '0 1px 2px rgba(20, 16, 12, 0.06)',
+  } as any,
+  heroRatingSmall: { gap: 8, paddingVertical: 6, paddingLeft: 10, paddingRight: 13 },
+  heroRatingHover: { borderColor: site.muted },
+  heroRatingText: { fontSize: 14, color: site.ink },
   sourceRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 22 },
   source: { fontSize: 15, color: site.muted },
   card: { backgroundColor: site.bg, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 20 },
