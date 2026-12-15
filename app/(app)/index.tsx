@@ -39,7 +39,7 @@ const COPY = {
   fr: {
     myDay: 'Mon planning',
     today: 'Aujourd’hui',
-    week: '7 prochains jours',
+    week: '7 jours',
     allDay: 'Journée',
     nothingToday: 'Rien de prévu aujourd’hui.',
     nothingWeek: 'Rien de prévu ces 7 prochains jours.',
@@ -70,7 +70,7 @@ const COPY = {
   de: {
     myDay: 'Meine Planung',
     today: 'Heute',
-    week: 'Nächste 7 Tage',
+    week: '7 Tage',
     allDay: 'Ganztägig',
     nothingToday: 'Heute nichts geplant.',
     nothingWeek: 'In den nächsten 7 Tagen nichts geplant.',
@@ -101,7 +101,7 @@ const COPY = {
   it: {
     myDay: 'La mia pianificazione',
     today: 'Oggi',
-    week: 'Prossimi 7 giorni',
+    week: '7 giorni',
     allDay: 'Giornata',
     nothingToday: 'Niente in programma oggi.',
     nothingWeek: 'Niente in programma nei prossimi 7 giorni.',
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
   col: { flex: 1, gap: spacing.lg },
   card: { gap: spacing.xs },
-  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginBottom: spacing.sm },
+  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },
   cardTitle: { fontSize: fontSize.lg, fontWeight: '700', color: colors.text },
   count: { ...monoType, fontSize: 12, color: colors.textMuted, fontWeight: '400' },
   link: { fontSize: fontSize.sm, fontWeight: '600', color: colors.primary },

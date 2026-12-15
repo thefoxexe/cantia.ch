@@ -253,7 +253,7 @@ export default function TreasuryScreen() {
         : null;
 
   const balanceCard = (
-    <Card style={[styles.kpi, styles.kpiMain]}>
+    <Card style={[styles.kpi, wide && styles.kpiFill, styles.kpiMain]}>
       <View style={styles.balanceTop}>
         <Text style={styles.kpiLabelLight}>{t('treasury.currentBalance').toUpperCase()}</Text>
         {!editingBalance ? (
@@ -285,7 +285,7 @@ export default function TreasuryScreen() {
   );
 
   const kpi = (label: string, value: number, meta?: string) => (
-    <Card style={styles.kpi}>
+    <Card style={[styles.kpi, wide && styles.kpiFill]}>
       <Text style={styles.kpiLabel}>{label.toUpperCase()}</Text>
       <Text style={[styles.kpiValue, !wide && { fontSize: 19 }, value < 0 && { color: colors.danger }]} numberOfLines={1} adjustsFontSizeToFit>
         CHF {chfFull(value)}
@@ -426,7 +426,11 @@ const styles = StyleSheet.create({
   pageSubtitle: { fontSize: fontSize.sm, color: colors.textMuted, marginTop: -spacing.sm },
   kpiRow: { flexDirection: 'row', gap: spacing.md },
   kpiHalf: { flexGrow: 1, flexBasis: '45%' },
-  kpi: { gap: 4, height: '100%' },
+  kpi: { gap: 4 },
+  // Same height as its neighbours only on the wide row: on a phone each card
+  // sits in a wrapping row with no fixed height, where '100%' made the
+  // balance card grow without end on Android.
+  kpiFill: { height: '100%' },
   kpiMain: { backgroundColor: colors.text, borderColor: colors.text },
   kpiLabel: { ...monoType, fontSize: 10.5, letterSpacing: 0.8, color: colors.textMuted },
   kpiLabelLight: { ...monoType, fontSize: 10.5, letterSpacing: 0.8, color: '#E8C9A8' },

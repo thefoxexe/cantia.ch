@@ -1,6 +1,6 @@
 import { ServiceLogo } from '../../../components/brand/ServiceLogo';
 import { useCallback, useMemo, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
@@ -13,6 +13,10 @@ import { formatDate, useTranslation } from '../../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import type { Plan } from '../../../lib/types';
 
+function gb(mb: number) {
+  return (mb / 1024).toFixed(mb < 1024 ? 1 : 0);
+}
+
 export default function FacturationScreen() {
   const { t } = useTranslation();
   const { organization, role, refreshOrganization, user } = useAuth();
@@ -21,12 +25,13 @@ export default function FacturationScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showChoice, setShowChoice] = useState(false);
-  const [showManage, setShowManage] = useState(false);
   // Asked once, just before Stripe's cancellation flow: why they leave.
   const [showCancelReason, setShowCancelReason] = useState(false);
   const [cancelReason, setCancelReason] = useState<CancellationReason | null>(null);
   const [cancelComment, setCancelComment] = useState('');
   const isAdmin = role === 'owner' || role === 'admin';
+  // On a computer: the plan on the left, what you can do on the right.
+  const wide = useWindowDimensions().width >= 900;
   const hasActiveSubscription = !!organization?.stripe_subscription_id;
   // A cancellation already scheduled in Stripe: say so and offer to undo it
   // rather than letting the customer go through the cancel flow again.
@@ -63,6 +68,14 @@ export default function FacturationScreen() {
   const currentIndex = paidPlans.findIndex((p) => p.id === organization?.plan_id);
   const nextPlan = hasActiveSubscription && currentIndex >= 0 ? paidPlans[currentIndex + 1] : undefined;
   const isMaxPlan = hasActiveSubscription && currentIndex >= 0 && currentIndex === paidPlans.length - 1;
+
+  const status = isTrialing
+    ? { label: t('facturationSettings.statusTrial'), fg: colors.accent, bg: colors.accentSoft }
+    : cancelScheduled
+      ? { label: t('facturationSettings.statusCanceling'), fg: colors.warning, bg: colors.warningSoft }
+      : hasActiveSubscription
+        ? { label: t('facturationSettings.statusActive'), fg: colors.success, bg: colors.successSoft }
+        : { label: t('facturationSettings.statusNone'), fg: colors.textMuted, bg: colors.surfaceAlt };
 
   function contactForCustomPlan() {
     Linking.openURL('mailto:info@cantia.ch?subject=Plan sur mesure Cantia').catch(() => {});
@@ -117,7 +130,6 @@ export default function FacturationScreen() {
   }
 
   function pickManageAction(flow?: 'cancel') {
-    setShowManage(false);
     if (flow === 'cancel') {
       setCancelReason(null);
       setCancelComment('');
@@ -140,20 +152,47 @@ export default function FacturationScreen() {
         <Container>
           <PageHeader title={t('facturationSettings.title')} backTo="/(app)/compte/entreprise" />
 
-          <View style={styles.planRow}>
-            <Text style={styles.planName}>{plan?.name ?? '—'}</Text>
-            <Text style={styles.planPrice}>
-              {plan ? (plan.is_contact_only ? t('facturationSettings.onQuote') : t('facturationSettings.pricePerMonth', { price: plan.price_chf_monthly })) : ''}
-            </Text>
+          <View style={wide ? styles.columns : null}>
+          <View style={wide ? { flex: 1.2, minWidth: 0 } : null}>
+          {/* The plan at a glance: name, price, status, what it includes. */}
+          <View style={styles.hero}>
+            <View style={styles.heroTop}>
+              <Text style={styles.overline}>{t('facturationSettings.yourPlan').toUpperCase()}</Text>
+              <View style={[styles.pill, { backgroundColor: status.bg }]}>
+                <View style={[styles.pillDot, { backgroundColor: status.fg }]} />
+                <Text style={[styles.pillText, { color: status.fg }]}>{status.label}</Text>
+              </View>
+            </View>
+            <Text style={styles.heroName}>{plan?.name ?? '—'}</Text>
+            {plan ? (
+              plan.is_contact_only ? (
+                <Text style={styles.heroPrice}>{t('facturationSettings.onQuote')}</Text>
+              ) : (
+                <Text style={styles.heroPrice}>
+                  CHF {plan.price_chf_monthly}
+                  <Text style={styles.heroPer}> {t('facturationSettings.perMonthShort')}</Text>
+                </Text>
+              )
+            ) : null}
+            {plan ? (
+              <View style={styles.stats}>
+                <View style={styles.stat}>
+                  <Feather name="hard-drive" size={16} color={colors.primary} />
+                  <View style={{ flexShrink: 1 }}>
+                    <Text style={styles.statLabel}>{t('facturationSettings.storageLabel')}</Text>
+                    <Text style={styles.statValue}>{t('facturationSettings.storageValue', { storage: gb(plan.storage_quota_mb) })}</Text>
+                  </View>
+                </View>
+                <View style={styles.stat}>
+                  <Feather name="users" size={16} color={colors.primary} />
+                  <View style={{ flexShrink: 1 }}>
+                    <Text style={styles.statLabel}>{t('facturationSettings.membersLabel')}</Text>
+                    <Text style={styles.statValue}>{t('facturationSettings.membersValue', { count: plan.max_members })}</Text>
+                  </View>
+                </View>
+              </View>
+            ) : null}
           </View>
-          {plan ? (
-            <Text style={styles.meta}>
-              {t('facturationSettings.storageAndMembers', {
-                storage: (plan.storage_quota_mb / 1024).toFixed(plan.storage_quota_mb < 1024 ? 1 : 0),
-                count: plan.max_members,
-              })}
-            </Text>
-          ) : null}
 
           {isTrialing ? (
             <View style={styles.trialBanner}>
@@ -170,23 +209,9 @@ export default function FacturationScreen() {
                 <Text style={styles.bannerText}>{t('facturationSettings.cancelScheduledText')}</Text>
               </View>
             </View>
-          ) : hasActiveSubscription ? (
-            <View style={styles.banner}>
-              <Feather name="check-circle" size={16} color={colors.success} />
-              <Text style={styles.bannerText}>
-                {t('facturationSettings.subscriptionPrefix', {
-                  status: organization?.subscription_status === 'active' ? t('facturationSettings.subscriptionActive') : organization?.subscription_status,
-                })}
-                {isMaxPlan
-                  ? contactPlan
-                    ? t('facturationSettings.maxPlanWithContact')
-                    : t('facturationSettings.maxPlanNoContact')
-                  : t('facturationSettings.manageHint')}
-              </Text>
-            </View>
-          ) : (
+          ) : !hasActiveSubscription ? (
             <Text style={styles.hint}>{t('facturationSettings.upgradeHint')}</Text>
-          )}
+          ) : null}
 
           {resumed && !cancelScheduled ? (
             <View style={styles.banner}>
@@ -197,41 +222,80 @@ export default function FacturationScreen() {
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
+          </View>
           {isAdmin ? (
-            <View style={{ gap: spacing.md, marginTop: spacing.lg }}>
+            <View style={[{ gap: spacing.md, marginTop: spacing.lg }, wide && { flex: 1, minWidth: 0, marginTop: 0 }]}>
               {!hasActiveSubscription ? (
-                <Button
-                  title={t('facturationSettings.goToPaidPlan')}
-                  icon="arrow-up-circle"
-                  onPress={() => setShowChoice(true)}
-                  loading={busy}
-                />
+                <Button title={t('facturationSettings.goToPaidPlan')} icon="arrow-up-circle" onPress={() => setShowChoice(true)} loading={busy} />
               ) : null}
               {cancelScheduled ? (
                 <Button title={t('facturationSettings.resumeSubscription')} icon="rotate-ccw" onPress={undoCancellation} loading={busy} />
               ) : null}
+
+              {/* The next plan up, as an offer rather than a bare button. */}
               {nextPlan && !cancelScheduled ? (
-                <Button
-                  title={t('facturationSettings.upgradeToPlan', { name: nextPlan.name, price: nextPlan.price_chf_monthly })}
-                  icon="arrow-up-circle"
+                <Pressable
                   onPress={() => goToCheckout(nextPlan.id)}
-                  loading={busy}
-                />
+                  disabled={busy}
+                  style={({ pressed }) => [styles.upgrade, pressed && { opacity: 0.9 }]}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.upgradeIcon}>
+                    <Feather name="arrow-up" size={18} color="#fff" />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.upgradeTitle}>{t('facturationSettings.upgradeTitle', { name: nextPlan.name })}</Text>
+                    <Text style={styles.upgradeMeta}>
+                      {t('facturationSettings.upgradeMeta', { price: nextPlan.price_chf_monthly, storage: gb(nextPlan.storage_quota_mb), count: nextPlan.max_members })}
+                    </Text>
+                  </View>
+                  <Feather name="chevron-right" size={20} color="#fff" />
+                </Pressable>
               ) : null}
-              {isMaxPlan && contactPlan ? (
-                <Button title={t('facturationSettings.contactCustomPlan')} icon="mail" variant="secondary" onPress={contactForCustomPlan} />
-              ) : null}
-              {hasActiveSubscription ? (
-                <Button
-                  title={t('facturationSettings.manageSubscription')}
-                  icon="settings"
-                  variant="secondary"
-                  onPress={() => setShowManage(true)}
-                  loading={busy}
-                />
+
+              {hasActiveSubscription || (isMaxPlan && contactPlan) ? (
+                <View>
+                  <Text style={styles.sectionLabel}>{t('facturationSettings.manageSection').toUpperCase()}</Text>
+                  <View style={styles.list}>
+                    {hasActiveSubscription ? (
+                      <Pressable style={styles.row} onPress={() => pickManageAction()} disabled={busy}>
+                        <Feather name="credit-card" size={18} color={colors.text} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={styles.rowTitle}>{t('facturationSettings.paymentRow')}</Text>
+                          <Text style={styles.rowHint}>{t('facturationSettings.manageSubscriptionOptionHint')}</Text>
+                        </View>
+                        <Feather name="chevron-right" size={18} color={colors.textMuted} />
+                      </Pressable>
+                    ) : null}
+                    {isMaxPlan && contactPlan ? (
+                      <Pressable style={[styles.row, styles.rowBorder]} onPress={contactForCustomPlan}>
+                        <Feather name="mail" size={18} color={colors.text} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={styles.rowTitle}>{t('facturationSettings.contactCustomPlan')}</Text>
+                          <Text style={styles.rowHint}>{t('facturationSettings.contactPlanHint')}</Text>
+                        </View>
+                        <Feather name="chevron-right" size={18} color={colors.textMuted} />
+                      </Pressable>
+                    ) : null}
+                    {hasActiveSubscription && !cancelScheduled ? (
+                      <Pressable style={[styles.row, styles.rowBorder]} onPress={() => pickManageAction('cancel')} disabled={busy}>
+                        <Feather name="x-circle" size={18} color={colors.danger} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={[styles.rowTitle, { color: colors.danger }]}>{t('facturationSettings.cancelSubscription')}</Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                            <ServiceLogo name="stripe" size={12} />
+                            <Text style={styles.rowHint}>{t('facturationSettings.cancelSubscriptionHint')}</Text>
+                          </View>
+                        </View>
+                        <Feather name="chevron-right" size={18} color={colors.textMuted} />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </View>
               ) : null}
             </View>
           ) : null}
+          </View>
         </Container>
       </ScrollView>
 
@@ -281,58 +345,6 @@ export default function FacturationScreen() {
         </View>
       </Modal>
 
-      {/* "Gérer mon abonnement": either the full Stripe portal, or a direct
-          shortcut into Stripe's own cancellation flow. */}
-      <Modal visible={showManage} animationType="slide" transparent onRequestClose={() => setShowManage(false)}>
-        <View style={styles.sheetOverlay}>
-          <View style={styles.sheet}>
-            <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>{t('facturationSettings.manageSubscriptionModalTitle')}</Text>
-              <Pressable onPress={() => setShowManage(false)} hitSlop={10}>
-                <Feather name="x" size={22} color={colors.text} />
-              </Pressable>
-            </View>
-            <Pressable style={styles.planOption} onPress={() => pickManageAction()}>
-              <Feather name="credit-card" size={18} color={colors.text} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.planOptionName}>{t('facturationSettings.manageSubscription')}</Text>
-                <Text style={styles.planOptionMeta}>{t('facturationSettings.manageSubscriptionOptionHint')}</Text>
-              </View>
-              <Feather name="chevron-right" size={18} color={colors.textMuted} />
-            </Pressable>
-            {cancelScheduled ? (
-              <Pressable
-                style={styles.planOption}
-                onPress={() => {
-                  setShowManage(false);
-                  undoCancellation();
-                }}
-              >
-                <Feather name="rotate-ccw" size={18} color={colors.text} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.planOptionName}>{t('facturationSettings.resumeSubscription')}</Text>
-                  <Text style={styles.planOptionMeta}>
-                    {t('facturationSettings.cancelScheduledTitle', { date: formatDate(cancelAt as string, { day: 'numeric', month: 'long', year: 'numeric' }) })}
-                  </Text>
-                </View>
-                <Feather name="chevron-right" size={18} color={colors.textMuted} />
-              </Pressable>
-            ) : (
-            <Pressable style={styles.planOption} onPress={() => pickManageAction('cancel')}>
-              <Feather name="x-circle" size={18} color={colors.danger} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.planOptionName, { color: colors.danger }]}>{t('facturationSettings.cancelSubscription')}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                  <ServiceLogo name="stripe" size={12} />
-                  <Text style={styles.planOptionMeta}>{t('facturationSettings.cancelSubscriptionHint')}</Text>
-                </View>
-              </View>
-              <Feather name="chevron-right" size={18} color={colors.textMuted} />
-            </Pressable>
-            )}
-          </View>
-        </View>
-      </Modal>
       {/* Why they cancel: optional, never blocks the way to Stripe. */}
       <Modal visible={showCancelReason} animationType="slide" transparent onRequestClose={() => setShowCancelReason(false)}>
         <View style={styles.sheetOverlay}>
@@ -371,27 +383,37 @@ export default function FacturationScreen() {
 }
 
 const styles = StyleSheet.create({
-  planRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl },
+  hero: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
     gap: spacing.xs,
   },
-  planName: {
-    fontSize: fontSize.lg,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  planPrice: {
-    fontSize: fontSize.md,
-    fontWeight: '600',
-    color: colors.primary,
-  },
-  meta: {
-    fontSize: fontSize.sm,
-    color: colors.textMuted,
-    marginTop: spacing.xs,
-  },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, flexWrap: 'wrap' },
+  overline: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, color: colors.textMuted },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  pillDot: { width: 7, height: 7, borderRadius: 4 },
+  pillText: { fontSize: 12, fontWeight: '700' },
+  heroName: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: colors.text, marginTop: spacing.xs },
+  heroPrice: { fontSize: 20, fontWeight: '700', color: colors.primary },
+  heroPer: { fontSize: fontSize.sm, fontWeight: '500', color: colors.textMuted },
+  stats: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+  stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.surfaceAlt, borderRadius: radius.lg, padding: spacing.md },
+  statLabel: { fontSize: 12, color: colors.textMuted },
+  statValue: { fontSize: fontSize.md, fontWeight: '700', color: colors.text },
+  upgrade: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.primary, borderRadius: radius.xl, padding: spacing.lg },
+  upgradeIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  upgradeTitle: { fontSize: fontSize.md, fontWeight: '700', color: '#fff' },
+  upgradeMeta: { fontSize: 13, color: 'rgba(255,255,255,0.85)', marginTop: 2 },
+  sectionLabel: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, color: colors.textMuted, marginBottom: spacing.sm, marginTop: spacing.sm },
+  list: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.xl, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  rowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  rowTitle: { fontSize: fontSize.md, fontWeight: '600', color: colors.text },
+  rowHint: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
   banner: {
     flexDirection: 'row',
     alignItems: 'flex-start',

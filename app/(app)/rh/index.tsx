@@ -261,9 +261,10 @@ export default function PayrollScreen() {
         <View style={isDesktop ? styles.adminContainer : styles.selfContainer}>
           <PageHeader
             title={t('payrollHub.title')}
+            subtitle={t('payrollHub.selfSubtitle')}
             backTo="/(app)"
             right={
-              <View style={{ flexDirection: 'row', gap: spacing.md }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
                 <Pressable onPress={() => router.push('/(app)/rh/mes-fiches' as any)} hitSlop={8} style={styles.selfAbsencesLink}>
                   <Feather name="file-text" size={15} color={colors.primary} />
                   <Text style={styles.selfAbsencesLinkText}>{t('payrollHub.selfPayslipsLink')}</Text>
@@ -275,7 +276,6 @@ export default function PayrollScreen() {
               </View>
             }
           />
-          <Text style={styles.pageSubtitle}>{t('payrollHub.selfSubtitle')}</Text>
           {isDesktop ? (
             <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl * 3 }}>
               <View style={styles.desktopLayout}>
@@ -362,6 +362,7 @@ export default function PayrollScreen() {
       <View style={styles.adminContainer}>
         <PageHeader
           title={t('payrollHub.title')}
+          subtitle={t('payrollHub.adminSubtitle')}
           backTo="/(app)"
           right={
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
@@ -373,7 +374,6 @@ export default function PayrollScreen() {
             </View>
           }
         />
-        <Text style={styles.pageSubtitle}>{t('payrollHub.adminSubtitle')}</Text>
 
         {canManageDevis ? (
           <View style={styles.modeSwitch}>
@@ -729,11 +729,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     color: colors.textMuted,
     lineHeight: 20,
-  },
-  pageSubtitle: {
-    fontSize: fontSize.sm,
-    color: colors.textMuted,
-    marginBottom: spacing.lg,
   },
   modeSwitch: {
     flexDirection: 'row',

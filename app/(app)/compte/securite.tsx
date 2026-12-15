@@ -301,41 +301,35 @@ export default function SecuriteScreen() {
   );
 }
 
-function SecurityLevel({ level, wide }: { level: 1 | 2 | 3; wide: boolean }) {
+// A short status line, not a lesson: one lock (closed in green at level 3,
+// open in amber below), a title, one sentence, and the three layers as
+// small ticks. The long explanations of each layer were too much to read.
+function SecurityLevel({ level }: { level: 1 | 2 | 3; wide?: boolean }) {
   const c = securityCopy();
   const max = level === 3;
   const tint = max ? GREEN : AMBER;
+  const soft = max ? GREEN_SOFT : AMBER_SOFT;
   return (
-    <View style={[styles.level, { borderColor: max ? '#CFE0CB' : '#EED9B6', backgroundColor: max ? GREEN_SOFT : AMBER_SOFT }]}>
-      <View style={[styles.levelHead, !wide && { alignItems: 'flex-start' }]}>
-        <View style={[styles.shield, { backgroundColor: tint }]}>
-          <Feather name="shield" size={26} color="#fff" />
-          <Text style={styles.shieldNum}>{level}</Text>
+    <View style={styles.level}>
+      <View style={styles.levelHead}>
+        <View style={[styles.lockCircle, { backgroundColor: soft }]}>
+          <Feather name={max ? 'lock' : 'unlock'} size={22} color={tint} />
         </View>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text style={[styles.statusTitle, { color: tint }]}>{c.levelOf.replace('{n}', String(level))}</Text>
-          <Text style={styles.statusText}>{max ? c.levelMax : c.levelNext}</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.statusTitle}>{max ? c.statusOnTitle : c.statusOffTitle}</Text>
+          <Text style={styles.statusText}>{max ? c.levelOnLine : c.levelOffLine}</Text>
+        </View>
+        <View style={[styles.levelBadge, { backgroundColor: soft }]}>
+          <Text style={[styles.levelBadgeText, { color: tint }]}>{level}/3</Text>
         </View>
       </View>
-      <View style={styles.meter}>
-        {[1, 2, 3].map((i) => (
-          <View key={i} style={[styles.meterBar, { backgroundColor: i <= level ? tint : 'rgba(0,0,0,0.08)' }]} />
-        ))}
-      </View>
-      <View style={[styles.levelSteps, wide && { flexDirection: 'row' }]}>
-        {c.levels.map((l, i) => {
+      <View style={styles.levelChips}>
+        {c.levelShort.map((name, i) => {
           const done = i + 1 <= level;
           return (
-            <View key={l.name} style={[styles.levelStep, wide && { flex: 1 }]}>
-              <View style={[styles.layerDot, { backgroundColor: done ? tint : 'transparent', borderColor: done ? tint : '#C9A56F' }]}>
-                {done ? <Feather name="check" size={10} color="#fff" /> : <Text style={styles.layerNum}>{i + 1}</Text>}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.layerText, !done && { color: AMBER }]}>
-                  {i + 1}. {l.name}
-                </Text>
-                <Text style={styles.layerSub}>{l.text}</Text>
-              </View>
+            <View key={name} style={[styles.levelChip, done ? { backgroundColor: soft } : styles.levelChipOff]}>
+              <Feather name={done ? 'check' : 'minus'} size={12} color={done ? tint : colors.textMuted} />
+              <Text style={[styles.levelChipText, { color: done ? tint : colors.textMuted }]}>{name}</Text>
             </View>
           );
         })}
@@ -367,20 +361,17 @@ function StoreLink({ label, logo, href }: { label: string; logo: 'appStore' | 'g
 }
 
 const styles = StyleSheet.create({
-  level: { padding: spacing.lg, borderRadius: radius.xl, borderWidth: 1, marginBottom: spacing.lg, gap: spacing.md },
-  levelHead: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
-  shield: { width: 60, height: 60, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  shieldNum: { position: 'absolute', color: '#fff', fontWeight: '800', fontSize: 12, top: 23 },
-  meter: { flexDirection: 'row', gap: 6 },
-  meterBar: { flex: 1, height: 8, borderRadius: 4 },
-  levelSteps: { gap: spacing.md },
-  levelStep: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  layerNum: { fontSize: 9, fontWeight: '700', color: AMBER },
-  layerSub: { fontSize: 12, color: colors.textMuted, lineHeight: 17, marginTop: 2 },
-  statusTitle: { fontSize: fontSize.lg, fontWeight: '800' },
-  statusText: { fontSize: fontSize.sm, color: colors.text, lineHeight: 21 },
-  layerDot: { marginTop: 1, width: 16, height: 16, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  layerText: { fontSize: 13, color: colors.text, fontWeight: '600' },
+  level: { padding: spacing.lg, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, marginBottom: spacing.lg, gap: spacing.md },
+  levelHead: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
+  lockCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  statusTitle: { fontSize: fontSize.md, fontWeight: '700', color: colors.text },
+  statusText: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 20, marginTop: 2 },
+  levelBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  levelBadgeText: { fontSize: 13, fontWeight: '800' },
+  levelChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  levelChip: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  levelChipOff: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
+  levelChipText: { fontSize: 12, fontWeight: '700' },
 
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginBottom: spacing.lg, gap: spacing.sm },
   cardTitle: { fontSize: fontSize.md, fontWeight: '700', color: colors.text },

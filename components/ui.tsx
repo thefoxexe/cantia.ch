@@ -125,27 +125,39 @@ export function PageHeader({
     }
     backTo ? router.replace(backTo as any) : router.back();
   }
+  // Measured rather than left to flexWrap: on Android (Yoga) the wrap never
+  // kicked in and the title shrank to « Ma… » with the subtitle one word per
+  // line. Under 600 px the actions go on their own line below the title.
+  const [w, setW] = useState(0);
+  const narrow = w > 0 && w < 600;
   return (
-    <View style={[styles.pageHeader, subtitle ? { marginBottom: spacing.xl } : null, style]}>
-      {showBack ? (
-        <Pressable
-          onPress={handleBack}
-          hitSlop={8}
-          style={styles.pageHeaderBack}
-          accessibilityLabel={t('ui.back')}
-        >
-          <Feather name="arrow-left" size={18} color={colors.text} />
-        </Pressable>
-      ) : null}
-      {/* Needs ~260 px: on a phone the actions on the right wrap to their
-          own line under the title instead of squeezing it. */}
-      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 260, minWidth: 0 }}>
-        <Text style={styles.pageHeaderTitle} numberOfLines={1} accessibilityRole="header">
-          {title}
-        </Text>
-        {subtitle ? <Text style={styles.pageHeaderSubtitle}>{subtitle}</Text> : null}
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={[styles.pageHeader, subtitle ? { marginBottom: spacing.xl } : null, narrow && styles.pageHeaderNarrow, style]}
+    >
+      <View style={[styles.pageHeaderMain, narrow && { flexBasis: 'auto', flexGrow: 0 }]}>
+        {showBack ? (
+          <Pressable
+            onPress={handleBack}
+            hitSlop={8}
+            style={styles.pageHeaderBack}
+            accessibilityLabel={t('ui.back')}
+          >
+            <Feather name="arrow-left" size={18} color={colors.text} />
+          </Pressable>
+        ) : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text
+            style={[styles.pageHeaderTitle, narrow && styles.pageHeaderTitleNarrow]}
+            numberOfLines={narrow ? 2 : 1}
+            accessibilityRole="header"
+          >
+            {title}
+          </Text>
+          {subtitle ? <Text style={styles.pageHeaderSubtitle}>{subtitle}</Text> : null}
+        </View>
       </View>
-      {right ? <View style={styles.pageHeaderRight}>{right}</View> : null}
+      {right ? <View style={[styles.pageHeaderRight, narrow && styles.pageHeaderRightNarrow]}>{right}</View> : null}
     </View>
   );
 }
@@ -572,6 +584,28 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.md,
     marginBottom: spacing.xl,
+  },
+  pageHeaderNarrow: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    flexWrap: 'nowrap',
+  },
+  pageHeaderMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 260,
+    minWidth: 0,
+  },
+  pageHeaderTitleNarrow: {
+    fontSize: 28,
+    lineHeight: 34,
+  },
+  pageHeaderRightNarrow: {
+    flexShrink: 1,
+    flexWrap: 'wrap',
   },
   pageHeaderBack: {
     width: 36,
