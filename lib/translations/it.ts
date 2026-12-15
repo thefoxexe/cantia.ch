@@ -2101,6 +2101,7 @@ export const it: TranslationDict = {
     peopleTitle: "Persone visualizzate",
     peopleHint: "Togli la spunta alle persone che non vuoi vedere nella tua pianificazione. Questa impostazione vale solo per te.",
     done: "Fatto",
+    nothingPlanned: "Niente in programma",
     allDayShort: "Giornata",
     viewMonth: "Mese",
     today: "Oggi",

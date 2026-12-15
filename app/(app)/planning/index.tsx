@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
@@ -20,6 +20,7 @@ import { parseFlexibleTime } from '../../../lib/api/payroll';
 import { Button, Card, EmptyState, LoadingScreen, PageHeader, AppScreen, HeaderAction } from '../../../components/ui';
 import { DateField } from '../../../components/DateField';
 import { DayView } from '../../../components/planning/DayView';
+import { AgendaList } from '../../../components/planning/AgendaList';
 import { CalendarSheet } from '../../../components/planning/CalendarSheet';
 import { MonthView, monthGridRange } from '../../../components/planning/MonthView';
 import { RecurrenceFields, recurrenceStateFrom, ruleFromState, type RecurrenceState } from '../../../components/planning/RecurrenceFields';
@@ -126,6 +127,9 @@ export default function PlanningScreen() {
   // The week fills the card: each day takes an equal share of what the
   // member column leaves, never less than DAY_COL_WIDTH (then it scrolls).
   const [gridWidth, setGridWidth] = useState(0);
+  // A phone gets a list of days instead of the people × days grid.
+  const { width: windowWidth } = useWindowDimensions();
+  const phone = windowWidth < 600;
   const memberColWidth = gridWidth && gridWidth < 640 ? 110 : MEMBER_COL_WIDTH;
   const dayWidth = Math.max(DAY_COL_WIDTH, Math.floor((gridWidth - memberColWidth - 2) / 7));
   const [cursor, setCursor] = useState(() => new Date());
@@ -445,11 +449,11 @@ export default function PlanningScreen() {
   }
 
   return (
-    <AppScreen style={{ padding: spacing.xl }}>
+    <AppScreen style={{ padding: phone ? spacing.md : spacing.xl }}>
       <View style={styles.container}>
         <PageHeader
           title={t('planning.title')}
-          subtitle={t('planning.subtitle')}
+          subtitle={phone ? undefined : t('planning.subtitle')}
           backTo="/(app)"
           right={
             <>
@@ -466,6 +470,43 @@ export default function PlanningScreen() {
         ) : null}
         {calendarsOpen && organization && user ? <CalendarSheet organizationId={organization.id} userId={user.id} onClose={() => setCalendarsOpen(false)} onSynced={load} /> : null}
 
+        {phone ? (
+          <View style={styles.phoneToolbar}>
+            <View style={styles.phoneRow}>
+              <View style={[styles.segment, { flex: 1 }]}>
+                {(['day', 'week', 'month'] as const).map((v) => (
+                  <Pressable key={v} onPress={() => setView(v)} style={[styles.segmentItem, { flex: 1, alignItems: 'center' }, view === v && styles.segmentItemActive]}>
+                    <Text style={[styles.segmentText, view === v && styles.segmentTextActive]}>
+                      {v === 'day' ? t('planning.viewDay') : v === 'week' ? t('planning.viewWeek') : t('planning.viewMonth')}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Pressable onPress={() => setShowPeople(true)} style={styles.phoneIconBtn} accessibilityLabel={t('planning.people')}>
+                <Feather name="users" size={16} color={colors.text} />
+                {hidden.length > 0 ? <View style={styles.phoneDot} /> : null}
+              </Pressable>
+            </View>
+            <View style={styles.phoneRow}>
+              <Pressable onPress={() => step(-1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="‹">
+                <Feather name="chevron-left" size={18} color={colors.text} />
+              </Pressable>
+              <Text style={styles.phoneLabel} numberOfLines={1}>
+                {view === 'day'
+                  ? cursor.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'short', day: 'numeric', month: 'short' })
+                  : view === 'week'
+                    ? formatWeekRange(weekStart, weekEnd)
+                    : formatMonth(cursor)}
+              </Text>
+              <Pressable onPress={() => step(1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="›">
+                <Feather name="chevron-right" size={18} color={colors.text} />
+              </Pressable>
+              <Pressable onPress={() => setCursor(new Date())} style={styles.todayBtn} accessibilityRole="button">
+                <Text style={styles.todayBtnText}>{t('planning.today')}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
         <View style={styles.toolbar}>
           <View style={styles.segment}>
             {(['day', 'week', 'month'] as const).map((v) => (
@@ -502,6 +543,7 @@ export default function PlanningScreen() {
             </Text>
           </Pressable>
         </View>
+        )}
 
         {members.length === 0 ? (
           <EmptyState title={t('planning.emptyMembersTitle')} subtitle={t('planning.emptyMembersSubtitle')} />
@@ -524,6 +566,25 @@ export default function PlanningScreen() {
                 setView('day');
               }}
               onCreateOnDay={(day) => openCreateForm(day)}
+            />
+          </ScrollView>
+        ) : phone ? (
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: 120 }}
+            refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
+          >
+            <AgendaList
+              days={view === 'day' ? [cursor] : days}
+              events={assignments}
+              visibleMemberIds={visibleMembers.map((m) => m.id)}
+              colorFor={(a) => projectColor(a.project_id)}
+              labelFor={eventLabel}
+              dayTitle={(d) => d.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'long', day: 'numeric', month: 'long' })}
+              privateLabel={t('planning.privateBusy')}
+              allDayLabel={t('planning.allDayShort')}
+              emptyLabel={t('planning.nothingPlanned')}
+              onPressEvent={openEditForm}
+              onCreateOnDay={(d) => openCreateForm(d)}
             />
           </ScrollView>
         ) : view === 'day' ? (
@@ -909,6 +970,41 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     color: colors.textMuted,
     marginBottom: spacing.lg,
+  },
+  phoneToolbar: {
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  phoneLabel: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: fontSize.sm,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  phoneIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  phoneDot: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
   },
   toolbar: {
     flexDirection: 'row',

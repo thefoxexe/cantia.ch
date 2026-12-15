@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import Stripe from 'npm:stripe@17.5.0';
 
 // Résumé du lundi pour Bastien : inscriptions, essais, abonnements,
 // d'où viennent les gens (réponse « Comment avez-vous connu Cantia ? » et
@@ -38,6 +39,62 @@ function trafficSource(referrer: string | null): string {
   return 'Autres sites';
 }
 
+type SubRow = { id: string; stripe_subscription_id: string };
+
+async function revenueStats(rows: SubRow[]) {
+  const out = { paying: 0, mrr: 0, trialing: 0, mrrTrialing: 0, cancelling: 0, complimentary: 0 };
+  const key = Deno.env.get('STRIPE_SECRET_KEY');
+  if (!key) return out;
+  const stripe = new Stripe(key, { apiVersion: '2025-03-31.basil', httpClient: Stripe.createFetchHttpClient() });
+  await Promise.all(
+    rows.map(async (row) => {
+      let sub: Stripe.Subscription;
+      try {
+        sub = await stripe.subscriptions.retrieve(row.stripe_subscription_id, { expand: ['discounts'] });
+      } catch {
+        return;
+      }
+      if (!['active', 'trialing'].includes(sub.status)) return;
+      const price = sub.items.data[0]?.price;
+      if (!price) return;
+      const unit = (price.unit_amount ?? 0) / 100;
+      const monthly = (price.recurring?.interval === 'year' ? unit / 12 : unit) * discountFactor(sub, unit);
+      if (monthly <= 0) {
+        out.complimentary += 1;
+        return;
+      }
+      const leaving = sub.cancel_at_period_end || !!sub.cancel_at;
+      if (sub.status === 'active') {
+        out.paying += 1;
+        out.mrr += monthly;
+        if (leaving) out.cancelling += 1;
+      } else if (leaving) {
+        out.cancelling += 1;
+      } else {
+        out.trialing += 1;
+        out.mrrTrialing += monthly;
+      }
+    }),
+  );
+  return out;
+}
+
+// Remaining share of the price after the subscription's discounts.
+function discountFactor(sub: Stripe.Subscription, unit: number): number {
+  // deno-lint-ignore no-explicit-any
+  const list: any[] = [(sub as any).discount, ...(((sub as any).discounts ?? []) as any[])].filter((d) => d && typeof d !== 'string');
+  let factor = 1;
+  const seen = new Set<string>();
+  for (const d of list) {
+    const coupon = d.coupon ?? d.source?.coupon;
+    if (!coupon || seen.has(d.id ?? coupon.id)) continue;
+    seen.add(d.id ?? coupon.id);
+    if (coupon.percent_off) factor *= 1 - coupon.percent_off / 100;
+    else if (coupon.amount_off && unit > 0) factor *= Math.max(0, 1 - coupon.amount_off / 100 / unit);
+  }
+  return factor;
+}
+
 function delta(now: number, before: number): string {
   if (now === before) return '=';
   return now > before ? `+${now - before}` : `−${before - now}`;
@@ -57,11 +114,10 @@ Deno.serve(async (req: Request) => {
     const weekAgo = new Date(now - 7 * DAY).toISOString();
     const twoWeeksAgo = new Date(now - 14 * DAY).toISOString();
 
-    const [{ data: orgs }, { data: events }, { data: subs }, { data: plans }, { data: views }] = await Promise.all([
-      admin.from('organizations').select('id, name, created_at, plan_id, subscription_status, acquisition_source, acquisition_detail').gte('created_at', twoWeeksAgo),
-      admin.from('organization_subscription_events').select('event_type, created_at').gte('created_at', twoWeeksAgo),
-      admin.from('organizations').select('plan_id, subscription_status').not('stripe_subscription_id', 'is', null),
-      admin.from('plans').select('id, price_chf_monthly'),
+    const [{ data: orgs }, { data: events }, { data: subs }, { data: views }] = await Promise.all([
+      admin.from('organizations').select('id, name, created_at, plan_id, subscription_status, acquisition_source, acquisition_detail').eq('is_internal', false).gte('created_at', twoWeeksAgo),
+      admin.from('organization_subscription_events').select('event_type, created_at, organization_id, organizations!inner(is_internal)').eq('organizations.is_internal', false).gte('created_at', twoWeeksAgo),
+      admin.from('organizations').select('id, plan_id, subscription_status, stripe_subscription_id').eq('is_internal', false).not('stripe_subscription_id', 'is', null),
       admin.from('site_pageviews').select('visitor_id, referrer, created_at').gte('created_at', weekAgo).limit(50000),
     ]);
 
@@ -70,10 +126,11 @@ Deno.serve(async (req: Request) => {
     const count = (type: string, from: string, until?: string) =>
       (events ?? []).filter((e) => e.event_type === type && e.created_at >= from && (!until || e.created_at < until)).length;
 
-    const price = new Map((plans ?? []).map((p) => [p.id, Number(p.price_chf_monthly ?? 0)]));
-    const active = (subs ?? []).filter((s) => s.subscription_status === 'active');
-    const trialing = (subs ?? []).filter((s) => s.subscription_status === 'trialing');
-    const mrr = active.reduce((sum, s) => sum + (price.get(s.plan_id) ?? 0), 0);
+    // Same rules as the super admin (admin-billing-overview): internal
+    // organizations left out, real Stripe price after discounts, yearly
+    // prices brought back to a month, free-forever accounts not counted as
+    // paying, trials counted apart (not in the MRR).
+    const stats = await revenueStats(subs ?? []);
 
     const answers = new Map<string, number>();
     for (const o of thisWeek) {
@@ -103,9 +160,11 @@ Deno.serve(async (req: Request) => {
       ['Résiliations', String(count('canceled', weekAgo))],
     ];
     const stock: [string, string][] = [
-      ['Abonnés payants', String(active.length)],
-      ['En essai', String(trialing.length)],
-      ['Revenu mensuel estimé', `CHF ${mrr.toFixed(0)}.– (prix mensuels, hors remises annuelles)`],
+      ['Abonnés payants', String(stats.paying)],
+      ['MRR (abonnés payants)', `CHF ${stats.mrr.toFixed(0)}.–`],
+      ['En essai', `${stats.trialing} (CHF ${stats.mrrTrialing.toFixed(0)}.– par mois s’ils continuent)`],
+      ['Résiliations programmées', String(stats.cancelling)],
+      ...(stats.complimentary ? ([['Comptes offerts (hors MRR)', String(stats.complimentary)]] as [string, string][]) : []),
     ];
     const newOrgs = thisWeek
       .sort((a, b) => a.created_at.localeCompare(b.created_at))

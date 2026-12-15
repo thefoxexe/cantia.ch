@@ -2093,6 +2093,7 @@ export const de: TranslationDict = {
     peopleTitle: "Angezeigte Personen",
     peopleHint: "Entfernen Sie das Häkchen bei Personen, die Sie in Ihrer Planung nicht sehen möchten. Diese Einstellung gilt nur für Sie.",
     done: "Fertig",
+    nothingPlanned: "Nichts geplant",
     allDayShort: "Ganztags",
     viewMonth: "Monat",
     today: "Heute",
