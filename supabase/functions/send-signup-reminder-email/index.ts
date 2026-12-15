@@ -43,8 +43,8 @@ const COPY: Record<Locale, { subject: string; hello: (name: string) => string; b
     hello: (name) => (name ? `Bonjour ${name},` : 'Bonjour,'),
     body: (org, link) => [
       `Vous avez créé un compte Cantia pour ${org} il y a quelques jours, mais l’inscription n’est pas terminée.`,
-      `Il ne reste qu’une étape : choisir votre formule. Les 14 jours d’essai commencent à ce moment-là, et rien n’est débité avant la fin. <a href="${link}" style="color:#A95C30;">Terminer mon inscription</a>`,
-      'Si quelque chose vous a arrêté, une question sur les formules ou sur la carte demandée pour l’essai, répondez simplement à ce message. Nous vous répondons rapidement.',
+      `Il ne reste qu’une étape : choisir votre formule. Les 14 jours d’essai commencent à ce moment-là, rien n’est débité avant la fin, et vous pouvez résilier à tout moment pendant l’essai. <a href="${link}" style="color:#A95C30;">Terminer mon inscription</a>`,
+      'Si quelque chose vous a arrêté, une question sur les formules ou sur la carte demandée, répondez simplement à ce message. Nous vous répondons rapidement.',
     ],
     bye: 'Bonne journée,',
     sign: 'L’équipe Cantia',
@@ -54,7 +54,7 @@ const COPY: Record<Locale, { subject: string; hello: (name: string) => string; b
     hello: (name) => (name ? `Grüezi ${name}` : 'Grüezi'),
     body: (org, link) => [
       `Sie haben vor ein paar Tagen ein Cantia-Konto für ${org} erstellt, die Anmeldung ist aber noch nicht abgeschlossen.`,
-      `Es fehlt nur noch ein Schritt: die Wahl Ihres Plans. Die 14 Tage Testphase beginnen dann, und vorher wird nichts belastet. <a href="${link}" style="color:#A95C30;">Anmeldung abschliessen</a>`,
+      `Es fehlt nur noch ein Schritt: die Wahl Ihres Plans. Die 14 Tage Testphase beginnen dann, vorher wird nichts belastet, und Sie können während der Testphase jederzeit kündigen. <a href="${link}" style="color:#A95C30;">Anmeldung abschliessen</a>`,
       'Hat Sie etwas aufgehalten, etwa eine Frage zu den Plänen oder zur Karte für die Testphase? Antworten Sie einfach auf diese Nachricht. Wir melden uns rasch.',
     ],
     bye: 'Freundliche Grüsse',
@@ -65,7 +65,7 @@ const COPY: Record<Locale, { subject: string; hello: (name: string) => string; b
     hello: (name) => (name ? `Buongiorno ${name},` : 'Buongiorno,'),
     body: (org, link) => [
       `Qualche giorno fa ha creato un account Cantia per ${org}, ma l’iscrizione non è ancora conclusa.`,
-      `Manca un solo passo: scegliere il piano. I 14 giorni di prova iniziano in quel momento e nulla viene addebitato prima della fine. <a href="${link}" style="color:#A95C30;">Concludere l’iscrizione</a>`,
+      `Manca un solo passo: scegliere il piano. I 14 giorni di prova iniziano in quel momento, nulla viene addebitato prima della fine e può disdire in qualsiasi momento durante la prova. <a href="${link}" style="color:#A95C30;">Concludere l’iscrizione</a>`,
       'Se qualcosa l’ha fermata, una domanda sui piani o sulla carta richiesta per la prova, risponda semplicemente a questo messaggio. Le rispondiamo rapidamente.',
     ],
     bye: 'Cordiali saluti,',

@@ -121,6 +121,12 @@ const CANCEL = {
     de: 'Sie haben es sich anders überlegt? Sie können die Kündigung bis zu diesem Datum jederzeit widerrufen: Einstellungen, Abonnement, dann « Kündigung zurückziehen ».',
     it: 'Ha cambiato idea? Può annullare la disdetta in qualsiasi momento prima di questa data: Impostazioni, Abbonamento, poi « Annulla la disdetta ».',
   } as L,
+  // Only when the cancellation happens during the trial.
+  askWhy: {
+    fr: 'Une question rapide, si vous avez une minute : qu’est-ce qui n’a pas convenu pendant l’essai ? Répondez simplement à cet e-mail, même en une phrase. Nous lisons tout, et c’est ce qui nous fait avancer.',
+    de: 'Eine kurze Frage, falls Sie eine Minute haben: Was hat während der Testphase nicht gepasst? Antworten Sie einfach auf diese E-Mail, auch mit einem Satz. Wir lesen alles, und genau das bringt uns weiter.',
+    it: 'Una domanda veloce, se ha un minuto: che cosa non l’ha convinta durante la prova? Risponda semplicemente a questa e-mail, anche con una frase. Leggiamo tutto, ed è ciò che ci fa migliorare.',
+  } as L,
   cta: { fr: 'Gérer mon abonnement', de: 'Abo verwalten', it: 'Gestire l’abbonamento' } as L,
 };
 
@@ -274,8 +280,8 @@ async function claimAndSend(
 }
 
 async function loadOrg(admin: Admin, id: string) {
-  const { data } = await admin.from('organizations').select('id, name, locale, plan_id').eq('id', id).maybeSingle();
-  return data as { id: string; name: string; locale: string | null; plan_id: string | null } | null;
+  const { data } = await admin.from('organizations').select('id, name, locale, plan_id, subscription_status').eq('id', id).maybeSingle();
+  return data as { id: string; name: string; locale: string | null; plan_id: string | null; subscription_status: string | null } | null;
 }
 
 function formatSize(bytes: number, locale: Locale): string {
@@ -383,7 +389,12 @@ Deno.serve(async (req: Request) => {
         body(locale, {
           eyebrow: CANCEL.eyebrow[locale],
           title: CANCEL.title[locale],
-          paragraphs: [fill(CANCEL.intro[locale], { org: org.name, date: formatDate(input.cancel_at, locale) }), CANCEL.after[locale], CANCEL.undo[locale]],
+          paragraphs: [
+            fill(CANCEL.intro[locale], { org: org.name, date: formatDate(input.cancel_at, locale) }),
+            CANCEL.after[locale],
+            ...(org.subscription_status === 'trialing' ? [CANCEL.askWhy[locale]] : []),
+            CANCEL.undo[locale],
+          ],
           cta: CANCEL.cta[locale],
           href: `${APP_URL}/compte/facturation`,
         }),
