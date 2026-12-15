@@ -286,6 +286,10 @@ export function PartnersLanding() {
               <Text style={[sans, styles.textLinkText, { color: '#f4f3e9' }]}>{c.final.write}</Text>
               <Feather name="arrow-up-right" size={14} color="#f4f3e9" />
             </Hover>
+            <Hover onPress={() => Linking.openURL(c.final.guideUrl)} accessibilityRole="link" base={styles.textLink} hover={{ opacity: 0.75 }}>
+              <Feather name="download" size={14} color="#f4f3e9" />
+              <Text style={[sans, styles.textLinkText, { color: '#f4f3e9' }]}>{c.final.guide}</Text>
+            </Hover>
           </View>
         </Wrap>
       </View>

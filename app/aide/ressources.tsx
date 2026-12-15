@@ -6,9 +6,10 @@ import { SITE_PAGES } from '../../lib/site/pages';
 import { getAppLocale, useTranslation } from '../../lib/translations';
 import { sans, site } from '../../lib/siteTheme';
 
-// Downloadable resources of the help center: the B2B product dossier, French
-// and German always side by side (it is often forwarded to a partner or a
-// decision-maker who reads the other language).
+// Downloadable resources of the help center: the product dossier
+// (docs/dossier/render.mjs) in French, German and Italian side by side (it is
+// often forwarded to a partner or a decision-maker who reads another
+// language); the visitor's language comes first in colour.
 export default function AideRessourcesScreen() {
   const { t } = useTranslation();
   const locale = (getAppLocale() as 'fr' | 'de' | 'it') ?? 'fr';
@@ -28,16 +29,21 @@ export default function AideRessourcesScreen() {
               <Feather name="file-text" size={22} color={site.copper} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[sans, styles.meta]}>PDF · 20 PAGES</Text>
+              <Text style={[sans, styles.meta]}>PDF · 11 PAGES</Text>
               <Text style={[sans, styles.title]}>{t('aideRessourcesPage.dossierTitle')}</Text>
               <Text style={[sans, styles.text]}>{t('aideRessourcesPage.dossierText')}</Text>
               <View style={styles.buttons}>
-                <View>
-                  <Btn label={t('aideRessourcesPage.downloadFr')} href="/cantia-dossier-b2b-fr.pdf" small={phone} external />
-                </View>
-                <View>
-                  <Btn label={t('aideRessourcesPage.downloadDe')} href="/cantia-dossier-b2b-de.pdf" tone="sand" small={phone} external />
-                </View>
+                {(['fr', 'de', 'it'] as const).map((l) => (
+                  <View key={l}>
+                    <Btn
+                      label={t(`aideRessourcesPage.download${l === 'fr' ? 'Fr' : l === 'de' ? 'De' : 'It'}`)}
+                      href={`/cantia-dossier-presentation-${l}.pdf`}
+                      tone={l === locale ? undefined : 'sand'}
+                      small={phone}
+                      external
+                    />
+                  </View>
+                ))}
               </View>
             </View>
           </View>

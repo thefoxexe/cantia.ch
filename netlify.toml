@@ -31,6 +31,17 @@
 # the Supabase "health" function, so monitors use a stable Cantia URL
 # (https://app.cantia.ch/api/health, /api/health/live, /api/health/ready).
 # Status codes (200 / 503) and bodies pass through unchanged.
+# The former product dossier (help centre > Ressources) has a new name.
+[[redirects]]
+  from = "/cantia-dossier-b2b-fr.pdf"
+  to = "/cantia-dossier-presentation-fr.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/cantia-dossier-b2b-de.pdf"
+  to = "/cantia-dossier-presentation-de.pdf"
+  status = 301
+
 [[redirects]]
   from = "/api/health/live"
   to = "https://krijilwxhdlzflvnvrtl.supabase.co/functions/v1/health/live"

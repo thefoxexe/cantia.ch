@@ -1,0 +1,119 @@
+{
+  "fr": {
+    "path": "/prix-travaux",
+    "title": "Prix des travaux en Suisse par métier (CHF, 2026) | Cantia",
+    "description": "Prix indicatifs des travaux en Suisse pour 41 métiers : budget d’un chantier type, prix unitaires au m², au mètre ou à la pièce, tarifs horaires en régie. Hors TVA, en CHF.",
+    "home": "Accueil",
+    "section": "Prix des travaux",
+    "h1": "Prix des travaux en Suisse,",
+    "accent": "métier par métier.",
+    "lede": "Combien coûte une pose de carrelage au m², un tableau électrique ou une journée de consultant ? Pour chaque métier, vous trouvez le budget d’un chantier type, les principaux prix unitaires et les tarifs en régie. Les chiffres viennent de nos modèles de devis complets.",
+    "note": "Ordres de grandeur pour la Suisse romande en 2026, hors TVA sauf mention contraire. Les prix réels dépendent de l’accès, des quantités, de la région et des matériaux choisis : demandez toujours un devis.",
+    "jump": "Aller au métier",
+    "budget": "Budget d’un chantier type",
+    "unitPrices": "Prix unitaires, hors TVA",
+    "regie": "Tarifs en régie, hors TVA",
+    "seeQuote": "Voir le devis complet",
+    "per": "le",
+    "faqTitle": "Prix des travaux : vos questions",
+    "faq": [
+      {
+        "q": "Les prix de cette page comprennent-ils la TVA ?",
+        "a": "Les prix unitaires et les tarifs en régie sont indiqués hors TVA. Le budget d’un chantier type est donné TTC, avec la TVA à 8,1 %."
+      },
+      {
+        "q": "D’où viennent ces prix ?",
+        "a": "Ils sont tirés de nos 41 modèles de devis suisses, établis pour un chantier type par métier. Ce sont des ordres de grandeur : chaque entreprise calcule ses prix selon ses coûts, sa région et le chantier."
+      },
+      {
+        "q": "Pourquoi les prix varient-ils autant d’un devis à l’autre ?",
+        "a": "L’accès au chantier, les quantités, la qualité des matériaux, les délais et la région font varier les prix. Comparez des devis qui décrivent les mêmes prestations, position par position."
+      },
+      {
+        "q": "Comment calculer le prix d’un devis ?",
+        "a": "Additionnez les quantités multipliées par les prix unitaires, ajoutez la TVA à 8,1 % et arrondissez le total aux 5 centimes. Cantia fait ce calcul automatiquement et produit le devis en PDF."
+      }
+    ],
+    "tradeEyebrow": "Prix et devis",
+    "tradeTitle": "Prix indicatifs en Suisse",
+    "allPrices": "Tous les prix des travaux"
+  },
+  "de": {
+    "path": "/de/handwerkerpreise",
+    "title": "Handwerkerpreise in der Schweiz nach Branche (CHF, 2026) | Cantia",
+    "description": "Richtpreise für Bau- und Handwerksarbeiten in der Schweiz für 41 Branchen: Budget eines typischen Auftrags, Einheitspreise pro m², Meter oder Stück, Regieansätze. Exkl. MWST, in CHF.",
+    "home": "Startseite",
+    "section": "Handwerkerpreise",
+    "h1": "Handwerkerpreise in der Schweiz,",
+    "accent": "Branche für Branche.",
+    "lede": "Was kostet das Verlegen von Platten pro m², eine Elektroverteilung oder ein Beratungstag? Für jede Branche finden Sie das Budget eines typischen Auftrags, die wichtigsten Einheitspreise und die Regieansätze. Die Zahlen stammen aus unseren vollständigen Offertvorlagen.",
+    "note": "Richtwerte für die Deutschschweiz 2026, exkl. MWST, sofern nicht anders vermerkt. Die tatsächlichen Preise hängen von Zugang, Mengen, Region und Material ab: Verlangen Sie immer eine Offerte.",
+    "jump": "Zur Branche",
+    "budget": "Budget eines typischen Auftrags",
+    "unitPrices": "Einheitspreise, exkl. MWST",
+    "regie": "Regieansätze, exkl. MWST",
+    "seeQuote": "Vollständige Offerte ansehen",
+    "per": "pro",
+    "faqTitle": "Handwerkerpreise: Ihre Fragen",
+    "faq": [
+      {
+        "q": "Sind die Preise auf dieser Seite inklusive MWST?",
+        "a": "Einheitspreise und Regieansätze sind exkl. MWST angegeben. Das Budget eines typischen Auftrags versteht sich inkl. 8,1 % MWST."
+      },
+      {
+        "q": "Woher stammen diese Preise?",
+        "a": "Sie stammen aus unseren 41 Schweizer Offertvorlagen, die je einen typischen Auftrag pro Branche abbilden. Es sind Richtwerte: Jede Firma kalkuliert ihre Preise nach ihren Kosten, ihrer Region und dem Auftrag."
+      },
+      {
+        "q": "Warum unterscheiden sich die Preise von Offerte zu Offerte so stark?",
+        "a": "Zugang zur Baustelle, Mengen, Materialqualität, Termine und Region verändern den Preis. Vergleichen Sie Offerten, die dieselben Leistungen Position für Position beschreiben."
+      },
+      {
+        "q": "Wie berechnet man den Preis einer Offerte?",
+        "a": "Mengen mal Einheitspreise addieren, 8,1 % MWST hinzurechnen und das Total auf 5 Rappen runden. Cantia rechnet automatisch und erstellt die Offerte als PDF."
+      }
+    ],
+    "tradeEyebrow": "Preise und Offerte",
+    "tradeTitle": "Richtpreise in der Schweiz",
+    "allPrices": "Alle Handwerkerpreise"
+  },
+  "it": {
+    "path": "/it/prezzi-lavori",
+    "title": "Prezzi dei lavori in Svizzera per mestiere (CHF, 2026) | Cantia",
+    "description": "Prezzi indicativi dei lavori in Svizzera per 41 mestieri: budget di un lavoro tipo, prezzi unitari al m², al metro o al pezzo, tariffe orarie a regia. IVA esclusa, in CHF.",
+    "home": "Home",
+    "section": "Prezzi dei lavori",
+    "h1": "Prezzi dei lavori in Svizzera,",
+    "accent": "mestiere per mestiere.",
+    "lede": "Quanto costa la posa di piastrelle al m², un quadro elettrico o una giornata di consulenza? Per ogni mestiere trovate il budget di un lavoro tipo, i principali prezzi unitari e le tariffe a regia. Le cifre provengono dai nostri modelli di preventivo completi.",
+    "note": "Ordini di grandezza per la Svizzera nel 2026, IVA esclusa salvo indicazione contraria. I prezzi reali dipendono dall’accesso, dalle quantità, dalla regione e dai materiali scelti: chiedete sempre un preventivo.",
+    "jump": "Vai al mestiere",
+    "budget": "Budget di un lavoro tipo",
+    "unitPrices": "Prezzi unitari, IVA esclusa",
+    "regie": "Tariffe a regia, IVA esclusa",
+    "seeQuote": "Vedere il preventivo completo",
+    "per": "per",
+    "faqTitle": "Prezzi dei lavori: le vostre domande",
+    "faq": [
+      {
+        "q": "I prezzi di questa pagina comprendono l’IVA?",
+        "a": "I prezzi unitari e le tariffe a regia sono indicati IVA esclusa. Il budget di un lavoro tipo è indicato IVA inclusa, con l’IVA all’8,1 %."
+      },
+      {
+        "q": "Da dove vengono questi prezzi?",
+        "a": "Provengono dai nostri 41 modelli di preventivo svizzeri, allestiti per un lavoro tipo per ogni mestiere. Sono ordini di grandezza: ogni impresa calcola i propri prezzi secondo i suoi costi, la sua regione e il lavoro."
+      },
+      {
+        "q": "Perché i prezzi variano tanto da un preventivo all’altro?",
+        "a": "L’accesso al cantiere, le quantità, la qualità dei materiali, i termini e la regione fanno variare i prezzi. Confrontate preventivi che descrivono le stesse prestazioni, posizione per posizione."
+      },
+      {
+        "q": "Come si calcola il prezzo di un preventivo?",
+        "a": "Si sommano le quantità moltiplicate per i prezzi unitari, si aggiunge l’IVA all’8,1 % e si arrotonda il totale ai 5 centesimi. Cantia fa questo calcolo automaticamente e produce il preventivo in PDF."
+      }
+    ],
+    "tradeEyebrow": "Prezzi e preventivo",
+    "tradeTitle": "Prezzi indicativi in Svizzera",
+    "allPrices": "Tutti i prezzi dei lavori"
+  }
+}

@@ -76,10 +76,20 @@ Chaîne : https://www.youtube.com/@Cantiach. Page des vidéos : https://cantia.c
 - [Maçon](https://cantia.ch/macon), [Électricien](https://cantia.ch/electricien), [Plombier](https://cantia.ch/plombier), [Chauffagiste](https://cantia.ch/chauffagiste), [Peintre](https://cantia.ch/peintre), [Menuisier](https://cantia.ch/menuisier), [Charpentier](https://cantia.ch/charpentier), [Couvreur](https://cantia.ch/couvreur), [Carreleur](https://cantia.ch/carreleur), [Plâtrier](https://cantia.ch/platrier), [Façadier](https://cantia.ch/facadier), [Ferblantier](https://cantia.ch/ferblantier), [Paysagiste](https://cantia.ch/paysagiste), [Génie civil](https://cantia.ch/genie-civil), [Entreprise générale](https://cantia.ch/entreprise-generale), [Rénovation](https://cantia.ch/entreprise-renovation)
 - Autres PME : [Nettoyage](https://cantia.ch/entreprise-nettoyage), [Conciergerie](https://cantia.ch/conciergerie), [Garage](https://cantia.ch/garagiste), [Déménagement](https://cantia.ch/demenageur), [Informatique](https://cantia.ch/informaticien), [Graphiste](https://cantia.ch/graphiste), [Photographe](https://cantia.ch/photographe), [Traiteur](https://cantia.ch/traiteur), [Consultant](https://cantia.ch/consultant), [Formateur](https://cantia.ch/formateur)
 
+## Documents PDF
+
+- [Dossier de présentation de Cantia](https://cantia.ch/cantia-dossier-presentation-fr.pdf) (aussi en [allemand](https://cantia.ch/cantia-dossier-presentation-de.pdf) et en [italien](https://cantia.ch/cantia-dossier-presentation-it.pdf)) : les usages du logiciel, l'assistant, les formules et les tarifs.
+- [Guide de la fiduciaire](https://accounting.cantia.ch/cantia-accounting-guide-fiduciaire.pdf) : l'espace gratuit des fiduciaires, Cantia Accounting.
+- [Guide du partenaire](https://partners.cantia.ch/cantia-partners-guide-partenaire.pdf) : le programme Cantia Partners.
+
 ## Outils gratuits
 
 - [Calculateur de salaire suisse](https://cantia.ch/calculateur-salaire)
-- [Calcul du taux horaire](https://cantia.ch/outils/calcul-taux-horaire), [TVA](https://cantia.ch/outils/calcul-tva), [marge](https://cantia.ch/outils/calcul-marge), [intérêts de retard](https://cantia.ch/outils/interets-de-retard), [indemnité de vacances](https://cantia.ch/outils/indemnite-vacances), [cotisations AVS d'un indépendant](https://cantia.ch/outils/cotisations-avs-independant)
+- [Calcul du taux horaire](https://cantia.ch/outils/calcul-taux-horaire), [TVA](https://cantia.ch/outils/calcul-tva), [marge](https://cantia.ch/outils/calcul-marge), [intérêts de retard](https://cantia.ch/outils/interets-de-retard), [indemnité de vacances](https://cantia.ch/outils/indemnite-vacances), [cotisations AVS d'un indépendant](https://cantia.ch/outils/cotisations-avs-independant), [générateur de devis PDF](https://cantia.ch/outils/generateur-devis)
+
+## Prix des travaux en Suisse
+
+- [Prix des travaux par métier](https://cantia.ch/prix-travaux) : budget d’un chantier type, prix unitaires (m², mètre, pièce) et tarifs en régie pour 41 métiers, tirés des modèles de devis. Aussi en allemand (https://cantia.ch/de/handwerkerpreise) et en italien (https://cantia.ch/it/prezzi-lavori).
 
 ## Modèles de devis suisses par métier
 
@@ -171,6 +181,51 @@ Chaîne : https://www.youtube.com/@Cantiach. Page des vidéos : https://cantia.c
 - [Catering](https://cantia.ch/de/offertvorlagen/catering): Serviertes Apéro riche für 80 Personen zum Jahresendfest der Firma, von 18 bis 21 Uhr.
 - [Eventagentur](https://cantia.ch/de/offertvorlagen/eventagentur): Organisation des jährlichen Firmenanlasses für 120 Mitarbeitende: Location, Essen, Technik, Unterhaltung und Transport.
 - [Vermietung](https://cantia.ch/de/offertvorlagen/mietmaterial): Miete eines Festzelts und des Mobiliars für ein Dorffest, von Freitag bis Sonntag.
+
+## Modelli di preventivo svizzeri per mestiere (italiano)
+
+- [Tutti i modelli di preventivo](https://cantia.ch/it/modelli-preventivo): 41 preventivi svizzeri completi con posizioni CCC, prezzi unitari in CHF, IVA 8,1 % e arrotondamento ai 5 centesimi.
+- [Elettricista](https://cantia.ch/it/modelli-preventivo/elettricista): Rinnovo completo dell’impianto elettrico di un appartamento di 4,5 locali (95 m²), alloggio non occupato durante i lavori.
+- [Idraulico sanitario](https://cantia.ch/it/modelli-preventivo/idraulico): Rinnovo sanitario di un bagno di 5 m²: sostituzione della vasca con una doccia a filo pavimento, WC sospeso e lavabo.
+- [Pittore](https://cantia.ch/it/modelli-preventivo/pittore-edile): Rinfrescatura di un appartamento di 3,5 locali prima della nuova locazione: pareti, soffitti, porte, radiatori e zoccolini.
+- [Piastrellista](https://cantia.ch/it/modelli-preventivo/piastrellista): Sostituzione del rivestimento del pavimento di soggiorno e cucina (45 m²) con gres porcellanato rettificato 60×60.
+- [Impiantista termico](https://cantia.ch/it/modelli-preventivo/impiantista-termoidraulico): Sostituzione di una caldaia a nafta con una pompa di calore aria-acqua in una villa di 160 m² riscaldata con radiatori.
+- [Falegname](https://cantia.ch/it/modelli-preventivo/falegname): Sostituzione delle porte interne di un appartamento e realizzazione di un armadio a muro su misura nell’entrata.
+- [Muratore](https://cantia.ch/it/modelli-preventivo/muratore): Creazione di un’apertura di 2,40 m tra cucina e soggiorno in un muro portante in calcestruzzo armato di 20 cm, con architrave in acciaio secondo il calcolo dell’ingegnere.
+- [Gessatore](https://cantia.ch/it/modelli-preventivo/gessatore): Sistemazione del sottotetto: pareti divisorie, controparete dei muri di testata, soffitto sotto i travetti e finiture pronte per la pittura.
+- [Copritetto](https://cantia.ch/it/modelli-preventivo/copritetto): Rifacimento completo della copertura di una casa unifamiliare, tetto a due falde di 160 m², con nuovo sottotetto e tegole in cotto.
+- [Lattoniere](https://cantia.ch/it/modelli-preventivo/lattoniere): Sostituzione dei canali di gronda, dei pluviali e delle scossaline di una casa unifamiliare, in zinco-titanio prepatinato.
+- [Carpentiere](https://cantia.ch/it/modelli-preventivo/carpentiere): Fornitura e montaggio di una tettoia per due auto, 6,00 × 6,00 m, struttura in legno lamellare di abete rosso, tetto piano predisposto per il verde.
+- [Costruzione in legno](https://cantia.ch/it/modelli-preventivo/costruzione-legno): Ampliamento di una casa unifamiliare di 25 m² con struttura a telaio in legno prefabbricata, tetto piano, pronto a ricevere le finiture interne.
+- [Parchettista](https://cantia.ch/it/modelli-preventivo/parchettista): Sostituzione dei pavimenti di un appartamento di 4 locali con un parquet rovere a più strati: soggiorno, corridoio e tre camere.
+- [Vetraio](https://cantia.ch/it/modelli-preventivo/vetraio): Sostituzione di vetri isolanti appannati in uno stabile, paraschizzi della cucina in vetro e parete doccia fissa.
+- [Fabbro](https://cantia.ch/it/modelli-preventivo/fabbro): Parapetto della terrazza e della scala esterna in acciaio zincato verniciato a polvere, con cancelletto da giardino coordinato.
+- [Impermeabilizzatore](https://cantia.ch/it/modelli-preventivo/impermeabilizzatore): Rifacimento completo del tetto piano di uno stabile di 8 appartamenti con isolamento termico conforme ai requisiti attuali.
+- [Facciatista](https://cantia.ch/it/modelli-preventivo/facciatista): Isolamento a cappotto di una casa unifamiliare degli anni 1970, intonaco di finitura, con domanda di sussidio al Programma Edifici.
+- [Ponteggiatore](https://cantia.ch/it/modelli-preventivo/ponteggiatore): Ponteggio di facciata per il rinnovo della facciata e del tetto di uno stabile di quattro piani.
+- [Impresa di scavi](https://cantia.ch/it/modelli-preventivo/movimento-terra): Scavo per una villa unifamiliare con cantina: scotico, scavo di sbancamento, smaltimento e riempimento.
+- [Demolizione](https://cantia.ch/it/modelli-preventivo/demolizioni): Decostruzione di una casa unifamiliare del 1965 prima di una nuova costruzione, con bonifica amianto e separazione dei materiali.
+- [Genio civile](https://cantia.ch/it/modelli-preventivo/genio-civile): Costruzione di una strada d’accesso di 80 m a un quartiere residenziale, con canalizzazioni per acque meteoriche e acque luride.
+- [Giardiniere paesaggista](https://cantia.ch/it/modelli-preventivo/giardiniere-paesaggista): Sistemazione del giardino di una casa nuova: terrazza in lastre, prato, siepe indigena, aiuole e irrigazione automatica.
+- [Impresa generale](https://cantia.ch/it/modelli-preventivo/impresa-generale): Costruzione di una villa unifamiliare di 160 m² abitabili con cantina e autorimessa, chiavi in mano, secondo il capitolato del 25.11.2026.
+- [Impresa di ristrutturazioni](https://cantia.ch/it/modelli-preventivo/impresa-ristrutturazioni): Ristrutturazione completa di un bagno di 6 m² in appartamento: sostituzione della vasca con una doccia a filo pavimento.
+- [Impresa di pulizie](https://cantia.ch/it/modelli-preventivo/impresa-pulizie): Pulizia di fine locazione di un appartamento di 4,5 locali (95 m²) con garanzia di riconsegna all’amministrazione.
+- [Servizio di portineria](https://cantia.ch/it/modelli-preventivo/servizio-custodia): Contratto annuale di portineria per uno stabile di 12 appartamenti con autorimessa sotterranea, dal 1° gennaio al 31 dicembre 2027.
+- [Impresa di traslochi](https://cantia.ch/it/modelli-preventivo/ditta-traslochi): Trasloco di un appartamento di 3,5 locali da Locarno a Bellinzona, con imballaggio della cucina e montamobili all’arrivo.
+- [Garage](https://cantia.ch/it/modelli-preventivo/garage): Servizio dei 60’000 km, sostituzione dei dischi e delle pastiglie anteriori, pneumatici invernali e preparazione al collaudo cantonale. Veicolo: auto compatta a benzina, 2019.
+- [Sgombero neve](https://cantia.ch/it/modelli-preventivo/sgombero-neve): Contratto di sgombero neve per l’inverno 2026-2027 per il posteggio esterno (800 m²), la rampa dell’autorimessa e gli accessi pedonali di uno stabile.
+- [Architetto](https://cantia.ch/it/modelli-preventivo/architetto): Trasformazione e ampliamento di una villa unifamiliare, costo stimato dei lavori CHF 800’000 IVA esclusa (CCC 2), prestazioni complete d’architetto.
+- [Ingegnere civile](https://cantia.ch/it/modelli-preventivo/ingegnere-civile): Prestazioni d’ingegnere civile per la struttura di una villa nuova con cantina in calcestruzzo armato e piani in muratura.
+- [Studio tecnico](https://cantia.ch/it/modelli-preventivo/ufficio-tecnico): Studio della sostituzione della caldaia a olio di uno stabile di 10 appartamenti con una pompa di calore aria-acqua, con ventilazione delle cucine e dei bagni.
+- [Geometra](https://cantia.ch/it/modelli-preventivo/geometra): Prestazioni di geometra per la costruzione di una villa: piano di situazione, tracciamento, controllo e aggiornamento della misurazione ufficiale.
+- [Consulente](https://cantia.ch/it/modelli-preventivo/consulente): Mandato di organizzazione: rivedere il processo dall’offerta alla fattura e introdurre indicatori di controllo per la direzione.
+- [Informatico](https://cantia.ch/it/modelli-preventivo/informatico): Migrazione della posta elettronica e dei file a Microsoft 365, nuova rete Wi-Fi, backup e formazione per un ufficio di 8 persone.
+- [Agenzia di comunicazione](https://cantia.ch/it/modelli-preventivo/agenzia-comunicazione): Concezione e realizzazione del sito vetrina bilingue italiano-tedesco, 8 pagine, con modulo di contatto e posizionamento di base.
+- [Grafico](https://cantia.ch/it/modelli-preventivo/grafico): Creazione dell’identità visiva: logo, colori, caratteri tipografici, manuale d’immagine e cancelleria.
+- [Fotografo e videomaker](https://cantia.ch/it/modelli-preventivo/fotografo): Reportage fotografico e video per il sito web e i social network: squadre al lavoro, ritratti della direzione, video di presentazione.
+- [Catering](https://cantia.ch/it/modelli-preventivo/catering): Aperitivo cenato servito per 80 persone in occasione della festa di fine anno dell’impresa, dalle 18 alle 21.
+- [Organizzatore di eventi](https://cantia.ch/it/modelli-preventivo/organizzatore-eventi): Organizzazione della serata annuale dell’impresa per 120 collaboratori: location, cena, tecnica, animazione e trasporto.
+- [Noleggio di materiale](https://cantia.ch/it/modelli-preventivo/noleggio-materiale): Noleggio di una tenda per ricevimenti e del mobilio per una festa di paese, dal venerdì alla domenica.
 
 ## Créer son entreprise en Suisse (nouvelles entreprises, tous métiers)
 

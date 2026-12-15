@@ -10,6 +10,8 @@ export const LOCAL_PAGE_PATHS: Record<string, string> = {
   '/it/solutions/devis': '/it/creare-preventivo',
   '/de/creer-entreprise': '/de/firma-gruenden',
   '/it/creer-entreprise': '/it/aprire-azienda',
+  '/de/prix-travaux': '/de/handwerkerpreise',
+  '/it/prix-travaux': '/it/prezzi-lavori',
 };
 
 // Trade pages (lib/site/tradeSlugs.json): /de/electricien -> /de/elektroinstallateur.

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Field } from '../ui';
@@ -7,6 +7,8 @@ import { useTranslation } from '../../lib/translations';
 import { folderPath, folderTree, folderWords } from '../../lib/projectFolders';
 import { colors, fontSize, radius, spacing } from '../../lib/theme';
 import type { Client, ProjectFolder } from '../../lib/types';
+import { ClientAddressFields } from '../ClientAddressFields';
+import { EMPTY_ADDRESS, composeAddress, parseAddress, type AddressParts } from '../../lib/clientAddress';
 
 export interface ProjectInfo {
   reference: string;
@@ -55,6 +57,29 @@ export function projectInfoRow(v: ProjectInfo) {
     end_date: v.end_date,
     notes: s(v.notes),
   };
+}
+
+// The site address as street / NPA / locality (Swiss address search, the
+// locality filled from the NPA). The project keeps one line of text
+// ("Rue du Lac 12, 1000 Lausanne"): the parts are split from it and joined
+// back on every change, and an address set from outside (client picked)
+// is split again.
+function SiteAddressFields({ address, onChange }: { address: string; onChange: (address: string) => void }) {
+  const split = (a: string): AddressParts => parseAddress(a) ?? { ...EMPTY_ADDRESS, street: a ?? '' };
+  const [parts, setParts] = useState<AddressParts>(() => split(address));
+  useEffect(() => {
+    if ((composeAddress(parts) ?? '') !== (address ?? '').trim()) setParts(split(address));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
+  return (
+    <ClientAddressFields
+      value={parts}
+      onChange={(next) => {
+        setParts(next);
+        onChange(composeAddress(next) ?? '');
+      }}
+    />
+  );
 }
 
 // Everything that describes a chantier — shared by « Nouveau chantier » and
@@ -200,7 +225,11 @@ export function ProjectInfoForm({
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t('projectInfo.sectionPlace')}</Text>
-        <Field label={t('projectInfo.addressLabel')} value={value.address} onChangeText={(address) => onChange({ address })} placeholder={t('projectInfo.addressPlaceholder')} editable={editable} />
+        {editable ? (
+          <SiteAddressFields address={value.address} onChange={(address) => onChange({ address })} />
+        ) : (
+          <Field label={t('projectInfo.addressLabel')} value={value.address} editable={false} />
+        )}
       </View>
 
       <View style={styles.section}>

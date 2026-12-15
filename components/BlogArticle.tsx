@@ -162,7 +162,8 @@ export function BlogArticle({ post }: { post: BlogPost }) {
         post={post}
         crumbs={[{ label: L.labels.home, href: tradeHrefPrefix === '/' ? '/' : tradeHrefPrefix.slice(0, -1) }, { label: 'Blog', href: blogHrefPrefix }, { label: t(`blogCategories.${post.category}`) }]}
         category={t(`blogCategories.${post.category}`)}
-        meta={`${t('blogArticlePage.byTeam')} · ${formatDate(post.publishedAt)} · ${t('blogArticlePage.minRead', { count: post.readMinutes })}`}
+        meta={`${t('blogArticlePage.byTeam')} · ${formatDate(post.publishedAt)}${post.updatedAt && post.updatedAt > post.publishedAt ? ` · ${t('blogArticlePage.updatedOn', { date: formatDate(post.updatedAt) })}` : ''} · ${t('blogArticlePage.minRead', { count: post.readMinutes })}`}
+        inShort={t('blogArticlePage.inShort')}
       >
         {post.blocks.map((block, i) => (
           <BlockRenderer key={i} block={block} sourceSlug={post.slug} category={post.category} />
@@ -256,7 +257,7 @@ export function BlogArticle({ post }: { post: BlogPost }) {
 }
 
 // Article column: breadcrumbs, title, question, author line, then the body.
-function ArticleBody({ post, crumbs, category, meta, children }: { post: BlogPost; crumbs: { label: string; href?: string }[]; category: string; meta: string; children: ReactNode }) {
+function ArticleBody({ post, crumbs, category, meta, inShort, children }: { post: BlogPost; crumbs: { label: string; href?: string }[]; category: string; meta: string; inShort?: string; children: ReactNode }) {
   const { phone, tablet } = useSiteLayout();
   return (
     <View style={{ paddingTop: phone ? 32 : 58, paddingBottom: phone ? 50 : 80 }}>
@@ -267,6 +268,13 @@ function ArticleBody({ post, crumbs, category, meta, children }: { post: BlogPos
           <Headline level={1} plain={splitTitle(post.title)[0]} accent={splitTitle(post.title)[1]} size={phone ? 34 : tablet ? 42 : 50} style={{ marginTop: 16 }} />
           {sameWords(post.title, post.question) ? null : <Text style={[sans, styles2.question, phone && { fontSize: 16, lineHeight: 26 }]}>{post.question}</Text>}
           <Text style={[sans, styles2.meta]}>{meta}</Text>
+          {/* The answer in two sentences, before the details (readers and AI assistants). */}
+          {inShort && post.excerpt ? (
+            <View style={styles2.short}>
+              <Text style={[sans, styles2.shortLabel]}>{inShort.toUpperCase()}</Text>
+              <Text style={[sans, styles2.shortText, phone && { fontSize: 15, lineHeight: 24 }]}>{post.excerpt}</Text>
+            </View>
+          ) : null}
           <View style={styles2.body}>{children}</View>
         </View>
       </Wrap>
@@ -279,6 +287,9 @@ const styles2 = StyleSheet.create({
   question: { fontSize: 18, lineHeight: 29, color: site.muted, marginTop: 18 },
   meta: { fontSize: 11, color: '#6b6f65', marginTop: 22, paddingTop: 16, borderTopWidth: 1, borderTopColor: site.line },
   body: { marginTop: 30, gap: 22 },
+  short: { backgroundColor: site.white, borderWidth: 1, borderColor: site.line, borderLeftWidth: 3, borderLeftColor: site.copper, borderRadius: 8, padding: 18, marginTop: 24 },
+  shortLabel: { fontSize: 10, letterSpacing: 1.2, color: site.copper, fontWeight: '700', marginBottom: 6 },
+  shortText: { fontSize: 16, lineHeight: 26, color: site.ink },
   trade: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18, borderWidth: 1, borderColor: site.line, borderRadius: 8, backgroundColor: site.white, marginTop: 30 },
   tradeText: { flex: 1, fontSize: 13, color: site.ink },
   related: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },

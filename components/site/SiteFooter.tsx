@@ -50,8 +50,9 @@ export function SiteFooter({ languageSwitcher }: { languageSwitcher?: React.Reac
         { label: f.devicesLink, href: `${p}/telechargement` },
         { label: f.compareLink, href: `${p}/comparatifs` },
         { label: f.startLink, href: localHref(`${p}/creer-entreprise`) },
-        ...(locale === 'fr' ? [{ label: 'Logiciel suisse', href: '/logiciel-suisse' }, { label: 'Modèles de devis', href: '/modeles-devis' }] : []),
-        ...(locale === 'de' ? [{ label: 'Offertvorlagen', href: '/de/offertvorlagen' }] : []),
+        ...(locale === 'fr' ? [{ label: 'Logiciel suisse', href: '/logiciel-suisse' }, { label: 'Modèles de devis', href: '/modeles-devis' }, { label: 'Prix des travaux', href: '/prix-travaux' }] : []),
+        ...(locale === 'de' ? [{ label: 'Offertvorlagen', href: '/de/offertvorlagen' }, { label: 'Handwerkerpreise', href: '/de/handwerkerpreise' }] : []),
+        ...(locale === 'it' ? [{ label: 'Modelli di preventivo', href: '/it/modelli-preventivo' }, { label: 'Prezzi dei lavori', href: '/it/prezzi-lavori' }] : []),
       ],
     },
     {

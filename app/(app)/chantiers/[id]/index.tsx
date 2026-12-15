@@ -13,6 +13,7 @@ import { colors, fontSize, radius, spacing } from '../../../../lib/theme';
 import { fillsSoumissions } from '../../../../lib/trades';
 import { hasSiteSchedule } from '../../../../lib/schedule/api';
 import { ChantierDesk } from '../../../../components/chantier/ChantierDesk';
+import { ProjectContacts } from '../../../../components/chantier/ProjectContacts';
 
 type IconName = keyof typeof Feather.glyphMap;
 
@@ -247,6 +248,12 @@ export default function ChantierDetailScreen() {
           </View>
         </View>
 
+        {project.client_name || project.contact_name || project.contact_phone || project.contact_email || project.address ? (
+          <View style={styles.contactsCard}>
+            <ProjectContacts project={project} compact />
+          </View>
+        ) : null}
+
         <View style={styles.grid}>
           {visibleItems.map((it) => (
             <Pressable
@@ -281,6 +288,7 @@ export default function ChantierDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  contactsCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.md },
   heroRef: { fontSize: 12, fontWeight: '800', color: '#fff', backgroundColor: 'rgba(0,0,0,0.35)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
   scroll: {
     flexGrow: 1,

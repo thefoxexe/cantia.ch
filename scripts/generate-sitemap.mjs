@@ -113,6 +113,11 @@ const urls = ROUTES.filter((r) => !isNoindex(r.path) && localeAndBareOf(r.path).
   </url>`;
 });
 
+// The PDFs offered for download (help centre > Ressources, free templates):
+// Google indexes them like pages.
+const PDFS = ['cantia-dossier-presentation-fr.pdf', 'cantia-dossier-presentation-de.pdf', 'cantia-dossier-presentation-it.pdf', 'downloads/modele-devis-gratuit-batiment.pdf', 'downloads/offerte-vorlage-handwerker.pdf', 'downloads/modello-preventivo-edilizia.pdf', 'downloads/checklist-fin-de-chantier.pdf'];
+for (const pdf of PDFS) urls.push(`  <url>\n    <loc>${SITE}/${pdf}</loc>\n    <priority>0.5</priority>\n  </url>`);
+
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>\n`;
 
 writeFileSync(path.join(rootDir, 'public/sitemap.xml'), xml);

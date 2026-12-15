@@ -431,6 +431,19 @@ export async function getSiteTrafficOverview(): Promise<{ overview: AdminSiteTra
   return { overview: err || !data ? null : (data as AdminSiteTrafficOverview), error: err };
 }
 
+// Signups by first page of the visit (super admin, Trafic). Counts only.
+export interface AdminSignupLanding {
+  landing_path: string;
+  signups: number;
+  paying: number;
+  visitors: number;
+}
+export async function getSignupsByLanding(days = 90): Promise<{ rows: AdminSignupLanding[]; error: string | null }> {
+  const { data, error } = await supabase.rpc('admin_signups_by_landing', { p_days: days });
+  const err = logRpcError('admin_signups_by_landing', error);
+  return { rows: err || !data ? [] : (data as AdminSignupLanding[]).map((r) => ({ ...r, signups: Number(r.signups), paying: Number(r.paying), visitors: Number(r.visitors) })), error: err };
+}
+
 // Realtime "dernières inscriptions" — new organizations landing live in the
 // dashboard. RLS on organizations only lets a platform admin's own session
 // see rows beyond their membership (see migration 20260825010000), so this
