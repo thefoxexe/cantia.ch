@@ -95,6 +95,30 @@ Deno.serve(async (req: Request) => {
       return json({ error: `Le plan "${plan.name}" n'est pas encore configuré pour le paiement en ligne.` }, 400);
     }
 
+    // Already subscribed: change the plan on the existing subscription
+    // instead of opening a new Checkout, which used to create a second
+    // subscription next to the first one (both billed). Same billing
+    // interval as today; Stripe prorates the difference on the next invoice.
+    if (org.stripe_subscription_id) {
+      const current = await stripe.subscriptions.retrieve(org.stripe_subscription_id);
+      // Only a subscription in good standing is changed in place. A past_due
+      // or unpaid one (access already cut) goes through a new Checkout, so
+      // the customer pays and gets access back right away.
+      if (['active', 'trialing'].includes(current.status)) {
+        const item = current.items.data[0];
+        const target = item.price.recurring?.interval === 'year' ? plan.stripe_price_id_yearly : plan.stripe_price_id;
+        if (!target) return json({ error: `Le plan "${plan.name}" n'est pas encore configuré pour le paiement en ligne.` }, 400);
+        if (item.price.id !== target) {
+          await stripe.subscriptions.update(current.id, {
+            items: [{ id: item.id, price: target }],
+            proration_behavior: 'create_prorations',
+            metadata: { ...current.metadata, organization_id: org.id, plan_id: plan.id },
+          });
+        }
+        return json({ changed: true });
+      }
+    }
+
     let customerId = org.stripe_customer_id as string | null;
     if (!customerId) {
       const customer = await stripe.customers.create({

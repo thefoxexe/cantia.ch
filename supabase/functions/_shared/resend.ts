@@ -82,7 +82,9 @@ export function buildDocumentEmailHtml(params: {
   // the PDF directly.
   pdfUrl?: string | null;
   pdfLabel?: string;
-  linkUrl: string;
+  // null: no online link at all (the sender switched off « Inclure le lien
+  // de consultation en ligne »): the paragraph is left out entirely.
+  linkUrl: string | null;
   linkLabel: string;
   linkHint: string;
   signature: string;
@@ -113,10 +115,14 @@ export function buildDocumentEmailHtml(params: {
           ? `<p style="margin: 0 0 12px;"><a href="${pdfUrl}" style="color: #1f3d3a; font-weight: 600; text-decoration: underline;">${escapeHtml(pdfLabel ?? pdfT(locale, 'downloadPdfDefault'))}</a></p>`
           : ''
       }
-      <p style="margin: 0 0 24px;">
+      ${
+        linkUrl
+          ? `<p style="margin: 0 0 24px;">
         <a href="${linkUrl}" style="color: #1f3d3a; font-weight: 700; text-decoration: underline;">${escapeHtml(linkLabel)}</a>
         ${linkHint ? ` — ${escapeHtml(linkHint)}` : ''}
-      </p>
+      </p>`
+          : ''
+      }
       <p style="margin: 0; padding-top: 16px; border-top: 1px solid #e5e2da; color: #1a1f1c;">${textToHtmlLines(signature)}</p>
     </div>
   `.trim();

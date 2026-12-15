@@ -17,7 +17,11 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { devis_id, custom_message } = await req.json();
+    const { devis_id, custom_message, include_link } = await req.json();
+    // « Inclure le lien de consultation en ligne » (the send window). Absent
+    // (older app versions, re-sends from the e-mail list): the link stays,
+    // as before.
+    const includeLink = include_link !== false;
     if (!devis_id) return json({ error: 'devis_id requis' }, 400);
 
     const apiKey = Deno.env.get('RESEND_API_KEY');
@@ -91,7 +95,7 @@ Deno.serve(async (req: Request) => {
       clientName: devis.client_name,
       bodyMessage,
       includeGreeting: false,
-      linkUrl: publicUrl,
+      linkUrl: includeLink ? publicUrl : null,
       linkLabel: pdfT(locale, 'viewAndSignDevis'),
       linkHint: pdfT(locale, 'withoutAccount'),
       signature,

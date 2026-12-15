@@ -614,10 +614,6 @@ export function PayrollEntryPanel({
           <Text style={styles.sectionTitle}>{t('payrollEntry.hoursTitle')}</Text>
           <Text style={styles.sectionTotal}>{totalHours} {t('payrollEntry.hoursSuffix')}</Text>
         </View>
-        <View style={styles.desktopHintRow}>
-          <Feather name="monitor" size={12} color={colors.textMuted} />
-          <Text style={styles.desktopHintText}>{t('payrollEntry.desktopHint')}</Text>
-        </View>
 
         <View style={styles.dictateCard}>
           <Pressable
@@ -1044,16 +1040,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontWeight: '800',
     color: colors.primary,
-  },
-  desktopHintRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: spacing.md,
-  },
-  desktopHintText: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
   },
   dictateCard: {
     borderWidth: 1,

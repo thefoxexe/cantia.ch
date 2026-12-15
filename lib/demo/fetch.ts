@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { buildDemoFixtures, type DemoLocale } from './fixtures';
 import { notifyDemoBlocked } from './index';
 import { getAppLocale } from '../translations';
@@ -48,7 +49,10 @@ const READ_ONLY: Record<DemoLocale, string> = {
 const LOCALE_KEY = 'cantia:demo-locale';
 const isLocale = (v: unknown): v is DemoLocale => v === 'fr' || v === 'de' || v === 'it';
 const DEMO_LOCALE: DemoLocale = (() => {
-  if (typeof window === 'undefined') return 'fr';
+  // Runs when the app loads (lib/supabase.ts imports this file everywhere).
+  // On Android and iOS `window` exists but has no location: reading it here
+  // stopped the app before its first screen (a plain grey screen).
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.location) return 'fr';
   try {
     // Older builds remembered the language for good; that made a plain
     // demo.cantia.ch open in German after one German visit.
@@ -110,6 +114,12 @@ function filterRows(rows: any[], params: URLSearchParams): any[] {
   let out = rows;
   for (const [k, v] of params) {
     if (!out.length) continue;
+    // recurrence=is.null / not.is.null: a sample row without the column is null.
+    if (v === 'is.null' || v === 'not.is.null') {
+      const wantNull = v === 'is.null';
+      out = out.filter((x) => (x[k] == null) === wantNull);
+      continue;
+    }
     // A link to another row (client_id=eq.c1) on a sample table that has no
     // such column matches nothing, instead of returning every row.
     if (!(k in out[0])) {

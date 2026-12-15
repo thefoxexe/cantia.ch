@@ -420,6 +420,7 @@ const styles = StyleSheet.create({
   kpiHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   kpiIcon: { width: 20, height: 20, borderRadius: 5, alignItems: 'center', justifyContent: 'center' },
   kpiLabel: {
+    flexShrink: 1,
     fontSize: fontSize.xs,
     fontWeight: '600',
     color: colors.textMuted,

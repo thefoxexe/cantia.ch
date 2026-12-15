@@ -326,9 +326,11 @@ export default function ChantiersListScreen() {
                   </View>
                 )}
                 <View style={styles.cardBody}>
-                  <View style={styles.row}>
+                  {/* On a phone the number sits above the name, so the name
+                      gets the whole width instead of « Rénovati… ». */}
+                  <View style={[styles.row, !wide && styles.rowStacked]}>
                     {item.reference ? <Text style={styles.ref} numberOfLines={1}>{item.reference}</Text> : null}
-                    <Text style={styles.name} numberOfLines={1}>
+                    <Text style={styles.name} numberOfLines={wide ? 1 : 2}>
                       {item.name}
                     </Text>
                   </View>
@@ -473,6 +475,7 @@ const styles = StyleSheet.create({
   thumbPlaceholder: { alignItems: 'center', justifyContent: 'center' },
   cardBody: { flex: 1, minWidth: 0, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 4 },
   ref: { flexShrink: 0, fontSize: fontSize.xs, fontWeight: '700', color: colors.primary, backgroundColor: colors.primarySoft, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, fontVariant: ['tabular-nums'], overflow: 'hidden' },
   name: { fontSize: fontSize.md, fontWeight: '700', color: colors.text, flexShrink: 1 },
   meta: { fontSize: fontSize.sm, color: colors.textMuted },

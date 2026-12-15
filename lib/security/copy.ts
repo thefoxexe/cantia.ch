@@ -50,6 +50,9 @@ const fr = {
     { title: 'Comptabilité', items: ['Clôturer ou rouvrir un exercice, verrouiller une période', 'Déposer ou rouvrir un décompte TVA', 'Extourner une écriture comptabilisée'] },
     { title: 'Argent', items: ['Créer un fichier de paiement pour la banque', 'Changer l’IBAN d’un employé ou d’un sous-traitant', 'Valider ou extourner une fiche de salaire'] },
   ],
+  levelShort: ['Mot de passe', 'E-mail', 'Téléphone'],
+  levelOnLine: 'Mot de passe, code par e-mail et code du téléphone.',
+  levelOffLine: 'Ajoutez le code du téléphone pour verrouiller l’accès.',
   levelOf: 'Niveau de sécurité {n} sur 3',
   levels: [
     { name: 'Mot de passe', text: 'Votre mot de passe pour entrer.' },
@@ -136,6 +139,9 @@ const de: Copy = {
     { title: 'Buchhaltung', items: ['Ein Geschäftsjahr abschliessen oder wieder öffnen, eine Periode sperren', 'Eine MWST-Abrechnung einreichen oder wieder öffnen', 'Eine verbuchte Buchung stornieren'] },
     { title: 'Geld', items: ['Eine Zahlungsdatei für die Bank erstellen', 'Die IBAN eines Mitarbeitenden oder Subunternehmers ändern', 'Eine Lohnabrechnung freigeben oder stornieren'] },
   ],
+  levelShort: ['Passwort', 'E-Mail', 'Telefon'],
+  levelOnLine: 'Passwort, Code per E-Mail und Code des Telefons.',
+  levelOffLine: 'Fügen Sie den Code des Telefons hinzu, um den Zugang zu sperren.',
   levelOf: 'Sicherheitsstufe {n} von 3',
   levels: [
     { name: 'Passwort', text: 'Ihr Passwort für die Anmeldung.' },
@@ -220,6 +226,9 @@ const it: Copy = {
     { title: 'Contabilità', items: ['Chiudere o riaprire un esercizio, bloccare un periodo', 'Inoltrare o riaprire un rendiconto IVA', 'Stornare una registrazione contabilizzata'] },
     { title: 'Denaro', items: ['Creare un file di pagamento per la banca', 'Cambiare l’IBAN di un dipendente o di un subappaltatore', 'Validare o stornare una busta paga'] },
   ],
+  levelShort: ['Password', 'E-mail', 'Telefono'],
+  levelOnLine: 'Password, codice via e-mail e codice del telefono.',
+  levelOffLine: 'Aggiungete il codice del telefono per bloccare l’accesso.',
   levelOf: 'Livello di sicurezza {n} su 3',
   levels: [
     { name: 'Password', text: 'La vostra password per entrare.' },

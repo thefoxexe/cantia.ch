@@ -1,6 +1,6 @@
 import { useMarkHydrated } from '../lib/site/markHydrated';
-import { useEffect, useState } from 'react';
-import { Dimensions, Platform } from 'react-native';
+import { Component, useEffect, useState, type ReactNode } from 'react';
+import { Dimensions, Platform, Pressable, Text, View } from 'react-native';
 import { Stack, useRouter, usePathname, useSegments } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -250,9 +250,37 @@ function MarkHydrated() {
 // @font-face in the page head. Otherwise icons draw nothing until JavaScript
 // has loaded the font, then appear and widen buttons and links (the page
 // moved). The result is not awaited: nothing waits for the font.
+// Last safety net, above everything (an error in the root layout's own
+// effects used to leave the Android app on a plain grey screen): a short
+// message with the error, so a crash at startup can be reported.
+class StartupBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error) {
+    console.error('Startup error', error);
+  }
+  render() {
+    const { error } = this.state;
+    if (!error) return this.props.children;
+    return (
+      <View style={{ flex: 1, backgroundColor: '#f6f4ef', justifyContent: 'center', padding: 28 }}>
+        <Text style={{ fontSize: 22, fontWeight: '600', color: '#1f1a17', marginBottom: 10 }}>Cantia n’a pas pu démarrer.</Text>
+        <Text style={{ fontSize: 15, color: '#5c534c', marginBottom: 20 }}>Réessayez. Si cela se reproduit, envoyez une capture de cet écran à info@cantia.ch.</Text>
+        <Text selectable style={{ fontSize: 12, color: '#5c534c', marginBottom: 24 }}>{String(error?.message ?? error)}</Text>
+        <Pressable onPress={() => this.setState({ error: null })} style={{ backgroundColor: '#a65d36', borderRadius: 10, paddingVertical: 14, alignItems: 'center' }}>
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Réessayer</Text>
+        </Pressable>
+      </View>
+    );
+  }
+}
+
 export default function RootLayout() {
   useFonts(Feather.font);
   return (
+    <StartupBoundary>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AuthProvider>
@@ -263,5 +291,6 @@ export default function RootLayout() {
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
+    </StartupBoundary>
   );
 }

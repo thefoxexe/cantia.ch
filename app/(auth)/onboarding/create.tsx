@@ -262,6 +262,10 @@ export default function CreateOrganizationScreen() {
   const { createOrganization } = useAuth();
   const router = useRouter();
   const scrollRef = useRef<ScrollView>(null);
+  // Set synchronously: a second tap before the re-render must not start a
+  // second creation (the server also returns the same company, see
+  // migration 20261215130000_create_organization_idempotent.sql).
+  const creatingRef = useRef(false);
   const l = getAppLocale();
   const c = COPY[l === 'de' || l === 'it' ? l : 'fr'];
 
@@ -395,6 +399,8 @@ export default function CreateOrganizationScreen() {
   }
 
   async function create() {
+    if (creatingRef.current) return;
+    creatingRef.current = true;
     setError(null);
     setLoading(true);
     const workTerm = (sector && WORK_TERM_OF[sector.key]) ?? 'dossier';
@@ -440,6 +446,7 @@ export default function CreateOrganizationScreen() {
       },
     );
     setLoading(false);
+    creatingRef.current = false;
     if (createError) setError(createError);
     // The root layout now shows the plans (organization set, no plan yet).
   }

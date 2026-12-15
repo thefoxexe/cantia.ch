@@ -21,7 +21,7 @@ import { translateEmailMessage } from '../../../../lib/api/ai';
 import { confirm } from '../../../../lib/confirm';
 import { getFactureBexioMapping, getIntegration, pushClientToBexio, pushFactureToBexio, type BexioSyncDirection } from '../../../../lib/api/integrations';
 import { backfillDocumentClientContact } from '../../../../lib/api/clients';
-import { Button, Card, Container, Field, LangToggle, LoadingScreen, AppScreen, StatusBadge } from '../../../../components/ui';
+import { Button, Card, Container, Field, LangToggle, LoadingScreen, AppScreen, StatusBadge, Switch } from '../../../../components/ui';
 import { RowActionMenu } from '../../../../components/RowActionMenu';
 import { ProjectPicker } from '../../../../components/ProjectPicker';
 import { SendToFiduciaryModal, sendToFiduciaryLabel } from '../../../../components/SendToFiduciaryModal';
@@ -93,6 +93,9 @@ export default function FactureDetailScreen() {
   const [pushingBexio, setPushingBexio] = useState(false);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [emailMessage, setEmailMessage] = useState('');
+  // « Inclure le lien de consultation en ligne »: on by default for a devis
+  // (read, accept and sign online), off for a facture (paid in one go).
+  const [includeLink, setIncludeLink] = useState(false);
   const [orgLocale, setOrgLocale] = useState<'fr' | 'de' | 'it'>('fr');
   const [translatingMessage, setTranslatingMessage] = useState(false);
   const [translateError, setTranslateError] = useState<string | null>(null);
@@ -224,6 +227,7 @@ export default function FactureDetailScreen() {
     setEmailMessage(defaultEmailMessage);
     setMessageLocale(facture?.locale ?? orgLocale);
     setTranslateError(null);
+    setIncludeLink(false);
     setEmailModalVisible(true);
   }
 
@@ -248,7 +252,7 @@ export default function FactureDetailScreen() {
     if (!facture) return;
     setSendingEmail(true);
     setError(null);
-    const { sent, error: sendError } = await sendFactureEmail(id, emailMessage);
+    const { sent, error: sendError } = await sendFactureEmail(id, emailMessage, includeLink);
     setSendingEmail(false);
     if (sendError || !sent) {
       setError(sendError ?? t('factureDetail.emailSendFailed'));
@@ -899,8 +903,15 @@ export default function FactureDetailScreen() {
               <LangToggle value={messageLocale} onChange={handleTranslateMessage} loading={translatingMessage} />
             </View>
             {translateError ? <Text style={styles.error}>{translateError}</Text> : null}
+            <View style={styles.translateRow}>
+              <View style={{ flex: 1, paddingRight: spacing.md }}>
+                <Text style={styles.translateLinkText}>{t('factureDetail.includeLinkLabel')}</Text>
+                <Text style={styles.meta}>{t('factureDetail.includeLinkHint')}</Text>
+              </View>
+              <Switch value={includeLink} onChange={setIncludeLink} />
+            </View>
             <Text style={styles.lockedNoticeText}>
-              {t('factureDetail.lockedNoticeText')}
+              {includeLink ? t('factureDetail.lockedNoticeText') : t('factureDetail.lockedNoticeNoLink')}
             </Text>
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.modalActions}>

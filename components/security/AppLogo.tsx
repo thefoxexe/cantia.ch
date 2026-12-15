@@ -1,4 +1,5 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { DataSvgImage } from '../brand/DataSvgImage';
 import { Feather } from '@expo/vector-icons';
 import { colors } from '../../lib/theme';
 import { authApp, type AuthAppId } from '../../lib/security/apps';
@@ -9,7 +10,7 @@ export function AppLogo({ app, size }: { app: AuthAppId; size: number }) {
   return (
     <View style={[styles.box, { width: size, height: size, borderRadius: size * 0.26 }]}>
       {a.logo ? (
-        <Image source={{ uri: a.logo }} style={{ width: size * 0.58, height: size * 0.58 }} resizeMode="contain" />
+        <DataSvgImage uri={a.logo} width={size * 0.58} height={size * 0.58} />
       ) : (
         <Feather name="key" size={size * 0.42} color={colors.textMuted} />
       )}

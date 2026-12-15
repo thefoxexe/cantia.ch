@@ -332,7 +332,11 @@ async function syncConnection(admin: Db, c: Db): Promise<void> {
     .from('planning_assignments')
     .select('id, title, note, starts_on, ends_on, start_time, end_time, updated_at, calendar_connection_id, projects(name, address)')
     .eq('organization_id', c.organization_id)
-    .eq('member_user_id', c.user_id)
+    // Everyone on the task gets it in their calendar (migration
+    // 20261215100000). Repeating tasks are not copied yet: only their
+    // single occurrences changed on their own are.
+    .contains('member_user_ids', [c.user_id])
+    .is('recurrence', null)
     .gte('ends_on', addDays(today, -30))
     .order('starts_on')
     .limit(1000);
