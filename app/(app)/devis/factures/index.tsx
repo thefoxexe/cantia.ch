@@ -10,6 +10,7 @@ import { getBexioSyncDirectionsByLocalId, type BexioSyncDirection } from '../../
 import { generatePaymentReference } from '../../../../lib/qrReference';
 import { confirm } from '../../../../lib/confirm';
 import { Card, EmptyState, LoadingScreen, PageHeader, AppScreen, StatusBadge, HeaderAction, ChipRow } from '../../../../components/ui';
+import { MandateInvoicesModal } from '../../../../components/MandateInvoicesModal';
 import { RowActionMenu } from '../../../../components/RowActionMenu';
 import { PageSettings } from '../../../../components/PageSettings';
 import { formatDate, useTranslation } from '../../../../lib/translations';
@@ -128,6 +129,7 @@ export default function FacturesListScreen() {
   // to sendFactureReminder like before. Once overdue, offer to add a late
   // fee (percent of the outstanding balance, or a flat CHF amount) to the
   // facture before it's sent, instead of silently sending as-is every time.
+  const [mandateModal, setMandateModal] = useState(false);
   const [feeModalFor, setFeeModalFor] = useState<Facture | null>(null);
   const [feeType, setFeeType] = useState<'percent' | 'fixed'>('percent');
   const [feeValue, setFeeValue] = useState('');
@@ -179,6 +181,7 @@ export default function FacturesListScreen() {
     let pendingCount = 0;
     let paidSum = 0;
     let draftCount = 0;
+    let mandateDraftCount = 0;
     for (const f of factures) {
       const amount = totals[f.id] ?? 0;
       if (isOverdue(f)) {
@@ -190,8 +193,9 @@ export default function FacturesListScreen() {
       }
       if (isPaidThisMonth(f)) paidSum += amount;
       if (f.status === 'draft') draftCount += 1;
+      if (f.status === 'draft' && (f as any).billing_period) mandateDraftCount += 1;
     }
-    return { overdueSum, overdueCount, pendingSum, pendingCount, paidSum, draftCount };
+    return { overdueSum, overdueCount, pendingSum, pendingCount, paidSum, draftCount, mandateDraftCount };
   }, [factures, totals]);
 
   const searchActive = search.trim().length > 0;
@@ -449,6 +453,7 @@ export default function FacturesListScreen() {
                         { key: 'import', icon: 'upload-cloud', label: t('appActions.importStatement'), onPress: () => router.push('/(app)/devis/factures/import-releve') },
                         { key: 'payments', icon: 'send', label: t('appActions.payments'), onPress: () => router.push('/(app)/devis/factures/paiements' as any) },
                         { key: 'vat', icon: 'percent', label: t('appActions.vat'), onPress: () => router.push('/(app)/compta') },
+                        { key: 'mandates', icon: 'repeat', label: t('mandateBilling.prepareButton'), onPress: () => setMandateModal(true) },
                       ]}
                     />
                     <PageSettings page="factures" />
@@ -466,6 +471,13 @@ export default function FacturesListScreen() {
           <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl, gap: spacing.md }} showsVerticalScrollIndicator={false}>
             {!openProject ? (
               <View style={{ gap: spacing.md }}>
+                {kpis.mandateDraftCount > 0 ? (
+                  <Pressable onPress={() => setFilter('draft')} style={styles.mandateBanner}>
+                    <Feather name="repeat" size={15} color={colors.primary} />
+                    <Text style={styles.mandateBannerText}>{t('mandateBilling.draftBanner', { count: kpis.mandateDraftCount })}</Text>
+                    <Feather name="chevron-right" size={15} color={colors.textMuted} />
+                  </Pressable>
+                ) : null}
                 <View style={[styles.kpiGrid, { flexDirection: 'row', flexWrap: 'wrap' }]}>
                   <KpiTile label={t('facturesList.kpiOverdue')} amount={kpis.overdueSum} count={kpis.overdueCount} tone="danger" icon="alert-triangle" />
                   <KpiTile label={t('facturesList.kpiPending')} amount={kpis.pendingSum} count={kpis.pendingCount} tone="primary" icon="clock" />
@@ -575,6 +587,9 @@ export default function FacturesListScreen() {
         )}
       </View>
     </AppScreen>
+    {organization ? (
+      <MandateInvoicesModal visible={mandateModal} organizationId={organization.id} onClose={() => setMandateModal(false)} onDone={load} />
+    ) : null}
 
     <Modal visible={feeModalFor !== null} animationType="fade" transparent onRequestClose={closeFeeModal}>
       <View style={styles.feeBackdrop}>
@@ -889,6 +904,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     marginBottom: spacing.md,
   },
+  mandateBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  mandateBannerText: { flex: 1, fontSize: fontSize.sm, fontWeight: '600', color: colors.text },
   feeButton: {
     paddingVertical: spacing.sm,
     borderRadius: radius.md,

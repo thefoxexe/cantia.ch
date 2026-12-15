@@ -18,6 +18,7 @@ import { confirm } from '../../../../lib/confirm';
 import { listFolders } from '../../../../lib/projectFolders';
 import { listClients } from '../../../../lib/api/clients';
 import { EMPTY_PROJECT_INFO, ProjectInfoForm, projectInfoRow, type ProjectInfo } from '../../../../components/chantier/ProjectInfoForm';
+import { EMPTY_MANDATE_BILLING, MandateBillingForm, mandateBillingFromProject, mandateBillingRow, type MandateBilling } from '../../../../components/chantier/MandateBillingForm';
 import type { Client, OrganizationMember, Plan, ProjectFolder } from '../../../../lib/types';
 
 const STATUSES: { key: string; labelKey: 'active' | 'completed' | 'archived' }[] = [
@@ -45,6 +46,7 @@ export default function ChantierSettingsScreen() {
   const [restricted, setRestricted] = useState(false);
   const [enabledModules, setEnabledModules] = useState<string[]>([]);
   const [autoDailyReport, setAutoDailyReport] = useState(false);
+  const [billing, setBilling] = useState<MandateBilling>(EMPTY_MANDATE_BILLING);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -82,6 +84,7 @@ export default function ChantierSettingsScreen() {
       setCoverPhotoUrl(project.cover_photo_url ? await getSignedUrl(project.cover_photo_url) : null);
       setEnabledModules(project.enabled_modules ?? []);
       setAutoDailyReport(!!project.auto_daily_report_enabled);
+      setBilling(mandateBillingFromProject(project));
       const [{ data: memberRows }, { data: accessRows }, { data: org }] = await Promise.all([
         supabase.from('organization_members').select('*').eq('organization_id', project.organization_id).order('created_at'),
         supabase.from('project_members').select('user_id').eq('project_id', id),
@@ -119,6 +122,9 @@ export default function ChantierSettingsScreen() {
         auto_daily_report_enabled: autoDailyReport,
       })
       .eq('id', id);
+    // Separate write: until migration 20261215200000 is applied the columns
+    // don't exist, and that must not block saving the rest of the chantier.
+    await supabase.from('projects').update(mandateBillingRow(billing)).eq('id', id);
 
     // Access list is small (one org's team, per project) — replacing it
     // wholesale on save is simpler and just as correct as diffing.
@@ -300,6 +306,17 @@ export default function ChantierSettingsScreen() {
               <Switch value={autoDailyReport} onChange={toggleAutoDailyReport} disabled={!isAdmin} />
             </View>
           </Card>
+
+          <Text style={[styles.sectionTitle, { marginTop: spacing.xxl, marginBottom: spacing.sm }]}>{t('mandateBilling.title')}</Text>
+          <Text style={styles.accessHint}>{t('mandateBilling.hint')}</Text>
+          <MandateBillingForm
+            value={billing}
+            onChange={(patch) => {
+              setBilling((v) => ({ ...v, ...patch }));
+              markDirty();
+            }}
+            editable={isAdmin}
+          />
 
           <View style={styles.accessHeader}>
             <Text style={styles.sectionTitle}>{t('chantierSettings.accessTitle')}</Text>
