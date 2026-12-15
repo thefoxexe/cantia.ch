@@ -101,7 +101,10 @@ Deno.serve(async (req: Request) => {
     // interval as today; Stripe prorates the difference on the next invoice.
     if (org.stripe_subscription_id) {
       const current = await stripe.subscriptions.retrieve(org.stripe_subscription_id);
-      if (!['canceled', 'incomplete_expired'].includes(current.status)) {
+      // Only a subscription in good standing is changed in place. A past_due
+      // or unpaid one (access already cut) goes through a new Checkout, so
+      // the customer pays and gets access back right away.
+      if (['active', 'trialing'].includes(current.status)) {
         const item = current.items.data[0];
         const target = item.price.recurring?.interval === 'year' ? plan.stripe_price_id_yearly : plan.stripe_price_id;
         if (!target) return json({ error: `Le plan "${plan.name}" n'est pas encore configuré pour le paiement en ligne.` }, 400);

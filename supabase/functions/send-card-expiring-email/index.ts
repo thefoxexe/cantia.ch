@@ -47,7 +47,7 @@ const LABELS = {
   },
   action: {
     fr: 'Pour éviter toute interruption, ajoutez une nouvelle carte avant cette date : Paramètres, Abonnement, puis « Ouvrir le portail ». Cela prend une minute.',
-    de: 'Um eine Unterbrechung zu vermeiden, hinterlegen Sie vor diesem Datum eine neue Karte: Einstellungen, Abo, dann « Portal öffnen ». Das dauert eine Minute.',
+    de: 'Um eine Unterbrechung zu vermeiden, hinterlegen Sie vor diesem Datum eine neue Karte: Einstellungen, Abonnement, dann « Portal öffnen ». Das dauert eine Minute.',
     it: 'Per evitare interruzioni, aggiunga una nuova carta prima di questa data: Impostazioni, Abbonamento, poi « Aprire il portale ». Ci vuole un minuto.',
   },
   cta: { fr: 'Mettre à jour ma carte', de: 'Karte aktualisieren', it: 'Aggiornare la carta' },

@@ -24,6 +24,21 @@ async function notifyPaymentFailed(organizationId: string): Promise<void> {
   });
 }
 
+// Welcome, cancellation, plan change: send-billing-email (deduplicated
+// there). Best-effort: never fails the webhook.
+async function notifyBilling(payload: Record<string, unknown>): Promise<void> {
+  try {
+    const res = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/send-billing-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Dispatch-Secret': Deno.env.get('DISPATCH_SECRET') ?? '' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) console.error('send-billing-email', payload.kind, res.status, await res.text());
+  } catch (err) {
+    console.error('notifyBilling failed', payload.kind, err);
+  }
+}
+
 // End of access when a cancellation is scheduled: an explicit cancel_at,
 // or the end of the current period when cancel_at_period_end is set (the
 // period end lives on the items since API 2025-03-31.basil). Null otherwise.
@@ -286,7 +301,11 @@ Deno.serve(async (req: Request) => {
           // Read before overwriting — needed to tell a genuinely new trial
           // (created, currently trialing) from a routine update, and to
           // notice a plan change, for the org's event timeline below.
-          const { data: orgBefore } = await admin.from('organizations').select('plan_id').eq('id', organizationId).maybeSingle();
+          const { data: orgBefore } = await admin
+            .from('organizations')
+            .select('plan_id, stripe_subscription_id, subscription_cancel_at')
+            .eq('id', organizationId)
+            .maybeSingle();
 
           // The real trial end, straight from Stripe, replaces the old
           // naive "+14 days from org creation" default — reflects any
@@ -309,6 +328,13 @@ Deno.serve(async (req: Request) => {
           // later retry succeeds, the next update webhook reports 'active'
           // and restores plan_id normally.
           const hasAccess = subscription.status === 'trialing' || subscription.status === 'active';
+          // An older subscription of this organization (e.g. a past_due one
+          // left behind when the customer paid through a new Checkout) must
+          // not cut the access the new one gives.
+          if (!hasAccess && orgBefore?.stripe_subscription_id && orgBefore.stripe_subscription_id !== subscription.id) {
+            console.log('ignored stale subscription', subscription.id, subscription.status);
+            break;
+          }
           // The org's one free trial is spent here — the moment Stripe
           // actually creates a subscription that's trialing — not back in
           // stripe-checkout when the Checkout Session was merely created.
@@ -352,6 +378,19 @@ Deno.serve(async (req: Request) => {
             await saveStripeCancellationReason(admin, organizationId, subscription);
           }
 
+          // Welcome e-mail as soon as a subscription starts, trial included.
+          // Sent once per organization (send-billing-email keeps the log).
+          if (event.type === 'customer.subscription.created' && hasAccess) {
+            await notifyBilling({ kind: 'welcome', organization_id: organizationId, plan_id: planId ?? null, trial_end: subscription.status === 'trialing' ? trialEndsAt : null });
+          }
+
+          // A cancellation was just scheduled (none before): confirm it with
+          // the end date. Once per end date.
+          const cancelAt = scheduledCancelAt(subscription);
+          if (cancelAt && hasAccess && !orgBefore?.subscription_cancel_at) {
+            await notifyBilling({ kind: 'cancel_scheduled', organization_id: organizationId, cancel_at: cancelAt });
+          }
+
           if (grantsTrial) {
             await logOrgEvent(admin, organizationId, 'trial_started', { plan_id: planId ?? null, trial_end: trialEndsAt });
           } else if (!hasAccess && orgBefore?.plan_id) {
@@ -365,6 +404,16 @@ Deno.serve(async (req: Request) => {
             }
           } else if (planId && orgBefore?.plan_id && orgBefore.plan_id !== planId) {
             await logOrgEvent(admin, organizationId, 'plan_changed', { from: orgBefore.plan_id, to: planId });
+            const price = subscription.items.data[0]?.price;
+            await notifyBilling({
+              kind: 'plan_changed',
+              organization_id: organizationId,
+              event_id: event.id,
+              from: orgBefore.plan_id,
+              to: planId,
+              amount_chf: price?.unit_amount != null ? price.unit_amount / 100 : null,
+              interval: price?.recurring?.interval ?? 'month',
+            });
           }
         }
         break;
@@ -378,9 +427,15 @@ Deno.serve(async (req: Request) => {
           // the status BEFORE overwriting it below.
           const { data: orgBefore } = await admin
             .from('organizations')
-            .select('subscription_status')
+            .select('subscription_status, stripe_subscription_id')
             .eq('id', organizationId)
             .maybeSingle();
+          // An older subscription ending (replaced by a newer one) does not
+          // touch the organization.
+          if (orgBefore?.stripe_subscription_id && orgBefore.stripe_subscription_id !== subscription.id) {
+            console.log('ignored stale subscription deletion', subscription.id);
+            break;
+          }
           const wasTrialing = orgBefore?.subscription_status === 'trialing';
 
           await logOrgEvent(admin, organizationId, 'canceled', {
