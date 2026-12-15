@@ -5106,9 +5106,10 @@ export const BLOG_REDIRECTS = TRIAGE.redirects;
 // The free tools in German and Italian (/de/outils, /it/outils): titles,
 // descriptions and FAQ from lib/tools/copy.json, the texts the pages show.
 const TOOL_COPY = JSON.parse(readFileSync(new URL('../lib/tools/copy.json', import.meta.url), 'utf8'));
-const TOOL_SLUGS = ['qr-facture', 'calcul-taux-horaire', 'calcul-tva', 'calcul-marge', 'interets-de-retard', 'indemnite-vacances', 'cotisations-avs-independant'];
+const TOOL_SLUGS = ['qr-facture', 'calcul-taux-horaire', 'calcul-tva', 'calcul-marge', 'interets-de-retard', 'indemnite-vacances', 'cotisations-avs-independant', 'generateur-devis'];
 // The QR-bill generator has no hand-written French entry above: same texts as the page.
 ROUTES.push({ path: 'outils/qr-facture', title: TOOL_COPY['qr-facture'].fr.metaTitle, description: TOOL_COPY['qr-facture'].fr.metaDescription, faq: TOOL_COPY['qr-facture'].fr.faq });
+ROUTES.push({ path: 'outils/generateur-devis', title: TOOL_COPY['generateur-devis'].fr.metaTitle, description: TOOL_COPY['generateur-devis'].fr.metaDescription, faq: TOOL_COPY['generateur-devis'].fr.faq });
 ROUTES.push({ path: 'outils/cotisations-avs-independant', title: TOOL_COPY['cotisations-avs-independant'].fr.metaTitle, description: TOOL_COPY['cotisations-avs-independant'].fr.metaDescription, faq: TOOL_COPY['cotisations-avs-independant'].fr.faq });
 // Swiss quote templates by trade (/modeles-devis): the hub and one page per
 // trade, titles, descriptions and FAQ read from the data the pages show

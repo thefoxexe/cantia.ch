@@ -109,6 +109,10 @@
    "cotisations-avs-independant": [
     "Cotisations AVS indépendant",
     "Les cotisations AVS/AI/APG 2026 d’un indépendant selon le barème officiel, avec l’acompte par trimestre."
+   ],
+   "generateur-devis": [
+    "Générateur de devis",
+    "Un devis PDF propre avec TVA suisse et total arrondi aux 5 centimes, sans inscription."
    ]
   },
   "de": {
@@ -143,6 +147,10 @@
    "cotisations-avs-independant": [
     "AHV-Beiträge Selbständige",
     "Die AHV/IV/EO-Beiträge 2026 von Selbständigen nach der offiziellen Skala, mit der Akontozahlung pro Quartal."
+   ],
+   "generateur-devis": [
+    "Offerte erstellen",
+    "Eine saubere Offerte als PDF mit Schweizer MWST und Total auf 5 Rappen gerundet, ohne Anmeldung."
    ]
   },
   "it": {
@@ -177,6 +185,10 @@
    "cotisations-avs-independant": [
     "Contributi AVS indipendenti",
     "I contributi AVS/AI/IPG 2026 di un indipendente secondo la tavola ufficiale, con l’acconto per trimestre."
+   ],
+   "generateur-devis": [
+    "Preventivo gratis",
+    "Un preventivo PDF chiaro con IVA svizzera e totale arrotondato ai 5 centesimi, senza registrazione."
    ]
   }
  },
@@ -1444,6 +1456,290 @@
     {
      "q": "Bisogna versare contributi dopo l’età della pensione?",
      "a": "Sì, finché esercitate un’attività lucrativa. Si applica una franchigia di CHF 16’800 all’anno: solo il reddito oltre è soggetto ai contributi. Potete rinunciarvi per migliorare la rendita."
+    }
+   ]
+  }
+ },
+ "generateur-devis": {
+  "fr": {
+   "metaTitle": "Générateur de devis gratuit (Suisse) : devis PDF avec TVA | Cantia",
+   "metaDescription": "Créez un devis gratuit en PDF, sans inscription : vos lignes, la TVA suisse 8,1 % ou 2,6 %, le total arrondi aux 5 centimes. Tout se calcule dans votre navigateur.",
+   "kicker": "Outil gratuit · Devis",
+   "title": "Générateur de devis gratuit",
+   "lede": "Remplissez votre entreprise, votre client et les lignes du devis : les totaux et la TVA se calculent pendant que vous tapez, et le devis se télécharge en PDF. Sans inscription.",
+   "groupCompany": "Votre entreprise",
+   "companyName": "Nom de l’entreprise",
+   "companyAddress": "Adresse",
+   "addressHint": "Rue, NPA et localité, une ligne par information.",
+   "companyIde": "N° IDE ou TVA (facultatif)",
+   "groupClient": "Client",
+   "clientName": "Nom du client",
+   "clientAddress": "Adresse du client",
+   "groupQuote": "Devis",
+   "number": "Numéro du devis",
+   "object": "Objet",
+   "objectPlaceholder": "Rénovation de la salle de bains",
+   "validity": "Validité",
+   "days": "jours",
+   "groupLines": "Lignes du devis",
+   "label": "Désignation",
+   "qty": "Quantité",
+   "unit": "Unité",
+   "price": "Prix unitaire",
+   "addLine": "Ajouter une ligne",
+   "removeLine": "Retirer",
+   "vatRate": "TVA",
+   "vatNone": "Sans TVA (non assujetti)",
+   "conditions": "Conditions (facultatif)",
+   "conditionsHint": "Une condition par ligne, par exemple : acompte de 30 % à la commande.",
+   "resultTitle": "Totaux du devis",
+   "subtotal": "Total hors TVA",
+   "vat": "TVA",
+   "rounding": "Arrondi",
+   "total": "Total TTC",
+   "totalNoVat": "Total",
+   "button": "Télécharger le devis (PDF)",
+   "done": "Le devis a été téléchargé.",
+   "privacy": "Rien n’est envoyé ni enregistré : le devis est créé dans votre navigateur.",
+   "errCompany": "Indiquez le nom de votre entreprise.",
+   "errClient": "Indiquez le nom du client.",
+   "errLines": "Ajoutez au moins une ligne avec une désignation et une quantité.",
+   "pdf": {
+    "quote": "Devis",
+    "date": "Date",
+    "validity": "Validité",
+    "validityValue": "{days} jours",
+    "client": "Client",
+    "object": "Objet",
+    "colLabel": "Désignation",
+    "colQty": "Qté",
+    "colUnit": "Unité",
+    "colPrice": "Prix unit.",
+    "colTotal": "Montant CHF",
+    "subtotal": "Total hors TVA",
+    "vat": "TVA",
+    "noVat": "Non assujetti à la TVA",
+    "rounding": "Arrondi",
+    "total": "Total TTC",
+    "totalNoVat": "Total",
+    "conditions": "Conditions",
+    "signClient": "Bon pour accord, date et signature du client",
+    "page": "Page {n} sur {total}",
+    "madeWith": "Devis créé avec le générateur gratuit de cantia.ch",
+    "dateLocale": "fr-CH"
+   },
+   "file": "devis",
+   "ctaTitle": "Avec Cantia, le devis devient une facture en un clic",
+   "ctaPoints": [
+    "Vos clients, prestations et prix enregistrés une fois pour toutes",
+    "Devis envoyé par e-mail et accepté en ligne par le client",
+    "Facture QR créée à partir du devis accepté, avec relances",
+    "41 modèles de devis par métier pour démarrer"
+   ],
+   "faq": [
+    {
+     "q": "Que doit contenir un devis en Suisse ?",
+     "a": "Le nom et l’adresse de l’entreprise et du client, la date, une description claire des travaux, les quantités et les prix, le total avec ou sans TVA et la durée de validité de l’offre. Si vous êtes assujetti, indiquez votre numéro TVA et le taux appliqué."
+    },
+    {
+     "q": "Un devis signé engage-t-il le client ?",
+     "a": "Oui. Selon le Code des obligations, l’offre acceptée forme un contrat. Un devis signé « bon pour accord » est la preuve la plus simple de cet accord. Tant que le délai de validité court, l’entreprise est liée par son offre."
+    },
+    {
+     "q": "Quel taux de TVA appliquer sur un devis ?",
+     "a": "Le taux normal de 8,1 % pour la plupart des travaux et prestations. Le taux réduit de 2,6 % ne concerne que certains biens, comme les denrées alimentaires ou les livres. Une entreprise non assujettie (moins de CHF 100’000 de chiffre d’affaires) n’ajoute pas de TVA."
+    },
+    {
+     "q": "Mes données sont-elles enregistrées ?",
+     "a": "Non. Le générateur calcule et crée le PDF directement dans votre navigateur. Rien n’est envoyé à Cantia ni conservé après la fermeture de la page."
+    }
+   ]
+  },
+  "de": {
+   "metaTitle": "Offerte erstellen gratis (Schweiz): Offerte als PDF mit MWST | Cantia",
+   "metaDescription": "Erstellen Sie eine Offerte gratis als PDF, ohne Anmeldung: Ihre Positionen, die Schweizer MWST 8,1 % oder 2,6 %, der Total auf 5 Rappen gerundet. Alles wird in Ihrem Browser berechnet.",
+   "kicker": "Gratis-Tool · Offerte",
+   "title": "Offerte gratis erstellen",
+   "lede": "Erfassen Sie Ihre Firma, Ihren Kunden und die Positionen: Totale und MWST werden beim Tippen berechnet, die Offerte laden Sie als PDF herunter. Ohne Anmeldung.",
+   "groupCompany": "Ihre Firma",
+   "companyName": "Firmenname",
+   "companyAddress": "Adresse",
+   "addressHint": "Strasse, PLZ und Ort, je eine Zeile.",
+   "companyIde": "UID- oder MWST-Nr. (optional)",
+   "groupClient": "Kunde",
+   "clientName": "Name des Kunden",
+   "clientAddress": "Adresse des Kunden",
+   "groupQuote": "Offerte",
+   "number": "Offertnummer",
+   "object": "Betreff",
+   "objectPlaceholder": "Renovation Badezimmer",
+   "validity": "Gültigkeit",
+   "days": "Tage",
+   "groupLines": "Positionen",
+   "label": "Bezeichnung",
+   "qty": "Menge",
+   "unit": "Einheit",
+   "price": "Einzelpreis",
+   "addLine": "Position hinzufügen",
+   "removeLine": "Entfernen",
+   "vatRate": "MWST",
+   "vatNone": "Ohne MWST (nicht pflichtig)",
+   "conditions": "Bedingungen (optional)",
+   "conditionsHint": "Eine Bedingung pro Zeile, zum Beispiel: Anzahlung von 30 % bei Auftragserteilung.",
+   "resultTitle": "Totale der Offerte",
+   "subtotal": "Total exkl. MWST",
+   "vat": "MWST",
+   "rounding": "Rundung",
+   "total": "Total inkl. MWST",
+   "totalNoVat": "Total",
+   "button": "Offerte herunterladen (PDF)",
+   "done": "Die Offerte wurde heruntergeladen.",
+   "privacy": "Nichts wird gesendet oder gespeichert: Die Offerte entsteht in Ihrem Browser.",
+   "errCompany": "Geben Sie den Namen Ihrer Firma an.",
+   "errClient": "Geben Sie den Namen des Kunden an.",
+   "errLines": "Erfassen Sie mindestens eine Position mit Bezeichnung und Menge.",
+   "pdf": {
+    "quote": "Offerte",
+    "date": "Datum",
+    "validity": "Gültigkeit",
+    "validityValue": "{days} Tage",
+    "client": "Kunde",
+    "object": "Betreff",
+    "colLabel": "Bezeichnung",
+    "colQty": "Menge",
+    "colUnit": "Einheit",
+    "colPrice": "Preis",
+    "colTotal": "Betrag CHF",
+    "subtotal": "Total exkl. MWST",
+    "vat": "MWST",
+    "noVat": "Nicht mehrwertsteuerpflichtig",
+    "rounding": "Rundung",
+    "total": "Total inkl. MWST",
+    "totalNoVat": "Total",
+    "conditions": "Bedingungen",
+    "signClient": "Einverstanden, Datum und Unterschrift des Kunden",
+    "page": "Seite {n} von {total}",
+    "madeWith": "Offerte erstellt mit dem Gratis-Tool von cantia.ch",
+    "dateLocale": "de-CH"
+   },
+   "file": "offerte",
+   "ctaTitle": "Mit Cantia wird die Offerte mit einem Klick zur Rechnung",
+   "ctaPoints": [
+    "Kunden, Leistungen und Preise einmal erfasst",
+    "Offerte per E-Mail gesendet und vom Kunden online angenommen",
+    "QR-Rechnung aus der angenommenen Offerte, mit Mahnungen",
+    "41 Offertvorlagen nach Beruf für den Start"
+   ],
+   "faq": [
+    {
+     "q": "Was muss eine Offerte in der Schweiz enthalten?",
+     "a": "Name und Adresse der Firma und des Kunden, das Datum, eine klare Beschreibung der Arbeiten, Mengen und Preise, den Total mit oder ohne MWST und die Gültigkeitsdauer des Angebots. Wenn Sie mehrwertsteuerpflichtig sind, geben Sie Ihre MWST-Nummer und den angewandten Satz an."
+    },
+    {
+     "q": "Ist eine unterschriebene Offerte für den Kunden verbindlich?",
+     "a": "Ja. Nach dem Obligationenrecht entsteht mit der Annahme des Angebots ein Vertrag. Eine unterschriebene Offerte ist der einfachste Nachweis dafür. Während der Gültigkeitsdauer ist die Firma an ihr Angebot gebunden."
+    },
+    {
+     "q": "Welchen MWST-Satz verwende ich in einer Offerte?",
+     "a": "Den Normalsatz von 8,1 % für die meisten Arbeiten und Leistungen. Der reduzierte Satz von 2,6 % gilt nur für bestimmte Güter wie Lebensmittel oder Bücher. Eine nicht mehrwertsteuerpflichtige Firma (unter CHF 100’000 Umsatz) rechnet keine MWST ab."
+    },
+    {
+     "q": "Werden meine Daten gespeichert?",
+     "a": "Nein. Das Tool rechnet und erstellt das PDF direkt in Ihrem Browser. Nichts wird an Cantia gesendet oder nach dem Schliessen der Seite aufbewahrt."
+    }
+   ]
+  },
+  "it": {
+   "metaTitle": "Preventivo gratis online (Svizzera): preventivo PDF con IVA | Cantia",
+   "metaDescription": "Create un preventivo gratis in PDF, senza registrazione: le vostre voci, l’IVA svizzera 8,1 % o 2,6 %, il totale arrotondato ai 5 centesimi. Tutto viene calcolato nel vostro browser.",
+   "kicker": "Strumento gratuito · Preventivo",
+   "title": "Preventivo gratis online",
+   "lede": "Inserite la vostra azienda, il cliente e le voci del preventivo: totali e IVA si calcolano mentre scrivete, e il preventivo si scarica in PDF. Senza registrazione.",
+   "groupCompany": "La vostra azienda",
+   "companyName": "Nome dell’azienda",
+   "companyAddress": "Indirizzo",
+   "addressHint": "Via, NPA e località, una riga per informazione.",
+   "companyIde": "N. IDI o IVA (facoltativo)",
+   "groupClient": "Cliente",
+   "clientName": "Nome del cliente",
+   "clientAddress": "Indirizzo del cliente",
+   "groupQuote": "Preventivo",
+   "number": "Numero del preventivo",
+   "object": "Oggetto",
+   "objectPlaceholder": "Ristrutturazione del bagno",
+   "validity": "Validità",
+   "days": "giorni",
+   "groupLines": "Voci del preventivo",
+   "label": "Descrizione",
+   "qty": "Quantità",
+   "unit": "Unità",
+   "price": "Prezzo unitario",
+   "addLine": "Aggiungi una voce",
+   "removeLine": "Rimuovi",
+   "vatRate": "IVA",
+   "vatNone": "Senza IVA (non assoggettato)",
+   "conditions": "Condizioni (facoltativo)",
+   "conditionsHint": "Una condizione per riga, per esempio: acconto del 30 % all’ordine.",
+   "resultTitle": "Totali del preventivo",
+   "subtotal": "Totale IVA esclusa",
+   "vat": "IVA",
+   "rounding": "Arrotondamento",
+   "total": "Totale IVA inclusa",
+   "totalNoVat": "Totale",
+   "button": "Scarica il preventivo (PDF)",
+   "done": "Il preventivo è stato scaricato.",
+   "privacy": "Nulla viene inviato né salvato: il preventivo viene creato nel vostro browser.",
+   "errCompany": "Indicate il nome della vostra azienda.",
+   "errClient": "Indicate il nome del cliente.",
+   "errLines": "Aggiungete almeno una voce con descrizione e quantità.",
+   "pdf": {
+    "quote": "Preventivo",
+    "date": "Data",
+    "validity": "Validità",
+    "validityValue": "{days} giorni",
+    "client": "Cliente",
+    "object": "Oggetto",
+    "colLabel": "Descrizione",
+    "colQty": "Qtà",
+    "colUnit": "Unità",
+    "colPrice": "Prezzo",
+    "colTotal": "Importo CHF",
+    "subtotal": "Totale IVA esclusa",
+    "vat": "IVA",
+    "noVat": "Non assoggettato all’IVA",
+    "rounding": "Arrotondamento",
+    "total": "Totale IVA inclusa",
+    "totalNoVat": "Totale",
+    "conditions": "Condizioni",
+    "signClient": "Per accettazione, data e firma del cliente",
+    "page": "Pagina {n} di {total}",
+    "madeWith": "Preventivo creato con lo strumento gratuito di cantia.ch",
+    "dateLocale": "it-CH"
+   },
+   "file": "preventivo",
+   "ctaTitle": "Con Cantia il preventivo diventa una fattura in un clic",
+   "ctaPoints": [
+    "Clienti, prestazioni e prezzi registrati una volta per tutte",
+    "Preventivo inviato per e-mail e accettato online dal cliente",
+    "Fattura QR creata dal preventivo accettato, con solleciti",
+    "41 modelli di preventivo per mestiere per iniziare"
+   ],
+   "faq": [
+    {
+     "q": "Cosa deve contenere un preventivo in Svizzera?",
+     "a": "Nome e indirizzo dell’azienda e del cliente, la data, una descrizione chiara dei lavori, quantità e prezzi, il totale con o senza IVA e la durata di validità dell’offerta. Se siete assoggettati, indicate il vostro numero IVA e l’aliquota applicata."
+    },
+    {
+     "q": "Un preventivo firmato impegna il cliente?",
+     "a": "Sì. Secondo il Codice delle obbligazioni, l’offerta accettata forma un contratto. Un preventivo firmato per accettazione è la prova più semplice di questo accordo. Finché la validità è in corso, l’azienda è vincolata alla propria offerta."
+    },
+    {
+     "q": "Quale aliquota IVA applicare in un preventivo?",
+     "a": "L’aliquota normale dell’8,1 % per la maggior parte dei lavori e delle prestazioni. L’aliquota ridotta del 2,6 % riguarda solo alcuni beni, come alimenti o libri. Un’azienda non assoggettata (meno di CHF 100’000 di cifra d’affari) non aggiunge l’IVA."
+    },
+    {
+     "q": "I miei dati vengono salvati?",
+     "a": "No. Lo strumento calcola e crea il PDF direttamente nel vostro browser. Nulla viene inviato a Cantia né conservato dopo la chiusura della pagina."
     }
    ]
   }

@@ -79,7 +79,7 @@ Chaîne : https://www.youtube.com/@Cantiach. Page des vidéos : https://cantia.c
 ## Outils gratuits
 
 - [Calculateur de salaire suisse](https://cantia.ch/calculateur-salaire)
-- [Calcul du taux horaire](https://cantia.ch/outils/calcul-taux-horaire), [TVA](https://cantia.ch/outils/calcul-tva), [marge](https://cantia.ch/outils/calcul-marge), [intérêts de retard](https://cantia.ch/outils/interets-de-retard), [indemnité de vacances](https://cantia.ch/outils/indemnite-vacances), [cotisations AVS d'un indépendant](https://cantia.ch/outils/cotisations-avs-independant)
+- [Calcul du taux horaire](https://cantia.ch/outils/calcul-taux-horaire), [TVA](https://cantia.ch/outils/calcul-tva), [marge](https://cantia.ch/outils/calcul-marge), [intérêts de retard](https://cantia.ch/outils/interets-de-retard), [indemnité de vacances](https://cantia.ch/outils/indemnite-vacances), [cotisations AVS d'un indépendant](https://cantia.ch/outils/cotisations-avs-independant), [générateur de devis PDF](https://cantia.ch/outils/generateur-devis)
 
 ## Prix des travaux en Suisse
 

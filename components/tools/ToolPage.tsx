@@ -147,11 +147,23 @@ export function Hint({ children }: { children: ReactNode }) {
 // (aria-label), so screen readers announce what to type.
 const FieldLabel = createContext<string | undefined>(undefined);
 
-export function Input({ value, onChange, placeholder, suffix, wide }: { value: string; onChange: (v: string) => void; placeholder?: string; suffix?: string; wide?: boolean }) {
+export function Input({ value, onChange, placeholder, suffix, wide, text, lines }: { value: string; onChange: (v: string) => void; placeholder?: string; suffix?: string; wide?: boolean; text?: boolean; lines?: number }) {
   const label = useContext(FieldLabel);
+  const textual = text || !!lines;
   return (
-    <View style={[styles.inputWrap, wide && { flex: 1, minWidth: 160 }]}>
-      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor="#a1a697" keyboardType="decimal-pad" inputMode="decimal" style={styles.input} accessibilityLabel={label} />
+    <View style={[styles.inputWrap, wide && { flex: 1, minWidth: 160 }, !!lines && { alignItems: 'flex-start' }]}>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor="#a1a697"
+        keyboardType={textual ? 'default' : 'decimal-pad'}
+        inputMode={textual ? 'text' : 'decimal'}
+        multiline={!!lines}
+        numberOfLines={lines}
+        style={[styles.input, !!lines && { minHeight: lines * 20 + 16, textAlignVertical: 'top' }]}
+        accessibilityLabel={label}
+      />
       {suffix ? <Text style={styles.suffix}>{suffix}</Text> : null}
     </View>
   );
