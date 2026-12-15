@@ -312,7 +312,17 @@ console.log(`SEO meta injected into ${patched} pre-rendered page(s); ${shelled} 
   try {
     const txt = readFileSync(llms, 'utf8');
     const lines = REVIEWS.map((r) => `- ${r.rating}/5, ${r.name}, ${r.date}, ${r.source === 'google' ? 'Google' : 'Trustpilot'} : ${r.title ? `${r.title}. ` : ''}« ${String(r.text).replace(/\s+/g, ' ').trim()} »`);
-    const score = REVIEW_RATING.rating != null ? `Note Google : ${String(REVIEW_RATING.rating).replace('.', ',')}/5${REVIEW_RATING.count ? ` (${REVIEW_RATING.count} avis)` : ''}. ` : '';
+    const R = REVIEW_RATING;
+    const fr = (v) => String(v).replace('.', ',');
+    const parts = [
+      R.rating != null ? `Note Google : ${fr(R.rating)}/5${R.count ? ` (${R.count} avis)` : ''}.` : '',
+      R.trustpilot != null ? `Note Trustpilot : ${fr(R.trustpilot)}/5${R.trustpilotCount ? ` (${R.trustpilotCount} avis)` : ''}.` : '',
+    ];
+    // Same weighted average as the home page (lib/api/siteReviews.ts, combinedScore).
+    const both = [[R.rating, R.count], [R.trustpilot, R.trustpilotCount]].filter(([r, n]) => r != null && n > 0);
+    const total = both.reduce((sum, [, n]) => sum + n, 0);
+    if (both.length > 1) parts.push(`Moyenne : ${fr(Math.round((both.reduce((sum, [r, n]) => sum + r * n, 0) / total) * 10) / 10)}/5 sur ${total} avis.`);
+    const score = parts.filter(Boolean).join(' ') + (parts.some(Boolean) ? ' ' : '');
     const section = `## Avis clients\n\n${score}Avis publiés par des utilisateurs sur Google (${REVIEW_RATING.url}) et Trustpilot (${TRUSTPILOT}) :\n${lines.join('\n')}\n\n`;
     const next = txt.replace(/## Avis clients\n[\s\S]*?(?=\n## |$)/, section.trimEnd() + '\n');
     if (next !== txt && REVIEWS.length) writeFileSync(llms, next);

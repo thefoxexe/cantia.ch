@@ -26,8 +26,9 @@ export interface SiteReview {
 }
 
 export interface SiteReviewSettings {
-  // Older Trustpilot score, no longer shown.
+  // Trustpilot score (TrustScore) and number of reviews, as Trustpilot shows them.
   rating: number | null;
+  trustpilot_count: number | null;
   show_in_hero: boolean;
   // Google score and number of reviews, as the Google place shows them.
   google_rating: number | null;
@@ -35,13 +36,14 @@ export interface SiteReviewSettings {
   google_url: string | null;
 }
 
-const SETTINGS_COLUMNS = 'rating, show_in_hero, google_rating, google_count, google_url';
-const DEFAULT_SETTINGS: SiteReviewSettings = { rating: null, show_in_hero: true, google_rating: null, google_count: null, google_url: null };
+const SETTINGS_COLUMNS = 'rating, trustpilot_count, show_in_hero, google_rating, google_count, google_url';
+export const DEFAULT_SETTINGS: SiteReviewSettings = { rating: null, trustpilot_count: null, show_in_hero: true, google_rating: null, google_count: null, google_url: null };
 
 function settingsFrom(row: any): SiteReviewSettings {
   if (!row) return DEFAULT_SETTINGS;
   return {
     rating: row.rating != null ? Number(row.rating) : null,
+    trustpilot_count: row.trustpilot_count != null ? Number(row.trustpilot_count) : null,
     show_in_hero: row.show_in_hero ?? true,
     google_rating: row.google_rating != null ? Number(row.google_rating) : null,
     google_count: row.google_count != null ? Number(row.google_count) : null,
@@ -51,6 +53,21 @@ function settingsFrom(row: any): SiteReviewSettings {
 
 export function googleUrl(settings: SiteReviewSettings): string {
   return settings.google_url || GOOGLE_REVIEWS_URL;
+}
+
+// The average of the platforms whose score and number of reviews are set,
+// weighted by their number of reviews: 4 on Trustpilot (3 reviews) and 5 on
+// Google (2 reviews) give (4×3 + 5×2) / 5 = 4.4 over 5 reviews. Rounded to
+// one decimal. Null when no platform has both.
+export function combinedScore(settings: SiteReviewSettings): { rating: number; count: number; sources: ReviewSource[] } | null {
+  const parts = [
+    { source: 'google' as const, rating: settings.google_rating, count: settings.google_count },
+    { source: 'trustpilot' as const, rating: settings.rating, count: settings.trustpilot_count },
+  ].filter((p): p is { source: ReviewSource; rating: number; count: number } => p.rating != null && p.count != null && p.count > 0);
+  if (!parts.length) return null;
+  const count = parts.reduce((n, p) => n + p.count, 0);
+  const rating = Math.round((parts.reduce((sum, p) => sum + p.rating * p.count, 0) / count) * 10) / 10;
+  return { rating, count, sources: parts.map((p) => p.source) };
 }
 
 const FALLBACK_REVIEWS: SiteReview[] = (FALLBACK as { source?: ReviewSource; name: string; rating: number; title: string; text: string; date: string }[]).map((r) => ({ ...r, source: r.source ?? 'trustpilot' }));

@@ -34,10 +34,10 @@ export const GOOGLE_REVIEWS = 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6';
 export const REVIEW_RATING = await (async () => {
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-  const none = { rating: null, count: null, url: GOOGLE_REVIEWS };
+  const none = { rating: null, count: null, url: GOOGLE_REVIEWS, trustpilot: null, trustpilotCount: null };
   if (!url || !key) return none;
   try {
-    const res = await fetch(`${url}/rest/v1/site_review_settings?select=google_rating,google_count,google_url`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`${url}/rest/v1/site_review_settings?select=google_rating,google_count,google_url,rating,trustpilot_count`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return none;
     const row = (await res.json())?.[0];
     if (!row) return none;
@@ -45,6 +45,8 @@ export const REVIEW_RATING = await (async () => {
       rating: row.google_rating != null ? Number(row.google_rating) : null,
       count: row.google_count != null ? Number(row.google_count) : null,
       url: row.google_url || GOOGLE_REVIEWS,
+      trustpilot: row.rating != null ? Number(row.rating) : null,
+      trustpilotCount: row.trustpilot_count != null ? Number(row.trustpilot_count) : null,
     };
   } catch {
     return none;

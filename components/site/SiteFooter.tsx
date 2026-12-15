@@ -149,12 +149,19 @@ function BottomLink({ label, href }: FooterLink) {
 // Our Trustpilot page: a small badge that invites visitors to leave a review.
 const TRUSTPILOT_URL = { fr: 'https://fr.trustpilot.com/review/cantia.ch', de: 'https://de.trustpilot.com/review/cantia.ch', it: 'https://it.trustpilot.com/review/cantia.ch' } as const;
 function TrustpilotBadge({ locale }: { locale: 'fr' | 'de' | 'it' }) {
+  const { settings } = useSiteReviews();
+  const score = settings.rating != null ? (locale === 'de' ? String(settings.rating) : String(settings.rating).replace('.', ',')) : null;
   return (
     <a href={TRUSTPILOT_URL[locale]} target="_blank" rel="noopener noreferrer" aria-label={`Trustpilot · ${GOOGLE_CTA[locale]}`} style={{ textDecoration: 'none', display: 'inline-flex' } as any}>
       <Hover base={styles.trust} hover={{ borderColor: '#00B67A' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <SiteImage source={{ uri: '/reviews/trustpilot-star.svg' }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
           <Text style={[sans, styles.trustName]}>Trustpilot</Text>
+          {score ? (
+            <Text style={[sans, styles.trustName, { fontWeight: '600' }]}>
+              {score} <Text style={{ color: '#00B67A' }}>★</Text>
+            </Text>
+          ) : null}
         </View>
         <Text style={[sans, styles.trustCta]}>{GOOGLE_CTA[locale]} →</Text>
       </Hover>

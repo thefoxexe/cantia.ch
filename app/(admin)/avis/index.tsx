@@ -12,6 +12,8 @@ import {
   adminSaveSiteReviewSettings,
   adminRequestSiteRebuild,
   adminSetSiteRebuildHook,
+  combinedScore,
+  DEFAULT_SETTINGS,
   googleUrl,
   type ReviewSource,
   type SiteRebuildStatus,
@@ -118,17 +120,30 @@ function ReviewEditor({ initial, onSaved, onCancel }: { initial: SiteReview; onS
   );
 }
 
+const parseScore = (t: string) => (t.trim() === '' ? null : Number(t.replace(',', '.')));
+const parseCount = (t: string) => (t.trim() === '' ? null : Number(t.trim()));
+const scoreOk = (v: number | null) => v === null || (Number.isFinite(v) && v >= 1 && v <= 5);
+const countOk = (v: number | null) => v === null || (Number.isInteger(v) && v >= 0);
+const fmt = (v: number | null) => (v != null ? String(v).replace('.', ',') : '');
+
 function ScoreCard({ settings, onChange }: { settings: SiteReviewSettings; onChange: () => void }) {
-  const [text, setText] = useState(settings.google_rating != null ? String(settings.google_rating).replace('.', ',') : '');
-  const [count, setCount] = useState(settings.google_count != null ? String(settings.google_count) : '');
+  const [g, setG] = useState(fmt(settings.google_rating));
+  const [gn, setGn] = useState(settings.google_count != null ? String(settings.google_count) : '');
+  const [t, setT] = useState(fmt(settings.rating));
+  const [tn, setTn] = useState(settings.trustpilot_count != null ? String(settings.trustpilot_count) : '');
   const [url, setUrl] = useState(settings.google_url ?? '');
   const [msg, setMsg] = useState<string | null>(null);
-  const parsed = text.trim() === '' ? null : Number(text.replace(',', '.'));
-  const parsedCount = count.trim() === '' ? null : Number(count.trim());
+  const next: SiteReviewSettings = {
+    ...settings,
+    google_rating: parseScore(g),
+    google_count: parseCount(gn),
+    rating: parseScore(t),
+    trustpilot_count: parseCount(tn),
+    google_url: url.trim() || null,
+  };
   const valid =
-    (parsed === null || (Number.isFinite(parsed) && parsed >= 1 && parsed <= 5)) &&
-    (parsedCount === null || (Number.isInteger(parsedCount) && parsedCount >= 0)) &&
-    (url.trim() === '' || /^https:\/\//.test(url.trim()));
+    scoreOk(next.google_rating) && scoreOk(next.rating) && countOk(next.google_count) && countOk(next.trustpilot_count) && (url.trim() === '' || /^https:\/\//.test(url.trim()));
+  const preview = valid ? combinedScore(next) : null;
 
   async function save(patch: Partial<SiteReviewSettings>) {
     const err = await adminSaveSiteReviewSettings(patch);
@@ -136,41 +151,68 @@ function ScoreCard({ settings, onChange }: { settings: SiteReviewSettings; onCha
     onChange();
   }
 
+  const round = (v: number | null) => (v === null ? null : Math.round(v * 10) / 10);
+
   return (
     <AdminCard style={{ gap: spacing.sm }}>
-      <Text style={styles.cardTitle}>Note Google</Text>
+      <Text style={styles.cardTitle}>Notes Google et Trustpilot</Text>
       <Text style={styles.muted}>
-        Recopiez la note et le nombre d’avis affichés sur la fiche Google de Cantia, par exemple 4,9 et 12. Le site affiche « 4,9/5 sur Google · 12 avis » sous le héros (auf Google, su Google selon la langue) et la note dans le badge Google du pied de page. Note vide : la moyenne des avis Google ci-dessous ; sans avis Google, la ligne n’apparaît pas.
+        Recopiez la note et le nombre d’avis actuels de chaque plateforme, tels qu’elles les affichent. Tous les avis comptent, même ceux que vous n’ajoutez pas dans la liste ci-dessous. Sur la page d’accueil, au-dessus des avis, le site affiche la moyenne des deux, pondérée par le nombre d’avis. Sous le héros, il affiche la note Google seule. Le pied de page montre la note de chaque plateforme sur son badge.
       </Text>
       <View style={styles.row}>
+        <Text style={[styles.cardTitle, { width: 90 }]}>Google</Text>
         <View>
           <Text style={styles.label}>Note</Text>
-          <TextInput style={[styles.input, { width: 90 }]} value={text} onChangeText={setText} placeholder="4,9" placeholderTextColor={colors.textMuted} keyboardType="decimal-pad" />
+          <TextInput style={[styles.input, { width: 90 }]} value={g} onChangeText={setG} placeholder="4,9" placeholderTextColor={colors.textMuted} keyboardType="decimal-pad" />
         </View>
         <View>
           <Text style={styles.label}>Nombre d’avis</Text>
-          <TextInput style={[styles.input, { width: 110 }]} value={count} onChangeText={setCount} placeholder="12" placeholderTextColor={colors.textMuted} keyboardType="number-pad" />
+          <TextInput style={[styles.input, { width: 110 }]} value={gn} onChangeText={setGn} placeholder="2" placeholderTextColor={colors.textMuted} keyboardType="number-pad" />
         </View>
         <View style={{ flex: 1, minWidth: 240 }}>
-          <Text style={styles.label}>Lien de la fiche Google (vide : la fiche Cantia sur Google Maps)</Text>
+          <Text style={styles.label}>Lien de la fiche (vide : la fiche Cantia sur Google Maps)</Text>
           <TextInput style={styles.input} value={url} onChangeText={setUrl} placeholder={googleUrl({ ...settings, google_url: null })} placeholderTextColor={colors.textMuted} autoCapitalize="none" autoCorrect={false} />
         </View>
       </View>
+      <View style={styles.row}>
+        <Text style={[styles.cardTitle, { width: 90 }]}>Trustpilot</Text>
+        <View>
+          <Text style={styles.label}>Note (TrustScore)</Text>
+          <TextInput style={[styles.input, { width: 90 }]} value={t} onChangeText={setT} placeholder="4,0" placeholderTextColor={colors.textMuted} keyboardType="decimal-pad" />
+        </View>
+        <View>
+          <Text style={styles.label}>Nombre d’avis</Text>
+          <TextInput style={[styles.input, { width: 110 }]} value={tn} onChangeText={setTn} placeholder="3" placeholderTextColor={colors.textMuted} keyboardType="number-pad" />
+        </View>
+      </View>
+      <Text style={styles.meta}>
+        {preview
+          ? `Moyenne affichée : ${fmt(preview.rating)}/5 sur ${preview.count} avis (${preview.sources.map((x) => (x === 'google' ? 'Google' : 'Trustpilot')).join(' et ')}).`
+          : 'Moyenne affichée : aucune tant qu’aucune plateforme n’a une note et un nombre d’avis.'}
+      </Text>
       <View style={styles.row}>
         <AdminButton
           label="Enregistrer"
           icon="check"
           tone="primary"
           disabled={!valid}
-          onPress={() => save({ google_rating: parsed === null ? null : Math.round(parsed * 10) / 10, google_count: parsedCount, google_url: url.trim() || null })}
+          onPress={() =>
+            save({
+              google_rating: round(next.google_rating),
+              google_count: next.google_count,
+              rating: round(next.rating),
+              trustpilot_count: next.trustpilot_count,
+              google_url: next.google_url,
+            })
+          }
         />
         <AdminButton
-          label={settings.show_in_hero ? 'Masquer du héros' : 'Afficher dans le héros'}
+          label={settings.show_in_hero ? 'Masquer la note du héros' : 'Afficher la note dans le héros'}
           icon={settings.show_in_hero ? 'eye-off' : 'eye'}
           onPress={() => save({ show_in_hero: !settings.show_in_hero })}
         />
       </View>
-      {!valid ? <Text style={styles.error}>Une note entre 1 et 5, un nombre d’avis entier, un lien qui commence par https://.</Text> : null}
+      {!valid ? <Text style={styles.error}>Des notes entre 1 et 5, des nombres d’avis entiers, un lien qui commence par https://.</Text> : null}
       {msg ? <Text style={styles.muted}>{msg}</Text> : null}
     </AdminCard>
   );
@@ -289,12 +331,12 @@ export default function AdminReviews() {
       subtitle="La note Google et les avis affichés sur cantia.ch. Recopiés à la main depuis Google ou Trustpilot, mot pour mot, avec leur plateforme."
       actions={
         <View style={styles.row}>
-          <AdminButton label="Ouvrir Google" icon="external-link" onPress={() => Linking.openURL(settings ? googleUrl(settings) : googleUrl({ rating: null, show_in_hero: true, google_rating: null, google_count: null, google_url: null }))} />
+          <AdminButton label="Ouvrir Google" icon="external-link" onPress={() => Linking.openURL(settings ? googleUrl(settings) : googleUrl(DEFAULT_SETTINGS))} />
           <AdminButton label="Ouvrir Trustpilot" icon="external-link" onPress={() => Linking.openURL(TRUSTPILOT)} />
         </View>
       }
     >
-      {settings ? <ScoreCard key={`${settings.google_rating}-${settings.google_count}-${settings.google_url}`} settings={settings} onChange={load} /> : null}
+      {settings ? <ScoreCard key={`${settings.google_rating}-${settings.google_count}-${settings.google_url}-${settings.rating}-${settings.trustpilot_count}`} settings={settings} onChange={load} /> : null}
       <RebuildCard refreshKey={refreshKey} />
 
       <AdminSection
