@@ -36,6 +36,7 @@ export const NAV_GROUPS: { title: string | null; items: NavItem[] }[] = [
     title: 'Croissance',
     items: [
       { href: '/(admin)/trafic', label: 'Trafic', icon: 'compass', desc: 'D’où viennent les visites et les inscriptions.' },
+      { href: '/(admin)/testeurs', label: 'Testeurs Android', icon: 'smartphone', desc: 'Les inscriptions au test de l’app Android, à ajouter dans la Play Console.' },
       { href: '/(admin)/blog-leads', label: 'Blog & leads', icon: 'download', desc: 'Les e-mails captés et ce que rapporte chaque article.' },
     ],
   },

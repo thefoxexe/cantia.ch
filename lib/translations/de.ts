@@ -4432,7 +4432,7 @@ export const de: TranslationDict = {
     platformDesktopStep2: 'Klicken Sie auf das Installationssymbol in der Adressleiste',
     platformDesktopStep3: 'Bestätigen Sie: Cantia öffnet sich in einem eigenen Fenster, ohne Adressleiste',
     storeSectionTitle: 'Und die offiziellen Apps?',
-    storeSectionText: 'Die App-Store- und Google-Play-Versionen befinden sich in Entwicklung. Sie bieten nichts, was die heutige Web-App nicht schon kann (gleiche Funktionen, gleiche Daten) Sie müssen also nicht auf sie warten, um loszulegen.',
+    storeSectionText: 'Die Android-App ist bei Google Play in der Testphase (Anmeldung weiter unten auf dieser Seite), die App-Store-Version ist in Entwicklung. Sie bieten nichts, was die heutige Web-App nicht schon kann (gleiche Funktionen, gleiche Daten) Sie müssen also nicht auf sie warten, um loszulegen.',
     appStoreName: 'App Store',
     googlePlayName: 'Google Play',
     storeSoon: 'In Entwicklung',

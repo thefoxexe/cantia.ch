@@ -4421,7 +4421,7 @@ export const fr = {
     platformDesktopStep2: "Cliquez sur l'icône d'installation dans la barre d'adresse",
     platformDesktopStep3: "Confirmez : Cantia s'ouvre dans sa propre fenêtre, sans barre d'adresse",
     storeSectionTitle: 'Et les applications officielles ?',
-    storeSectionText: "Les versions App Store et Google Play sont en développement. Elles n'apporteront rien de plus que l'app web d'aujourd'hui (mêmes fonctionnalités, mêmes données), donc pas besoin de les attendre pour commencer.",
+    storeSectionText: "L'application Android est en test sur Google Play (inscription plus bas sur cette page) et la version App Store est en développement. Elles n'apporteront rien de plus que l'app web d'aujourd'hui (mêmes fonctionnalités, mêmes données), donc pas besoin de les attendre pour commencer.",
     appStoreName: 'App Store',
     googlePlayName: 'Google Play',
     storeSoon: 'En développement',

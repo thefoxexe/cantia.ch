@@ -431,6 +431,30 @@ export async function getSiteTrafficOverview(): Promise<{ overview: AdminSiteTra
   return { overview: err || !data ? null : (data as AdminSiteTrafficOverview), error: err };
 }
 
+// Android beta testers (Google Play testing), left on the "Ordinateur &
+// téléphone" page; added by hand to the Play Console testers list.
+export interface AndroidTester {
+  id: string;
+  email: string;
+  name: string | null;
+  locale: string | null;
+  created_at: string;
+  added_at: string | null;
+}
+export async function listAndroidTesters(): Promise<{ rows: AndroidTester[]; error: string | null }> {
+  const { data, error } = await supabase.rpc('admin_list_android_testers');
+  const err = logRpcError('admin_list_android_testers', error);
+  return { rows: err || !data ? [] : (data as AndroidTester[]), error: err };
+}
+export async function setAndroidTesterAdded(id: string, added: boolean): Promise<string | null> {
+  const { error } = await supabase.rpc('admin_set_android_tester_added', { p_id: id, p_added: added });
+  return logRpcError('admin_set_android_tester_added', error);
+}
+export async function deleteAndroidTester(id: string): Promise<string | null> {
+  const { error } = await supabase.rpc('admin_delete_android_tester', { p_id: id });
+  return logRpcError('admin_delete_android_tester', error);
+}
+
 // Signups by first page of the visit (super admin, Trafic). Counts only.
 export interface AdminSignupLanding {
   landing_path: string;

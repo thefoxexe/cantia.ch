@@ -4440,7 +4440,7 @@ export const it: TranslationDict = {
     platformDesktopStep2: "Clicchi sull'icona di installazione nella barra degli indirizzi",
     platformDesktopStep3: "Confermi: Cantia si apre nella propria finestra, senza barra degli indirizzi",
     storeSectionTitle: 'E le applicazioni ufficiali?',
-    storeSectionText: "Le versioni App Store e Google Play sono in sviluppo. Non offriranno nulla in più rispetto all'app web di oggi (stesse funzionalità, stessi dati) quindi non serve aspettarle per iniziare.",
+    storeSectionText: "L'app Android è in test su Google Play (iscrizione più in basso in questa pagina) e la versione App Store è in sviluppo. Non offriranno nulla in più rispetto all'app web di oggi (stesse funzionalità, stessi dati) quindi non serve aspettarle per iniziare.",
     appStoreName: 'App Store',
     googlePlayName: 'Google Play',
     storeSoon: 'In sviluppo',

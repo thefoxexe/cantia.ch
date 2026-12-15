@@ -71,6 +71,24 @@ export interface InnerCopy {
     stepsAccent: string;
     stepsNote: string;
     steps: { title: string; text: string }[];
+    beta: {
+      eyebrow: string;
+      plain: string;
+      accent: string;
+      text: string;
+      points: string[];
+      emailLabel: string;
+      emailPlaceholder: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      submit: string;
+      sending: string;
+      invalid: string;
+      error: string;
+      doneTitle: string;
+      doneText: string;
+      privacy: string;
+    };
     devicesPlain: string;
     devicesAccent: string;
     spacesPlain: string;
@@ -219,7 +237,29 @@ const fr: InnerCopy = {
     stepsEyebrow: 'Commencer sur téléphone',
     stepsPlain: 'Votre accès,',
     stepsAccent: 'sur l’écran d’accueil.',
-    stepsNote: 'Les versions App Store et Google Play sont en développement. L’accès se fait aujourd’hui dans le navigateur.',
+    stepsNote: 'L’application Android est en phase de test sur Google Play et la version App Store est en développement. L’accès complet se fait aujourd’hui dans le navigateur.',
+    beta: {
+      eyebrow: 'Application Android',
+      plain: 'Testez l’application',
+      accent: 'avant sa sortie.',
+      text: 'L’application Cantia pour Android est en phase de test sur Google Play. Laissez l’adresse e-mail de votre compte Google : nous vous ajoutons à la liste des testeurs et Google Play vous donne accès à l’application.',
+      points: [
+        'Utilisez l’adresse de votre compte Google, celle de votre téléphone Android.',
+        'Nous ajoutons les inscriptions à la main, en général sous quelques jours.',
+        'Vos retours nous aident à préparer la sortie publique de l’application.',
+      ],
+      emailLabel: 'Adresse e-mail du compte Google',
+      emailPlaceholder: 'prenom.nom@gmail.com',
+      nameLabel: 'Prénom et nom (facultatif)',
+      namePlaceholder: 'Marie Rochat',
+      submit: 'M’inscrire au test',
+      sending: 'Envoi…',
+      invalid: 'Saisissez une adresse e-mail valide.',
+      error: 'L’inscription n’a pas abouti. Réessayez dans un instant ou écrivez-nous à info@cantia.ch.',
+      doneTitle: 'Merci, votre inscription est enregistrée.',
+      doneText: 'Nous vous ajoutons à la liste des testeurs. Vous pourrez ensuite installer l’application depuis Google Play avec ce compte Google.',
+      privacy: 'Votre adresse sert uniquement à vous donner accès au test Android. Elle n’est ni publiée ni transmise à des tiers, à part Google pour l’accès au test.',
+    },
     devicesPlain: 'Sur chaque appareil.', devicesAccent: 'En trois gestes.', spacesPlain: 'Trois espaces.', spacesAccent: 'Un seul écosystème.',
     steps: [
       { title: 'Ouvrez Cantia.', text: 'Accédez à app.cantia.ch depuis le navigateur de votre téléphone et connectez-vous à votre compte.' },
@@ -245,7 +285,7 @@ const fr: InnerCopy = {
       { q: "Cantia fonctionne-t-il sur iPhone et sur Android ?", a: "Oui, sur iPhone, Android, tablette et ordinateur, avec le même compte et les mêmes données." },
       { q: "Les employés ont-ils accès à tout depuis leur téléphone ?", a: "Non. Chaque membre de l’équipe a un rôle : l’administrateur choisit qui peut voir les finances, créer des chantiers, gérer les devis ou le planning." },
       { q: "Le client peut-il signer sur mon téléphone ?", a: "Oui. Un devis ou des travaux en plus peuvent être signés directement à l’écran, sur le chantier. La date et l’heure de la signature figurent sur le PDF." },
-      { q: "Existe-t-il une application dans l’App Store ou Google Play ?", a: "Pas encore : les versions App Store et Google Play sont en développement. Aujourd’hui, l’accès se fait par le navigateur, avec toutes les fonctions." },
+      { q: "Existe-t-il une application dans l’App Store ou Google Play ?", a: "L’application Android est en phase de test sur Google Play : vous pouvez vous inscrire comme testeur sur cette page. La version App Store est en développement. Aujourd’hui, l’accès par le navigateur offre toutes les fonctions." },
     ],
   },
   resources: {
@@ -410,7 +450,29 @@ const de: InnerCopy = {
     stepsEyebrow: 'Auf dem Smartphone starten',
     stepsPlain: 'Ihr Zugang,',
     stepsAccent: 'auf dem Startbildschirm.',
-    stepsNote: 'Die Versionen für App Store und Google Play sind in Entwicklung. Der Zugang erfolgt heute im Browser.',
+    stepsNote: 'Die Android-App befindet sich bei Google Play in der Testphase, die Version für den App Store ist in Entwicklung. Der vollständige Zugang erfolgt heute im Browser.',
+    beta: {
+      eyebrow: 'Android-App',
+      plain: 'Testen Sie die App',
+      accent: 'vor dem Start.',
+      text: 'Die Cantia-App für Android befindet sich bei Google Play in der Testphase. Hinterlassen Sie die E-Mail-Adresse Ihres Google-Kontos: Wir nehmen Sie in die Liste der Testpersonen auf, und Google Play gibt Ihnen Zugang zur App.',
+      points: [
+        'Verwenden Sie die Adresse Ihres Google-Kontos, also jene Ihres Android-Handys.',
+        'Wir nehmen die Anmeldungen von Hand auf, in der Regel innert weniger Tage.',
+        'Ihre Rückmeldungen helfen uns, die öffentliche Version vorzubereiten.',
+      ],
+      emailLabel: 'E-Mail-Adresse des Google-Kontos',
+      emailPlaceholder: 'vorname.name@gmail.com',
+      nameLabel: 'Vor- und Nachname (freiwillig)',
+      namePlaceholder: 'Anna Meier',
+      submit: 'Für den Test anmelden',
+      sending: 'Wird gesendet…',
+      invalid: 'Geben Sie eine gültige E-Mail-Adresse ein.',
+      error: 'Die Anmeldung hat nicht geklappt. Versuchen Sie es gleich nochmals oder schreiben Sie uns an info@cantia.ch.',
+      doneTitle: 'Danke, Ihre Anmeldung ist gespeichert.',
+      doneText: 'Wir nehmen Sie in die Liste der Testpersonen auf. Danach können Sie die App mit diesem Google-Konto über Google Play installieren.',
+      privacy: 'Ihre Adresse dient nur dazu, Ihnen Zugang zum Android-Test zu geben. Sie wird weder veröffentlicht noch an Dritte weitergegeben, ausser an Google für den Testzugang.',
+    },
     devicesPlain: 'Auf jedem Gerät.', devicesAccent: 'In drei Schritten.', spacesPlain: 'Drei Bereiche.', spacesAccent: 'Ein Ökosystem.',
     steps: [
       { title: 'Cantia öffnen.', text: 'Öffnen Sie app.cantia.ch im Browser Ihres Smartphones und melden Sie sich an.' },
@@ -436,7 +498,7 @@ const de: InnerCopy = {
       { q: "Funktioniert Cantia auf iPhone und Android?", a: "Ja, auf iPhone, Android, Tablet und Computer, mit demselben Konto und denselben Daten." },
       { q: "Haben Mitarbeitende auf dem Handy Zugriff auf alles?", a: "Nein. Jedes Teammitglied hat eine Rolle: Der Administrator legt fest, wer die Finanzen sieht, Baustellen erstellt, Offerten oder die Planung verwaltet." },
       { q: "Kann der Kunde auf meinem Handy unterschreiben?", a: "Ja. Eine Offerte oder Zusatzarbeiten können direkt auf dem Bildschirm unterschrieben werden, auf der Baustelle. Datum und Uhrzeit der Unterschrift stehen auf dem PDF." },
-      { q: "Gibt es eine App im App Store oder bei Google Play?", a: "Noch nicht: Die Versionen für App Store und Google Play sind in Entwicklung. Heute erfolgt der Zugang über den Browser, mit allen Funktionen." },
+      { q: "Gibt es eine App im App Store oder bei Google Play?", a: "Die Android-App befindet sich bei Google Play in der Testphase: Sie können sich auf dieser Seite als Testperson anmelden. Die Version für den App Store ist in Entwicklung. Heute bietet der Zugang über den Browser alle Funktionen." },
     ],
   },
   resources: {
@@ -601,7 +663,29 @@ const it: InnerCopy = {
     stepsEyebrow: 'Iniziare dal telefono',
     stepsPlain: 'Il vostro accesso,',
     stepsAccent: 'sulla schermata iniziale.',
-    stepsNote: 'Le versioni App Store e Google Play sono in sviluppo. Oggi l’accesso avviene dal browser.',
+    stepsNote: 'L’app Android è in fase di test su Google Play e la versione App Store è in sviluppo. Oggi l’accesso completo avviene dal browser.',
+    beta: {
+      eyebrow: 'App Android',
+      plain: 'Provi l’app',
+      accent: 'prima del lancio.',
+      text: 'L’app Cantia per Android è in fase di test su Google Play. Lasci l’indirizzo e-mail del suo account Google: la aggiungiamo all’elenco dei tester e Google Play le dà accesso all’app.',
+      points: [
+        'Usi l’indirizzo del suo account Google, quello del suo telefono Android.',
+        'Aggiungiamo le iscrizioni a mano, di solito entro pochi giorni.',
+        'I suoi riscontri ci aiutano a preparare l’uscita pubblica dell’app.',
+      ],
+      emailLabel: 'Indirizzo e-mail dell’account Google',
+      emailPlaceholder: 'nome.cognome@gmail.com',
+      nameLabel: 'Nome e cognome (facoltativo)',
+      namePlaceholder: 'Giulia Bernasconi',
+      submit: 'Iscrivermi al test',
+      sending: 'Invio…',
+      invalid: 'Inserisca un indirizzo e-mail valido.',
+      error: 'L’iscrizione non è andata a buon fine. Riprovi tra un momento o ci scriva a info@cantia.ch.',
+      doneTitle: 'Grazie, la sua iscrizione è registrata.',
+      doneText: 'La aggiungiamo all’elenco dei tester. Potrà poi installare l’app da Google Play con questo account Google.',
+      privacy: 'Il suo indirizzo serve solo a darle accesso al test Android. Non viene pubblicato né trasmesso a terzi, salvo a Google per l’accesso al test.',
+    },
     devicesPlain: 'Su ogni dispositivo.', devicesAccent: 'In tre gesti.', spacesPlain: 'Tre spazi.', spacesAccent: 'Un solo ecosistema.',
     steps: [
       { title: 'Aprite Cantia.', text: 'Andate su app.cantia.ch dal browser del telefono e accedete al vostro account.' },
@@ -627,7 +711,7 @@ const it: InnerCopy = {
       { q: "Cantia funziona su iPhone e Android?", a: "Sì, su iPhone, Android, tablet e computer, con lo stesso account e gli stessi dati." },
       { q: "I dipendenti hanno accesso a tutto dal telefono?", a: "No. Ogni membro della squadra ha un ruolo: l’amministratore sceglie chi può vedere le finanze, creare cantieri, gestire preventivi o la pianificazione." },
       { q: "Il cliente può firmare sul mio telefono?", a: "Sì. Un preventivo o dei lavori in più possono essere firmati direttamente sullo schermo, in cantiere. Data e ora della firma figurano sul PDF." },
-      { q: "Esiste un’app nell’App Store o su Google Play?", a: "Non ancora: le versioni App Store e Google Play sono in sviluppo. Oggi l’accesso avviene dal browser, con tutte le funzioni." },
+      { q: "Esiste un’app nell’App Store o su Google Play?", a: "L’app Android è in fase di test su Google Play: può iscriversi come tester in questa pagina. La versione App Store è in sviluppo. Oggi l’accesso dal browser offre tutte le funzioni." },
     ],
   },
   resources: {
