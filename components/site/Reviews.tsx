@@ -3,26 +3,34 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Headline, Hover } from './Primitives';
 import { SiteImage } from './SiteImage';
 import { sans, site } from '../../lib/siteTheme';
-import { useSiteReviews, type SiteReview } from '../../lib/api/siteReviews';
+import { googleUrl, useSiteReviews, type ReviewSource, type SiteReview } from '../../lib/api/siteReviews';
 
 type Locale = 'fr' | 'de' | 'it';
 
-// Real reviews, copied word for word from cantia.ch's Trustpilot page
-// (typos included). Kept in the super admin (page « Avis »), read live by
-// the site (lib/api/siteReviews.ts); lib/site/reviews.json is what the
-// build pre-renders and the fallback. Never edit a review's text.
+// Real reviews, copied word for word from the Cantia place on Google, and
+// the first ones from Trustpilot (typos included). Each review keeps the
+// platform it comes from, shown on its card. Kept in the super admin (page
+// « Avis »), read live by the site (lib/api/siteReviews.ts);
+// lib/site/reviews.json is what the build pre-renders and the fallback.
+// Never edit a review's text.
 
-const PAGE: Record<Locale, string> = {
+const TRUSTPILOT: Record<Locale, string> = {
   fr: 'https://fr.trustpilot.com/review/cantia.ch',
   de: 'https://de.trustpilot.com/review/cantia.ch',
   it: 'https://it.trustpilot.com/review/cantia.ch',
 };
 
-const COPY: Record<Locale, { title: string; source: string; all: string; original: string; more: string; close: string; months: string[] }> = {
+const LOGO: Record<ReviewSource, string> = { google: '/reviews/google-g.svg', trustpilot: '/reviews/trustpilot-star.svg' };
+const NAME: Record<ReviewSource, string> = { google: 'Google', trustpilot: 'Trustpilot' };
+// Stars in the colour of each platform: Google yellow, Trustpilot green.
+const STAR: Record<ReviewSource, string> = { google: '#FBBC04', trustpilot: '#00B67A' };
+
+const COPY: Record<Locale, { title: string; source: string; mixed: string; all: string; original: string; more: string; close: string; months: string[] }> = {
   fr: {
     title: 'Ce qu’en disent les utilisateurs.',
-    source: 'Avis publiés sur Trustpilot',
-    all: 'Voir tous les avis sur Trustpilot',
+    source: 'Avis publiés sur Google',
+    mixed: 'Avis publiés sur Google et Trustpilot',
+    all: 'Voir tous les avis sur Google',
     original: '',
     more: 'Voir plus',
     close: 'Fermer',
@@ -30,8 +38,9 @@ const COPY: Record<Locale, { title: string; source: string; all: string; origina
   },
   de: {
     title: 'Das sagen die Nutzer.',
-    source: 'Bewertungen auf Trustpilot',
-    all: 'Alle Bewertungen auf Trustpilot',
+    source: 'Bewertungen auf Google',
+    mixed: 'Bewertungen auf Google und Trustpilot',
+    all: 'Alle Bewertungen auf Google',
     original: 'im Original auf Französisch',
     more: 'Mehr lesen',
     close: 'Schließen',
@@ -39,8 +48,9 @@ const COPY: Record<Locale, { title: string; source: string; all: string; origina
   },
   it: {
     title: 'Cosa dicono gli utenti.',
-    source: 'Recensioni pubblicate su Trustpilot',
-    all: 'Tutte le recensioni su Trustpilot',
+    source: 'Recensioni pubblicate su Google',
+    mixed: 'Recensioni pubblicate su Google e Trustpilot',
+    all: 'Tutte le recensioni su Google',
     original: 'in originale in francese',
     more: 'Leggi tutto',
     close: 'Chiudi',
@@ -63,16 +73,16 @@ function formatDate(iso: string, locale: Locale) {
   return locale === 'de' ? `${d}. ${COPY.de.months[m - 1]} ${y}` : `${d} ${COPY[locale].months[m - 1]} ${y}`;
 }
 
-function Stars({ rating, size }: { rating: number; size?: number }) {
+function Stars({ rating, size, color = STAR.google }: { rating: number; size?: number; color?: string }) {
   const box = size ?? 22;
   return (
     <View style={[styles.stars, size ? { gap: 2 } : null]} accessibilityLabel={`${rating}/5`}>
       {[0, 1, 2, 3, 4].map((i) => {
-        // Trustpilot's way: a 4.2 shows four green stars and a fifth one green at 20 %.
+        // A 4.2 shows four full stars and a fifth one filled at 20 %.
         const fill = Math.max(0, Math.min(1, rating - i));
         return (
           <View key={i} style={[styles.star, { width: box, height: box, backgroundColor: site.line, overflow: 'hidden' }]}>
-            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, backgroundColor: '#00B67A' }} />
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, backgroundColor: color }} />
             <Text style={[styles.starGlyph, size ? { fontSize: size * 0.64, lineHeight: size * 0.74 } : null]}>★</Text>
           </View>
         );
@@ -81,14 +91,14 @@ function Stars({ rating, size }: { rating: number; size?: number }) {
   );
 }
 
-// One line under the hero buttons: the Trustpilot score set in the super
-// admin (« 4,5/5 sur Trustpilot »), with the stars filled to the score,
-// linking to the Trustpilot page. Without a score set, the average of the
-// reviews shown, written the same way.
-const HERO: Record<Locale, (a: string) => string> = {
-  fr: (a) => `${a}/5 sur Trustpilot`,
-  de: (a) => `${a}/5 auf Trustpilot`,
-  it: (a) => `${a}/5 su Trustpilot`,
+// One line under the hero buttons: the Google score set in the super admin
+// (« 4,9/5 sur Google · 12 avis »), with the stars filled to the score,
+// linking to the Cantia place on Google. Without a score set, the average of
+// the Google reviews shown; with none, no line.
+const HERO: Record<Locale, (a: string, n: number | null) => string> = {
+  fr: (a, n) => `${a}/5 sur Google${n ? ` · ${n} avis` : ''}`,
+  de: (a, n) => `${a}/5 auf Google${n ? ` · ${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'}` : ''}`,
+  it: (a, n) => `${a}/5 su Google${n ? ` · ${n} ${n === 1 ? 'recensione' : 'recensioni'}` : ''}`,
 };
 
 function formatScore(value: number, locale: Locale) {
@@ -100,15 +110,18 @@ export function HeroRating({ locale, small }: { locale: Locale; small?: boolean 
   const { reviews, settings } = useSiteReviews();
   if (!settings.show_in_hero) return null;
   let stars: number;
-  if (settings.rating != null) {
-    stars = settings.rating;
+  let count = settings.google_count;
+  if (settings.google_rating != null) {
+    stars = settings.google_rating;
   } else {
-    if (!reviews.length) return null;
-    stars = Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10;
+    const google = reviews.filter((r) => r.source === 'google');
+    if (!google.length) return null;
+    stars = Math.round((google.reduce((sum, r) => sum + r.rating, 0) / google.length) * 10) / 10;
+    count = count ?? google.length;
   }
-  const label = HERO[locale](formatScore(stars, locale));
+  const label = HERO[locale](formatScore(stars, locale), count);
   return (
-    <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex', alignSelf: 'flex-start' } as any}>
+    <a href={googleUrl(settings)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex', alignSelf: 'flex-start' } as any}>
       <Hover>
         {(hovered) => (
           <View style={styles.heroRating}>
@@ -146,7 +159,11 @@ function ReviewCard({ review, locale, phone, onMore, hidden }: { review: SiteRev
   }, [review.text, lines]);
   return (
     <View style={[styles.card, phone && styles.cardPhone, { width: size.width, height: size.height }]}>
-      <Stars rating={review.rating} />
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Stars rating={review.rating} color={STAR[review.source]} />
+        <View style={{ flex: 1 }} />
+        <SiteImage source={{ uri: LOGO[review.source] }} alt={NAME[review.source]} style={{ width: 16, height: 16 }} resizeMode="contain" />
+      </View>
       {review.title ? (
         <Text style={[sans, styles.cardTitle, phone && styles.cardTitlePhone]} numberOfLines={1}>
           {review.title}
@@ -168,15 +185,17 @@ function ReviewCard({ review, locale, phone, onMore, hidden }: { review: SiteRev
   );
 }
 
-function ReviewWindow({ review, locale, onClose }: { review: SiteReview | null; locale: Locale; onClose: () => void }) {
+function ReviewWindow({ review, locale, onClose, google }: { review: SiteReview | null; locale: Locale; onClose: () => void; google: string }) {
   const c = COPY[locale];
+  const page = review?.source === 'trustpilot' ? TRUSTPILOT[locale] : google;
+  const all = review?.source === 'trustpilot' ? c.all.replace('Google', 'Trustpilot') : c.all;
   return (
     <Modal visible={!!review} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={c.close}>
         {review ? (
           <Pressable style={styles.window} onPress={(e) => e.stopPropagation?.()} accessibilityRole={'dialog' as any}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Stars rating={review.rating} />
+              <Stars rating={review.rating} color={STAR[review.source]} />
               <View style={{ flex: 1 }} />
               <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={c.close} hitSlop={10}>
                 {({ hovered }: any) => <Text style={[sans, styles.close, hovered && { color: site.ink }]}>×</Text>}
@@ -188,8 +207,8 @@ function ReviewWindow({ review, locale, onClose }: { review: SiteReview | null; 
               {review.name} · {formatDate(review.date, locale)}
               {c.original ? ` · ${c.original}` : ''}
             </Text>
-            <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 18, display: 'inline-flex' } as any}>
-              <Hover>{(hovered) => <Text style={[sans, styles.link, { fontSize: 14 }, hovered && { color: site.copper }]}>{c.all} →</Text>}</Hover>
+            <a href={page} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 18, display: 'inline-flex' } as any}>
+              <Hover>{(hovered) => <Text style={[sans, styles.link, { fontSize: 14 }, hovered && { color: site.copper }]}>{all} →</Text>}</Hover>
             </a>
           </Pressable>
         ) : null}
@@ -200,16 +219,24 @@ function ReviewWindow({ review, locale, onClose }: { review: SiteReview | null; 
 
 export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; phone: boolean; titleSize: number }) {
   const c = COPY[locale];
-  const REVIEWS: SiteReview[] = useSiteReviews().reviews;
+  const { reviews: REVIEWS, settings } = useSiteReviews();
   const [open, setOpen] = useState<SiteReview | null>(null);
   if (!REVIEWS.length) return null;
+  const google = googleUrl(settings);
+  // The platforms of the reviews shown, Google first: their logos in the
+  // heading and one « see all » link each.
+  const sources = (['google', 'trustpilot'] as ReviewSource[]).filter((src) => REVIEWS.some((r) => r.source === src));
+  const heading = sources.length > 1 ? c.mixed : c.source.replace('Google', NAME[sources[0]]);
+  const links = sources.map((src) => ({ src, href: src === 'google' ? google : TRUSTPILOT[locale], label: c.all.replace('Google', NAME[src]) }));
   return (
     <View>
       <Headline plain={c.title} size={titleSize} style={{ marginBottom: 12 }} />
       <View style={styles.sourceRow}>
-        <SiteImage source={{ uri: '/reviews/trustpilot-star.svg' }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
+        {sources.map((src) => (
+          <SiteImage key={src} source={{ uri: LOGO[src] }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
+        ))}
         <Text style={[sans, styles.source]}>
-          {c.source}
+          {heading}
           {c.original ? `, ${c.original}` : ''}
         </Text>
       </View>
@@ -229,10 +256,14 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
           )}
         </div>
       </div>
-      <a href={PAGE[locale]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 22, display: 'inline-flex' } as any}>
-        <Hover>{(hovered) => <Text style={[sans, styles.link, hovered && { color: site.copper }]}>{c.all} →</Text>}</Hover>
-      </a>
-      <ReviewWindow review={open} locale={locale} onClose={() => setOpen(null)} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 28, rowGap: 10, marginTop: 22 }}>
+        {links.map((l) => (
+          <a key={l.src} href={l.href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex' } as any}>
+            <Hover>{(hovered) => <Text style={[sans, styles.link, hovered && { color: site.copper }]}>{l.label} →</Text>}</Hover>
+          </a>
+        ))}
+      </View>
+      <ReviewWindow review={open} locale={locale} onClose={() => setOpen(null)} google={google} />
     </View>
   );
 }

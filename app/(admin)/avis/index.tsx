@@ -12,24 +12,53 @@ import {
   adminSaveSiteReviewSettings,
   adminRequestSiteRebuild,
   adminSetSiteRebuildHook,
+  googleUrl,
+  type ReviewSource,
   type SiteRebuildStatus,
   type SiteReview,
   type SiteReviewSettings,
 } from '../../../lib/api/siteReviews';
 
-// Avis : the Trustpilot score and reviews shown on cantia.ch (hero line and
-// the band of reviews on the home page). Copied by hand from Trustpilot,
-// word for word: never a review that isn't there.
+// Avis : the Google score and the reviews shown on cantia.ch (hero line,
+// footer badge and the band of reviews on the home page). Copied by hand
+// from Google or Trustpilot, word for word, each with its platform: never a
+// review that isn't there.
 
 const TRUSTPILOT = 'https://fr.trustpilot.com/review/cantia.ch';
 const today = () => new Date().toISOString().slice(0, 10);
-const EMPTY: SiteReview = { name: '', rating: 5, title: '', text: '', date: today(), visible: true };
+const EMPTY: SiteReview = { source: 'google', name: '', rating: 5, title: '', text: '', date: today(), visible: true };
+const STAR: Record<ReviewSource, string> = { google: '#FBBC04', trustpilot: '#00B67A' };
+const SOURCES: { key: ReviewSource; label: string }[] = [
+  { key: 'google', label: 'Google' },
+  { key: 'trustpilot', label: 'Trustpilot' },
+];
 
-function RatingPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+function SourcePicker({ value, onChange }: { value: ReviewSource; onChange: (v: ReviewSource) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {SOURCES.map((s) => {
+        const on = value === s.key;
+        return (
+          <Pressable
+            key={s.key}
+            onPress={() => onChange(s.key)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            style={[styles.chip, on && { borderColor: colors.primary, backgroundColor: colors.primary + '14' }]}
+          >
+            <Text style={[styles.chipText, on && { color: colors.primary, fontWeight: '700' }]}>{s.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function RatingPicker({ value, onChange, color = STAR.google }: { value: number; onChange: (v: number) => void; color?: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 4 }}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Pressable key={n} onPress={() => onChange(n)} style={[styles.star, { backgroundColor: n <= value ? '#00B67A' : colors.border }]} accessibilityLabel={`${n}/5`}>
+        <Pressable key={n} onPress={() => onChange(n)} style={[styles.star, { backgroundColor: n <= value ? color : colors.border }]} accessibilityLabel={`${n}/5`}>
           <Text style={styles.starGlyph}>★</Text>
         </Pressable>
       ))}
@@ -54,9 +83,13 @@ function ReviewEditor({ initial, onSaved, onCancel }: { initial: SiteReview; onS
 
   return (
     <AdminCard style={{ gap: spacing.sm }}>
+      <View>
+        <Text style={styles.label}>Publié sur</Text>
+        <SourcePicker value={r.source} onChange={(v) => set({ source: v })} />
+      </View>
       <View style={styles.row}>
         <View style={{ flex: 1, minWidth: 160 }}>
-          <Text style={styles.label}>Nom affiché sur Trustpilot</Text>
+          <Text style={styles.label}>Nom affiché sur {r.source === 'google' ? 'Google' : 'Trustpilot'}</Text>
           <TextInput style={styles.input} value={r.name} onChangeText={(v) => set({ name: v })} placeholder="Thomas B" placeholderTextColor={colors.textMuted} />
         </View>
         <View style={{ width: 150 }}>
@@ -65,11 +98,11 @@ function ReviewEditor({ initial, onSaved, onCancel }: { initial: SiteReview; onS
         </View>
         <View>
           <Text style={styles.label}>Note</Text>
-          <RatingPicker value={r.rating} onChange={(v) => set({ rating: v })} />
+          <RatingPicker value={r.rating} onChange={(v) => set({ rating: v })} color={STAR[r.source]} />
         </View>
       </View>
       <View>
-        <Text style={styles.label}>Titre (vide si Trustpilot n’en affiche pas)</Text>
+        <Text style={styles.label}>Titre (vide si l’avis n’en a pas, c’est le cas sur Google)</Text>
         <TextInput style={styles.input} value={r.title} onChangeText={(v) => set({ title: v })} />
       </View>
       <View>
@@ -86,10 +119,16 @@ function ReviewEditor({ initial, onSaved, onCancel }: { initial: SiteReview; onS
 }
 
 function ScoreCard({ settings, onChange }: { settings: SiteReviewSettings; onChange: () => void }) {
-  const [text, setText] = useState(settings.rating != null ? String(settings.rating).replace('.', ',') : '');
+  const [text, setText] = useState(settings.google_rating != null ? String(settings.google_rating).replace('.', ',') : '');
+  const [count, setCount] = useState(settings.google_count != null ? String(settings.google_count) : '');
+  const [url, setUrl] = useState(settings.google_url ?? '');
   const [msg, setMsg] = useState<string | null>(null);
   const parsed = text.trim() === '' ? null : Number(text.replace(',', '.'));
-  const valid = parsed === null || (Number.isFinite(parsed) && parsed >= 1 && parsed <= 5);
+  const parsedCount = count.trim() === '' ? null : Number(count.trim());
+  const valid =
+    (parsed === null || (Number.isFinite(parsed) && parsed >= 1 && parsed <= 5)) &&
+    (parsedCount === null || (Number.isInteger(parsedCount) && parsedCount >= 0)) &&
+    (url.trim() === '' || /^https:\/\//.test(url.trim()));
 
   async function save(patch: Partial<SiteReviewSettings>) {
     const err = await adminSaveSiteReviewSettings(patch);
@@ -99,18 +138,39 @@ function ScoreCard({ settings, onChange }: { settings: SiteReviewSettings; onCha
 
   return (
     <AdminCard style={{ gap: spacing.sm }}>
-      <Text style={styles.cardTitle}>Note Trustpilot sous le héros</Text>
-      <Text style={styles.muted}>Recopiez la note affichée sur Trustpilot (TrustScore), par exemple 4,5. Le site affiche « 4,5/5 sur Trustpilot » (auf Trustpilot, su Trustpilot selon la langue), avec quatre étoiles vertes et la cinquième à moitié. Vide : la moyenne des avis ci-dessous.</Text>
+      <Text style={styles.cardTitle}>Note Google</Text>
+      <Text style={styles.muted}>
+        Recopiez la note et le nombre d’avis affichés sur la fiche Google de Cantia, par exemple 4,9 et 12. Le site affiche « 4,9/5 sur Google · 12 avis » sous le héros (auf Google, su Google selon la langue) et la note dans le badge Google du pied de page. Note vide : la moyenne des avis Google ci-dessous ; sans avis Google, la ligne n’apparaît pas.
+      </Text>
       <View style={styles.row}>
-        <TextInput style={[styles.input, { width: 90 }]} value={text} onChangeText={setText} placeholder="4,5" placeholderTextColor={colors.textMuted} keyboardType="decimal-pad" />
-        <AdminButton label="Enregistrer la note" icon="check" tone="primary" disabled={!valid} onPress={() => save({ rating: parsed === null ? null : Math.round(parsed * 10) / 10 })} />
+        <View>
+          <Text style={styles.label}>Note</Text>
+          <TextInput style={[styles.input, { width: 90 }]} value={text} onChangeText={setText} placeholder="4,9" placeholderTextColor={colors.textMuted} keyboardType="decimal-pad" />
+        </View>
+        <View>
+          <Text style={styles.label}>Nombre d’avis</Text>
+          <TextInput style={[styles.input, { width: 110 }]} value={count} onChangeText={setCount} placeholder="12" placeholderTextColor={colors.textMuted} keyboardType="number-pad" />
+        </View>
+        <View style={{ flex: 1, minWidth: 240 }}>
+          <Text style={styles.label}>Lien de la fiche Google (vide : la fiche Cantia sur Google Maps)</Text>
+          <TextInput style={styles.input} value={url} onChangeText={setUrl} placeholder={googleUrl({ ...settings, google_url: null })} placeholderTextColor={colors.textMuted} autoCapitalize="none" autoCorrect={false} />
+        </View>
+      </View>
+      <View style={styles.row}>
+        <AdminButton
+          label="Enregistrer"
+          icon="check"
+          tone="primary"
+          disabled={!valid}
+          onPress={() => save({ google_rating: parsed === null ? null : Math.round(parsed * 10) / 10, google_count: parsedCount, google_url: url.trim() || null })}
+        />
         <AdminButton
           label={settings.show_in_hero ? 'Masquer du héros' : 'Afficher dans le héros'}
           icon={settings.show_in_hero ? 'eye-off' : 'eye'}
           onPress={() => save({ show_in_hero: !settings.show_in_hero })}
         />
       </View>
-      {!valid ? <Text style={styles.error}>Une note entre 1 et 5.</Text> : null}
+      {!valid ? <Text style={styles.error}>Une note entre 1 et 5, un nombre d’avis entier, un lien qui commence par https://.</Text> : null}
       {msg ? <Text style={styles.muted}>{msg}</Text> : null}
     </AdminCard>
   );
@@ -226,15 +286,20 @@ export default function AdminReviews() {
     <AdminPage
       eyebrow="Communication"
       title="Avis"
-      subtitle="La note et les avis Trustpilot affichés sur cantia.ch. Recopiés à la main depuis Trustpilot, mot pour mot."
-      actions={<AdminButton label="Ouvrir Trustpilot" icon="external-link" onPress={() => Linking.openURL(TRUSTPILOT)} />}
+      subtitle="La note Google et les avis affichés sur cantia.ch. Recopiés à la main depuis Google ou Trustpilot, mot pour mot, avec leur plateforme."
+      actions={
+        <View style={styles.row}>
+          <AdminButton label="Ouvrir Google" icon="external-link" onPress={() => Linking.openURL(settings ? googleUrl(settings) : googleUrl({ rating: null, show_in_hero: true, google_rating: null, google_count: null, google_url: null }))} />
+          <AdminButton label="Ouvrir Trustpilot" icon="external-link" onPress={() => Linking.openURL(TRUSTPILOT)} />
+        </View>
+      }
     >
-      {settings ? <ScoreCard key={String(settings.rating)} settings={settings} onChange={load} /> : null}
+      {settings ? <ScoreCard key={`${settings.google_rating}-${settings.google_count}-${settings.google_url}`} settings={settings} onChange={load} /> : null}
       <RebuildCard refreshKey={refreshKey} />
 
       <AdminSection
         title="Avis du site"
-        subtitle="Les avis visibles défilent sur la page d’accueil, du plus récent au plus ancien. Google et les IA les reçoivent à la reconstruction automatique du site, deux minutes après le dernier changement."
+        subtitle="Les avis visibles défilent sur la page d’accueil, du plus récent au plus ancien, chacun avec le logo et les étoiles de sa plateforme. Google et les IA les reçoivent à la reconstruction automatique du site, deux minutes après le dernier changement."
         right={editing === 'new' ? null : <AdminButton label="Ajouter un avis" icon="plus" tone="primary" onPress={() => setEditing('new')} />}
       >
         {editing === 'new' ? (
@@ -248,7 +313,7 @@ export default function AdminReviews() {
           />
         ) : null}
         {reviews === null ? null : reviews.length === 0 ? (
-          <AdminEmpty icon="star" title="Aucun avis" text="Ajoutez les avis publiés sur Trustpilot." />
+          <AdminEmpty icon="star" title="Aucun avis" text="Ajoutez les avis publiés sur Google ou Trustpilot." />
         ) : (
           <View style={{ gap: spacing.sm }}>
             {reviews.map((r) =>
@@ -267,7 +332,7 @@ export default function AdminReviews() {
                   <View style={styles.row}>
                     <View style={{ flexDirection: 'row', gap: 3 }}>
                       {[1, 2, 3, 4, 5].map((n) => (
-                        <View key={n} style={[styles.starSmall, { backgroundColor: n <= r.rating ? '#00B67A' : colors.border }]}>
+                        <View key={n} style={[styles.starSmall, { backgroundColor: n <= r.rating ? STAR[r.source] : colors.border }]}>
                           <Text style={styles.starGlyphSmall}>★</Text>
                         </View>
                       ))}
@@ -275,6 +340,7 @@ export default function AdminReviews() {
                     <Text style={styles.meta}>
                       {r.name} · {r.date}
                     </Text>
+                    <Badge label={r.source === 'google' ? 'Google' : 'Trustpilot'} tone={r.source === 'google' ? 'info' : 'success'} />
                     {!r.visible ? <Badge label="Masqué" /> : null}
                     <View style={{ flex: 1 }} />
                     <Pressable onPress={() => setEditing(r.id!)} hitSlop={6} accessibilityLabel="Modifier">
@@ -310,6 +376,8 @@ const styles = StyleSheet.create({
   meta: { fontSize: fontSize.xs, color: colors.textMuted },
   star: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center', borderRadius: 3 },
   starGlyph: { color: '#fff', fontSize: 16 },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.surface },
+  chipText: { fontSize: fontSize.sm, color: colors.text },
   starSmall: { width: 16, height: 16, alignItems: 'center', justifyContent: 'center' },
   starGlyphSmall: { color: '#fff', fontSize: 10, lineHeight: 12 },
 });

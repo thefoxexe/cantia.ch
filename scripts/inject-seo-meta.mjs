@@ -311,9 +311,9 @@ console.log(`SEO meta injected into ${patched} pre-rendered page(s); ${shelled} 
   const llms = path.join(distDir, 'llms.txt');
   try {
     const txt = readFileSync(llms, 'utf8');
-    const lines = REVIEWS.map((r) => `- ${r.rating}/5, ${r.name}, ${r.date} : ${r.title ? `${r.title}. ` : ''}« ${String(r.text).replace(/\s+/g, ' ').trim()} »`);
-    const score = REVIEW_RATING != null ? `Note Trustpilot : ${String(REVIEW_RATING).replace('.', ',')}/5. ` : '';
-    const section = `## Avis clients\n\n${score}Avis publiés par des utilisateurs sur Trustpilot (tous les avis : ${TRUSTPILOT}) :\n${lines.join('\n')}\n\n`;
+    const lines = REVIEWS.map((r) => `- ${r.rating}/5, ${r.name}, ${r.date}, ${r.source === 'google' ? 'Google' : 'Trustpilot'} : ${r.title ? `${r.title}. ` : ''}« ${String(r.text).replace(/\s+/g, ' ').trim()} »`);
+    const score = REVIEW_RATING.rating != null ? `Note Google : ${String(REVIEW_RATING.rating).replace('.', ',')}/5${REVIEW_RATING.count ? ` (${REVIEW_RATING.count} avis)` : ''}. ` : '';
+    const section = `## Avis clients\n\n${score}Avis publiés par des utilisateurs sur Google (${REVIEW_RATING.url}) et Trustpilot (${TRUSTPILOT}) :\n${lines.join('\n')}\n\n`;
     const next = txt.replace(/## Avis clients\n[\s\S]*?(?=\n## |$)/, section.trimEnd() + '\n');
     if (next !== txt && REVIEWS.length) writeFileSync(llms, next);
   } catch {

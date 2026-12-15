@@ -2,13 +2,21 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../supabase';
 import FALLBACK from '../site/reviews.json';
 
-// Reviews of the public site (home page band, hero line), kept by hand in
-// the super admin (page « Avis ») from Cantia's Trustpilot page. The site
+// Reviews of the public site (home page band, hero line, footer), kept by
+// hand in the super admin (page « Avis »), copied from the Cantia place on
+// Google (and the older ones from Trustpilot: each review keeps its source). The site
 // starts from lib/site/reviews.json (what the build pre-renders, and what
 // shows if the database can't be reached) and swaps in the live list.
 
+export type ReviewSource = 'google' | 'trustpilot';
+
+// The Cantia place on Google Maps: where people read and write reviews.
+// The super admin can replace it (site_review_settings.google_url).
+export const GOOGLE_REVIEWS_URL = 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6';
+
 export interface SiteReview {
   id?: string;
+  source: ReviewSource;
   name: string;
   rating: number;
   title: string;
@@ -18,14 +26,37 @@ export interface SiteReview {
 }
 
 export interface SiteReviewSettings {
+  // Older Trustpilot score, no longer shown.
   rating: number | null;
   show_in_hero: boolean;
+  // Google score and number of reviews, as the Google place shows them.
+  google_rating: number | null;
+  google_count: number | null;
+  google_url: string | null;
 }
 
-const FALLBACK_REVIEWS: SiteReview[] = (FALLBACK as { name: string; rating: number; title: string; text: string; date: string }[]).map((r) => ({ ...r }));
+const SETTINGS_COLUMNS = 'rating, show_in_hero, google_rating, google_count, google_url';
+const DEFAULT_SETTINGS: SiteReviewSettings = { rating: null, show_in_hero: true, google_rating: null, google_count: null, google_url: null };
+
+function settingsFrom(row: any): SiteReviewSettings {
+  if (!row) return DEFAULT_SETTINGS;
+  return {
+    rating: row.rating != null ? Number(row.rating) : null,
+    show_in_hero: row.show_in_hero ?? true,
+    google_rating: row.google_rating != null ? Number(row.google_rating) : null,
+    google_count: row.google_count != null ? Number(row.google_count) : null,
+    google_url: row.google_url || null,
+  };
+}
+
+export function googleUrl(settings: SiteReviewSettings): string {
+  return settings.google_url || GOOGLE_REVIEWS_URL;
+}
+
+const FALLBACK_REVIEWS: SiteReview[] = (FALLBACK as { source?: ReviewSource; name: string; rating: number; title: string; text: string; date: string }[]).map((r) => ({ ...r, source: r.source ?? 'trustpilot' }));
 
 function fromRow(r: any): SiteReview {
-  return { id: r.id, name: r.name, rating: r.rating, title: r.title ?? '', text: r.body, date: r.review_date, visible: r.visible };
+  return { id: r.id, source: r.source === 'google' ? 'google' : 'trustpilot', name: r.name, rating: r.rating, title: r.title ?? '', text: r.body, date: r.review_date, visible: r.visible };
 }
 
 let cache: Promise<{ reviews: SiteReview[]; settings: SiteReviewSettings } | null> | null = null;
@@ -36,13 +67,10 @@ function loadPublic() {
       try {
         const [{ data: rows, error }, { data: settings }] = await Promise.all([
           supabase.from('site_reviews').select('*').eq('visible', true).order('review_date', { ascending: false }).order('created_at', { ascending: false }),
-          supabase.from('site_review_settings').select('rating, show_in_hero').maybeSingle(),
+          supabase.from('site_review_settings').select(SETTINGS_COLUMNS).maybeSingle(),
         ]);
         if (error || !rows) return null;
-        return {
-          reviews: rows.map(fromRow),
-          settings: { rating: settings?.rating != null ? Number(settings.rating) : null, show_in_hero: settings?.show_in_hero ?? true },
-        };
+        return { reviews: rows.map(fromRow), settings: settingsFrom(settings) };
       } catch {
         return null;
       }
@@ -52,7 +80,7 @@ function loadPublic() {
 }
 
 export function useSiteReviews(): { reviews: SiteReview[]; settings: SiteReviewSettings } {
-  const [state, setState] = useState<{ reviews: SiteReview[]; settings: SiteReviewSettings }>({ reviews: FALLBACK_REVIEWS, settings: { rating: null, show_in_hero: true } });
+  const [state, setState] = useState<{ reviews: SiteReview[]; settings: SiteReviewSettings }>({ reviews: FALLBACK_REVIEWS, settings: DEFAULT_SETTINGS });
   useEffect(() => {
     let cancelled = false;
     loadPublic().then((live) => {
@@ -72,7 +100,7 @@ export async function adminListSiteReviews(): Promise<SiteReview[]> {
 }
 
 export async function adminSaveSiteReview(review: SiteReview): Promise<string | null> {
-  const row = { name: review.name.trim(), rating: review.rating, title: review.title.trim(), body: review.text.trim(), review_date: review.date, visible: review.visible ?? true, updated_at: new Date().toISOString() };
+  const row = { source: review.source, name: review.name.trim(), rating: review.rating, title: review.title.trim(), body: review.text.trim(), review_date: review.date, visible: review.visible ?? true, updated_at: new Date().toISOString() };
   const { error } = review.id ? await supabase.from('site_reviews').update(row).eq('id', review.id) : await supabase.from('site_reviews').insert(row);
   return error?.message ?? null;
 }
@@ -83,8 +111,8 @@ export async function adminDeleteSiteReview(id: string): Promise<string | null> 
 }
 
 export async function adminGetSiteReviewSettings(): Promise<SiteReviewSettings> {
-  const { data } = await supabase.from('site_review_settings').select('rating, show_in_hero').maybeSingle();
-  return { rating: data?.rating != null ? Number(data.rating) : null, show_in_hero: data?.show_in_hero ?? true };
+  const { data } = await supabase.from('site_review_settings').select(SETTINGS_COLUMNS).maybeSingle();
+  return settingsFrom(data);
 }
 
 export async function adminSaveSiteReviewSettings(patch: Partial<SiteReviewSettings>): Promise<string | null> {
