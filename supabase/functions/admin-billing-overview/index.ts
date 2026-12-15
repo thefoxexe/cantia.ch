@@ -250,6 +250,22 @@ function describeSource(src: any) {
 // newer `discounts` array (multiple stackable discounts) — check both
 // rather than assuming one is populated. Returns the coupon's display
 // name/id when a full discount is found, else null.
+// Remaining share of the price after the subscription's discounts.
+function remainingShare(sub: Stripe.Subscription, unit: number): number {
+  // deno-lint-ignore no-explicit-any
+  const list: any[] = [(sub as any).discount, ...(((sub as any).discounts ?? []) as any[])].filter((d) => d && typeof d !== 'string');
+  let factor = 1;
+  const seen = new Set<string>();
+  for (const d of list) {
+    const coupon = d.coupon ?? d.source?.coupon;
+    if (!coupon || seen.has(d.id ?? coupon.id)) continue;
+    seen.add(d.id ?? coupon.id);
+    if (coupon.percent_off) factor *= 1 - coupon.percent_off / 100;
+    else if (coupon.amount_off && unit > 0) factor *= Math.max(0, 1 - coupon.amount_off / 100 / unit);
+  }
+  return factor;
+}
+
 function findFreeForeverCoupon(sub: Stripe.Subscription): string | null {
   const candidates: (Stripe.Discount | null | undefined)[] = [sub.discount];
   const arr = (sub as unknown as { discounts?: (Stripe.Discount | string)[] }).discounts;
@@ -390,13 +406,9 @@ async function getRevenueOverview(stripe: Stripe, admin: any) {
         const price = item.price as Stripe.Price;
         const unitAmount = (price.unit_amount ?? 0) / 100;
         const monthlyEquivalent = price.recurring?.interval === 'year' ? unitAmount / 12 : unitAmount;
-        const discountFactor = sub.discount?.coupon
-          ? sub.discount.coupon.percent_off
-            ? 1 - sub.discount.coupon.percent_off / 100
-            : sub.discount.coupon.amount_off
-              ? Math.max(0, 1 - sub.discount.coupon.amount_off / 100 / unitAmount)
-              : 1
-          : 1;
+        // Basil returns the discounts in sub.discounts (sub.discount is
+        // gone), so both are read.
+        const discountFactor = remainingShare(sub, unitAmount);
         const realMonthly = monthlyEquivalent * discountFactor;
 
         const planInfo = priceToPlan.get(price.id) ?? { id: org.plan_id, name: org.plan_id };

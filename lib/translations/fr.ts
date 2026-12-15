@@ -2079,6 +2079,7 @@ export const fr = {
     peopleTitle: "Personnes affichées",
     peopleHint: "Décochez les personnes que vous ne voulez pas voir dans votre planning. Ce réglage ne concerne que vous.",
     done: "Terminé",
+    nothingPlanned: "Rien de prévu",
     allDayShort: "Journée",
     viewMonth: "Mois",
     today: "Aujourd’hui",
