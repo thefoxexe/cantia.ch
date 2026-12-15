@@ -327,7 +327,7 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
   const screens = SECTOR_SCREENS[locale][sector];
   const siblings = subTradesOf(sector, locale).filter((o) => o.slug !== slug);
   // The trade's Swiss quote template (French site only).
-  const quote = locale === 'fr' || locale === 'de' ? quoteModel(slug, locale) : undefined;
+  const quote = locale === 'fr' || locale === 'de' || locale === 'it' ? quoteModel(slug, locale) : undefined;
   const sectorUrl = sectorHref(p, sector);
 
   return (
@@ -406,9 +406,9 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
         {quote ? (
           <View style={{ marginBottom: 48 }}>
             <Callout
-              strong={locale === 'de' ? 'Offertvorlage.' : 'Modèle de devis.'}
-              text={locale === 'de' ? `Vollständiges Offertbeispiel ${quote.trade} in CHF, mit Bedingungen, Regieansätzen und Total von CHF ${chf(quoteTotals(quote).total)} inkl. MWST.` : `Exemple complet de devis ${quote.trade.toLowerCase()} chiffré en CHF, avec conditions, tarifs de régie et total de CHF ${chf(quoteTotals(quote).total)} TTC.`}
-              link={<TextLink label={locale === 'de' ? 'Vorlage ansehen' : 'Voir le modèle'} href={quoteModelHref(quote.slug, locale === 'de' ? 'de' : 'fr')} color={site.copper} size={14} />}
+              strong={locale === 'de' ? 'Offertvorlage.' : locale === 'it' ? 'Modello di preventivo.' : 'Modèle de devis.'}
+              text={locale === 'de' ? `Vollständiges Offertbeispiel ${quote.trade} in CHF, mit Bedingungen, Regieansätzen und Total von CHF ${chf(quoteTotals(quote).total)} inkl. MWST.` : locale === 'it' ? `Esempio completo di preventivo ${quote.trade.toLowerCase()} in CHF, con condizioni, tariffe a regia e totale di CHF ${chf(quoteTotals(quote).total)} IVA inclusa.` : `Exemple complet de devis ${quote.trade.toLowerCase()} chiffré en CHF, avec conditions, tarifs de régie et total de CHF ${chf(quoteTotals(quote).total)} TTC.`}
+              link={<TextLink label={locale === 'de' ? 'Vorlage ansehen' : locale === 'it' ? 'Vedere il modello' : 'Voir le modèle'} href={quoteModelHref(quote.slug, locale === 'de' || locale === 'it' ? locale : 'fr')} color={site.copper} size={14} />}
             />
           </View>
         ) : null}

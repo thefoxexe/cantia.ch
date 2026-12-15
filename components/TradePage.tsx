@@ -50,7 +50,7 @@ export function TradePage({ slug }: { slug: string }) {
   const related = (trade.relatedTrades ?? []).map((s) => getTradePage(s, locale)).filter((p): p is NonNullable<typeof p> => !!p);
   const relatedPosts = (trade.relatedBlogSlugs ?? []).map((s) => getPostByBase(s, locale)).filter((p) => !!p);
   const pre = locale === 'fr' ? '/' : `/${locale}/`;
-  const quote = locale === 'fr' || locale === 'de' ? quoteModel(slug, locale) : undefined;
+  const quote = locale === 'fr' || locale === 'de' || locale === 'it' ? quoteModel(slug, locale) : undefined;
   const h1 = phone ? 38 : tablet ? 44 : 52;
 
   return (
@@ -170,13 +170,13 @@ export function TradePage({ slug }: { slug: string }) {
         </View>
       </Section>
 
-      {/* The trade's Swiss quote template (French and German sites). */}
+      {/* The trade's Swiss quote template. */}
       {quote ? (
         <Section>
-          <Eyebrow label style={{ marginBottom: 22 }}>{locale === 'de' ? 'Offertvorlage' : 'Modèle de devis'}</Eyebrow>
-          <Link href={quoteModelHref(quote.slug, locale === 'de' ? 'de' : 'fr') as any} asChild>
+          <Eyebrow label style={{ marginBottom: 22 }}>{locale === 'de' ? 'Offertvorlage' : locale === 'it' ? 'Modello di preventivo' : 'Modèle de devis'}</Eyebrow>
+          <Link href={quoteModelHref(quote.slug, locale === 'de' || locale === 'it' ? locale : 'fr') as any} asChild>
             <Hover accessibilityRole="link" base={[styles.postRow, { borderBottomWidth: 1 }]} hover={{ opacity: 0.75 }}>
-              <Text style={[sans, styles.postText]}>{locale === 'de' ? `Vollständiges Offertbeispiel ${quote.trade} in CHF: ${quote.quote.object.replace(/\.$/, '')} (Total CHF ${chf(quoteTotals(quote).total)} inkl. MWST)` : `Exemple complet de devis ${quote.trade.toLowerCase()} chiffré en CHF : ${quote.quote.object.charAt(0).toLowerCase()}${quote.quote.object.slice(1).replace(/\.$/, '')} (total CHF ${chf(quoteTotals(quote).total)} TTC)`}</Text>
+              <Text style={[sans, styles.postText]}>{locale === 'de' ? `Vollständiges Offertbeispiel ${quote.trade} in CHF: ${quote.quote.object.replace(/\.$/, '')} (Total CHF ${chf(quoteTotals(quote).total)} inkl. MWST)` : locale === 'it' ? `Esempio completo di preventivo ${quote.trade.toLowerCase()} in CHF: ${quote.quote.object.charAt(0).toLowerCase()}${quote.quote.object.slice(1).replace(/\.$/, '')} (totale CHF ${chf(quoteTotals(quote).total)} IVA inclusa)` : `Exemple complet de devis ${quote.trade.toLowerCase()} chiffré en CHF : ${quote.quote.object.charAt(0).toLowerCase()}${quote.quote.object.slice(1).replace(/\.$/, '')} (total CHF ${chf(quoteTotals(quote).total)} TTC)`}</Text>
               <Feather name="arrow-right" size={16} color={site.copper} />
             </Hover>
           </Link>
