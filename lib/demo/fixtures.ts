@@ -25,7 +25,12 @@ export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): an
       { id: 'm3', role: 'member', user_id: 'u3', organization_id: ORG, full_name: 'Julie Duc' },
       { id: 'm4', role: 'member', user_id: 'u4', organization_id: ORG, full_name: 'Sarah Rey' }],
     organizations: [org],
-    plans: [plan],
+    // The three self-serve plans, so Compte > Abonnement can compare them.
+    plans: [
+      { ...plan, id: 'solo', name: 'Essentiel', price_chf_monthly: 39, price_chf_yearly: 374.4, max_members: 3, storage_quota_mb: 5120, has_planning: false, has_payroll: false, has_treasury: false, has_profitability: false, max_ai_uses_per_month: 150 },
+      plan,
+      { ...plan, id: 'pro', name: 'Entreprise', price_chf_monthly: 129, price_chf_yearly: 1238.4, max_members: 25, storage_quota_mb: 40960, has_sales_tracking: true, max_ai_uses_per_month: 2000 },
+    ],
     profiles: [{ id: USER, full_name: 'Lucie Martin', email: 'lucie@atelier-martin.ch', avatar_url: null, locale: 'fr' }],
     cash_snapshots: [
       { id: 's1', organization_id: ORG, balance_chf: 41850, recorded_at: add(-120) + 'T08:00:00Z', created_by: USER },
@@ -133,6 +138,7 @@ export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): an
   ];
   tables.files = []; tables.tenders = []; tables.project_subcontractors = []; tables.extra_works = []; tables.chantier_situations = [];
   tables.organization_roles = []; tables.organization_invites = []; tables.integration_mappings = [];
+  rpc.get_storage_usage_bytes = 3.4 * 1024 ** 3;
   rpc.mark_feed_read = null; rpc.list_join_requests_for_org = []; rpc.list_my_private_modules = []; rpc.org_has_site_schedule = true;
 
 

@@ -25,15 +25,17 @@ export async function startCheckout(
   planId: string,
   billingInterval: 'month' | 'year' = 'month',
   promoCode?: string,
-): Promise<{ url: string | null; error: string | null }> {
-  const { data, error } = await invokeFunction<{ url: string }>('stripe-checkout', {
+): Promise<{ url: string | null; error: string | null; changed?: boolean }> {
+  const { data, error } = await invokeFunction<{ url?: string; changed?: boolean }>('stripe-checkout', {
     plan_id: planId,
     billing_interval: billingInterval,
     success_url: redirectUrl('checkout-success'),
     cancel_url: redirectUrl('checkout-cancelled'),
     promo_code: promoCode?.trim() || undefined,
   });
-  return { url: data?.url ?? null, error };
+  // changed: an existing subscription was moved to the new plan in place,
+  // nothing to pay on a Stripe page.
+  return { url: data?.url ?? null, error, changed: data?.changed === true };
 }
 
 export async function openBillingPortal(flow?: 'cancel'): Promise<{ url: string | null; error: string | null }> {

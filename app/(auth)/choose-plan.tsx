@@ -153,7 +153,14 @@ export default function ChoosePlanScreen() {
     // this silently sent 'year' for the custom plan too, and stripe-checkout
     // rejected it as "not configured for online payment" since it looked up
     // a yearly price id that was never set.
-    const { url, error: err } = await startCheckout(planId, intervalOverride ?? billingInterval, offerCode || undefined);
+    const { url, error: err, changed } = await startCheckout(planId, intervalOverride ?? billingInterval, offerCode || undefined);
+    if (changed) {
+      // Already subscribed: the plan was changed in place, nothing to pay here.
+      clearPlanIntent();
+      await refreshOrganization();
+      setBusyPlan(null);
+      return;
+    }
     if (url) clearPlanIntent();
     if (err || !url) {
       setBusyPlan(null);
