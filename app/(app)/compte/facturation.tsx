@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -41,6 +41,15 @@ export default function FacturationScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resumed, setResumed] = useState(false);
+  // Folded for a subscriber; open without a subscription, where choosing a
+  // plan is the point of the page. Decided once the organization is loaded.
+  const [showPlans, setShowPlans] = useState(false);
+  const plansDecided = useRef(false);
+  useEffect(() => {
+    if (!organization || plansDecided.current) return;
+    plansDecided.current = true;
+    setShowPlans(!organization.stripe_subscription_id);
+  }, [organization]);
   // Asked once, just before Stripe's cancellation flow: why they leave.
   const [showCancelReason, setShowCancelReason] = useState(false);
   const [cancelReason, setCancelReason] = useState<CancellationReason | null>(null);
@@ -248,8 +257,20 @@ export default function FacturationScreen() {
           {/* 2. Every plan, side by side */}
           {paidPlans.length > 0 ? (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>{t('facturationSettings.allPlans')}</Text>
-              {hasActiveSubscription ? <Text style={styles.sectionHint}>{t('facturationSettings.allPlansHint')}</Text> : null}
+              {/* Folded by default: one line, opened on demand. */}
+              <Pressable
+                onPress={() => setShowPlans((v) => !v)}
+                style={({ pressed }) => [styles.toggle, pressed && { opacity: 0.85 }]}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showPlans }}
+              >
+                <Feather name="layers" size={18} color={colors.text} />
+                <Text style={[styles.rowTitle, { flex: 1 }]}>{t('facturationSettings.allPlans')}</Text>
+                <Feather name={showPlans ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textMuted} />
+              </Pressable>
+              {showPlans ? (
+              <>
+              {hasActiveSubscription ? <Text style={[styles.sectionHint, { marginTop: spacing.md }]}>{t('facturationSettings.allPlansHint')}</Text> : <View style={{ height: spacing.md }} />}
               <View style={[styles.plans, wide && styles.plansWide]}>
                 {paidPlans.map((p) => {
                   const isCurrent = p.id === organization?.plan_id;
@@ -302,6 +323,8 @@ export default function FacturationScreen() {
                 </View>
                 <Text style={styles.link}>{t('facturationSettings.contactUs')}</Text>
               </Pressable>
+              </>
+              ) : null}
             </View>
           ) : null}
 
@@ -461,6 +484,7 @@ const styles = StyleSheet.create({
   featList: { gap: 8, marginVertical: spacing.sm, flexGrow: 1 },
   feat: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   featText: { flex: 1, fontSize: fontSize.sm, color: colors.text, lineHeight: 19 },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.xl, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   custom: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md, borderWidth: 1, borderColor: colors.border, borderStyle: 'dashed', borderRadius: radius.xl, padding: spacing.lg },
   link: { fontSize: fontSize.sm, fontWeight: '700', color: colors.primary },
 
