@@ -5131,6 +5131,14 @@ for (const locale of ['fr', 'de', 'it']) {
   }
 }
 
+// Prices of the works per trade (/prix-travaux), from the same quote templates.
+const WORK_PRICES = JSON.parse(readFileSync(new URL('../lib/site/workPrices.json', import.meta.url), 'utf8'));
+for (const locale of ['fr', 'de', 'it']) {
+  const c = WORK_PRICES[locale];
+  ROUTES.push({ path: c.path.replace(/^\//, ''), title: c.title, description: c.description, faq: c.faq });
+  (CRUMB_NAMES[locale] ??= {})[c.path.replace(/^\/(de|it)\//, '').replace(/^\//, '')] = c.section;
+}
+
 for (const locale of ['de', 'it']) {
   ROUTES.push({ path: `${locale}/outils`, title: TOOL_COPY.hub[locale].title, description: TOOL_COPY.hub[locale].description });
   for (const slug of TOOL_SLUGS) {

@@ -81,6 +81,10 @@ Chaîne : https://www.youtube.com/@Cantiach. Page des vidéos : https://cantia.c
 - [Calculateur de salaire suisse](https://cantia.ch/calculateur-salaire)
 - [Calcul du taux horaire](https://cantia.ch/outils/calcul-taux-horaire), [TVA](https://cantia.ch/outils/calcul-tva), [marge](https://cantia.ch/outils/calcul-marge), [intérêts de retard](https://cantia.ch/outils/interets-de-retard), [indemnité de vacances](https://cantia.ch/outils/indemnite-vacances), [cotisations AVS d'un indépendant](https://cantia.ch/outils/cotisations-avs-independant)
 
+## Prix des travaux en Suisse
+
+- [Prix des travaux par métier](https://cantia.ch/prix-travaux) : budget d’un chantier type, prix unitaires (m², mètre, pièce) et tarifs en régie pour 41 métiers, tirés des modèles de devis. Aussi en allemand (https://cantia.ch/de/handwerkerpreise) et en italien (https://cantia.ch/it/prezzi-lavori).
+
 ## Modèles de devis suisses par métier
 
 - [Tous les modèles de devis](https://cantia.ch/modeles-devis) : 41 exemples complets, chiffrés en CHF avec positions CFC, TVA 8,1 %, arrondi aux 5 centimes, conditions et tarifs de régie. Entreprises et clients fictifs ; prix indicatifs pour la Suisse romande en 2026.

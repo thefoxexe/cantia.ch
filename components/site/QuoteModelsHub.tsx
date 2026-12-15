@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { Eyebrow, Headline, Wrap } from './Primitives';
+import { Eyebrow, Headline, TextLink, Wrap } from './Primitives';
 import { Breadcrumbs, SitePage, useSiteLayout } from './Sections';
 import { chf, quoteModelHref, quoteModelsFor, quoteTotals, type QuoteGroup, type QuoteLocale } from '../../lib/site/quoteModels';
 import HUB from '../../lib/site/quoteModelsHub.json';
+import PRICES from '../../lib/site/workPrices.json';
 import { sans, site } from '../../lib/siteTheme';
 
 // cantia.ch/modeles-devis (/de/offertvorlagen, /it/modelli-preventivo): the
@@ -27,6 +28,9 @@ export function QuoteModelsHub({ locale = 'fr' }: { locale?: QuoteLocale }) {
           <Eyebrow style={{ marginTop: phone ? 20 : 28 }}>{c.section}</Eyebrow>
           <Headline level={1} plain={c.h1} accent={c.accent} size={h1} style={{ marginTop: 16, marginBottom: 20, letterSpacing: phone ? -1.4 : -2.4 }} />
           <Text style={[sans, styles.lede, phone && { fontSize: 15, lineHeight: 25 }]}>{c.lede}</Text>
+          <View style={{ marginTop: 16 }}>
+            <TextLink label={PRICES[locale].section} href={PRICES[locale].path} color={site.copper} size={14} />
+          </View>
 
           {GROUP_KEYS.map((g) => {
             const items = models.filter((m) => m.group === g);
