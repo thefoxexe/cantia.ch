@@ -7,6 +7,7 @@ import { StatusBadge } from '../ui';
 import { useTranslation, getAppLocale } from '../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../lib/theme';
 import type { Project } from '../../lib/types';
+import { ProjectContacts } from './ProjectContacts';
 
 // The chantier page on a computer: a working layout instead of the phone's
 // stacked tiles. Left, what is used every day (notes, rapports) and the
@@ -169,16 +170,10 @@ export function ChantierDesk({ project, coverUrl, items }: { project: Project; c
                   );
                 })}
               </View>
+              <View style={{ marginTop: spacing.lg }}>
+                <ProjectContacts project={project} />
+              </View>
               <View style={styles.infoList}>
-                <Info label={t('chantierHub.client')} value={project.client_name} />
-                <Info
-                  label={t('chantierHub.address')}
-                  value={project.address}
-                  link={project.address ? { label: t('chantierHub.openMap'), url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(project.address)}` } : undefined}
-                />
-                {project.contact_name || project.contact_phone || project.contact_email ? (
-                  <Info label={t('projectInfo.sectionContact')} value={[project.contact_name, project.contact_phone, project.contact_email].filter(Boolean).join(' · ')} />
-                ) : null}
                 {project.start_date || project.end_date ? (
                   <Info label={t('projectInfo.sectionDates')} value={`${project.start_date ? day(project.start_date) : '…'} → ${project.end_date ? day(project.end_date) : '…'}`} />
                 ) : null}
