@@ -22,6 +22,7 @@ import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { confirm } from '../../../lib/confirm';
 import { isOnline } from '../../../lib/presence';
 import { fmt, teamCopy } from '../../../lib/team/copy';
+import { TeamLinkCard } from '../../../components/team/TeamLinkCard';
 import {
   DEFAULT_MEMBER_LEVELS,
   DOMAINS,
@@ -74,7 +75,9 @@ export default function EquipeScreen() {
   const [locked, setLocked] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   // Role picker: for a member, a join request or the invitation form.
-  const [picker, setPicker] = useState<{ title: string; current: RoleChoice; onPick: (r: RoleChoice) => void } | null>(null);
+  // Role given by the team link (null: member).
+  const [teamRole, setTeamRole] = useState<string | null>(null);
+  const [picker, setPicker] = useState<{ title: string; current: RoleChoice; onPick: (r: RoleChoice) => void; noAdmin?: boolean } | null>(null);
 
   const load = useCallback(async () => {
     if (!organization) return;
@@ -275,6 +278,34 @@ export default function EquipeScreen() {
             />
           ) : null}
 
+          {isAdmin && tab === 'invites' && organization ? (
+            <View style={{ marginBottom: spacing.xl }}>
+              <TeamLinkCard
+                organizationId={organization.id}
+                organizationName={organization.name}
+                userId={user?.id}
+                atCapacity={maxMembers != null && members.length >= maxMembers}
+                role={{
+                  roleId: teamRole,
+                  label: choiceLabel(teamRole ?? 'member').label,
+                  color: choiceLabel(teamRole ?? 'member').color,
+                  onPick: (after) =>
+                    setPicker({
+                      title: c.teamLinkRole,
+                      current: teamRole ?? 'member',
+                      noAdmin: true,
+                      onPick: (ch) => {
+                        const rid = ch === 'member' || ch === 'admin' ? null : ch;
+                        setTeamRole(rid);
+                        after(rid);
+                      },
+                    }),
+                  onLoaded: setTeamRole,
+                }}
+              />
+            </View>
+          ) : null}
+
           {isAdmin && tab === 'invites' ? (
             <InvitesTab
               wide={wide}
@@ -295,6 +326,7 @@ export default function EquipeScreen() {
         open={!!picker}
         title={picker?.title ?? ''}
         current={picker?.current ?? 'member'}
+        noAdmin={picker?.noAdmin}
         roles={roles}
         onClose={() => setPicker(null)}
         onPick={(ch) => {
@@ -914,6 +946,7 @@ function RolePicker({
   roles,
   onClose,
   onPick,
+  noAdmin,
 }: {
   open: boolean;
   title: string;
@@ -921,10 +954,12 @@ function RolePicker({
   roles: OrganizationRole[];
   onClose: () => void;
   onPick: (ch: RoleChoice) => void;
+  // The team link never makes anyone an administrator.
+  noAdmin?: boolean;
 }) {
   const c = teamCopy();
   const options: { key: RoleChoice; name: string; color: string; text: string }[] = [
-    { key: 'admin', name: c.admin, color: colors.primary, text: c.adminText },
+    ...(noAdmin ? [] : [{ key: 'admin' as RoleChoice, name: c.admin, color: colors.primary, text: c.adminText }]),
     { key: 'member', name: c.memberDefault, color: colors.textMuted, text: levelsSummary(DEFAULT_MEMBER_LEVELS) },
     ...roles.map((r) => ({ key: r.id, name: r.name, color: r.color, text: levelsSummary(levelsOf(r)) })),
   ];

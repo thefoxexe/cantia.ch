@@ -170,6 +170,9 @@ export interface OrganizationInvite {
   invited_email: string | null;
   // Custom role the person will have once in (members only).
   role_id?: string | null;
+  // Team link: reusable, never marked used; uses_count people joined with it.
+  multi_use?: boolean;
+  uses_count?: number;
 }
 
 export type JoinRequestStatus = 'pending' | 'accepted' | 'rejected';
