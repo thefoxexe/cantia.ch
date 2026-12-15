@@ -25,7 +25,7 @@ execFileSync('npx', ['expo', 'export', '-p', 'web', '-c', '--output-dir', path.r
 for (const entry of [
   'aide', 'help-shots', 'downloads', 'showcase', '_sitemap.html', 'contact-form.html', 'sur-mesure-form.html', 'llms.txt', 'sw.js',
   'manifest.json', 'cantia-demo.mp4', 'cantia-demo.webm', 'cantia-demo-de.mp4', 'cantia-demo-de.webm',
-  'cantia-dossier-b2b-fr.pdf', 'cantia-dossier-b2b-de.pdf',
+  'cantia-dossier-b2b-fr.pdf', 'cantia-dossier-b2b-de.pdf', 'cantia-dossier-presentation-fr.pdf', 'cantia-dossier-presentation-de.pdf', 'cantia-dossier-presentation-it.pdf',
 ]) {
   rmSync(path.join(outputDir, entry), { recursive: true, force: true });
 }
@@ -47,6 +47,7 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${['', 'de', 'it'].map((p) => `  <url><loc>https://accounting.cantia.ch/${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${['cantia-accounting-guide-fiduciaire.pdf', 'cantia-accounting-leitfaden-treuhand.pdf', 'cantia-accounting-guida-fiduciaria.pdf'].map((f) => `  <url><loc>https://accounting.cantia.ch/${f}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `,
 );

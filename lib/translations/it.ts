@@ -4616,10 +4616,11 @@ export const it: TranslationDict = {
     backLink: "Centro assistenza",
     title: 'Risorse da scaricare',
     lead: 'Documenti da tenere a portata di mano, da inoltrare a un socio o a un decisore per presentare Cantia.',
-    dossierTitle: 'Cartella di presentazione Cantia',
-    dossierText: 'Funzionalità, tariffe e vantaggi per le imprese del settore edile in Svizzera: in formato PDF.',
+    dossierTitle: 'Dossier di presentazione Cantia',
+    dossierText: 'Gli usi del software, l’assistente, i piani e i prezzi, in 11 pagine in formato PDF.',
     downloadFr: 'Scarica in francese',
     downloadDe: 'Scarica in tedesco',
+    downloadIt: 'Scarica in italiano',
   },
   blogCategories: {
     'Devis & facturation': 'Preventivi e fatturazione',

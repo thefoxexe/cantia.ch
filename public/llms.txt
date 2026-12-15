@@ -76,6 +76,12 @@ Chaîne : https://www.youtube.com/@Cantiach. Page des vidéos : https://cantia.c
 - [Maçon](https://cantia.ch/macon), [Électricien](https://cantia.ch/electricien), [Plombier](https://cantia.ch/plombier), [Chauffagiste](https://cantia.ch/chauffagiste), [Peintre](https://cantia.ch/peintre), [Menuisier](https://cantia.ch/menuisier), [Charpentier](https://cantia.ch/charpentier), [Couvreur](https://cantia.ch/couvreur), [Carreleur](https://cantia.ch/carreleur), [Plâtrier](https://cantia.ch/platrier), [Façadier](https://cantia.ch/facadier), [Ferblantier](https://cantia.ch/ferblantier), [Paysagiste](https://cantia.ch/paysagiste), [Génie civil](https://cantia.ch/genie-civil), [Entreprise générale](https://cantia.ch/entreprise-generale), [Rénovation](https://cantia.ch/entreprise-renovation)
 - Autres PME : [Nettoyage](https://cantia.ch/entreprise-nettoyage), [Conciergerie](https://cantia.ch/conciergerie), [Garage](https://cantia.ch/garagiste), [Déménagement](https://cantia.ch/demenageur), [Informatique](https://cantia.ch/informaticien), [Graphiste](https://cantia.ch/graphiste), [Photographe](https://cantia.ch/photographe), [Traiteur](https://cantia.ch/traiteur), [Consultant](https://cantia.ch/consultant), [Formateur](https://cantia.ch/formateur)
 
+## Documents PDF
+
+- [Dossier de présentation de Cantia](https://cantia.ch/cantia-dossier-presentation-fr.pdf) (aussi en [allemand](https://cantia.ch/cantia-dossier-presentation-de.pdf) et en [italien](https://cantia.ch/cantia-dossier-presentation-it.pdf)) : les usages du logiciel, l'assistant, les formules et les tarifs.
+- [Guide de la fiduciaire](https://accounting.cantia.ch/cantia-accounting-guide-fiduciaire.pdf) : l'espace gratuit des fiduciaires, Cantia Accounting.
+- [Guide du partenaire](https://partners.cantia.ch/cantia-partners-guide-partenaire.pdf) : le programme Cantia Partners.
+
 ## Outils gratuits
 
 - [Calculateur de salaire suisse](https://cantia.ch/calculateur-salaire)

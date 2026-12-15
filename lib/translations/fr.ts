@@ -4598,9 +4598,10 @@ export const fr = {
     title: 'Ressources à télécharger',
     lead: 'Des documents à garder sous la main, à transmettre à un associé ou à un décideur pour présenter Cantia.',
     dossierTitle: 'Dossier de présentation Cantia',
-    dossierText: 'Fonctionnalités, tarifs et bénéfices pour les entreprises du bâtiment en Suisse : au format PDF.',
+    dossierText: 'Les usages du logiciel, l’assistant, les formules et les tarifs, en 11 pages au format PDF.',
     downloadFr: 'Télécharger en français',
     downloadDe: 'Télécharger en allemand',
+    downloadIt: 'Télécharger en italien',
   },
   blogCategories: {
     'Devis & facturation': 'Devis & facturation',

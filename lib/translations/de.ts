@@ -4608,10 +4608,11 @@ export const de: TranslationDict = {
     backLink: 'Hilfe-Center',
     title: 'Downloads',
     lead: 'Dokumente, die Sie griffbereit halten oder an einen Partner oder Entscheidungsträger weitergeben können, um Cantia vorzustellen.',
-    dossierTitle: 'Cantia-Produktbroschüre',
-    dossierText: 'Funktionen, Preise und Vorteile für Schweizer Bauunternehmen: als PDF.',
+    dossierTitle: 'Cantia-Produktdossier',
+    dossierText: 'Die Einsatzbereiche der Software, der Assistent, die Abos und Preise, auf 11 Seiten als PDF.',
     downloadFr: 'Auf Französisch herunterladen',
     downloadDe: 'Auf Deutsch herunterladen',
+    downloadIt: 'Auf Italienisch herunterladen',
   },
   blogCategories: {
     'Devis & facturation': 'Offerten & Rechnungsstellung',

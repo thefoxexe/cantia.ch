@@ -3491,6 +3491,11 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/outils/generateur-devis</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/outils/cotisations-avs-independant</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.4</priority>
@@ -3666,6 +3671,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de/offertvorlagen</loc>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -3833,6 +3839,190 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://cantia.ch/it/modelli-preventivo</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/elettricista</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/idraulico</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/pittore-edile</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/piastrellista</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/impiantista-termoidraulico</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/falegname</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/muratore</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/gessatore</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/copritetto</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/lattoniere</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/carpentiere</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/costruzione-legno</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/parchettista</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/vetraio</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/fabbro</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/impermeabilizzatore</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/facciatista</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/ponteggiatore</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/movimento-terra</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/demolizioni</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/genio-civile</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/giardiniere-paesaggista</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/impresa-generale</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/impresa-ristrutturazioni</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/impresa-pulizie</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/servizio-custodia</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/ditta-traslochi</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/garage</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/sgombero-neve</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/architetto</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/ingegnere-civile</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/ufficio-tecnico</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/geometra</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/consulente</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/informatico</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/agenzia-comunicazione</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/grafico</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/fotografo</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/catering</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/organizzatore-eventi</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/modelli-preventivo/noleggio-materiale</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/prix-travaux</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/de/handwerkerpreise</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/prezzi-lavori</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://cantia.ch/de/outils</loc>
     <lastmod>2026-12-03</lastmod>
     <priority>0.4</priority>
@@ -3870,6 +4060,11 @@
   <url>
     <loc>https://cantia.ch/de/outils/cotisations-avs-independant</loc>
     <lastmod>2026-12-09</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/de/outils/generateur-devis</loc>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -3911,5 +4106,38 @@
     <loc>https://cantia.ch/it/outils/cotisations-avs-independant</loc>
     <lastmod>2026-12-09</lastmod>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/outils/generateur-devis</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/cantia-dossier-presentation-fr.pdf</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/cantia-dossier-presentation-de.pdf</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/cantia-dossier-presentation-it.pdf</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/downloads/modele-devis-gratuit-batiment.pdf</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/downloads/offerte-vorlage-handwerker.pdf</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/downloads/modello-preventivo-edilizia.pdf</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://cantia.ch/downloads/checklist-fin-de-chantier.pdf</loc>
+    <priority>0.5</priority>
   </url>
 </urlset>
