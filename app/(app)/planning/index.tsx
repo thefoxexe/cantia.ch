@@ -22,6 +22,7 @@ import { DateField } from '../../../components/DateField';
 import { DayView } from '../../../components/planning/DayView';
 import { AgendaList } from '../../../components/planning/AgendaList';
 import { CalendarSheet } from '../../../components/planning/CalendarSheet';
+import { RangePicker, daysBetween } from '../../../components/planning/RangePicker';
 import { MonthView, monthGridRange } from '../../../components/planning/MonthView';
 import { RecurrenceFields, recurrenceStateFrom, ruleFromState, type RecurrenceState } from '../../../components/planning/RecurrenceFields';
 import { syncCalendars } from '../../../lib/api/calendars';
@@ -100,6 +101,11 @@ function formatWeekRange(a: Date, b: Date): string {
   return `${left} – ${b.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
+function fromIso(s: string): Date {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
 function formatMonth(d: Date): string {
   const label = d.toLocaleDateString(`${getAppLocale()}-CH`, { month: 'long', year: 'numeric' });
   return label.charAt(0).toUpperCase() + label.slice(1);
@@ -123,7 +129,14 @@ export default function PlanningScreen() {
   // Owner/admin plan for anyone; a member only for themself.
   const isAdmin = role === 'owner' || role === 'admin';
   const router = useRouter();
-  const [view, setView] = useState<'day' | 'week' | 'month'>('week');
+  const [view, setView] = useState<'day' | 'week' | 'month' | 'range'>('week');
+  // Free period ("du … au …"), picked on a calendar: the people × days grid
+  // over any span up to three months.
+  const [period, setPeriod] = useState(() => {
+    const s = startOfWeek(new Date());
+    return { start: toIso(s), end: toIso(addDays(s, 13)) };
+  });
+  const [periodOpen, setPeriodOpen] = useState(false);
   // The week fills the card: each day takes an equal share of what the
   // member column leaves, never less than DAY_COL_WIDTH (then it scrolls).
   const [gridWidth, setGridWidth] = useState(0);
@@ -131,7 +144,7 @@ export default function PlanningScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const phone = windowWidth < 600;
   const memberColWidth = gridWidth && gridWidth < 640 ? 110 : MEMBER_COL_WIDTH;
-  const dayWidth = Math.max(DAY_COL_WIDTH, Math.floor((gridWidth - memberColWidth - 2) / 7));
+  // (computed below, once the number of days shown is known)
   const [cursor, setCursor] = useState(() => new Date());
   const weekStart = useMemo(() => startOfWeek(cursor), [toIso(cursor)]);
   // People hidden from my view (draftsmen who never plan anything, etc.).
@@ -189,16 +202,25 @@ export default function PlanningScreen() {
   const [deleting, setDeleting] = useState(false);
 
   const weekEnd = useMemo(() => addDays(weekStart, 6), [weekStart]);
-  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
+  const days = useMemo(() => {
+    if (view === 'range') {
+      const first = fromIso(period.start);
+      return Array.from({ length: daysBetween(period.start, period.end) + 1 }, (_, i) => addDays(first, i));
+    }
+    return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  }, [view, period.start, period.end, weekStart]);
   // What is loaded: the week (also for the day view), or the month grid.
   const monthKey = `${cursor.getFullYear()}-${cursor.getMonth()}`;
+  // A long period gets narrower days (it scrolls sideways past the card).
+  const dayWidth = Math.max(days.length > 14 ? 56 : DAY_COL_WIDTH, Math.floor((gridWidth - memberColWidth - 2) / days.length));
   const range = useMemo(() => {
     if (view === 'month') {
       const { start, end } = monthGridRange(cursor);
       return { start: toIso(start), end: toIso(end) };
     }
+    if (view === 'range') return period;
     return { start: toIso(weekStart), end: toIso(weekEnd) };
-  }, [view, monthKey, weekStart, weekEnd]);
+  }, [view, monthKey, weekStart, weekEnd, period]);
 
   const load = useCallback(async () => {
     if (!organization) return;
@@ -405,11 +427,27 @@ export default function PlanningScreen() {
   }
 
   function step(direction: 1 | -1) {
+    if (view === 'range') {
+      const len = daysBetween(period.start, period.end) + 1;
+      setPeriod((p) => ({ start: toIso(addDays(fromIso(p.start), len * direction)), end: toIso(addDays(fromIso(p.end), len * direction)) }));
+      return;
+    }
     setCursor((c) => {
       if (view === 'day') return addDays(c, direction);
       if (view === 'week') return addDays(c, 7 * direction);
       return new Date(c.getFullYear(), c.getMonth() + direction, 1);
     });
+  }
+
+  // Today: the period keeps its length and starts on today's Monday.
+  function goToday() {
+    if (view === 'range') {
+      const len = daysBetween(period.start, period.end);
+      const s = startOfWeek(new Date());
+      setPeriod({ start: toIso(s), end: toIso(addDays(s, len)) });
+      return;
+    }
+    setCursor(new Date());
   }
 
   if (loading && assignments.length === 0 && projects.length === 0) {
@@ -469,15 +507,40 @@ export default function PlanningScreen() {
           </Pressable>
         ) : null}
         {calendarsOpen && organization && user ? <CalendarSheet organizationId={organization.id} userId={user.id} onClose={() => setCalendarsOpen(false)} onSynced={load} /> : null}
+        <RangePicker
+          visible={periodOpen}
+          start={period.start}
+          end={period.end}
+          locale={`${getAppLocale()}-CH`}
+          labels={{
+            title: t('planning.periodTitle'),
+            hint: t('planning.periodHint'),
+            pickEnd: t('planning.periodPickEnd'),
+            apply: t('planning.periodApply'),
+            cancel: t('common.cancel'),
+            maxHint: t('planning.periodMax'),
+            dayLabels: DAY_LABEL_KEYS.map((k) => t(`planning.${k}`)),
+            presets: [
+              { label: t('planning.period2w'), days: 14 },
+              { label: t('planning.period4w'), days: 28 },
+              { label: t('planning.period3m'), days: 91 },
+            ],
+          }}
+          onClose={() => setPeriodOpen(false)}
+          onApply={(start, end) => setPeriod({ start, end })}
+        />
 
         {phone ? (
           <View style={styles.phoneToolbar}>
             <View style={styles.phoneRow}>
               <View style={[styles.segment, { flex: 1 }]}>
-                {(['day', 'week', 'month'] as const).map((v) => (
-                  <Pressable key={v} onPress={() => setView(v)} style={[styles.segmentItem, { flex: 1, alignItems: 'center' }, view === v && styles.segmentItemActive]}>
+                {(['day', 'week', 'month', 'range'] as const).map((v) => (
+                  <Pressable key={v} onPress={() => {
+                  setView(v);
+                  if (v === 'range') setPeriodOpen(true);
+                }} style={[styles.segmentItem, { flex: 1, alignItems: 'center' }, view === v && styles.segmentItemActive]}>
                     <Text style={[styles.segmentText, view === v && styles.segmentTextActive]}>
-                      {v === 'day' ? t('planning.viewDay') : v === 'week' ? t('planning.viewWeek') : t('planning.viewMonth')}
+                      {v === 'day' ? t('planning.viewDay') : v === 'week' ? t('planning.viewWeek') : v === 'month' ? t('planning.viewMonth') : t('planning.viewRange')}
                     </Text>
                   </Pressable>
                 ))}
@@ -491,17 +554,26 @@ export default function PlanningScreen() {
               <Pressable onPress={() => step(-1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="‹">
                 <Feather name="chevron-left" size={18} color={colors.text} />
               </Pressable>
-              <Text style={styles.phoneLabel} numberOfLines={1}>
-                {view === 'day'
-                  ? cursor.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'short', day: 'numeric', month: 'short' })
-                  : view === 'week'
-                    ? formatWeekRange(weekStart, weekEnd)
-                    : formatMonth(cursor)}
-              </Text>
+              {view === 'range' ? (
+                <Pressable onPress={() => setPeriodOpen(true)} style={[styles.periodBtn, { flex: 1 }]} accessibilityRole="button">
+                  <Feather name="calendar" size={14} color={colors.primary} />
+                  <Text style={styles.periodBtnText} numberOfLines={1}>
+                    {formatShort(fromIso(period.start))} – {formatShort(fromIso(period.end))}
+                  </Text>
+                </Pressable>
+              ) : (
+                <Text style={styles.phoneLabel} numberOfLines={1}>
+                  {view === 'day'
+                    ? cursor.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'short', day: 'numeric', month: 'short' })
+                    : view === 'week'
+                      ? formatWeekRange(weekStart, weekEnd)
+                      : formatMonth(cursor)}
+                </Text>
+              )}
               <Pressable onPress={() => step(1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="›">
                 <Feather name="chevron-right" size={18} color={colors.text} />
               </Pressable>
-              <Pressable onPress={() => setCursor(new Date())} style={styles.todayBtn} accessibilityRole="button">
+              <Pressable onPress={goToday} style={styles.todayBtn} accessibilityRole="button">
                 <Text style={styles.todayBtnText}>{t('planning.today')}</Text>
               </Pressable>
             </View>
@@ -509,16 +581,19 @@ export default function PlanningScreen() {
         ) : (
         <View style={styles.toolbar}>
           <View style={styles.segment}>
-            {(['day', 'week', 'month'] as const).map((v) => (
-              <Pressable key={v} onPress={() => setView(v)} style={[styles.segmentItem, view === v && styles.segmentItemActive]}>
+            {(['day', 'week', 'month', 'range'] as const).map((v) => (
+              <Pressable key={v} onPress={() => {
+                  setView(v);
+                  if (v === 'range') setPeriodOpen(true);
+                }} style={[styles.segmentItem, view === v && styles.segmentItemActive]}>
                 <Text style={[styles.segmentText, view === v && styles.segmentTextActive]}>
-                  {v === 'day' ? t('planning.viewDay') : v === 'week' ? t('planning.viewWeek') : t('planning.viewMonth')}
+                  {v === 'day' ? t('planning.viewDay') : v === 'week' ? t('planning.viewWeek') : v === 'month' ? t('planning.viewMonth') : t('planning.viewRange')}
                 </Text>
               </Pressable>
             ))}
           </View>
           <View style={styles.weekNav}>
-            <Pressable onPress={() => setCursor(new Date())} style={styles.todayBtn} accessibilityRole="button">
+            <Pressable onPress={goToday} style={styles.todayBtn} accessibilityRole="button">
               <Text style={styles.todayBtnText}>{t('planning.today')}</Text>
             </Pressable>
             <Pressable onPress={() => step(-1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="‹">
@@ -527,13 +602,26 @@ export default function PlanningScreen() {
             <Pressable onPress={() => step(1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="›">
               <Feather name="chevron-right" size={18} color={colors.text} />
             </Pressable>
-            <Text style={styles.weekLabel}>
-              {view === 'day'
-                ? cursor.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-                : view === 'week'
-                  ? formatWeekRange(weekStart, weekEnd)
-                  : formatMonth(cursor)}
-            </Text>
+            {view === 'range' ? (
+              <Pressable onPress={() => setPeriodOpen(true)} style={styles.periodBtn} accessibilityRole="button">
+                <Feather name="calendar" size={14} color={colors.primary} />
+                <Text style={styles.periodBtnText}>
+                  {t('planning.periodFromTo', {
+                    from: fromIso(period.start).toLocaleDateString(`${getAppLocale()}-CH`, { day: 'numeric', month: 'short' }),
+                    to: fromIso(period.end).toLocaleDateString(`${getAppLocale()}-CH`, { day: 'numeric', month: 'short', year: 'numeric' }),
+                  })}
+                </Text>
+                <Text style={styles.periodBtnDays}>{t('planning.periodDays', { count: days.length })}</Text>
+              </Pressable>
+            ) : (
+              <Text style={styles.weekLabel}>
+                {view === 'day'
+                  ? cursor.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                  : view === 'week'
+                    ? formatWeekRange(weekStart, weekEnd)
+                    : formatMonth(cursor)}
+              </Text>
+            )}
           </View>
           <Pressable onPress={() => setShowPeople(true)} style={styles.peopleBtn}>
             <Feather name="users" size={14} color={colors.text} />
@@ -641,6 +729,11 @@ export default function PlanningScreen() {
                           }}
                           style={[styles.dayHeaderCell, { width: dayWidth }, isWeekend(day) && styles.weekendCell]}
                         >
+                          {view === 'range' ? (
+                            <Text style={styles.dayHeaderMonth} numberOfLines={1}>
+                              {day.getDate() === 1 || toIso(day) === period.start ? day.toLocaleDateString(`${getAppLocale()}-CH`, { month: 'short' }) : '\u00a0'}
+                            </Text>
+                          ) : null}
                           <Text style={[styles.dayHeaderLabel, isToday && styles.dayHeaderLabelToday]}>
                             {t(`planning.${DAY_LABEL_KEYS[(day.getDay() + 6) % 7]}`)}
                           </Text>
@@ -1100,6 +1193,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceAlt,
   },
+  periodBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  periodBtnText: { fontSize: fontSize.md, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  periodBtnDays: { fontSize: fontSize.sm, color: colors.textMuted },
+  dayHeaderMonth: { fontSize: 10, color: colors.primary, fontWeight: '600', textTransform: 'uppercase' },
   weekLabel: {
     minWidth: 120,
     textAlign: 'left',
