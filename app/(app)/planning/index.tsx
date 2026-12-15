@@ -7,16 +7,22 @@ import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
 import {
   createPlanningEvent,
-  deletePlanningAssignment,
+  deletePlanningEvent,
   listPlanningAssignments,
+  targetOf,
   updatePlanningEvent,
   type PlanningAssignmentWithNames,
+  type PlanningTarget,
+  type SeriesScope,
 } from '../../../lib/api/planning';
+import { presetOf } from '../../../lib/planning/recurrence';
 import { parseFlexibleTime } from '../../../lib/api/payroll';
 import { Button, Card, EmptyState, LoadingScreen, PageHeader, AppScreen, HeaderAction } from '../../../components/ui';
 import { DateField } from '../../../components/DateField';
 import { DayView } from '../../../components/planning/DayView';
 import { CalendarSheet } from '../../../components/planning/CalendarSheet';
+import { MonthView, monthGridRange } from '../../../components/planning/MonthView';
+import { RecurrenceFields, recurrenceStateFrom, ruleFromState, type RecurrenceState } from '../../../components/planning/RecurrenceFields';
 import { syncCalendars } from '../../../lib/api/calendars';
 import { ProjectPicker } from '../../../components/ProjectPicker';
 import { getAppLocale, useTranslation } from '../../../lib/translations';
@@ -82,6 +88,22 @@ function formatShort(d: Date): string {
   return d.toLocaleDateString(`${getAppLocale()}-CH`, { day: '2-digit', month: '2-digit' });
 }
 
+// « 14 – 20 déc. 2026 », « 28 déc. 2026 – 3 janv. 2027 »
+function formatWeekRange(a: Date, b: Date): string {
+  const loc = `${getAppLocale()}-CH`;
+  const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+  const sameYear = a.getFullYear() === b.getFullYear();
+  const left = sameMonth
+    ? String(a.getDate())
+    : a.toLocaleDateString(loc, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
+  return `${left} – ${b.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+
+function formatMonth(d: Date): string {
+  const label = d.toLocaleDateString(`${getAppLocale()}-CH`, { month: 'long', year: 'numeric' });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 const isWeekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
 
 export default function PlanningScreen() {
@@ -100,7 +122,7 @@ export default function PlanningScreen() {
   // Owner/admin plan for anyone; a member only for themself.
   const isAdmin = role === 'owner' || role === 'admin';
   const router = useRouter();
-  const [view, setView] = useState<'week' | 'day'>('week');
+  const [view, setView] = useState<'day' | 'week' | 'month'>('week');
   // The week fills the card: each day takes an equal share of what the
   // member column leaves, never less than DAY_COL_WIDTH (then it scrolls).
   const [gridWidth, setGridWidth] = useState(0);
@@ -141,7 +163,10 @@ export default function PlanningScreen() {
   const [plan, setPlan] = useState<Plan | null>(null);
 
   const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // What is being edited: a plain task, or an occurrence of a series.
+  const [editing, setEditing] = useState<PlanningTarget | null>(null);
+  // A series: asks which occurrences a change or a deletion applies to.
+  const [scopeAsk, setScopeAsk] = useState<'save' | 'delete' | null>(null);
   const [formTitle, setFormTitle] = useState('');
   const [formProject, setFormProject] = useState<Project | null>(null);
   const [showProject, setShowProject] = useState(false);
@@ -150,7 +175,8 @@ export default function PlanningScreen() {
   const [formEndTime, setFormEndTime] = useState('');
   const [formPrivate, setFormPrivate] = useState(false);
   const [formReadOnly, setFormReadOnly] = useState(false);
-  const [formMemberId, setFormMemberId] = useState<string | null>(null);
+  const [formMemberIds, setFormMemberIds] = useState<string[]>([]);
+  const [formRecurrence, setFormRecurrence] = useState<RecurrenceState>(() => recurrenceStateFrom(null, 'none', toIso(new Date())));
   const [formStart, setFormStart] = useState('');
   const [formEnd, setFormEnd] = useState('');
   const [formNote, setFormNote] = useState('');
@@ -160,12 +186,21 @@ export default function PlanningScreen() {
 
   const weekEnd = useMemo(() => addDays(weekStart, 6), [weekStart]);
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
+  // What is loaded: the week (also for the day view), or the month grid.
+  const monthKey = `${cursor.getFullYear()}-${cursor.getMonth()}`;
+  const range = useMemo(() => {
+    if (view === 'month') {
+      const { start, end } = monthGridRange(cursor);
+      return { start: toIso(start), end: toIso(end) };
+    }
+    return { start: toIso(weekStart), end: toIso(weekEnd) };
+  }, [view, monthKey, weekStart, weekEnd]);
 
   const load = useCallback(async () => {
     if (!organization) return;
     setLoading(true);
     const [list, { data: projectRows }, { data: memberRows }, { data: planRow }] = await Promise.all([
-      listPlanningAssignments(organization.id, toIso(weekStart), toIso(weekEnd)),
+      listPlanningAssignments(organization.id, range.start, range.end),
       supabase.from('projects').select('*').eq('organization_id', organization.id).order('name'),
       supabase.from('organization_members').select('user_id, full_name').eq('organization_id', organization.id),
       supabase.from('plans').select('*').eq('id', organization.plan_id).single(),
@@ -175,9 +210,15 @@ export default function PlanningScreen() {
     setMembers((memberRows ?? []).map((m) => ({ id: m.user_id, label: m.full_name || t('planning.memberFallback') })));
     setPlan(planRow ?? null);
     setLoading(false);
-  }, [organization, toIso(weekStart)]);
+  }, [organization, range.start, range.end]);
 
   const visibleMembers = useMemo(() => members.filter((m) => !hidden.includes(m.id)), [members, hidden]);
+  // The month view lists tasks, not people: a task shows when at least one
+  // of its people is shown.
+  const visibleAssignments = useMemo(
+    () => (hidden.length ? assignments.filter((a) => a.member_user_ids.some((id) => !hidden.includes(id))) : assignments),
+    [assignments, hidden],
+  );
 
   function eventLabel(a: PlanningAssignmentWithNames): string {
     return a.title || (a.project_id ? a.project_name : a.note) || t('planning.noProject');
@@ -206,26 +247,28 @@ export default function PlanningScreen() {
 
   function assignmentsForCell(day: Date, memberId: string): PlanningAssignmentWithNames[] {
     const iso = toIso(day);
-    return assignments.filter((a) => a.member_user_id === memberId && a.starts_on <= iso && a.ends_on >= iso);
+    return assignments.filter((a) => a.member_user_ids.includes(memberId) && a.starts_on <= iso && a.ends_on >= iso);
   }
 
   // Own events, ones you created, or (admin) anyone's shared ones. Other
   // people's private events only come back as masked busy slots.
   function canEdit(a: PlanningAssignmentWithNames): boolean {
     if (a.masked) return false;
-    if (a.member_user_id === user?.id || a.created_by === user?.id) return true;
+    if ((user?.id && a.member_user_ids.includes(user.id)) || a.created_by === user?.id) return true;
     return isAdmin && !a.is_private;
   }
 
   function openCreateForm(day?: Date, memberId?: string, time?: string | null) {
     if (memberId && !isAdmin && memberId !== user?.id) return;
-    setEditingId(null);
+    setEditing(null);
     setFormReadOnly(false);
     setFormTitle('');
     setFormProject(null);
     setShowProject(false);
-    setFormMemberId(isAdmin ? memberId ?? user?.id ?? members[0]?.id ?? null : user?.id ?? null);
+    const who = isAdmin ? memberId ?? user?.id ?? members[0]?.id : user?.id;
+    setFormMemberIds(who ? [who] : []);
     const iso = toIso(day ?? new Date());
+    setFormRecurrence(recurrenceStateFrom(null, 'none', iso));
     setFormStart(iso);
     setFormEnd(iso);
     setFormAllDay(!time);
@@ -240,13 +283,15 @@ export default function PlanningScreen() {
   function openEditForm(a: PlanningAssignmentWithNames) {
     if (a.masked) return;
     const project = projects.find((p) => p.id === a.project_id) ?? null;
-    setEditingId(a.id);
+    const target = targetOf(a);
+    setEditing(target);
     setFormReadOnly(!canEdit(a));
     // Events from before titles existed: the chantier name stands in.
     setFormTitle(a.title ?? (a.project_id ? '' : a.note ?? ''));
     setFormProject(project);
     setShowProject(!!project);
-    setFormMemberId(a.member_user_id);
+    setFormMemberIds(a.member_user_ids);
+    setFormRecurrence(recurrenceStateFrom(a.recurrence ?? null, presetOf(a.recurrence ?? null, a.starts_on), a.starts_on));
     setFormStart(a.starts_on);
     setFormEnd(a.ends_on);
     setFormAllDay(!a.start_time);
@@ -258,19 +303,24 @@ export default function PlanningScreen() {
     setShowForm(true);
   }
 
-  async function handleSubmit() {
+  // The form's content, checked; null (and the error shown) when invalid.
+  function readForm() {
     const title = formTitle.trim() || (formProject?.name ?? '');
     if (!title) {
       setFormError(t('planning.titleRequired'));
-      return;
+      return null;
     }
-    if (!organization || !formMemberId || !formStart || !formEnd) {
+    if (formMemberIds.length === 0) {
+      setFormError(t('planning.membersRequired'));
+      return null;
+    }
+    if (!organization || !formStart || !formEnd) {
       setFormError(t('planning.memberRequired'));
-      return;
+      return null;
     }
     if (formEnd < formStart) {
       setFormError(t('planning.endAfterStart'));
-      return;
+      return null;
     }
     let startTime: string | null = null;
     let endTime: string | null = null;
@@ -279,27 +329,47 @@ export default function PlanningScreen() {
       endTime = formEndTime.trim() ? parseFlexibleTime(formEndTime) : null;
       if (!startTime || (formEndTime.trim() && !endTime)) {
         setFormError(t('planning.timeInvalid'));
-        return;
+        return null;
       }
       if (endTime && formStart === formEnd && endTime <= startTime) {
         setFormError(t('planning.endTimeAfterStart'));
-        return;
+        return null;
       }
     }
-    setSaving(true);
-    setFormError(null);
-    const input = {
+    // A single occurrence changed on its own doesn't repeat by itself.
+    const { rule, error: ruleError } = editing?.detached ? { rule: null, error: null } : ruleFromState(formRecurrence, formStart);
+    if (ruleError) {
+      setFormError(t(`planning.${ruleError}` as any));
+      return null;
+    }
+    return {
       title,
       projectId: formProject?.id ?? null,
-      memberUserId: formMemberId,
+      memberUserIds: formMemberIds,
       startsOn: formStart,
       endsOn: formEnd,
       startTime,
       endTime,
       isPrivate: formPrivate,
       note: formNote,
+      recurrence: rule,
     };
-    const { error } = editingId ? await updatePlanningEvent(editingId, input) : await createPlanningEvent(organization.id, user?.id, input);
+  }
+
+  async function handleSubmit(scope?: SeriesScope) {
+    const input = readForm();
+    if (!input || !organization) return;
+    // An occurrence of a series: first ask which ones the change is for.
+    if (editing?.seriesId && !scope) {
+      setScopeAsk('save');
+      return;
+    }
+    setScopeAsk(null);
+    setSaving(true);
+    setFormError(null);
+    const { error } = editing
+      ? await updatePlanningEvent(organization.id, user?.id, editing, input, scope ?? 'all')
+      : await createPlanningEvent(organization.id, user?.id, input);
     setSaving(false);
     if (error) {
       setFormError(error);
@@ -307,14 +377,19 @@ export default function PlanningScreen() {
     }
     setShowForm(false);
     load();
-    // the member's own calendar, and the author's
-    syncCalendars(organization.id, formMemberId ? [formMemberId] : []);
+    // the members' own calendars, and the author's
+    syncCalendars(organization.id, formMemberIds);
   }
 
-  async function handleDelete() {
-    if (!editingId) return;
+  async function handleDelete(scope?: SeriesScope) {
+    if (!editing) return;
+    if (editing.seriesId && !scope) {
+      setScopeAsk('delete');
+      return;
+    }
+    setScopeAsk(null);
     setDeleting(true);
-    const { error } = await deletePlanningAssignment(editingId);
+    const { error } = await deletePlanningEvent(editing, scope ?? 'all');
     setDeleting(false);
     if (error) {
       setFormError(error);
@@ -322,7 +397,15 @@ export default function PlanningScreen() {
     }
     setShowForm(false);
     load();
-    if (organization) syncCalendars(organization.id, formMemberId ? [formMemberId] : []);
+    if (organization) syncCalendars(organization.id, formMemberIds);
+  }
+
+  function step(direction: 1 | -1) {
+    setCursor((c) => {
+      if (view === 'day') return addDays(c, direction);
+      if (view === 'week') return addDays(c, 7 * direction);
+      return new Date(c.getFullYear(), c.getMonth() + direction, 1);
+    });
   }
 
   if (loading && assignments.length === 0 && projects.length === 0) {
@@ -385,26 +468,31 @@ export default function PlanningScreen() {
 
         <View style={styles.toolbar}>
           <View style={styles.segment}>
-            {(['day', 'week'] as const).map((v) => (
+            {(['day', 'week', 'month'] as const).map((v) => (
               <Pressable key={v} onPress={() => setView(v)} style={[styles.segmentItem, view === v && styles.segmentItemActive]}>
-                <Text style={[styles.segmentText, view === v && styles.segmentTextActive]}>{v === 'day' ? t('planning.viewDay') : t('planning.viewWeek')}</Text>
+                <Text style={[styles.segmentText, view === v && styles.segmentTextActive]}>
+                  {v === 'day' ? t('planning.viewDay') : v === 'week' ? t('planning.viewWeek') : t('planning.viewMonth')}
+                </Text>
               </Pressable>
             ))}
           </View>
           <View style={styles.weekNav}>
-            <Pressable onPress={() => setCursor((c) => addDays(c, view === 'day' ? -1 : -7))} hitSlop={8} style={styles.weekNavButton}>
+            <Pressable onPress={() => setCursor(new Date())} style={styles.todayBtn} accessibilityRole="button">
+              <Text style={styles.todayBtnText}>{t('planning.today')}</Text>
+            </Pressable>
+            <Pressable onPress={() => step(-1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="‹">
               <Feather name="chevron-left" size={18} color={colors.text} />
             </Pressable>
-            <Pressable onPress={() => setCursor(new Date())} hitSlop={8}>
-              <Text style={styles.weekLabel}>
-                {view === 'day'
-                  ? cursor.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'long', day: 'numeric', month: 'long' })
-                  : `${formatShort(weekStart)} – ${formatShort(weekEnd)}`}
-              </Text>
-            </Pressable>
-            <Pressable onPress={() => setCursor((c) => addDays(c, view === 'day' ? 1 : 7))} hitSlop={8} style={styles.weekNavButton}>
+            <Pressable onPress={() => step(1)} hitSlop={8} style={styles.weekNavButton} accessibilityLabel="›">
               <Feather name="chevron-right" size={18} color={colors.text} />
             </Pressable>
+            <Text style={styles.weekLabel}>
+              {view === 'day'
+                ? cursor.toLocaleDateString(`${getAppLocale()}-CH`, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                : view === 'week'
+                  ? formatWeekRange(weekStart, weekEnd)
+                  : formatMonth(cursor)}
+            </Text>
           </View>
           <Pressable onPress={() => setShowPeople(true)} style={styles.peopleBtn}>
             <Feather name="users" size={14} color={colors.text} />
@@ -417,6 +505,27 @@ export default function PlanningScreen() {
 
         {members.length === 0 ? (
           <EmptyState title={t('planning.emptyMembersTitle')} subtitle={t('planning.emptyMembersSubtitle')} />
+        ) : view === 'month' ? (
+          <ScrollView
+            contentContainerStyle={{ paddingBottom: spacing.xxl * 3 }}
+            refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
+          >
+            <MonthView
+              month={cursor}
+              events={visibleAssignments}
+              dayLabels={DAY_LABEL_KEYS.map((k) => t(`planning.${k}`))}
+              colorFor={(a) => projectColor(a.project_id)}
+              labelFor={eventLabel}
+              privateLabel={t('planning.privateBusy')}
+              moreLabel={(n) => `+${n} ${t('planning.more')}`}
+              onPressEvent={openEditForm}
+              onPressDay={(day) => {
+                setCursor(day);
+                setView('day');
+              }}
+              onCreateOnDay={(day) => openCreateForm(day)}
+            />
+          </ScrollView>
         ) : view === 'day' ? (
           <ScrollView
             contentContainerStyle={{ paddingBottom: spacing.xxl * 3 }}
@@ -516,6 +625,7 @@ export default function PlanningScreen() {
                                   {showLabel ? (
                                     <View style={styles.assignmentBarInner}>
                                       {a.is_private ? <Feather name="lock" size={9} color={a.masked ? colors.textMuted : projectColor(a.project_id)} /> : null}
+                                      {a.occurrence_of || a.series_id ? <Feather name="repeat" size={9} color={projectColor(a.project_id)} /> : null}
                                       <Text style={[styles.assignmentBarText, { color: a.masked ? colors.textMuted : colors.text }]} numberOfLines={1}>
                                         {time ? <Text style={[styles.assignmentBarTime, { color: a.masked ? colors.textMuted : projectColor(a.project_id) }]}>{time}</Text> : null}
                                         {label}
@@ -585,7 +695,7 @@ export default function PlanningScreen() {
         <View style={styles.backdrop}>
           <View style={styles.sheet}>
             <ScrollView style={{ flex: 1 }}>
-              <Text style={styles.sheetTitle}>{editingId ? t('planning.editAssignmentTitle') : t('planning.newAssignmentTitle')}</Text>
+              <Text style={styles.sheetTitle}>{editing ? t('planning.editAssignmentTitle') : t('planning.newAssignmentTitle')}</Text>
 
               <Text style={styles.fieldLabel}>{t('planning.titleLabel')}</Text>
               <TextInput
@@ -595,7 +705,7 @@ export default function PlanningScreen() {
                 placeholder={t('planning.titlePlaceholder')}
                 placeholderTextColor={colors.textMuted}
                 editable={!formReadOnly}
-                autoFocus={!editingId}
+                autoFocus={!editing}
               />
 
               {showProject ? (
@@ -624,19 +734,32 @@ export default function PlanningScreen() {
 
               {isAdmin ? (
                 <>
-                  <Text style={styles.fieldLabel}>{t('planning.forLabel')}</Text>
+                  <Text style={styles.fieldLabel}>{t('planning.forLabelMulti')}</Text>
                   <View style={styles.chips}>
-                    {members.map((m) => (
-                      <Pressable
-                        key={m.id}
-                        disabled={formReadOnly}
-                        onPress={() => setFormMemberId(m.id)}
-                        style={[styles.chip, formMemberId === m.id && styles.chipActive]}
-                      >
-                        <Text style={[styles.chipText, formMemberId === m.id && styles.chipTextActive]}>{m.label}</Text>
-                      </Pressable>
-                    ))}
+                    {members.map((m) => {
+                      const on = formMemberIds.includes(m.id);
+                      return (
+                        <Pressable
+                          key={m.id}
+                          disabled={formReadOnly}
+                          onPress={() => setFormMemberIds((prev) => (on ? prev.filter((x) => x !== m.id) : [...prev, m.id]))}
+                          style={[styles.chip, styles.chipRow, on && styles.chipActive]}
+                          accessibilityRole="checkbox"
+                          aria-checked={on}
+                        >
+                          {on ? <Feather name="check" size={12} color={colors.primary} /> : null}
+                          <Text style={[styles.chipText, on && styles.chipTextActive]}>{m.label}</Text>
+                        </Pressable>
+                      );
+                    })}
                   </View>
+                </>
+              ) : formMemberIds.length > 1 ? (
+                <>
+                  <Text style={styles.fieldLabel}>{t('planning.forLabel')}</Text>
+                  <Text style={[styles.toggleText, { marginBottom: spacing.md }]}>
+                    {formMemberIds.map((id) => members.find((m) => m.id === id)?.label ?? t('planning.memberFallback')).join(', ')}
+                  </Text>
                 </>
               ) : null}
 
@@ -681,6 +804,10 @@ export default function PlanningScreen() {
                 </View>
               </View>
 
+              {!editing?.detached ? (
+                <RecurrenceFields value={formRecurrence} onChange={setFormRecurrence} startsOn={formStart || toIso(new Date())} disabled={formReadOnly} />
+              ) : null}
+
               <Pressable disabled={formReadOnly} onPress={() => setFormPrivate((v) => !v)} style={styles.toggleRow}>
                 <View style={[styles.checkbox, formPrivate && styles.checkboxOn]}>{formPrivate ? <Feather name="lock" size={11} color="#fff" /> : null}</View>
                 <View style={{ flex: 1 }}>
@@ -705,19 +832,19 @@ export default function PlanningScreen() {
 
               {!formReadOnly ? (
                 <Button
-                  title={editingId ? t('planning.save') : t('planning.create')}
+                  title={editing ? t('planning.save') : t('planning.create')}
                   icon="check"
-                  onPress={handleSubmit}
+                  onPress={() => handleSubmit()}
                   loading={saving}
                   style={{ marginTop: spacing.md }}
                 />
               ) : null}
-              {editingId && !formReadOnly ? (
+              {editing && !formReadOnly ? (
                 <Button
                   title={t('planning.delete')}
                   icon="trash-2"
                   variant="danger"
-                  onPress={handleDelete}
+                  onPress={() => handleDelete()}
                   loading={deleting}
                   style={{ marginTop: spacing.sm }}
                 />
@@ -730,6 +857,24 @@ export default function PlanningScreen() {
               />
             </ScrollView>
           </View>
+          {scopeAsk ? (
+            <View style={[StyleSheet.absoluteFill, styles.backdrop]}>
+              <View style={[styles.sheet, { maxWidth: 380 }]}>
+                <Text style={styles.sheetTitle}>{scopeAsk === 'save' ? t('planning.scopeEditTitle') : t('planning.scopeDeleteTitle')}</Text>
+                {(['one', 'following', 'all'] as const).map((scope) => (
+                  <Pressable
+                    key={scope}
+                    onPress={() => (scopeAsk === 'save' ? handleSubmit(scope) : handleDelete(scope))}
+                    style={({ hovered }: any) => [styles.scopeRow, hovered && { backgroundColor: colors.surfaceAlt }]}
+                  >
+                    <Feather name={scope === 'one' ? 'square' : scope === 'following' ? 'chevrons-right' : 'layers'} size={16} color={scopeAsk === 'delete' ? colors.danger : colors.primary} />
+                    <Text style={styles.toggleText}>{t(scope === 'one' ? 'planning.scopeOne' : scope === 'following' ? 'planning.scopeFollowing' : 'planning.scopeAll')}</Text>
+                  </Pressable>
+                ))}
+                <Button title={t('planning.cancel')} variant="secondary" onPress={() => setScopeAsk(null)} style={{ marginTop: spacing.md }} />
+              </View>
+            </View>
+          ) : null}
         </View>
       </Modal>
     </AppScreen>
@@ -800,7 +945,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   peopleBtn: {
     flexDirection: 'row',
@@ -823,6 +968,34 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: 8,
   },
+  todayBtn: {
+    paddingHorizontal: spacing.md,
+    height: 32,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  todayBtnText: {
+    fontSize: fontSize.sm,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  scopeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: 12,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
   weekNavButton: {
     width: 32,
     height: 32,
@@ -833,7 +1006,7 @@ const styles = StyleSheet.create({
   },
   weekLabel: {
     minWidth: 120,
-    textAlign: 'center',
+    textAlign: 'left',
     fontSize: fontSize.md,
     fontWeight: '700',
     color: colors.text,

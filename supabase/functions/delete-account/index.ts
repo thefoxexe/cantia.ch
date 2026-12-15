@@ -59,12 +59,17 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Seul le propriétaire peut supprimer l'entreprise." }, 403);
       }
       const { data: org } = await admin.from('organizations').select('stripe_subscription_id').eq('id', organizationId).single();
-      await cancelStripeSubscription(org?.stripe_subscription_id ?? null);
       // Every org-scoped table (projects, devis, factures, payroll_*,
       // organization_members, …) references organization_id with
-      // `on delete cascade` — deleting the org row is enough.
+      // `on delete cascade` — deleting the org row is enough. The Stripe
+      // subscription is cancelled only once the delete went through: a
+      // failed delete must leave the customer with a working subscription.
       const { error } = await admin.from('organizations').delete().eq('id', organizationId);
-      if (error) return json({ error: error.message }, 500);
+      if (error) {
+        console.error('Organization delete failed:', error);
+        return json({ error: "La suppression de l'entreprise a échoué. Votre abonnement n'a pas été modifié. Contactez le support." }, 500);
+      }
+      await cancelStripeSubscription(org?.stripe_subscription_id ?? null);
       return json({ deleted: 'organization' });
     }
 
@@ -90,8 +95,12 @@ Deno.serve(async (req: Request) => {
             );
           }
           const { data: org } = await admin.from('organizations').select('stripe_subscription_id').eq('id', m.organization_id).single();
+          const { error: orgError } = await admin.from('organizations').delete().eq('id', m.organization_id);
+          if (orgError) {
+            console.error('Organization delete failed:', orgError);
+            return json({ error: "La suppression de l'entreprise a échoué. Votre compte et votre abonnement n'ont pas été modifiés. Contactez le support." }, 500);
+          }
           await cancelStripeSubscription(org?.stripe_subscription_id ?? null);
-          await admin.from('organizations').delete().eq('id', m.organization_id);
         } else {
           await admin.from('organization_members').delete().eq('id', m.id);
         }

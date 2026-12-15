@@ -269,18 +269,18 @@ export default function DashboardScreen() {
 
   const myEvents = useMemo(() => {
     const end = range === 'today' ? today : iso(addDays(new Date(), 7));
-    return events.filter((e) => e.member_user_id === user?.id && e.starts_on <= end && e.ends_on >= today);
+    return events.filter((e) => !!user?.id && e.member_user_ids.includes(user.id) && e.starts_on <= end && e.ends_on >= today);
   }, [events, range, today, user?.id]);
 
   const todayByMember = useMemo(() => {
     const map: Record<string, PlanningAssignmentWithNames[]> = {};
-    for (const e of events) if (e.starts_on <= today && e.ends_on >= today) (map[e.member_user_id] ??= []).push(e);
+    for (const e of events) if (e.starts_on <= today && e.ends_on >= today) for (const id of e.member_user_ids) (map[id] ??= []).push(e);
     return map;
   }, [events, today]);
 
   const onSiteByProject = useMemo(() => {
     const map: Record<string, Set<string>> = {};
-    for (const e of events) if (!e.masked && e.project_id && e.starts_on <= today && e.ends_on >= today) (map[e.project_id] ??= new Set()).add(e.member_user_id);
+    for (const e of events) if (!e.masked && e.project_id && e.starts_on <= today && e.ends_on >= today) for (const id of e.member_user_ids) (map[e.project_id] ??= new Set()).add(id);
     return map;
   }, [events, today]);
 

@@ -114,7 +114,7 @@ export function DayView({
             {members.map((m) => (
               <View key={m.id} style={[styles.allDayCell, { width: colWidth }]}>
                 {allDay
-                  .filter((a) => a.member_user_id === m.id)
+                  .filter((a) => a.member_user_ids.includes(m.id))
                   .map((a) => (
                     <Pressable
                       key={a.id}
@@ -143,7 +143,7 @@ export function DayView({
             ))}
           </View>
           {members.map((m) => {
-            const { placed, count } = lanes(timed.filter((a) => a.member_user_id === m.id));
+            const { placed, count } = lanes(timed.filter((a) => a.member_user_ids.includes(m.id)));
             return (
               <View key={m.id} style={[styles.col, { width: colWidth, height: gridHeight }]}>
                 {hours.map((h) => (

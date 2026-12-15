@@ -11,6 +11,7 @@ import { Button, Card, EmptyState } from './ui';
 import { getAppLocale, useTranslation } from '../lib/translations';
 import { colors, fontSize, radius, spacing } from '../lib/theme';
 import type { Plan, ProjectExpense } from '../lib/types';
+import { addDaysIso, daysBetween, occurrencesInRange, type RecurrenceRule } from '../lib/planning/recurrence';
 
 const HOURS_PER_DAY = 8;
 
@@ -58,7 +59,7 @@ export function ProjectProfitability({ projectId, organizationId }: { projectId:
         listProjectExpenses(projectId),
         supabase.from('devis').select('id').eq('project_id', projectId).eq('status', 'accepted'),
         supabase.from('extra_works').select('id').eq('project_id', projectId).eq('status', 'accepted'),
-        supabase.from('planning_assignments').select('starts_on, ends_on').eq('project_id', projectId),
+        supabase.from('planning_assignments').select('*').eq('project_id', projectId),
         // Aggregate-only RPC, not a direct table select — payroll_time_entries'
         // RLS restricts SELECT to a member's own rows unless they can manage
         // payroll, which would silently undercount the total for anyone else.
@@ -85,7 +86,21 @@ export function ProjectProfitability({ projectId, organizationId }: { projectId:
       setExtraWorksTotal(0);
     }
 
-    setLaborDays((assignments ?? []).reduce((sum, a) => sum + businessDays(a.starts_on, a.ends_on), 0));
+    // Person-days planned: every person on a task counts, and a repeating
+    // task counts each occurrence (up to its end, or up to today when it
+    // has none).
+    const todayIso = new Date().toISOString().slice(0, 10);
+    setLaborDays(
+      (assignments ?? []).reduce((sum, a: any) => {
+        const people = Math.max(1, a.member_user_ids?.length ?? 1);
+        const rule = a.recurrence as RecurrenceRule | null;
+        if (!rule) return sum + businessDays(a.starts_on, a.ends_on) * people;
+        const horizon = rule.until ?? (rule.count ? addDaysIso(a.starts_on, 3660) : todayIso);
+        const length = daysBetween(a.starts_on, a.ends_on);
+        const dates = occurrencesInRange(rule, a.starts_on, a.ends_on, a.starts_on, horizon, a.recurrence_exdates ?? []);
+        return sum + dates.reduce((n, d) => n + businessDays(d, addDaysIso(d, length)), 0) * people;
+      }, 0),
+    );
     setLoading(false);
   }, [projectId, organization]);
 

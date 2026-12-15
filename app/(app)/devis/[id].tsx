@@ -17,7 +17,7 @@ import { publicDevisUrl } from '../../../lib/api/publicPortal';
 import { createTrameFromDevis } from '../../../lib/api/trames';
 import { getDevisBexioMapping, getIntegration, pushClientToBexio, pushDevisToBexio, type BexioSyncDirection } from '../../../lib/api/integrations';
 import { confirm } from '../../../lib/confirm';
-import { Button, Card, Container, Field, LangToggle, LoadingScreen, AppScreen, StatusBadge } from '../../../components/ui';
+import { Button, Card, Container, Field, LangToggle, LoadingScreen, AppScreen, StatusBadge, Switch } from '../../../components/ui';
 import { RowActionMenu } from '../../../components/RowActionMenu';
 import { StatusDropdown } from '../../../components/StatusDropdown';
 import { DocumentPreview, type PreviewLine } from '../../../components/DocumentPreview';
@@ -65,6 +65,9 @@ export default function DevisDetailScreen() {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [emailMessage, setEmailMessage] = useState('');
+  // « Inclure le lien de consultation en ligne »: on by default for a devis
+  // (read, accept and sign online), off for a facture (paid in one go).
+  const [includeLink, setIncludeLink] = useState(true);
   const [translatingMessage, setTranslatingMessage] = useState(false);
   const [translateError, setTranslateError] = useState<string | null>(null);
   // Which language the message box currently reads as being in — drives the
@@ -285,6 +288,7 @@ export default function DevisDetailScreen() {
     setEmailMessage(organization?.devis_email_message ?? defaultDevisEmailMessage(docLocale));
     setMessageLocale(docLocale);
     setTranslateError(null);
+    setIncludeLink(true);
     setEmailModalVisible(true);
   }
 
@@ -315,7 +319,7 @@ export default function DevisDetailScreen() {
     if (!devis) return;
     setSendingEmail(true);
     setError(null);
-    const { sent, error: sendError } = await sendDevisEmail(id, emailMessage);
+    const { sent, error: sendError } = await sendDevisEmail(id, emailMessage, includeLink);
     setSendingEmail(false);
     if (sendError || !sent) {
       setError(sendError ?? t('devisDetail.emailSendFailed'));
@@ -713,8 +717,15 @@ export default function DevisDetailScreen() {
               <LangToggle value={messageLocale} onChange={handleTranslateMessage} loading={translatingMessage} />
             </View>
             {translateError ? <Text style={styles.error}>{translateError}</Text> : null}
+            <View style={styles.translateRow}>
+              <View style={{ flex: 1, paddingRight: spacing.md }}>
+                <Text style={styles.translateLinkText}>{t('devisDetail.includeLinkLabel')}</Text>
+                <Text style={styles.meta}>{t('devisDetail.includeLinkHint')}</Text>
+              </View>
+              <Switch value={includeLink} onChange={setIncludeLink} />
+            </View>
             <Text style={styles.lockedNoticeText}>
-              {t('devisDetail.lockedNoticeText')}
+              {includeLink ? t('devisDetail.lockedNoticeText') : t('devisDetail.lockedNoticeNoLink')}
             </Text>
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.modalActions}>

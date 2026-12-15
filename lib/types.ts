@@ -131,6 +131,8 @@ export interface Organization {
   stripe_subscription_id: string | null;
   promo_code_used: string | null;
   subscription_status: string | null;
+  // End date of a cancellation scheduled in Stripe (null when none).
+  subscription_cancel_at?: string | null;
   enabled_modules: string[];
   // Modules behind the identity check (Sécurité page).
   locked_modules?: string[];
@@ -347,6 +349,13 @@ export interface PlanningAssignment {
   start_time?: string | null;
   end_time?: string | null;
   is_private?: boolean;
+  // Migration 20261215100000: everyone on the task (member_user_id is the
+  // first of them), and the repetition of a series.
+  member_user_ids?: string[];
+  recurrence?: import('./planning/recurrence').RecurrenceRule | null;
+  recurrence_exdates?: string[];
+  series_id?: string | null;
+  occurrence_date?: string | null;
   note: string | null;
   created_by: string | null;
   created_at: string;

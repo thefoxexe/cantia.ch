@@ -24,6 +24,17 @@ async function notifyPaymentFailed(organizationId: string): Promise<void> {
   });
 }
 
+// End of access when a cancellation is scheduled: an explicit cancel_at,
+// or the end of the current period when cancel_at_period_end is set (the
+// period end lives on the items since API 2025-03-31.basil). Null otherwise.
+function scheduledCancelAt(subscription: Stripe.Subscription): string | null {
+  if (subscription.status === 'canceled') return null;
+  if (subscription.cancel_at) return new Date(subscription.cancel_at * 1000).toISOString();
+  if (!subscription.cancel_at_period_end) return null;
+  const end = subscription.items?.data?.[0]?.current_period_end;
+  return end ? new Date(end * 1000).toISOString() : null;
+}
+
 // Stripe's own cancellation reason (feedback + comment), asked by the
 // customer portal when it is set to collect it. Stored once per cancellation
 // in subscription_cancellation_reasons, next to the reason picked in the app.
@@ -312,6 +323,7 @@ Deno.serve(async (req: Request) => {
               plan_id: hasAccess ? planId ?? undefined : null,
               plan_selected: hasAccess ? undefined : false,
               subscription_status: subscription.status,
+              subscription_cancel_at: scheduledCancelAt(subscription),
               trial_ends_at: trialEndsAt,
               // Cleared the moment access comes back (a successful retry,
               // or a manual fix) so a later, genuinely new payment failure
@@ -390,6 +402,7 @@ Deno.serve(async (req: Request) => {
               plan_selected: false,
               stripe_subscription_id: null,
               subscription_status: 'canceled',
+              subscription_cancel_at: null,
             })
             .eq('id', organizationId);
 

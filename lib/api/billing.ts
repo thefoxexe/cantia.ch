@@ -43,3 +43,9 @@ export async function openBillingPortal(flow?: 'cancel'): Promise<{ url: string 
   });
   return { url: data?.url ?? null, error };
 }
+
+// Undoes a cancellation scheduled for the end of the period (owner/admin).
+export async function resumeSubscription(): Promise<{ error: string | null }> {
+  const { error } = await invokeFunction<{ resumed: boolean }>('stripe-portal', { flow: 'resume' });
+  return { error };
+}

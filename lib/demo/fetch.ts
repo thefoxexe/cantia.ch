@@ -114,6 +114,12 @@ function filterRows(rows: any[], params: URLSearchParams): any[] {
   let out = rows;
   for (const [k, v] of params) {
     if (!out.length) continue;
+    // recurrence=is.null / not.is.null: a sample row without the column is null.
+    if (v === 'is.null' || v === 'not.is.null') {
+      const wantNull = v === 'is.null';
+      out = out.filter((x) => (x[k] == null) === wantNull);
+      continue;
+    }
     // A link to another row (client_id=eq.c1) on a sample table that has no
     // such column matches nothing, instead of returning every row.
     if (!(k in out[0])) {

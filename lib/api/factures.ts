@@ -12,10 +12,14 @@ export async function sendFactureReminder(factureId: string, customMessage?: str
   return { sent: !!data?.sent, error };
 }
 
-export async function sendFactureEmail(factureId: string, customMessage?: string): Promise<{ sent: boolean; error: string | null }> {
+// includeLink: « Inclure le lien de consultation en ligne ». The send
+// window switches it off by default for a facture; left out (re-sends from
+// the e-mail list), the server keeps the link as before.
+export async function sendFactureEmail(factureId: string, customMessage?: string, includeLink?: boolean): Promise<{ sent: boolean; error: string | null }> {
   const { data, error } = await invokeFunction<{ sent: boolean }>('send-facture-email', {
     facture_id: factureId,
     custom_message: customMessage?.trim() || undefined,
+    include_link: includeLink,
   });
   return { sent: !!data?.sent, error };
 }

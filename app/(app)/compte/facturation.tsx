@@ -5,11 +5,11 @@ import { useFocusEffect } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
-import { openBillingPortal, startCheckout } from '../../../lib/api/billing';
+import { openBillingPortal, resumeSubscription, startCheckout } from '../../../lib/api/billing';
 import { CANCELLATION_REASONS, saveCancellationReason, type CancellationReason } from '../../../lib/api/cancellation';
 import { openCheckoutUrl } from '../../../lib/openUrl';
 import { Button, Container, PageHeader, AppScreen } from '../../../components/ui';
-import { useTranslation } from '../../../lib/translations';
+import { formatDate, useTranslation } from '../../../lib/translations';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import type { Plan } from '../../../lib/types';
 
@@ -28,6 +28,11 @@ export default function FacturationScreen() {
   const [cancelComment, setCancelComment] = useState('');
   const isAdmin = role === 'owner' || role === 'admin';
   const hasActiveSubscription = !!organization?.stripe_subscription_id;
+  // A cancellation already scheduled in Stripe: say so and offer to undo it
+  // rather than letting the customer go through the cancel flow again.
+  const cancelAt = organization?.subscription_cancel_at ?? null;
+  const cancelScheduled = hasActiveSubscription && !!cancelAt && new Date(cancelAt).getTime() > Date.now();
+  const [resumed, setResumed] = useState(false);
 
   const load = useCallback(async () => {
     if (!organization) return;
@@ -95,6 +100,17 @@ export default function FacturationScreen() {
     setBusy(false);
   }
 
+  async function undoCancellation() {
+    if (!organization || busy) return;
+    setError(null);
+    setBusy(true);
+    const { error: err } = await resumeSubscription();
+    if (err) setError(err || t('facturationSettings.resumeFailed'));
+    else setResumed(true);
+    await refreshOrganization();
+    setBusy(false);
+  }
+
   function chooseFromModal(planId: string) {
     setShowChoice(false);
     goToCheckout(planId);
@@ -144,6 +160,16 @@ export default function FacturationScreen() {
               <Feather name="clock" size={16} color={colors.accent} />
               <Text style={styles.trialBannerText}>{t('facturationSettings.trialBanner', { count: trialDaysLeft ?? 0 })}</Text>
             </View>
+          ) : cancelScheduled ? (
+            <View style={styles.cancelBanner}>
+              <Feather name="alert-circle" size={16} color={colors.warning} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.cancelBannerTitle}>
+                  {t('facturationSettings.cancelScheduledTitle', { date: formatDate(cancelAt as string, { day: 'numeric', month: 'long', year: 'numeric' }) })}
+                </Text>
+                <Text style={styles.bannerText}>{t('facturationSettings.cancelScheduledText')}</Text>
+              </View>
+            </View>
           ) : hasActiveSubscription ? (
             <View style={styles.banner}>
               <Feather name="check-circle" size={16} color={colors.success} />
@@ -162,6 +188,13 @@ export default function FacturationScreen() {
             <Text style={styles.hint}>{t('facturationSettings.upgradeHint')}</Text>
           )}
 
+          {resumed && !cancelScheduled ? (
+            <View style={styles.banner}>
+              <Feather name="check-circle" size={16} color={colors.success} />
+              <Text style={styles.bannerText}>{t('facturationSettings.resumeDone')}</Text>
+            </View>
+          ) : null}
+
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           {isAdmin ? (
@@ -174,7 +207,10 @@ export default function FacturationScreen() {
                   loading={busy}
                 />
               ) : null}
-              {nextPlan ? (
+              {cancelScheduled ? (
+                <Button title={t('facturationSettings.resumeSubscription')} icon="rotate-ccw" onPress={undoCancellation} loading={busy} />
+              ) : null}
+              {nextPlan && !cancelScheduled ? (
                 <Button
                   title={t('facturationSettings.upgradeToPlan', { name: nextPlan.name, price: nextPlan.price_chf_monthly })}
                   icon="arrow-up-circle"
@@ -264,6 +300,24 @@ export default function FacturationScreen() {
               </View>
               <Feather name="chevron-right" size={18} color={colors.textMuted} />
             </Pressable>
+            {cancelScheduled ? (
+              <Pressable
+                style={styles.planOption}
+                onPress={() => {
+                  setShowManage(false);
+                  undoCancellation();
+                }}
+              >
+                <Feather name="rotate-ccw" size={18} color={colors.text} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.planOptionName}>{t('facturationSettings.resumeSubscription')}</Text>
+                  <Text style={styles.planOptionMeta}>
+                    {t('facturationSettings.cancelScheduledTitle', { date: formatDate(cancelAt as string, { day: 'numeric', month: 'long', year: 'numeric' }) })}
+                  </Text>
+                </View>
+                <Feather name="chevron-right" size={18} color={colors.textMuted} />
+              </Pressable>
+            ) : (
             <Pressable style={styles.planOption} onPress={() => pickManageAction('cancel')}>
               <Feather name="x-circle" size={18} color={colors.danger} />
               <View style={{ flex: 1 }}>
@@ -275,6 +329,7 @@ export default function FacturationScreen() {
               </View>
               <Feather name="chevron-right" size={18} color={colors.textMuted} />
             </Pressable>
+            )}
           </View>
         </View>
       </Modal>
@@ -345,6 +400,20 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.md,
     marginTop: spacing.lg,
+  },
+  cancelBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    backgroundColor: colors.warningSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.lg,
+  },
+  cancelBannerTitle: {
+    fontSize: fontSize.sm,
+    fontWeight: '700',
+    color: colors.text,
   },
   bannerText: {
     flex: 1,

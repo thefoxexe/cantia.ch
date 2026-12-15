@@ -18,7 +18,7 @@ Deno.serve(async (req: Request) => {
     const stripe = new Stripe(stripeKey, { apiVersion: '2025-03-31.basil', httpClient: Stripe.createFetchHttpClient() });
 
     const { return_url, flow } = await req.json();
-    if (!return_url) return json({ error: 'return_url requis' }, 400);
+    if (!return_url && flow !== 'resume') return json({ error: 'return_url requis' }, 400);
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -47,6 +47,24 @@ Deno.serve(async (req: Request) => {
 
     if (!org.stripe_customer_id) {
       return json({ error: 'Aucun abonnement Stripe actif pour cette entreprise.' }, 400);
+    }
+
+    // "Annuler la résiliation": a cancellation scheduled for the end of the
+    // period is undone directly, without going through Stripe's portal.
+    if (flow === 'resume') {
+      if (!org.stripe_subscription_id) return json({ error: 'Aucun abonnement Stripe actif pour cette entreprise.' }, 400);
+      const current = await stripe.subscriptions.retrieve(org.stripe_subscription_id);
+      if (current.status === 'canceled') return json({ error: "L'abonnement est déjà terminé. Choisissez une formule pour le réactiver." }, 409);
+      const updated = await stripe.subscriptions.update(org.stripe_subscription_id, {
+        cancel_at_period_end: false,
+        ...(current.cancel_at && !current.cancel_at_period_end ? { cancel_at: '' as unknown as number } : {}),
+      });
+      const admin = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      await admin
+        .from('organizations')
+        .update({ subscription_cancel_at: updated.cancel_at ? new Date(updated.cancel_at * 1000).toISOString() : null })
+        .eq('id', org.id);
+      return json({ resumed: true });
     }
 
     const params: Stripe.BillingPortal.SessionCreateParams = {

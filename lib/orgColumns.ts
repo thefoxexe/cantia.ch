@@ -26,6 +26,7 @@ export const ORG_COLUMNS = [
   'stripe_customer_id',
   'stripe_subscription_id',
   'subscription_status',
+  'subscription_cancel_at',
   'enabled_modules',
   'plan_selected',
   'brand_color',

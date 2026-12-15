@@ -19,7 +19,11 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { facture_id, custom_message } = await req.json();
+    const { facture_id, custom_message, include_link } = await req.json();
+    // « Inclure le lien de consultation en ligne » (the send window). Absent
+    // (older app versions, re-sends from the e-mail list): the link stays,
+    // as before.
+    const includeLink = include_link !== false;
     if (!facture_id) return json({ error: 'facture_id requis' }, 400);
 
     const apiKey = Deno.env.get('RESEND_API_KEY');
@@ -110,7 +114,7 @@ Deno.serve(async (req: Request) => {
       clientName: facture.client_name,
       bodyMessage,
       includeGreeting: false,
-      linkUrl: publicUrl,
+      linkUrl: includeLink ? publicUrl : null,
       linkLabel: pdfT(locale, 'viewFacture'),
       linkHint: pdfT(locale, 'detailAndBalance'),
       signature,
