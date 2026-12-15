@@ -3,6 +3,9 @@
 // the same data as the screenshots of the site. Built per language and
 // relative to today, so the demo never looks out of date. Served to the app
 // by lib/demo/fetch.ts instead of Supabase; nothing here is a real customer.
+import { buildMandateInvoice, previousPeriod, visitDays } from '../mandates/billing';
+import { occurrencesInRange } from '../planning/recurrence';
+
 export type DemoLocale = 'fr' | 'de' | 'it';
 
 export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): any {
@@ -292,6 +295,33 @@ export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): an
     ];
     tables.email_messages = [];
     tables.sales_emails = [];
+  }
+
+  // ---- regular mandate (monthly cleaning of the Fondation's offices): a
+  // chantier with billing settings, a visit every Wednesday morning, and the
+  // draft facture of last month prepared from those visits.
+  {
+    const period = previousPeriod(today);
+    const first = new Date(period + '-01T00:00:00Z');
+    while (first.getUTCDay() !== 3) first.setUTCDate(first.getUTCDate() + 1);
+    const startsOn = iso(first);
+    const name = L3('Entretien bureaux – Fondation Les Tilleuls', 'Büroreinigung – Stiftung Les Tilleuls', 'Pulizia uffici – Fondazione Les Tilleuls');
+    const settings = {
+      mode: 'hour',
+      rate: 48,
+      label: L3('Prestations de nettoyage', 'Reinigungsarbeiten', 'Prestazioni di pulizia'),
+      note: L3("Matériel, produits d'entretien et frais de déplacement inclus", 'Material, Reinigungsmittel und Anfahrt inbegriffen', 'Materiale, prodotti di pulizia e spese di trasferta inclusi'),
+      hoursPerVisit: 4,
+    };
+    tables.projects.push({ id: 'p5', organization_id: ORG, name, client_name: T('Fondation Les Tilleuls'), address: 'Rue des Tilleuls 2, 1400 Yverdon-les-Bains', status: 'active', cover_photo_url: null, enabled_modules: ['documents', 'photos', 'devis', 'planning'], auto_daily_report_enabled: false, reference: 'M-2026-004', folder_id: null, client_id: 'c5', contact_name: null, contact_phone: null, contact_email: null, start_date: startsOn, end_date: null, notes: null, created_by: USER, created_at: ts(add(-60)), updated_at: ts(add(-2)), billing_mode: 'hour', billing_rate: 48, billing_label: settings.label, billing_note: settings.note, billing_hours_per_visit: 4 });
+    const visit = { id: 'a8', organization_id: ORG, project_id: 'p5', member_user_id: 'u3', member_user_ids: ['u3', 'u4'], starts_on: startsOn, ends_on: startsOn, title: L3('Nettoyage des bureaux', 'Büroreinigung', 'Pulizia degli uffici'), start_time: '08:00', end_time: '12:00', is_private: false, note: null, recurrence: { freq: 'weekly', interval: 1 }, recurrence_exdates: [], created_by: USER, created_at: ts(add(-60)), updated_at: ts(add(-60)), projects: { name } };
+    tables.planning_assignments.push(visit);
+    const invoice = buildMandateInvoice(settings, visitDays([visit], period, occurrencesInRange, 4), period, LOC);
+    const issue = period + '-' + String(new Date(Date.UTC(+period.slice(0, 4), +period.slice(5, 7), 0)).getUTCDate()).padStart(2, '0');
+    tables.factures.unshift({ id: 'f6', organization_id: ORG, client_id: 'c5', project_id: 'p5', number: 'F-2026-0161', client_name: T('Fondation Les Tilleuls'), client_address: 'Rue des Tilleuls 2, 1400 Yverdon-les-Bains', client_email: 'direction@lestilleuls.ch', due_date: add(30), vat_rate: 8.1, status: 'draft', notes: null, locale: LOC, billing_period: period, issue_date: add(0), created_at: ts(add(0), '06:17'), updated_at: ts(add(0), '06:17'), is_deposit: false, is_situation: false });
+    tables.facture_items = tables.facture_items.concat(invoice.lines.map((l, i) => ({ id: 'f6i' + i, facture_id: 'f6', ...l, sort_order: i })));
+    rpc.facture_subtotals = [...rpc.facture_subtotals, { facture_id: 'f6', subtotal: invoice.lines.reduce((sum, l) => sum + l.quantity * l.unit_price, 0) }];
+    funcs['mandate-invoices'] = { period, created: 0, factures: [], skipped: [] };
   }
 
   return { tables, rpc, USER, ORG, org, plan, funcs };
