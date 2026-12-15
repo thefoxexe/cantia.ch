@@ -178,41 +178,39 @@ export function formatHours(h: number, locale: BillingLocale = 'fr'): string {
   return locale === 'fr' ? s.replace('.', ',') : s;
 }
 
-// The draft invoice: its lines and the remark printed under the totals.
+// The draft invoice, laid out like the example sent by Fiduciaire Linea:
+// one block « Prestations de nettoyage », the dates of the month one per
+// line with the hours of that day, the total of hours and the mention, and
+// the quantity of that block is the total (8 h × prix de l'heure). The PDF
+// keeps the line breaks of a description.
 export function buildMandateInvoice(
   settings: MandateSettings,
   days: VisitDay[],
   period: string,
   locale: BillingLocale = 'fr',
-): { lines: InvoiceLine[]; notes: string } {
+): { lines: InvoiceLine[]; notes: string | null } {
   const tx = TEXT[locale];
   const label = settings.label?.trim() || tx.label;
   const rate = Math.round(settings.rate * 100) / 100;
   const totalHours = Math.round(days.reduce((s, d) => s + d.hours, 0) * 100) / 100;
   const totalVisits = days.reduce((s, d) => s + d.visits, 0);
 
-  let lines: InvoiceLine[];
-  if (settings.mode === 'hour') {
-    lines = days.map((d) => ({ description: `${label} – ${swissDate(d.date)}`, quantity: d.hours, unit: tx.hourUnit, unit_price: rate }));
-  } else if (settings.mode === 'visit') {
-    lines = days.map((d) => ({
-      description: `${label} – ${swissDate(d.date)}${d.hours ? ` (${formatHours(d.hours, locale)} ${tx.hourUnit})` : ''}`,
-      quantity: d.visits,
-      unit: tx.visitUnit,
-      unit_price: rate,
-    }));
-  } else {
-    lines = [{ description: `${label} – ${tx.flat(periodLabel(period, locale))}`, quantity: 1, unit: tx.monthUnit, unit_price: rate }];
+  const block: string[] = [settings.mode === 'monthly' ? `${label} – ${tx.flat(periodLabel(period, locale))}` : label];
+  if (days.length) {
+    block.push(tx.datesTitle);
+    for (const d of days) {
+      const times = d.visits > 1 ? ` (${d.visits}×)` : '';
+      block.push(d.hours ? `${swissDate(d.date)} ${formatHours(d.hours, locale)} ${tx.hourUnit}${times}` : `${swissDate(d.date)}${times}`);
+    }
+    block.push(totalHours > 0 ? tx.totalHours(formatHours(totalHours, locale)) : tx.totalVisits(totalVisits));
   }
+  if (settings.note?.trim()) block.push(settings.note.trim());
 
-  const notes: string[] = [];
-  if (settings.mode === 'monthly') {
-    notes.push(tx.datesTitle);
-    for (const d of days) notes.push(d.hours ? `${swissDate(d.date)}  ${formatHours(d.hours, locale)} ${tx.hourUnit}` : swissDate(d.date));
-  }
-  if (totalHours > 0) notes.push(tx.totalHours(formatHours(totalHours, locale)));
-  else notes.push(tx.totalVisits(totalVisits));
-  if (settings.note?.trim()) notes.push(settings.note.trim());
-
-  return { lines, notes: notes.join('\n') };
+  const line: InvoiceLine =
+    settings.mode === 'hour'
+      ? { description: block.join('\n'), quantity: totalHours, unit: tx.hourUnit, unit_price: rate }
+      : settings.mode === 'visit'
+        ? { description: block.join('\n'), quantity: totalVisits, unit: tx.visitUnit, unit_price: rate }
+        : { description: block.join('\n'), quantity: 1, unit: tx.monthUnit, unit_price: rate };
+  return { lines: [line], notes: null };
 }
