@@ -25,12 +25,12 @@ const NAME: Record<ReviewSource, string> = { google: 'Google', trustpilot: 'Trus
 // Stars in the colour of each platform: Google yellow, Trustpilot green.
 const STAR: Record<ReviewSource, string> = { google: '#FBBC04', trustpilot: '#00B67A' };
 
-const COPY: Record<Locale, { title: string; source: string; mixed: string; average: (score: string, n: number, on: string) => string; all: string; original: string; more: string; close: string; months: string[] }> = {
+const COPY: Record<Locale, { title: string; source: string; mixed: string; average: (score: string, on: string) => string; all: string; original: string; more: string; close: string; months: string[] }> = {
   fr: {
     title: 'Ce qu’en disent les utilisateurs.',
     source: 'Avis publiés sur Google',
     mixed: 'Avis publiés sur Google et Trustpilot',
-    average: (a, n, on) => `${a}/5, moyenne de ${n} avis publiés sur ${on}`,
+    average: (a, on) => `${a}/5, moyenne des avis publiés sur ${on}`,
     all: 'Voir tous les avis sur Google',
     original: '',
     more: 'Voir plus',
@@ -41,7 +41,7 @@ const COPY: Record<Locale, { title: string; source: string; mixed: string; avera
     title: 'Das sagen die Nutzer.',
     source: 'Bewertungen auf Google',
     mixed: 'Bewertungen auf Google und Trustpilot',
-    average: (a, n, on) => `${a}/5, Durchschnitt aus ${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'} auf ${on}`,
+    average: (a, on) => `${a}/5, Durchschnitt der Bewertungen auf ${on}`,
     all: 'Alle Bewertungen auf Google',
     original: 'im Original auf Französisch',
     more: 'Mehr lesen',
@@ -52,7 +52,7 @@ const COPY: Record<Locale, { title: string; source: string; mixed: string; avera
     title: 'Cosa dicono gli utenti.',
     source: 'Recensioni pubblicate su Google',
     mixed: 'Recensioni pubblicate su Google e Trustpilot',
-    average: (a, n, on) => `${a}/5, media di ${n} ${n === 1 ? 'recensione pubblicata' : 'recensioni pubblicate'} su ${on}`,
+    average: (a, on) => `${a}/5, media delle recensioni pubblicate su ${on}`,
     all: 'Tutte le recensioni su Google',
     original: 'in originale in francese',
     more: 'Leggi tutto',
@@ -94,10 +94,10 @@ function Stars({ rating, size, color = STAR.google }: { rating: number; size?: n
   );
 }
 
-// One line under the hero buttons: the Google score set in the super admin
-// (« 4,9/5 sur Google · 12 avis »), with the stars filled to the score,
-// linking to the Cantia place on Google. Without a score set, the average of
-// the Google reviews shown; with none, no line.
+// Under the hero buttons: the Google logo and the stars filled to the Google
+// score set in the super admin, no text (the score is read out to screen
+// readers), linking to the Cantia place on Google. Without a score set, the
+// average of the Google reviews shown; with none, nothing.
 const HERO: Record<Locale, (a: string, n: number | null) => string> = {
   fr: (a, n) => `${a}/5 sur Google${n ? ` · ${n} avis` : ''}`,
   de: (a, n) => `${a}/5 auf Google${n ? ` · ${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'}` : ''}`,
@@ -127,9 +127,9 @@ export function HeroRating({ locale, small }: { locale: Locale; small?: boolean 
     <a href={googleUrl(settings)} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'inline-flex', alignSelf: 'flex-start' } as any}>
       <Hover>
         {(hovered) => (
-          <View style={styles.heroRating}>
+          <View style={[styles.heroRating, { opacity: hovered ? 0.8 : 1 }]} accessibilityLabel={label}>
+            <SiteImage source={{ uri: LOGO.google }} alt="Google" style={{ width: small ? 16 : 18, height: small ? 16 : 18 }} resizeMode="contain" />
             <Stars rating={stars} size={small ? 15 : 17} />
-            <Text style={[sans, styles.heroRatingText, small && { fontSize: 12 }, hovered && { color: site.ink }]}>{label}</Text>
           </View>
         )}
       </Hover>
@@ -235,7 +235,7 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
   const sources = (['google', 'trustpilot'] as ReviewSource[]).filter((src) => REVIEWS.some((r) => r.source === src) || score?.sources.includes(src));
   const on = sources.length > 1 ? c.mixed.replace(/^.* (sur|auf|su) /, '') : NAME[sources[0]];
   const heading = score
-    ? c.average(formatScore(score.rating, locale), score.count, on)
+    ? c.average(formatScore(score.rating, locale), on)
     : sources.length > 1
       ? c.mixed
       : c.source.replace('Google', NAME[sources[0]]);
@@ -247,7 +247,7 @@ export function ReviewsSection({ locale, phone, titleSize }: { locale: Locale; p
         {sources.map((src) => (
           <SiteImage key={src} source={{ uri: LOGO[src] }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
         ))}
-        {score ? <Stars rating={score.rating} size={16} color={site.copper} /> : null}
+        {score ? <Stars rating={score.rating} size={16} color={STAR.trustpilot} /> : null}
         <Text style={[sans, styles.source]}>
           {heading}
           {c.original ? `, ${c.original}` : ''}

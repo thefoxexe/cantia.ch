@@ -157,7 +157,7 @@ function ScoreCard({ settings, onChange }: { settings: SiteReviewSettings; onCha
     <AdminCard style={{ gap: spacing.sm }}>
       <Text style={styles.cardTitle}>Notes Google et Trustpilot</Text>
       <Text style={styles.muted}>
-        Recopiez la note et le nombre d’avis actuels de chaque plateforme, tels qu’elles les affichent. Tous les avis comptent, même ceux que vous n’ajoutez pas dans la liste ci-dessous. Sur la page d’accueil, au-dessus des avis, le site affiche la moyenne des deux, pondérée par le nombre d’avis. Sous le héros, il affiche la note Google seule. Le pied de page montre la note de chaque plateforme sur son badge.
+        Recopiez la note et le nombre d’avis actuels de chaque plateforme, tels qu’elles les affichent. Tous les avis comptent, même ceux que vous n’ajoutez pas dans la liste ci-dessous. Sur la page d’accueil, au-dessus des avis, le site affiche la moyenne des deux, pondérée par le nombre d’avis (sans le nombre). Sous le héros, il affiche le logo Google et les étoiles de la note Google, sans texte. Le pied de page montre la note de chaque plateforme sur son badge.
       </Text>
       <View style={styles.row}>
         <Text style={[styles.cardTitle, { width: 90 }]}>Google</Text>
