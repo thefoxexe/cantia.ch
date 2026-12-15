@@ -41,7 +41,7 @@ export function QuoteModelPage({ model: m }: { model: QuoteModel }) {
 
           <View style={{ flexDirection: phone ? 'column' : 'row', gap: 12, marginTop: 24 }}>
             <Btn label="Faire ce devis dans Cantia" href={authHref('signup')} />
-            {m.tradePage ? <Btn label={`Cantia pour ${m.trade.toLowerCase()}s`} href={`/${m.tradePage}`} tone="light" /> : null}
+            {m.tradePage ? <Btn label={m.tradeCta ?? `Cantia pour ${m.trade.toLowerCase()}s`} href={`/${m.tradePage}`} tone="light" /> : null}
           </View>
         </Wrap>
       </View>
@@ -119,7 +119,7 @@ export function QuoteModelPage({ model: m }: { model: QuoteModel }) {
               <TotalRow label="Sous-total" value={chf(t.subtotal)} />
               {t.discount ? <TotalRow label={`Rabais ${m.discountPct} %`} value={chf(-t.discount)} /> : null}
               {t.discount ? <TotalRow label="Total net hors TVA" value={chf(t.net)} /> : null}
-              <TotalRow label={`TVA ${VAT_RATE} % sur CHF ${chf(t.net)}`} value={chf(t.vat)} />
+              <TotalRow label={`TVA ${String(VAT_RATE).replace(".", ",")} % sur CHF ${chf(t.net)}`} value={chf(t.vat)} />
               {t.rounding ? <TotalRow label="Arrondi" value={chf(t.rounding)} /> : null}
               <TotalRow label="Total TTC" value={`CHF ${chf(t.total)}`} strong />
             </View>

@@ -7,6 +7,8 @@ import FR from './quoteModels.fr.json';
 // a FAQ. Texts in lib/site/quoteModels.fr.json, also read by
 // scripts/seo-routes.mjs (meta tags, FAQPage, sitemap).
 
+export type QuoteGroup = 'batiment' | 'etudes' | 'services' | 'creatifs';
+
 export interface QuoteLine {
   label: string;
   detail?: string;
@@ -24,7 +26,9 @@ export interface QuoteChapter {
 export interface QuoteModel {
   slug: string;
   trade: string;
-  group: 'batiment' | 'services';
+  group: QuoteGroup;
+  // Libellé du bouton vers la page métier (« Cantia pour les maçons »).
+  tradeCta?: string;
   tradePage?: string;
   seoTitle: string;
   seoDescription: string;

@@ -5110,6 +5110,19 @@ const TOOL_SLUGS = ['qr-facture', 'calcul-taux-horaire', 'calcul-tva', 'calcul-m
 // The QR-bill generator has no hand-written French entry above: same texts as the page.
 ROUTES.push({ path: 'outils/qr-facture', title: TOOL_COPY['qr-facture'].fr.metaTitle, description: TOOL_COPY['qr-facture'].fr.metaDescription, faq: TOOL_COPY['qr-facture'].fr.faq });
 ROUTES.push({ path: 'outils/cotisations-avs-independant', title: TOOL_COPY['cotisations-avs-independant'].fr.metaTitle, description: TOOL_COPY['cotisations-avs-independant'].fr.metaDescription, faq: TOOL_COPY['cotisations-avs-independant'].fr.faq });
+// Swiss quote templates by trade (/modeles-devis): the hub and one page per
+// trade, titles, descriptions and FAQ read from the data the pages show
+// (lib/site/quoteModels.fr.json). Hub texts are read from the hub component.
+const QUOTE_MODELS = JSON.parse(readFileSync(new URL('../lib/site/quoteModels.fr.json', import.meta.url), 'utf8'));
+const QUOTE_HUB_SRC = readFileSync(new URL('../components/site/QuoteModelsHub.tsx', import.meta.url), 'utf8');
+const quoteHubText = (name) => QUOTE_HUB_SRC.match(new RegExp(`export const ${name} =\\s*'([^']*)'`))[1];
+ROUTES.push({ path: 'modeles-devis', title: quoteHubText('HUB_TITLE'), description: quoteHubText('HUB_DESCRIPTION') });
+for (const m of QUOTE_MODELS) {
+  ROUTES.push({ path: `modeles-devis/${m.slug}`, title: m.seoTitle, description: m.seoDescription, faq: m.faq, modifiedAt: m.updated });
+  (CRUMB_NAMES.fr ??= {})[`modeles-devis/${m.slug}`] = m.trade;
+}
+CRUMB_NAMES.fr['modeles-devis'] = 'Modèles de devis';
+
 for (const locale of ['de', 'it']) {
   ROUTES.push({ path: `${locale}/outils`, title: TOOL_COPY.hub[locale].title, description: TOOL_COPY.hub[locale].description });
   for (const slug of TOOL_SLUGS) {

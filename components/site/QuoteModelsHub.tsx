@@ -3,18 +3,20 @@ import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Eyebrow, Headline, Wrap } from './Primitives';
 import { Breadcrumbs, SitePage, useSiteLayout } from './Sections';
-import { QUOTE_MODELS, chf, quoteTotals } from '../../lib/site/quoteModels';
+import { QUOTE_MODELS, chf, quoteTotals, type QuoteGroup } from '../../lib/site/quoteModels';
 import { sans, site } from '../../lib/siteTheme';
 
 // cantia.ch/modeles-devis: the quote templates, one card per trade.
 
 export const HUB_TITLE = 'Modèles de devis suisses par métier, chiffrés en CHF | Cantia';
 export const HUB_DESCRIPTION =
-  'Exemples complets de devis suisses par métier du bâtiment : positions CFC, quantités, prix unitaires en CHF, TVA 8,1 %, arrondi aux 5 centimes, conditions et tarifs en régie.';
+  '41 exemples complets de devis suisses par métier, du bâtiment aux services : positions CFC, quantités, prix unitaires en CHF, TVA 8,1 %, arrondi aux 5 centimes, conditions et tarifs en régie.';
 
-const GROUPS: { key: 'batiment' | 'services'; title: string }[] = [
+const GROUPS: { key: QuoteGroup; title: string }[] = [
   { key: 'batiment', title: 'Bâtiment et second œuvre' },
-  { key: 'services', title: 'Services' },
+  { key: 'etudes', title: 'Architecture, ingénierie et conseil' },
+  { key: 'services', title: 'Nettoyage, entretien et services' },
+  { key: 'creatifs', title: 'Communication, événementiel et location' },
 ];
 
 export function QuoteModelsHub() {
