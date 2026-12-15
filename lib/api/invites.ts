@@ -10,9 +10,61 @@ export async function listActiveInvites(organizationId: string): Promise<Organiz
     .eq('organization_id', organizationId)
     .is('used_at', null)
     .eq('revoked', false)
+    .eq('multi_use', false)
     .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false });
   return data ?? [];
+}
+
+// Team link: one reusable link to post in the team's WhatsApp group. Whoever
+// opens it and creates an account joins directly as a member, with the role
+// chosen for the link (never administrator). 30 days, switched off at any
+// time. Creating a new one switches off the previous one.
+export const TEAM_LINK_DAYS = 30;
+
+export async function getTeamLink(organizationId: string): Promise<OrganizationInvite | null> {
+  const { data } = await supabase
+    .from('organization_invites')
+    .select('*')
+    .eq('organization_id', organizationId)
+    .eq('multi_use', true)
+    .eq('revoked', false)
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return (data as OrganizationInvite | null) ?? null;
+}
+
+export async function setTeamLinkRole(id: string, roleId: string | null): Promise<string | null> {
+  const { error } = await supabase.from('organization_invites').update({ role_id: roleId }).eq('id', id);
+  return error?.message ?? null;
+}
+
+export async function createTeamLink(
+  organizationId: string,
+  userId: string | undefined,
+  roleId: string | null,
+): Promise<{ invite: OrganizationInvite | null; error: string | null }> {
+  await supabase
+    .from('organization_invites')
+    .update({ revoked: true })
+    .eq('organization_id', organizationId)
+    .eq('multi_use', true)
+    .eq('revoked', false);
+  const { data, error } = await supabase
+    .from('organization_invites')
+    .insert({
+      organization_id: organizationId,
+      created_by: userId,
+      role: 'member',
+      role_id: roleId,
+      multi_use: true,
+      expires_at: new Date(Date.now() + TEAM_LINK_DAYS * 86400000).toISOString(),
+    })
+    .select()
+    .single();
+  return { invite: (data as OrganizationInvite | null) ?? null, error: error?.message ?? null };
 }
 
 export interface InviteRole {

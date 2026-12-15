@@ -15,6 +15,8 @@ import { MandateBillingForm, mandateBillingRow, type MandateBilling } from '../.
 import { RegularVisitsForm, checkVisits, emptyRegularVisits, firstVisitDate, visitsRule, type RegularVisits } from '../../../components/chantier/RegularVisitsForm';
 import { createPlanningEvent } from '../../../lib/api/planning';
 import type { Client, Plan, ProjectFolder } from '../../../lib/types';
+import { TeamLinkCard } from '../../../components/team/TeamLinkCard';
+import { teamCopy } from '../../../lib/team/copy';
 
 type Kind = 'once' | 'regular';
 
@@ -26,7 +28,13 @@ function todayIso(): string {
 
 export default function NewChantierScreen() {
   const { t } = useTranslation();
-  const { organization, user } = useAuth();
+  const { organization, user, role } = useAuth();
+  const isAdmin = role === 'owner' || role === 'admin';
+  const tc = teamCopy();
+  // « Qui travaille sur ce chantier ? »: after the company's first chantier,
+  // while the administrator is still alone in the team.
+  const [askTeam, setAskTeam] = useState(false);
+  const [firstChantier, setFirstChantier] = useState(false);
   const params = useLocalSearchParams<{ folder?: string; kind?: string }>();
   // Asked first: a one-off job, or a regular mandate (cleaning, upkeep…)
   // whose visits are planned and whose facture is prepared every month.
@@ -98,6 +106,10 @@ export default function NewChantierScreen() {
       setSavingModules(true);
       await supabase.from('projects').update({ enabled_modules: enabledModules }).eq('id', createdId);
       setSavingModules(false);
+      if (firstChantier) {
+        setAskTeam(true);
+        return;
+      }
       router.replace(`/(app)/chantiers/${createdId}`);
     }
   }
@@ -156,6 +168,13 @@ export default function NewChantierScreen() {
         setError(planningError);
         return;
       }
+    }
+    if (isAdmin && members.length <= 1) {
+      const { count } = await supabase
+        .from('projects')
+        .select('id', { count: 'exact', head: true })
+        .eq('organization_id', organization.id);
+      setFirstChantier((count ?? 0) <= 1);
     }
     setLoading(false);
     // The row already has the DB default enabled_modules — this step just
@@ -220,7 +239,7 @@ export default function NewChantierScreen() {
         </View>
       </ScrollView>
 
-      <Modal visible={!!createdId} animationType="fade" transparent onRequestClose={confirmModules}>
+      <Modal visible={!!createdId && !askTeam} animationType="fade" transparent onRequestClose={confirmModules}>
         <View style={styles.backdrop}>
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>{t('newChantier.modulesTitle')}</Text>
@@ -247,6 +266,32 @@ export default function NewChantierScreen() {
               })}
             </ScrollView>
             <Button title={t('newChantier.continue')} icon="check" onPress={confirmModules} loading={savingModules} style={{ marginTop: spacing.lg }} />
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={askTeam} animationType="fade" transparent onRequestClose={() => router.replace(`/(app)/chantiers/${createdId}`)}>
+        <View style={styles.backdrop}>
+          <View style={styles.sheet}>
+            <ScrollView>
+              <Text style={styles.sheetTitle}>{tc.workTitle}</Text>
+              <Text style={[styles.sheetSubtitle, { marginBottom: spacing.lg }]}>{tc.workText}</Text>
+              {organization ? (
+                <TeamLinkCard
+                  bare
+                  organizationId={organization.id}
+                  organizationName={organization.name}
+                  userId={user?.id}
+                  atCapacity={plan?.max_members != null && members.length >= plan.max_members}
+                />
+              ) : null}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.lg }}>
+                <Button title={tc.workEmail} icon="mail" variant="secondary" onPress={() => router.replace('/(app)/compte/equipe?tab=invites' as never)} />
+                <Pressable onPress={() => router.replace(`/(app)/chantiers/${createdId}`)} style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm, justifyContent: 'center' }}>
+                  <Text style={{ color: colors.textMuted, fontWeight: '600', fontSize: fontSize.sm }}>{tc.workLater}</Text>
+                </Pressable>
+              </View>
+            </ScrollView>
           </View>
         </View>
       </Modal>

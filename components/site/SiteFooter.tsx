@@ -9,6 +9,7 @@ import { StatusLink } from '../StatusLink';
 import { SECTOR_KEYS, SECTOR_SLUGS, SECTORS_COPY } from '../../lib/site/sectors';
 import { SiteImage } from './SiteImage';
 import { localHref } from '../../lib/site/localPaths';
+import { googleUrl, useSiteReviews } from '../../lib/api/siteReviews';
 
 const SECTORS_TITLE = { fr: 'Secteurs', de: 'Branchen', it: 'Settori' } as const;
 
@@ -92,7 +93,10 @@ export function SiteFooter({ languageSwitcher }: { languageSwitcher?: React.Reac
                 ))}
               </View>
             </View>
-            <TrustpilotBadge locale={locale} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 22 }}>
+              <GoogleBadge locale={locale} />
+              <TrustpilotBadge locale={locale} />
+            </View>
           </View>
           {columns.map((col) => (
             <View key={col.title} style={[phone ? { width: '100%' } : { flex: 1 }]}>
@@ -142,21 +146,48 @@ function BottomLink({ label, href }: FooterLink) {
 }
 
 // Payment methods actually accepted at checkout (Stripe, CHF subscriptions):
-// Our Trustpilot page: a small badge that invites visitors to leave a
-// review. Swap in Trustpilot's own TrustBox widget once the business
-// account is set up (it then shows the score and the number of reviews).
-const TRUSTPILOT_URL = 'https://fr.trustpilot.com/review/cantia.ch';
-const TRUSTPILOT_CTA = { fr: 'Donnez votre avis', de: 'Ihre Bewertung', it: 'La vostra recensione' } as const;
+// Our Trustpilot page: a small badge that invites visitors to leave a review.
+const TRUSTPILOT_URL = { fr: 'https://fr.trustpilot.com/review/cantia.ch', de: 'https://de.trustpilot.com/review/cantia.ch', it: 'https://it.trustpilot.com/review/cantia.ch' } as const;
 function TrustpilotBadge({ locale }: { locale: 'fr' | 'de' | 'it' }) {
-  const url = locale === 'de' ? TRUSTPILOT_URL.replace('fr.', 'de.') : locale === 'it' ? TRUSTPILOT_URL.replace('fr.', 'it.') : TRUSTPILOT_URL;
+  const { settings } = useSiteReviews();
+  const score = settings.rating != null ? (locale === 'de' ? String(settings.rating) : String(settings.rating).replace('.', ',')) : null;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Trustpilot · ${TRUSTPILOT_CTA[locale]}`} style={{ textDecoration: 'none', alignSelf: 'flex-start', marginTop: 22, display: 'inline-flex' } as any}>
+    <a href={TRUSTPILOT_URL[locale]} target="_blank" rel="noopener noreferrer" aria-label={`Trustpilot · ${GOOGLE_CTA[locale]}`} style={{ textDecoration: 'none', display: 'inline-flex' } as any}>
       <Hover base={styles.trust} hover={{ borderColor: '#00B67A' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <SiteImage source={{ uri: '/reviews/trustpilot-star.svg' }} alt="" style={{ width: 18, height: 18 }} resizeMode="contain" />
           <Text style={[sans, styles.trustName]}>Trustpilot</Text>
+          {score ? (
+            <Text style={[sans, styles.trustName, { fontWeight: '600' }]}>
+              {score} <Text style={{ color: '#00B67A' }}>★</Text>
+            </Text>
+          ) : null}
         </View>
-        <Text style={[sans, styles.trustCta]}>{TRUSTPILOT_CTA[locale]} →</Text>
+        <Text style={[sans, styles.trustCta]}>{GOOGLE_CTA[locale]} →</Text>
+      </Hover>
+    </a>
+  );
+}
+
+// The Cantia place on Google: a small badge with the Google score (set in
+// the super admin, « Avis ») that invites visitors to read or leave a review.
+const GOOGLE_CTA = { fr: 'Donnez votre avis', de: 'Ihre Bewertung', it: 'La vostra recensione' } as const;
+function GoogleBadge({ locale }: { locale: 'fr' | 'de' | 'it' }) {
+  const { settings } = useSiteReviews();
+  const score = settings.google_rating != null ? (locale === 'de' ? String(settings.google_rating) : String(settings.google_rating).replace('.', ',')) : null;
+  return (
+    <a href={googleUrl(settings)} target="_blank" rel="noopener noreferrer" aria-label={`Google · ${GOOGLE_CTA[locale]}`} style={{ textDecoration: 'none', display: 'inline-flex' } as any}>
+      <Hover base={styles.trust} hover={{ borderColor: '#4285F4' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <SiteImage source={{ uri: '/reviews/google-g.svg' }} alt="" style={{ width: 17, height: 17 }} resizeMode="contain" />
+          <Text style={[sans, styles.trustName]}>Google</Text>
+          {score ? (
+            <Text style={[sans, styles.trustName, { fontWeight: '600' }]}>
+              {score} <Text style={{ color: '#FBBC04' }}>★</Text>
+            </Text>
+          ) : null}
+        </View>
+        <Text style={[sans, styles.trustCta]}>{GOOGLE_CTA[locale]} →</Text>
       </Hover>
     </a>
   );

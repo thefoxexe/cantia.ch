@@ -185,7 +185,7 @@ function LandingContent() {
           </Wrap>
         </View>
 
-        {/* Real Trustpilot reviews (components/site/Reviews.tsx) */}
+        {/* Real Google and Trustpilot reviews (components/site/Reviews.tsx) */}
         <View style={[styles.section, { backgroundColor: site.white, paddingVertical: phone ? 53 : 86 }]}>
           <Wrap>
             <ReviewsSection locale={locale} phone={phone} titleSize={h2Size} />

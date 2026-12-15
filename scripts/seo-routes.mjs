@@ -7,7 +7,8 @@ import { SHORT_TITLES } from './seo-short-titles.mjs';
 import { SUBTRADE_CRUMBS, SUBTRADE_SEO } from './subtrade-seo-data.generated.mjs';
 
 // Home page FAQ, shared with app/index.tsx (shown there, FAQPage here).
-// Real Trustpilot reviews shown on the home page (components/site/Reviews.tsx).
+// Real reviews shown on the home page (components/site/Reviews.tsx), each
+// with the platform it was copied from (Google or Trustpilot).
 // Live list from the super admin (table site_reviews) when the build can
 // reach the database, else the copy in lib/site/reviews.json.
 export const REVIEWS = await (async () => {
@@ -16,29 +17,39 @@ export const REVIEWS = await (async () => {
   const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return fallback;
   try {
-    const res = await fetch(`${url}/rest/v1/site_reviews?select=name,rating,title,body,review_date&visible=eq.true&order=review_date.desc`, {
+    const res = await fetch(`${url}/rest/v1/site_reviews?select=source,name,rating,title,body,review_date&visible=eq.true&order=review_date.desc`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return fallback;
     const rows = await res.json();
-    return Array.isArray(rows) && rows.length ? rows.map((r) => ({ name: r.name, rating: r.rating, title: r.title ?? '', text: r.body, date: r.review_date })) : fallback;
+    return Array.isArray(rows) && rows.length ? rows.map((r) => ({ source: r.source === 'google' ? 'google' : 'trustpilot', name: r.name, rating: r.rating, title: r.title ?? '', text: r.body, date: r.review_date })) : fallback;
   } catch {
     return fallback;
   }
 })();
-// The Trustpilot score copied in the super admin (null when not set).
+// The Google score and number of reviews copied in the super admin
+// ({ rating: null } when not set), and the link of the Cantia place.
+export const GOOGLE_REVIEWS = 'https://maps.app.goo.gl/nbzoiKqe7PVQfqfF6';
 export const REVIEW_RATING = await (async () => {
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
+  const none = { rating: null, count: null, url: GOOGLE_REVIEWS, trustpilot: null, trustpilotCount: null };
+  if (!url || !key) return none;
   try {
-    const res = await fetch(`${url}/rest/v1/site_review_settings?select=rating`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null;
-    const rows = await res.json();
-    return rows?.[0]?.rating != null ? Number(rows[0].rating) : null;
+    const res = await fetch(`${url}/rest/v1/site_review_settings?select=google_rating,google_count,google_url,rating,trustpilot_count`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return none;
+    const row = (await res.json())?.[0];
+    if (!row) return none;
+    return {
+      rating: row.google_rating != null ? Number(row.google_rating) : null,
+      count: row.google_count != null ? Number(row.google_count) : null,
+      url: row.google_url || GOOGLE_REVIEWS,
+      trustpilot: row.rating != null ? Number(row.rating) : null,
+      trustpilotCount: row.trustpilot_count != null ? Number(row.trustpilot_count) : null,
+    };
   } catch {
-    return null;
+    return none;
   }
 })();
 export const TRUSTPILOT = 'https://fr.trustpilot.com/review/cantia.ch';
@@ -5327,7 +5338,7 @@ export function jsonLdFor(url, route) {
       inLanguage: locale,
       publisher: { '@id': `${SITE}/#organization` },
       offers: { '@type': 'AggregateOffer', priceCurrency: 'CHF', lowPrice: '39', highPrice: '129', offerCount: '3' },
-      // The reviews the home page shows, as published on Trustpilot (French
+      // The reviews the home page shows, as published on Google or Trustpilot (French
       // originals). Only where they are visible: the home page.
       ...(localeAndBareOf(routePath).bare === ''
         ? {
@@ -5339,7 +5350,7 @@ export function jsonLdFor(url, route) {
               reviewBody: r.text,
               inLanguage: 'fr-CH',
               reviewRating: { '@type': 'Rating', ratingValue: String(r.rating), bestRating: '5', worstRating: '1' },
-              publisher: { '@type': 'Organization', name: 'Trustpilot', url: TRUSTPILOT },
+              publisher: r.source === 'google' ? { '@type': 'Organization', name: 'Google', url: REVIEW_RATING.url } : { '@type': 'Organization', name: 'Trustpilot', url: TRUSTPILOT },
             })),
           }
         : {}),

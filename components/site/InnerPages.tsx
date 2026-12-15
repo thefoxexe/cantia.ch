@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { Btn, Eyebrow, Headline, KeywordH1, Hover, TextLink, Wrap } from './Primitives';
@@ -22,6 +22,7 @@ import { SurMesureContactForm } from '../SurMesureContactForm';
 import { ContactForm } from '../ContactForm';
 import { HeroDevices } from './HeroDevices';
 import { BrandLockup } from '../brand/Logo';
+import { supabase } from '../../lib/supabase';
 
 type IconName = React.ComponentProps<typeof Feather>['name'];
 const HOME = { fr: 'Accueil', de: 'Startseite', it: 'Home' } as const;
@@ -513,6 +514,121 @@ export function StartPage() {
 
 // ─── Ordinateur & téléphone ─────────────────────────────────────────────────
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Sign-up for the Android test on Google Play: the address of the visitor's
+// Google account goes to android_testers (join_android_beta), and the team
+// adds it by hand to the testers list in the Play Console (super admin,
+// "Testeurs Android"). No e-mail is sent from here.
+function AndroidBeta() {
+  const locale = useSiteLocale();
+  const b = INNER_COPY[locale].app.beta;
+  const { phone } = useSiteLayout();
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [trap, setTrap] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async () => {
+    const clean = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(clean)) {
+      setError(b.invalid);
+      return;
+    }
+    setError(null);
+    if (trap) {
+      setState('done');
+      return;
+    }
+    setState('sending');
+    const { error: err } = await supabase.rpc('join_android_beta', { p_email: clean, p_name: name.trim() || null, p_locale: locale });
+    if (err) {
+      setState('idle');
+      setError(b.error);
+      return;
+    }
+    setState('done');
+  };
+
+  return (
+    <View style={[styles.betaWrap, phone && { flexDirection: 'column', gap: 28 }]}>
+      <View style={phone ? undefined : { flex: 1 }}>
+        <Headline level={2} plain={b.plain} accent={b.accent} size={phone ? 30 : 38} style={{ letterSpacing: -1 }} />
+        <Text style={[sans, styles.betaLead]}>{b.text}</Text>
+        <View style={{ gap: 12, marginTop: 22 }}>
+          {b.points.map((pt) => (
+            <View key={pt} style={{ flexDirection: 'row', gap: 10 }}>
+              <Feather name="check" size={15} color={site.green} style={{ marginTop: 3 }} />
+              <Text style={[sans, styles.betaPoint]}>{pt}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={[styles.betaCard, phone ? { alignSelf: 'stretch' } : { flex: 0.9 }]}>
+        {state === 'done' ? (
+          <View style={{ gap: 10 }}>
+            <Feather name="check-circle" size={22} color={site.green} />
+            <Text style={[sans, styles.betaDoneTitle]}>{b.doneTitle}</Text>
+            <Text style={[sans, styles.betaPoint]}>{b.doneText}</Text>
+          </View>
+        ) : (
+          <View style={{ gap: 14 }}>
+            <View style={{ gap: 6 }}>
+              <Text style={[sans, styles.betaLabel]}>{b.emailLabel}</Text>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder={b.emailPlaceholder}
+                placeholderTextColor="#9a9e90"
+                accessibilityLabel={b.emailLabel}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                onSubmitEditing={submit}
+                style={[sans, styles.betaInput]}
+              />
+            </View>
+            <View style={{ gap: 6 }}>
+              <Text style={[sans, styles.betaLabel]}>{b.nameLabel}</Text>
+              <TextInput
+                value={name}
+                onChangeText={setName}
+                placeholder={b.namePlaceholder}
+                placeholderTextColor="#9a9e90"
+                accessibilityLabel={b.nameLabel}
+                autoComplete="name"
+                maxLength={120}
+                style={[sans, styles.betaInput]}
+              />
+            </View>
+            {Platform.OS === 'web' ? (
+              <TextInput
+                value={trap}
+                onChangeText={setTrap}
+                {...({ tabIndex: -1, 'aria-hidden': true } as object)}
+                autoComplete="off"
+                style={styles.betaTrap}
+              />
+            ) : null}
+            {error ? <Text style={[sans, styles.betaError]}>{error}</Text> : null}
+            <Pressable
+              onPress={submit}
+              disabled={state === 'sending'}
+              accessibilityRole="button"
+              style={({ hovered }: any) => [styles.betaBtn, hovered && { backgroundColor: site.rust }, state === 'sending' && { opacity: 0.6 }]}
+            >
+              <Text style={[sans, styles.betaBtnText]}>{state === 'sending' ? b.sending : b.submit}</Text>
+              <Feather name="arrow-right" size={14} color="#fff" />
+            </Pressable>
+            <Text style={[sans, styles.betaPrivacy]}>{b.privacy}</Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
 export function AppPage() {
   const locale = useSiteLocale();
   const c = INNER_COPY[locale].app;
@@ -590,6 +706,10 @@ export function AppPage() {
       </Section>
 
       <Section>
+        <AndroidBeta />
+      </Section>
+
+      <Section white>
         <SectionHead eyebrow={t('telechargementPage.appsTitle')} plain={c.spacesPlain} accent={c.spacesAccent} text={t('telechargementPage.appsLead')} />
         <Grid>
           {spaces.map((s) => (
@@ -598,7 +718,7 @@ export function AppPage() {
         </Grid>
       </Section>
 
-      <Section white>
+      <Section>
         <Faq eyebrow={c.faqEyebrow} title={c.faqTitle} items={c.faq} />
       </Section>
     </SitePage>
@@ -680,6 +800,18 @@ export function ContactPage() {
 }
 
 const styles = StyleSheet.create({
+  betaWrap: { flexDirection: 'row', gap: 56, alignItems: 'flex-start' },
+  betaCard: { backgroundColor: site.white, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 26 },
+  betaLead: { fontSize: 15, lineHeight: 25, color: site.muted, marginTop: 16, maxWidth: 520 },
+  betaPoint: { flex: 1, fontSize: 14, lineHeight: 22, color: site.muted },
+  betaDoneTitle: { fontSize: 19, lineHeight: 26, color: site.ink },
+  betaLabel: { fontSize: 13, fontWeight: '600', color: site.ink },
+  betaInput: { borderWidth: 1, borderColor: site.line, borderRadius: 9, paddingHorizontal: 13, paddingVertical: 11, fontSize: 15, color: site.ink, backgroundColor: '#fff' },
+  betaTrap: { position: 'absolute', left: -9999, width: 1, height: 1, opacity: 0 },
+  betaError: { fontSize: 13, color: '#b3261e' },
+  betaBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: site.copper, borderRadius: 999, paddingVertical: 13, paddingHorizontal: 20 },
+  betaBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  betaPrivacy: { fontSize: 12, lineHeight: 18, color: site.muted },
   setupOffers: { flexDirection: 'row', gap: 20, marginTop: 8 },
   setupOffer: { backgroundColor: site.bg, borderWidth: 1, borderColor: site.line, borderRadius: 14, padding: 28 },
   setupOfferMain: { borderColor: site.copper, borderWidth: 2 },

@@ -36,6 +36,7 @@ export const NAV_GROUPS: { title: string | null; items: NavItem[] }[] = [
     title: 'Croissance',
     items: [
       { href: '/(admin)/trafic', label: 'Trafic', icon: 'compass', desc: 'D’où viennent les visites et les inscriptions.' },
+      { href: '/(admin)/testeurs', label: 'Testeurs Android', icon: 'smartphone', desc: 'Les inscriptions au test de l’app Android, à ajouter dans la Play Console.' },
       { href: '/(admin)/blog-leads', label: 'Blog & leads', icon: 'download', desc: 'Les e-mails captés et ce que rapporte chaque article.' },
     ],
   },
@@ -50,7 +51,7 @@ export const NAV_GROUPS: { title: string | null; items: NavItem[] }[] = [
     title: 'Communication',
     items: [
       { href: '/(admin)/newsletter', label: 'E-mails', icon: 'mail', desc: 'Écrire à vos clients, fiduciaires, partenaires ou à n’importe quelle adresse.' },
-      { href: '/(admin)/avis', label: 'Avis', icon: 'star', desc: 'La note et les avis Trustpilot affichés sur cantia.ch.' },
+      { href: '/(admin)/avis', label: 'Avis', icon: 'star', desc: 'La note Google et les avis (Google ou Trustpilot) affichés sur cantia.ch.' },
       { href: '/(admin)/tutoriels', label: 'Tutoriels', icon: 'video', desc: 'Le plan de tournage des vidéos, chapitre par chapitre.' },
     ],
   },

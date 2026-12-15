@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import Svg, { Polygon } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
+import { GOOGLE_REVIEWS_URL } from '../lib/api/siteReviews';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from '../lib/translations';
@@ -9,11 +10,11 @@ import { useAuth } from '../lib/auth-context';
 import { IS_DEMO } from '../lib/demo';
 import { colors, spacing } from '../lib/theme';
 
-// Trustpilot review invitation, bottom right above the assistant button: a
-// small badge "Votre avis compte · Notez-nous sur Trustpilot" with the
-// Trustpilot star; a tap opens the review page, the cross closes it. Shown
-// to every user alike (Trustpilot's rules: no picking only happy customers,
-// no reward), a few seconds after the app opens. Closed with the cross:
+// Google review invitation, bottom right above the assistant button: a
+// small badge "Votre avis compte · Notez-nous sur Google" with the Google
+// logo; a tap opens the Cantia place on Google, the cross closes it. Shown
+// to every user alike (Google's rules: no picking only happy customers, no
+// reward), a few seconds after the app opens. Closed with the cross:
 // back a week later. Clicked: never again on this device.
 
 const DELAY_MS = 20 * 1000;
@@ -21,28 +22,24 @@ const LATER_DAYS = 7;
 
 type Locale = 'fr' | 'de' | 'it';
 
-const LINK: Record<Locale, string> = {
-  fr: 'https://fr.trustpilot.com/evaluate/cantia.ch',
-  de: 'https://de.trustpilot.com/evaluate/cantia.ch',
-  it: 'https://it.trustpilot.com/evaluate/cantia.ch',
-};
 
 const COPY: Record<Locale, { title: string; on: string; label: string; close: string }> = {
-  fr: { title: 'Votre avis compte', on: 'Notez-nous sur', label: 'Donner votre avis sur Trustpilot', close: 'Fermer' },
-  de: { title: 'Ihre Meinung zählt', on: 'Bewerten Sie uns auf', label: 'Bewertung auf Trustpilot abgeben', close: 'Schliessen' },
-  it: { title: 'La vostra opinione conta', on: 'Valutateci su', label: 'Lasciare una recensione su Trustpilot', close: 'Chiudere' },
+  fr: { title: 'Votre avis compte', on: 'Notez-nous sur', label: 'Donner votre avis sur Google', close: 'Fermer' },
+  de: { title: 'Ihre Meinung zählt', on: 'Bewerten Sie uns auf', label: 'Bewertung auf Google abgeben', close: 'Schliessen' },
+  it: { title: 'La vostra opinione conta', on: 'Valutateci su', label: 'Lasciare una recensione su Google', close: 'Chiudere' },
 };
 
-const STAR_POINTS = '12,1.1 14.7,8.88 22.94,9.05 16.37,14.02 18.76,21.9 12,17.2 5.24,21.9 7.63,14.02 1.06,9.05 9.3,8.88';
-
-// Trustpilot logo: green star and wordmark.
-function TrustpilotLogo() {
+// Google logo: the « G » in its four colours and the name.
+function GoogleLogo() {
   return (
     <View style={styles.logo}>
-      <Svg width={16} height={16} viewBox="0 0 24 24">
-        <Polygon points={STAR_POINTS} fill="#00B67A" />
+      <Svg width={15} height={15} viewBox="0 0 48 48">
+        <Path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+        <Path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+        <Path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+        <Path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
       </Svg>
-      <Text style={styles.wordmark}>Trustpilot</Text>
+      <Text style={styles.wordmark}>Google</Text>
     </View>
   );
 }
@@ -99,7 +96,7 @@ export function ReviewPrompt() {
     <Animated.View style={[styles.wrap, place, pop]}>
       <Pressable
         onPress={() => {
-          Linking.openURL(LINK[locale]);
+          Linking.openURL(GOOGLE_REVIEWS_URL);
           close('done');
         }}
         style={({ hovered }: any) => [styles.badge, hovered && styles.badgeHover]}
@@ -109,7 +106,7 @@ export function ReviewPrompt() {
         <Text style={styles.title}>{c.title}</Text>
         <View style={styles.row}>
           <Text style={styles.on}>{c.on}</Text>
-          <TrustpilotLogo />
+          <GoogleLogo />
         </View>
       </Pressable>
       <Pressable onPress={() => close('later')} hitSlop={8} style={styles.close} accessibilityLabel={c.close}>
