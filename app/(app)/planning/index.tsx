@@ -76,6 +76,14 @@ function startOfWeek(d: Date): Date {
   return date;
 }
 
+// ISO 8601 week number (the week with the year's first Thursday is week 1).
+function isoWeek(d: Date): number {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+}
+
 function addDays(d: Date, n: number): Date {
   const next = new Date(d);
   next.setDate(next.getDate() + n);
@@ -211,8 +219,25 @@ export default function PlanningScreen() {
   }, [view, period.start, period.end, weekStart]);
   // What is loaded: the week (also for the day view), or the month grid.
   const monthKey = `${cursor.getFullYear()}-${cursor.getMonth()}`;
-  // A long period gets narrower days (it scrolls sideways past the card).
-  const dayWidth = Math.max(days.length > 14 ? 56 : DAY_COL_WIDTH, Math.floor((gridWidth - memberColWidth - 2) / days.length));
+  // The free period is shown as one table per week (Monday to Sunday), one
+  // under the other, so every column keeps the width of a normal week.
+  const dayWidth = Math.max(DAY_COL_WIDTH, Math.floor((gridWidth - memberColWidth - 2) / (view === 'range' ? 7 : days.length)));
+  const periodWeeks = useMemo(() => {
+    if (view !== 'range') return [];
+    const weeks: { start: Date; cells: { day: Date; out: boolean }[] }[] = [];
+    let monday = startOfWeek(fromIso(period.start));
+    const last = fromIso(period.end);
+    while (monday <= last) {
+      const cells = Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(monday, i);
+        const iso = toIso(day);
+        return { day, out: iso < period.start || iso > period.end };
+      });
+      weeks.push({ start: monday, cells });
+      monday = addDays(monday, 7);
+    }
+    return weeks;
+  }, [view, period.start, period.end]);
   const range = useMemo(() => {
     if (view === 'month') {
       const { start, end } = monthGridRange(cursor);
@@ -486,6 +511,113 @@ export default function PlanningScreen() {
     );
   }
 
+  // One people × days table: the week, or one week of a free period
+  // (days outside the period stay empty and greyed).
+  const renderGrid = (cells: { day: Date; out: boolean }[]) => (
+            <View style={[styles.gridRow, styles.gridCard]} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
+              {/* Member axis — stays put while the day grid scrolls horizontally. */}
+              <View style={{ width: memberColWidth }}>
+                <View style={styles.cornerCell}>
+                  <Text style={styles.cornerText}>{t('planning.people')}</Text>
+                </View>
+                {visibleMembers.map((m) => (
+                  <View key={m.id} style={styles.memberCell}>
+                    <View style={[styles.memberAvatar, { backgroundColor: tint(colorForProject(m.id), '24') }]}>
+                      <Text style={[styles.memberAvatarText, { color: colorForProject(m.id) }]}>{initials(m.label)}</Text>
+                    </View>
+                    <Text style={styles.memberName} numberOfLines={2}>
+                      {m.label}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View>
+                  <View style={styles.dayHeaderRow}>
+                    {cells.map(({ day, out }) => {
+                      const isToday = toIso(day) === toIso(new Date());
+                      return (
+                        <Pressable
+                          disabled={out}
+                          key={toIso(day)}
+                          onPress={() => {
+                            setCursor(day);
+                            setView('day');
+                          }}
+                          style={[styles.dayHeaderCell, { width: dayWidth }, isWeekend(day) && styles.weekendCell, out && styles.outCell]}
+                        >
+                          <Text style={[styles.dayHeaderLabel, isToday && styles.dayHeaderLabelToday]}>
+                            {t(`planning.${DAY_LABEL_KEYS[(day.getDay() + 6) % 7]}`)}
+                          </Text>
+                          <View style={[styles.dayNumber, isToday && styles.dayNumberToday]}>
+                            <Text style={[styles.dayHeaderDate, isToday && { color: '#fff' }]}>{day.getDate()}</Text>
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+
+                  {visibleMembers.map((m) => (
+                    <View key={m.id} style={styles.gridDataRow}>
+                      {cells.map(({ day, out }) => {
+                        if (out) return <View key={toIso(day)} style={[styles.dayCell, { width: dayWidth }, styles.outCell]} />;
+                        const cellAssignments = assignmentsForCell(day, m.id);
+                        const isToday = toIso(day) === toIso(new Date());
+                        const iso = toIso(day);
+                        return (
+                          <Pressable
+                            key={iso}
+                            onPress={() => openCreateForm(day, m.id)}
+                            style={({ hovered }: any) => [styles.dayCell, { width: dayWidth }, isWeekend(day) && styles.weekendCell, isToday && styles.dayCellToday, hovered && styles.dayCellHover]}
+                          >
+                            {cellAssignments.slice(0, cellAssignments.length > 2 ? 1 : 2).map((a) => {
+                              const isStart = a.starts_on === iso;
+                              const isEnd = a.ends_on === iso;
+                              // Every day of a multi-day job says what it is, not only the first.
+                              const showLabel = true;
+                              const label = a.masked ? t('planning.privateBusy') : eventLabel(a);
+                              const time = isStart && a.start_time ? `${hm(a.start_time)}${a.end_time && a.ends_on === a.starts_on ? `–${hm(a.end_time)}` : ''} ` : '';
+                              return (
+                                <Pressable
+                                  key={a.id}
+                                  onPress={() => openEditForm(a)}
+                                  disabled={a.masked}
+                                  style={[
+                                    styles.assignmentBar,
+                                    { backgroundColor: a.masked ? colors.surfaceAlt : tint(projectColor(a.project_id)) },
+                                    isStart ? [styles.assignmentBarStart, { borderLeftColor: a.masked ? colors.border : projectColor(a.project_id) }] : styles.assignmentBarNoStart,
+                                    isEnd ? styles.assignmentBarEnd : styles.assignmentBarNoEnd,
+                                  ]}
+                                >
+                                  {showLabel ? (
+                                    <View style={styles.assignmentBarInner}>
+                                      {a.is_private ? <Feather name="lock" size={9} color={a.masked ? colors.textMuted : projectColor(a.project_id)} /> : null}
+                                      {a.occurrence_of || a.series_id ? <Feather name="repeat" size={9} color={projectColor(a.project_id)} /> : null}
+                                      <Text style={[styles.assignmentBarText, { color: a.masked ? colors.textMuted : colors.text }]} numberOfLines={1}>
+                                        {time ? <Text style={[styles.assignmentBarTime, { color: a.masked ? colors.textMuted : projectColor(a.project_id) }]}>{time}</Text> : null}
+                                        {label}
+                                      </Text>
+                                    </View>
+                                  ) : null}
+                                </Pressable>
+                              );
+                            })}
+                            {cellAssignments.length > 2 ? (
+                              <Pressable onPress={() => openEditForm(cellAssignments.find((x) => !x.masked) ?? cellAssignments[1])} hitSlop={4}>
+                                <Text style={styles.moreText}>+{cellAssignments.length - 1}</Text>
+                              </Pressable>
+                            ) : null}
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  ))}
+                </View>
+              </ScrollView>
+            </View>
+  );
+
   return (
     <AppScreen style={{ padding: phone ? spacing.md : spacing.xl }}>
       <View style={styles.container}>
@@ -697,111 +829,25 @@ export default function PlanningScreen() {
             contentContainerStyle={{ paddingBottom: spacing.xxl * 3 }}
             refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />}
           >
-            <View style={[styles.gridRow, styles.gridCard]} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
-              {/* Member axis — stays put while the day grid scrolls horizontally. */}
-              <View style={{ width: memberColWidth }}>
-                <View style={styles.cornerCell}>
-                  <Text style={styles.cornerText}>{t('planning.people')}</Text>
-                </View>
-                {visibleMembers.map((m) => (
-                  <View key={m.id} style={styles.memberCell}>
-                    <View style={[styles.memberAvatar, { backgroundColor: tint(colorForProject(m.id), '24') }]}>
-                      <Text style={[styles.memberAvatarText, { color: colorForProject(m.id) }]}>{initials(m.label)}</Text>
+            {view === 'range'
+              ? periodWeeks.map((w) => {
+                  const inside = w.cells.filter((c) => !c.out);
+                  const from = inside[0].day;
+                  const to = inside[inside.length - 1].day;
+                  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString(`${getAppLocale()}-CH`, opts);
+                  return (
+                    <View key={toIso(w.start)} style={{ marginBottom: spacing.lg }}>
+                      <View style={styles.weekTitleRow}>
+                        <Text style={styles.weekTitle}>{t('planning.weekNumber', { n: isoWeek(w.start) })}</Text>
+                        <Text style={styles.weekRange}>
+                          {fmt(from, { day: 'numeric', month: from.getMonth() === to.getMonth() ? undefined : 'short' })} – {fmt(to, { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </Text>
+                      </View>
+                      {renderGrid(w.cells)}
                     </View>
-                    <Text style={styles.memberName} numberOfLines={2}>
-                      {m.label}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View>
-                  <View style={styles.dayHeaderRow}>
-                    {days.map((day) => {
-                      const isToday = toIso(day) === toIso(new Date());
-                      return (
-                        <Pressable
-                          key={toIso(day)}
-                          onPress={() => {
-                            setCursor(day);
-                            setView('day');
-                          }}
-                          style={[styles.dayHeaderCell, { width: dayWidth }, isWeekend(day) && styles.weekendCell]}
-                        >
-                          {view === 'range' ? (
-                            <Text style={styles.dayHeaderMonth} numberOfLines={1}>
-                              {day.getDate() === 1 || toIso(day) === period.start ? day.toLocaleDateString(`${getAppLocale()}-CH`, { month: 'short' }) : '\u00a0'}
-                            </Text>
-                          ) : null}
-                          <Text style={[styles.dayHeaderLabel, isToday && styles.dayHeaderLabelToday]}>
-                            {t(`planning.${DAY_LABEL_KEYS[(day.getDay() + 6) % 7]}`)}
-                          </Text>
-                          <View style={[styles.dayNumber, isToday && styles.dayNumberToday]}>
-                            <Text style={[styles.dayHeaderDate, isToday && { color: '#fff' }]}>{day.getDate()}</Text>
-                          </View>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-
-                  {visibleMembers.map((m) => (
-                    <View key={m.id} style={styles.gridDataRow}>
-                      {days.map((day) => {
-                        const cellAssignments = assignmentsForCell(day, m.id);
-                        const isToday = toIso(day) === toIso(new Date());
-                        const iso = toIso(day);
-                        return (
-                          <Pressable
-                            key={iso}
-                            onPress={() => openCreateForm(day, m.id)}
-                            style={({ hovered }: any) => [styles.dayCell, { width: dayWidth }, isWeekend(day) && styles.weekendCell, isToday && styles.dayCellToday, hovered && styles.dayCellHover]}
-                          >
-                            {cellAssignments.slice(0, cellAssignments.length > 2 ? 1 : 2).map((a) => {
-                              const isStart = a.starts_on === iso;
-                              const isEnd = a.ends_on === iso;
-                              // Every day of a multi-day job says what it is, not only the first.
-                              const showLabel = true;
-                              const label = a.masked ? t('planning.privateBusy') : eventLabel(a);
-                              const time = isStart && a.start_time ? `${hm(a.start_time)}${a.end_time && a.ends_on === a.starts_on ? `–${hm(a.end_time)}` : ''} ` : '';
-                              return (
-                                <Pressable
-                                  key={a.id}
-                                  onPress={() => openEditForm(a)}
-                                  disabled={a.masked}
-                                  style={[
-                                    styles.assignmentBar,
-                                    { backgroundColor: a.masked ? colors.surfaceAlt : tint(projectColor(a.project_id)) },
-                                    isStart ? [styles.assignmentBarStart, { borderLeftColor: a.masked ? colors.border : projectColor(a.project_id) }] : styles.assignmentBarNoStart,
-                                    isEnd ? styles.assignmentBarEnd : styles.assignmentBarNoEnd,
-                                  ]}
-                                >
-                                  {showLabel ? (
-                                    <View style={styles.assignmentBarInner}>
-                                      {a.is_private ? <Feather name="lock" size={9} color={a.masked ? colors.textMuted : projectColor(a.project_id)} /> : null}
-                                      {a.occurrence_of || a.series_id ? <Feather name="repeat" size={9} color={projectColor(a.project_id)} /> : null}
-                                      <Text style={[styles.assignmentBarText, { color: a.masked ? colors.textMuted : colors.text }]} numberOfLines={1}>
-                                        {time ? <Text style={[styles.assignmentBarTime, { color: a.masked ? colors.textMuted : projectColor(a.project_id) }]}>{time}</Text> : null}
-                                        {label}
-                                      </Text>
-                                    </View>
-                                  ) : null}
-                                </Pressable>
-                              );
-                            })}
-                            {cellAssignments.length > 2 ? (
-                              <Pressable onPress={() => openEditForm(cellAssignments.find((x) => !x.masked) ?? cellAssignments[1])} hitSlop={4}>
-                                <Text style={styles.moreText}>+{cellAssignments.length - 1}</Text>
-                              </Pressable>
-                            ) : null}
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                  ))}
-                </View>
-              </ScrollView>
-            </View>
+                  );
+                })
+              : renderGrid(days.map((day) => ({ day, out: false })))}
 
             <View style={styles.legendRow}>
               {projects.map((p) => (
@@ -1036,6 +1082,10 @@ export default function PlanningScreen() {
 }
 
 const styles = StyleSheet.create({
+  outCell: { backgroundColor: colors.surfaceAlt, opacity: 0.45 },
+  weekTitleRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm, marginBottom: spacing.xs, paddingHorizontal: 2 },
+  weekTitle: { fontSize: 13, fontWeight: '700', color: colors.text },
+  weekRange: { fontSize: 12, color: colors.textMuted },
   calendarNotice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderWidth: 1, borderColor: colors.success, borderRadius: radius.md, backgroundColor: colors.surface, marginBottom: spacing.md },
   container: {
     flex: 1,

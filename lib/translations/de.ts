@@ -2162,6 +2162,7 @@ export const de: TranslationDict = {
     periodHint: "Tippen Sie auf den ersten und dann auf den letzten Tag.",
     periodPickEnd: "letzten Tag wählen",
     periodApply: "Anzeigen",
+    weekNumber: 'Woche {{n}}',
     periodMax: "Bis zu drei Monate. Tippen Sie auf einen anderen Tag, um neu zu beginnen.",
     period2w: "2 Wochen",
     period4w: "4 Wochen",

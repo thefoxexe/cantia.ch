@@ -2148,6 +2148,7 @@ export const fr = {
     periodHint: "Touchez le premier jour, puis le dernier.",
     periodPickEnd: "choisissez le dernier jour",
     periodApply: "Afficher",
+    weekNumber: 'Semaine {{n}}',
     periodMax: "Jusqu’à trois mois. Touchez un autre jour pour recommencer.",
     period2w: "2 semaines",
     period4w: "4 semaines",
