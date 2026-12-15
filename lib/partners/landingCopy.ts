@@ -44,7 +44,7 @@ export type LandingCopy = {
   };
   recommend: { eyebrow: string; title: string };
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
-  final: { title: string; text: string; cta: string; write: string };
+  final: { title: string; text: string; cta: string; write: string; guide: string; guideUrl: string };
 };
 
 export const LANDING_COPY: Record<PartnersLocale, LandingCopy> = {
@@ -170,7 +170,7 @@ export const LANDING_COPY: Record<PartnersLocale, LandingCopy> = {
         { q: 'Y a-t-il des frais ou une durée minimale ?', a: 'Non. Aucun frais d’adhésion et aucune durée minimale : un partenariat se construit dans la durée parce qu’il fonctionne, pas parce qu’un contrat l’impose.' },
       ],
     },
-    final: { title: 'Parlons d’un partenariat.', text: 'Créez votre espace ou écrivez-nous directement : nous prenons le temps de faire connaissance.', cta: 'Devenir partenaire', write: 'Écrire à l’équipe' },
+    final: { title: 'Parlons d’un partenariat.', text: 'Créez votre espace ou écrivez-nous directement : nous prenons le temps de faire connaissance.', cta: 'Devenir partenaire', write: 'Écrire à l’équipe', guide: 'Télécharger le guide du partenaire (PDF)', guideUrl: '/cantia-partners-guide-partenaire.pdf' },
   },
   de: {
     meta: {
@@ -294,7 +294,7 @@ export const LANDING_COPY: Record<PartnersLocale, LandingCopy> = {
         { q: 'Gibt es Kosten oder eine Mindestdauer?', a: 'Nein. Keine Beitrittsgebühr und keine Mindestdauer: Eine Partnerschaft hält, weil sie funktioniert, nicht weil ein Vertrag es verlangt.' },
       ],
     },
-    final: { title: 'Sprechen wir über eine Partnerschaft.', text: 'Erstellen Sie Ihren Bereich oder schreiben Sie uns direkt: Wir nehmen uns Zeit, Sie kennenzulernen.', cta: 'Partner werden', write: 'Dem Team schreiben' },
+    final: { title: 'Sprechen wir über eine Partnerschaft.', text: 'Erstellen Sie Ihren Bereich oder schreiben Sie uns direkt: Wir nehmen uns Zeit, Sie kennenzulernen.', cta: 'Partner werden', write: 'Dem Team schreiben', guide: 'Leitfaden für Partner herunterladen (PDF)', guideUrl: '/cantia-partners-leitfaden-partner.pdf' },
   },
   it: {
     meta: {
@@ -418,6 +418,6 @@ export const LANDING_COPY: Record<PartnersLocale, LandingCopy> = {
         { q: 'Ci sono costi o una durata minima?', a: 'No. Nessuna quota di adesione e nessuna durata minima: una partnership dura perché funziona, non perché un contratto lo impone.' },
       ],
     },
-    final: { title: 'Parliamo di una partnership.', text: 'Crei il suo spazio o ci scriva direttamente: ci prendiamo il tempo di conoscerci.', cta: 'Diventare partner', write: 'Scrivere al team' },
+    final: { title: 'Parliamo di una partnership.', text: 'Crei il suo spazio o ci scriva direttamente: ci prendiamo il tempo di conoscerci.', cta: 'Diventare partner', write: 'Scrivere al team', guide: 'Scaricare la guida del partner (PDF)', guideUrl: '/cantia-partners-guida-partner.pdf' },
   },
 };
