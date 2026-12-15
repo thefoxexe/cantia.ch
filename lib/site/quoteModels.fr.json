@@ -1,0 +1,557 @@
+[
+  {
+    "slug": "electricien",
+    "trade": "Électricien",
+    "group": "batiment",
+    "tradePage": "electricien",
+    "seoTitle": "Modèle de devis électricien suisse (CHF, TVA 8,1 %, OIBT) | Cantia",
+    "seoDescription": "Exemple complet de devis d’électricien en Suisse : rénovation d’un 4,5 pièces, tableau, prises, câblage, contrôle final OIBT et rapport de sécurité, prix en CHF et TVA 8,1 %.",
+    "h1": "Modèle de devis électricien,",
+    "h1Accent": "chiffré pour la Suisse.",
+    "summary": "Un devis d’électricien suisse détaille le tableau, les points d’utilisation (prises, interrupteurs, points lumineux), le câblage au mètre et les contrôles imposés par l’OIBT : contrôle final et rapport de sécurité. Pour rénover l’électricité d’un appartement de 4,5 pièces en Suisse romande, comptez environ CHF 20’000 à 30’000 TTC.",
+    "updated": "2026-12-15",
+    "company": { "name": "Exemple Électricité Sàrl", "address": "Rue de l’Exemple 12, 1004 Lausanne", "ide": "CHE-000.000.001 TVA" },
+    "client": { "name": "M. et Mme Exemple", "address": "Chemin du Modèle 5, 1018 Lausanne" },
+    "quote": { "number": "2026-0142", "date": "2026-12-10", "object": "Rénovation complète de l’installation électrique d’un appartement de 4,5 pièces (95 m²), logement inoccupé pendant les travaux.", "site": "Chemin du Modèle 5, 1018 Lausanne" },
+    "chapters": [
+      {
+        "title": "Travaux préparatoires",
+        "lines": [
+          { "label": "Installation de chantier, protection des sols et des accès", "qty": 1, "unit": "fft", "price": 380 },
+          { "label": "Mise hors tension, consignation et démontage de l’ancienne installation", "detail": "Prises, interrupteurs, luminaires et ancien tableau, tri et évacuation des déchets", "qty": 1, "unit": "fft", "price": 1150 }
+        ]
+      },
+      {
+        "code": "231",
+        "title": "Appareils à courant fort",
+        "lines": [
+          { "label": "Tableau de distribution encastré, 3 rangées", "detail": "Disjoncteurs de ligne et disjoncteurs différentiels 30 mA (FI/LS), bornier, repérage", "qty": 1, "unit": "pce", "price": 2450 },
+          { "label": "Parafoudre type 2", "qty": 1, "unit": "pce", "price": 420 }
+        ]
+      },
+      {
+        "code": "232",
+        "title": "Installations à courant fort",
+        "lines": [
+          { "label": "Saignées et tubes encastrés dans la maçonnerie", "detail": "Rebouchage grossier compris, finitions par le plâtrier", "qty": 85, "unit": "m", "price": 28 },
+          { "label": "Câblage cuivre 3×1,5 mm² et 5×2,5 mm²", "qty": 320, "unit": "m", "price": 6.5 },
+          { "label": "Prise triple T13 encastrée", "qty": 24, "unit": "pce", "price": 135 },
+          { "label": "Interrupteur ou poussoir encastré", "qty": 14, "unit": "pce", "price": 118 },
+          { "label": "Point lumineux au plafond, boîte et douille de raccordement", "qty": 12, "unit": "pce", "price": 145 },
+          { "label": "Alimentations cuisine 400 V", "detail": "Plan de cuisson, four, lave-vaisselle, hotte", "qty": 1, "unit": "fft", "price": 980 },
+          { "label": "Prise T23 pour lave-linge et sèche-linge", "qty": 2, "unit": "pce", "price": 210 }
+        ]
+      },
+      {
+        "code": "233",
+        "title": "Lustrerie",
+        "lines": [
+          { "label": "Spot LED encastré IP44 pour salle de bains, fourniture et pose", "qty": 6, "unit": "pce", "price": 165 }
+        ]
+      },
+      {
+        "code": "236",
+        "title": "Installations à courant faible",
+        "lines": [
+          { "label": "Prise multimédia RJ45 Cat. 6", "qty": 6, "unit": "pce", "price": 185 },
+          { "label": "Coffret multimédia avec switch 8 ports", "qty": 1, "unit": "pce", "price": 680 }
+        ]
+      },
+      {
+        "title": "Contrôles et documents (OIBT)",
+        "lines": [
+          { "label": "Mesures, contrôle final et rapport de sécurité", "detail": "Selon l’ordonnance sur les installations à basse tension (OIBT)", "qty": 1, "unit": "fft", "price": 650 },
+          { "label": "Avis d’installation et avis d’achèvement au gestionnaire de réseau", "qty": 1, "unit": "fft", "price": 120 },
+          { "label": "Schéma du tableau et plans de révision", "qty": 1, "unit": "fft", "price": 280 }
+        ]
+      }
+    ],
+    "conditions": [
+      "Offre valable 3 mois. Prix en CHF, hors TVA par position, TVA 8,1 % en sus.",
+      "Facturation selon le métré effectif ; les quantités du devis sont estimées sur plan.",
+      "Non compris : finitions de plâtrerie et de peinture après les saignées, luminaires hors salle de bains, frais du gestionnaire de réseau.",
+      "Travaux non prévus exécutés en régie, sur bon signé par le client, aux tarifs en vigueur.",
+      "Acompte de 30 % à la commande, solde à 30 jours net après réception des travaux.",
+      "La norme SIA 118 s’applique si elle est expressément acceptée par les deux parties."
+    ],
+    "sections": [
+      {
+        "title": "Ce qu’un devis d’électricien suisse doit contenir",
+        "text": "Le client doit pouvoir comparer poste par poste. On liste donc le tableau et ses protections, puis chaque point d’utilisation (prise, interrupteur, point lumineux) à la pièce, et le câblage ou les saignées au mètre. Le devis précise aussi ce qui reste à charge d’autres corps de métier, en général les finitions de plâtrerie et de peinture après les saignées. Enfin, il chiffre les contrôles et documents imposés par l’OIBT : sans eux, l’installation ne peut pas être remise en règle au propriétaire."
+      },
+      {
+        "title": "Contrôle final et rapport de sécurité : obligatoires",
+        "text": "Seule une entreprise titulaire d’une autorisation d’installer de l’ESTI peut réaliser ces travaux. À la fin du chantier, elle effectue le contrôle final et remet au propriétaire un rapport de sécurité, qui atteste que l’installation respecte les normes (NIBT). L’annonce des travaux au gestionnaire de réseau se fait avant le début (avis d’installation) et à la fin (avis d’achèvement). Pour un logement, la périodicité de contrôle est en principe de 20 ans ; pour certaines installations, un contrôle de réception par un organe indépendant est en plus exigé."
+      },
+      {
+        "title": "Comment sont calculés les prix unitaires",
+        "text": "Un prix unitaire réunit le matériel et le temps de pose. Une prise triple encastrée, par exemple, compte la boîte, l’appareil, le câble jusqu’à la boîte de dérivation et 30 à 45 minutes de travail. Le prix varie surtout avec le support : poser en apparent ou dans une cloison légère coûte moins cher que de rainurer un mur en béton. Indiquez le support dans la désignation pour éviter les discussions à la facture."
+      }
+    ],
+    "regie": [
+      { "label": "Monteur électricien CFC", "rate": 105, "unit": "l’heure" },
+      { "label": "Chef monteur", "rate": 118, "unit": "l’heure" },
+      { "label": "Apprenti", "rate": 55, "unit": "l’heure" },
+      { "label": "Déplacement par intervention, région urbaine", "rate": 60, "unit": "forfait" }
+    ],
+    "forgotten": [
+      "Le rapport de sécurité et le contrôle final, souvent offerts par oubli alors qu’ils demandent une à trois heures de mesures et de rédaction.",
+      "Les avis d’installation et d’achèvement au gestionnaire de réseau.",
+      "La reprise des finitions après les saignées : préciser qu’elle n’est pas comprise, ou la chiffrer.",
+      "L’évacuation et le tri de l’ancienne installation.",
+      "Les frais propres au gestionnaire de réseau (compteur, raccordement), facturés directement par lui au propriétaire."
+    ],
+    "faq": [
+      { "q": "Combien coûte une prise supplémentaire en Suisse ?", "a": "Comptez en général CHF 120 à 250 hors TVA pour une prise encastrée, selon le support (cloison légère, brique ou béton) et la distance jusqu’à la boîte de dérivation. En apparent, le prix descend souvent sous CHF 120." },
+      { "q": "Le rapport de sécurité est-il facturé ?", "a": "Oui, le contrôle final et le rapport de sécurité font partie de la prestation et se facturent, souvent au forfait (CHF 300 à 800 hors TVA selon la taille de l’installation). Ils sont obligatoires selon l’OIBT après toute installation ou modification." },
+      { "q": "Un devis d’électricien est-il payant ?", "a": "En principe non : un devis est gratuit, sauf si une rémunération a été convenue avant, par exemple pour un relevé détaillé ou une étude. Si vous facturez le devis, annoncez-le avant de vous déplacer." },
+      { "q": "Quel taux de TVA sur des travaux d’électricité ?", "a": "Le taux normal de 8,1 % s’applique aux travaux d’installation électrique. Une entreprise non assujettie (chiffre d’affaires inférieur à CHF 100’000) ne facture pas de TVA et ne doit pas en mentionner." }
+    ]
+  },
+  {
+    "slug": "plombier",
+    "trade": "Plombier sanitaire",
+    "group": "batiment",
+    "tradePage": "plombier",
+    "seoTitle": "Modèle de devis sanitaire et plomberie suisse (CHF, TVA 8,1 %) | Cantia",
+    "seoDescription": "Exemple complet de devis de plombier sanitaire en Suisse : rénovation de salle de bains avec douche à l’italienne, conduites, bâti-support, essai de pression, prix en CHF et TVA 8,1 %.",
+    "h1": "Modèle de devis sanitaire,",
+    "h1Accent": "salle de bains comprise.",
+    "summary": "Un devis de sanitaire suisse sépare la dépose, les conduites (eau froide, eau chaude, évacuation), les appareils et leur pose, puis l’essai de pression selon les directives SSIGE. Pour la partie sanitaire d’une salle de bains de 5 m² avec douche à l’italienne, comptez environ CHF 11’000 à 16’000 TTC, sans le carrelage.",
+    "updated": "2026-12-15",
+    "company": { "name": "Exemple Sanitaire SA", "address": "Avenue de l’Exemple 8, 1950 Sion", "ide": "CHE-000.000.002 TVA" },
+    "client": { "name": "Mme Exemple", "address": "Rue du Modèle 21, 1950 Sion" },
+    "quote": { "number": "2026-0388", "date": "2026-12-08", "object": "Rénovation sanitaire d’une salle de bains de 5 m² : remplacement de la baignoire par une douche à l’italienne, WC suspendu et lavabo.", "site": "Rue du Modèle 21, 1950 Sion" },
+    "chapters": [
+      {
+        "title": "Démontage",
+        "lines": [
+          { "label": "Mise hors service et vidange des conduites", "qty": 1, "unit": "fft", "price": 180 },
+          { "label": "Démontage de la baignoire, du lavabo et du WC", "detail": "Évacuation et élimination comprises", "qty": 1, "unit": "fft", "price": 850 }
+        ]
+      },
+      {
+        "code": "254",
+        "title": "Conduites sanitaires",
+        "lines": [
+          { "label": "Conduites eau froide et eau chaude en tube multicouche", "detail": "Raccords et fixations compris", "qty": 22, "unit": "m", "price": 68 },
+          { "label": "Conduites d’évacuation PE, Ø 50 à 110 mm", "qty": 12, "unit": "m", "price": 75 },
+          { "label": "Vannes d’arrêt et raccordement sur l’installation existante", "qty": 1, "unit": "fft", "price": 320 },
+          { "label": "Essai de pression et rinçage selon les directives SSIGE (W3)", "qty": 1, "unit": "fft", "price": 220 }
+        ]
+      },
+      {
+        "code": "255",
+        "title": "Isolations d’installations sanitaires",
+        "lines": [
+          { "label": "Isolation des conduites d’eau chaude", "qty": 10, "unit": "m", "price": 14 }
+        ]
+      },
+      {
+        "code": "256",
+        "title": "Unités d’installation",
+        "lines": [
+          { "label": "Bâti-support pour WC suspendu avec réservoir encastré", "qty": 1, "unit": "pce", "price": 690 },
+          { "label": "Écoulement linéaire de douche 80 cm, inox", "detail": "Pose coordonnée avec le carreleur pour l’étanchéité", "qty": 1, "unit": "pce", "price": 540 }
+        ]
+      },
+      {
+        "code": "251",
+        "title": "Appareils sanitaires",
+        "lines": [
+          { "label": "WC suspendu en céramique, abattant à frein de chute, fourniture et pose", "qty": 1, "unit": "pce", "price": 620 },
+          { "label": "Plaque de commande double touche", "qty": 1, "unit": "pce", "price": 180 },
+          { "label": "Lavabo céramique 60 cm, siphon et fixations", "qty": 1, "unit": "pce", "price": 480 },
+          { "label": "Mitigeur de lavabo", "qty": 1, "unit": "pce", "price": 290 },
+          { "label": "Mitigeur thermostatique de douche encastré, corps compris", "qty": 1, "unit": "pce", "price": 980 },
+          { "label": "Pomme de tête et douchette avec support", "qty": 1, "unit": "pce", "price": 420 },
+          { "label": "Mise en service et réglages", "qty": 1, "unit": "fft", "price": 240 }
+        ]
+      }
+    ],
+    "conditions": [
+      "Offre valable 3 mois. Prix en CHF hors TVA, TVA 8,1 % en sus.",
+      "Non compris : maçonnerie, étanchéité sous carrelage, carrelage, électricité, meuble de lavabo et miroir.",
+      "Appareils de marque courante ; tout autre choix du client fait l’objet d’un avenant.",
+      "Travaux imprévus (conduites existantes en mauvais état, colonne à remplacer) exécutés en régie sur bon signé.",
+      "Acompte de 30 % à la commande, solde à 30 jours net après réception.",
+      "Garantie selon le Code des obligations, ou selon la norme SIA 118 si elle est convenue."
+    ],
+    "sections": [
+      {
+        "title": "Ce qu’un devis de sanitaire doit séparer",
+        "text": "On distingue quatre blocs : la dépose de l’existant, les conduites (eau froide, eau chaude, évacuation) au mètre, les unités d’installation comme le bâti-support du WC, et les appareils à la pièce. Cette séparation permet au client de changer de lavabo ou de robinetterie sans remettre en cause tout le devis. Indiquez toujours la marque ou la gamme des appareils : c’est la première source d’écart entre deux offres."
+      },
+      {
+        "title": "La coordination avec le carreleur",
+        "text": "Une douche à l’italienne se joue à la jonction entre le sanitaire et le carrelage. L’écoulement est posé par le sanitaire, l’étanchéité sous carrelage et les pentes sont en général réalisées par le carreleur. Écrivez noir sur blanc qui fait quoi, et qui garantit l’étanchéité : c’est là que naissent les litiges après un dégât d’eau."
+      },
+      {
+        "title": "Essai de pression : à faire et à documenter",
+        "text": "Avant de refermer les murs, les nouvelles conduites d’eau potable sont mises sous pression et rincées, selon les directives de la SSIGE. Notez la date et le résultat dans le rapport de chantier, avec une photo du manomètre : en cas de fuite plus tard, c’est votre meilleure preuve."
+      }
+    ],
+    "regie": [
+      { "label": "Installateur sanitaire CFC", "rate": 102, "unit": "l’heure" },
+      { "label": "Aide-monteur", "rate": 78, "unit": "l’heure" },
+      { "label": "Apprenti", "rate": 52, "unit": "l’heure" },
+      { "label": "Déplacement par intervention", "rate": 55, "unit": "forfait" }
+    ],
+    "forgotten": [
+      "La vidange et la mise hors service de la colonne, qui demandent parfois l’accord de la gérance et un avis aux voisins.",
+      "L’évacuation et l’élimination des anciens appareils.",
+      "L’essai de pression et le rinçage des nouvelles conduites.",
+      "La limite de prestation avec le carreleur pour l’étanchéité de la douche.",
+      "Le remplacement d’une vanne d’arrêt d’étage vétuste, découverte au démontage."
+    ],
+    "faq": [
+      { "q": "Combien coûte la rénovation d’une salle de bains en Suisse ?", "a": "Pour une salle de bains de 4 à 6 m², la partie sanitaire seule coûte en général CHF 10’000 à 18’000 TTC. Avec le carrelage, l’électricité, la menuiserie et la peinture, le total se situe souvent entre CHF 25’000 et 45’000 selon les finitions." },
+      { "q": "Faut-il un devis séparé pour le carrelage ?", "a": "Oui en général : sanitaire et carrelage sont deux métiers et deux devis, sauf si vous passez par une entreprise générale ou de rénovation. Vérifiez alors que l’étanchéité de la douche apparaît bien dans l’un des deux devis." },
+      { "q": "Le prix des appareils est-il compris ?", "a": "Dans ce modèle, oui : chaque appareil est chiffré en fourniture et pose. Si le client fournit lui-même ses appareils, l’installateur ne facture que la pose, mais il ne garantit alors pas le matériel." },
+      { "q": "Quelle TVA sur une rénovation de salle de bains ?", "a": "Les travaux sont soumis au taux normal de 8,1 %. Les appareils achetés par l’entreprise et revendus avec la pose suivent le même taux." }
+    ]
+  },
+  {
+    "slug": "peintre",
+    "trade": "Peintre",
+    "group": "batiment",
+    "tradePage": "peintre",
+    "seoTitle": "Modèle de devis peintre en bâtiment suisse (prix au m², CHF) | Cantia",
+    "seoDescription": "Exemple complet de devis de peintre en Suisse : rafraîchissement d’un 3,5 pièces, préparation des supports, murs et plafonds au m², portes et radiateurs, prix en CHF et TVA 8,1 %.",
+    "h1": "Modèle de devis peintre,",
+    "h1Accent": "au mètre carré près.",
+    "summary": "Un devis de peintre suisse chiffre la protection, la préparation des supports puis les couches de peinture au m², les portes, radiateurs et plinthes à la pièce ou au mètre. Pour repeindre murs et plafonds d’un appartement de 3,5 pièces en Suisse romande, comptez environ CHF 8’000 à 12’000 TTC.",
+    "updated": "2026-12-15",
+    "company": { "name": "Exemple Peinture Sàrl", "address": "Route de l’Exemple 3, 1700 Fribourg", "ide": "CHE-000.000.003 TVA" },
+    "client": { "name": "Gérance Exemple SA", "address": "Boulevard du Modèle 40, 1700 Fribourg" },
+    "quote": { "number": "2026-0217", "date": "2026-12-05", "object": "Rafraîchissement d’un appartement de 3,5 pièces avant relocation : murs, plafonds, portes, radiateurs et plinthes.", "site": "Rue du Modèle 14, 3e étage, 1700 Fribourg" },
+    "chapters": [
+      {
+        "title": "Protection et préparation",
+        "lines": [
+          { "label": "Protection des sols, des fenêtres et des appareils", "qty": 1, "unit": "fft", "price": 420 },
+          { "label": "Rebouchage ponctuel des trous et fissures, ponçage des murs", "qty": 210, "unit": "m²", "price": 4.5 },
+          { "label": "Lessivage du plafond de la cuisine", "qty": 12, "unit": "m²", "price": 6 },
+          { "label": "Isolant anti-taches sur taches d’eau et de nicotine", "qty": 15, "unit": "m²", "price": 9 }
+        ]
+      },
+      {
+        "code": "285.1",
+        "title": "Peinture intérieure",
+        "lines": [
+          { "label": "Murs : peinture dispersion mate, 2 couches", "detail": "Teinte blanc cassé au choix du client", "qty": 210, "unit": "m²", "price": 16 },
+          { "label": "Plafonds : peinture dispersion mate, 2 couches", "qty": 78, "unit": "m²", "price": 18 },
+          { "label": "Salle de bains : peinture résistante à l’humidité, 2 couches", "qty": 18, "unit": "m²", "price": 22 },
+          { "label": "Portes intérieures, 2 faces : ponçage et laque, 2 couches", "qty": 7, "unit": "pce", "price": 260 },
+          { "label": "Encadrements de portes", "qty": 7, "unit": "pce", "price": 95 },
+          { "label": "Radiateurs : dégraissage, ponçage et laque", "qty": 5, "unit": "pce", "price": 140 },
+          { "label": "Plinthes : laque", "qty": 60, "unit": "m", "price": 9 }
+        ]
+      },
+      {
+        "title": "Fin de chantier",
+        "lines": [
+          { "label": "Retrait des protections, évacuation et nettoyage", "qty": 1, "unit": "fft", "price": 280 }
+        ]
+      }
+    ],
+    "discountPct": 3,
+    "conditions": [
+      "Offre valable 3 mois. Prix en CHF hors TVA, TVA 8,1 % en sus. Rabais de 3 % accordé sur l’ensemble.",
+      "Surfaces mesurées sur place ; facturation selon le métré effectif.",
+      "Logement vide et chauffé pendant les travaux. Délai d’exécution : 6 jours ouvrés.",
+      "Réparation de crépi ou de plâtre dépassant le rebouchage ponctuel exécutée en régie, sur bon signé.",
+      "Paiement à 30 jours net après réception des travaux."
+    ],
+    "sections": [
+      {
+        "title": "Ce qu’un devis de peintre doit préciser",
+        "text": "Le prix au m² ne veut rien dire sans le support et le nombre de couches. Un bon devis indique la préparation (rebouchage, ponçage, lessivage, isolant), le type de peinture (dispersion, laque, peinture pour pièces humides), le nombre de couches et la teinte. Les éléments qui se comptent mal au m², comme les portes, les radiateurs et les encadrements, se chiffrent à la pièce."
+      },
+      {
+        "title": "La préparation fait la différence",
+        "text": "Dans un logement occupé longtemps, la préparation peut représenter un tiers du temps. Les taches d’eau ou de nicotine traversent une peinture ordinaire : sans isolant, elles réapparaissent quelques jours après. Chiffrez ces postes séparément, avec une surface estimée, pour ne pas les absorber dans le prix au m² et travailler à perte."
+      },
+      {
+        "title": "Rabais et escompte : dans quel ordre",
+        "text": "Un rabais se déduit du total des travaux, avant la TVA, comme dans ce modèle. L’escompte, lui, est une réduction pour paiement rapide, accordée sur le montant à payer. Mélanger les deux ou calculer la TVA avant le rabais fausse le montant dû et le décompte TVA."
+      }
+    ],
+    "regie": [
+      { "label": "Peintre CFC", "rate": 85, "unit": "l’heure" },
+      { "label": "Aide-peintre", "rate": 68, "unit": "l’heure" },
+      { "label": "Apprenti", "rate": 45, "unit": "l’heure" },
+      { "label": "Matériel en régie", "rate": 15, "unit": "pour cent du prix d’achat en sus" }
+    ],
+    "forgotten": [
+      "L’isolant sur les taches d’eau ou de nicotine.",
+      "Les embrasures de fenêtres et les tablettes, souvent oubliées dans le métré des murs.",
+      "Les plinthes, les encadrements et les radiateurs.",
+      "La protection des sols et des fenêtres, puis le nettoyage final.",
+      "Le chauffage du logement en hiver, indispensable au séchage."
+    ],
+    "faq": [
+      { "q": "Quel est le prix d’un peintre au m² en Suisse ?", "a": "Pour deux couches de dispersion sur des murs en bon état, comptez CHF 14 à 22 par m² hors TVA en Suisse romande, préparation légère comprise. Les plafonds coûtent un peu plus cher. Une préparation lourde ou une teinte foncée augmentent le prix." },
+      { "q": "Comment mesurer les surfaces à peindre ?", "a": "On mesure le périmètre de la pièce multiplié par la hauteur, puis on déduit les grandes ouvertures (portes-fenêtres, baies). Les petites ouvertures ne sont en général pas déduites, car leurs embrasures demandent autant de travail." },
+      { "q": "Combien coûte la peinture d’une porte ?", "a": "Une porte intérieure laquée sur les deux faces coûte en général CHF 200 à 320 hors TVA, ponçage compris. L’encadrement se compte à part." },
+      { "q": "Un rabais doit-il apparaître sur le devis ?", "a": "Oui, s’il est accordé, il doit apparaître clairement, avec son pourcentage et son montant, avant le calcul de la TVA. Le client voit ainsi le geste et la TVA est calculée sur le bon montant." }
+    ]
+  },
+  {
+    "slug": "carreleur",
+    "trade": "Carreleur",
+    "group": "batiment",
+    "tradePage": "carreleur",
+    "seoTitle": "Modèle de devis carreleur suisse (pose au m², CHF, TVA 8,1 %) | Cantia",
+    "seoDescription": "Exemple complet de devis de carreleur en Suisse : dépose, ragréage, fourniture et pose de grès cérame 60×60, joints, plinthes et silicones, prix au m² en CHF et TVA 8,1 %.",
+    "h1": "Modèle de devis carreleur,",
+    "h1Accent": "fourniture et pose séparées.",
+    "summary": "Un devis de carreleur suisse sépare la préparation du support, la fourniture du carrelage (avec la chute de coupe) et la pose au m², puis les joints, plinthes et silicones. Pour 45 m² de grès cérame 60×60 au sol, ancien revêtement compris, comptez environ CHF 12’000 à 16’000 TTC.",
+    "updated": "2026-12-15",
+    "company": { "name": "Exemple Carrelages Sàrl", "address": "Rue de l’Exemple 30, 2000 Neuchâtel", "ide": "CHE-000.000.004 TVA" },
+    "client": { "name": "M. Exemple", "address": "Chemin du Modèle 9, 2000 Neuchâtel" },
+    "quote": { "number": "2026-0091", "date": "2026-12-03", "object": "Remplacement du revêtement de sol du séjour et de la cuisine (45 m²) par du grès cérame rectifié 60×60.", "site": "Chemin du Modèle 9, 2000 Neuchâtel" },
+    "chapters": [
+      {
+        "title": "Préparation du support",
+        "lines": [
+          { "label": "Dépose de l’ancien carrelage et de sa colle", "qty": 45, "unit": "m²", "price": 22 },
+          { "label": "Évacuation des gravats en benne, taxe de décharge comprise", "qty": 1, "unit": "fft", "price": 450 },
+          { "label": "Primaire d’accrochage", "qty": 45, "unit": "m²", "price": 4 },
+          { "label": "Ragréage autolissant jusqu’à 5 mm", "qty": 45, "unit": "m²", "price": 24 }
+        ]
+      },
+      {
+        "code": "281.6",
+        "title": "Carrelages",
+        "lines": [
+          { "label": "Fourniture : grès cérame rectifié 60×60, gris clair", "detail": "45 m² plus 10 % de chute de coupe", "qty": 50, "unit": "m²", "price": 55 },
+          { "label": "Pose collée, double encollage, format 60×60", "qty": 45, "unit": "m²", "price": 78 },
+          { "label": "Joints ciment 2 mm, teinte grise", "qty": 45, "unit": "m²", "price": 9 },
+          { "label": "Plinthes coupées dans le carrelage, posées et jointoyées", "qty": 38, "unit": "m", "price": 24 },
+          { "label": "Joints silicone en périphérie", "qty": 38, "unit": "m", "price": 7 },
+          { "label": "Profilés de seuil en inox", "qty": 3, "unit": "pce", "price": 65 }
+        ]
+      },
+      {
+        "title": "Fin de chantier",
+        "lines": [
+          { "label": "Nettoyage de fin de chantier", "qty": 1, "unit": "fft", "price": 180 }
+        ]
+      }
+    ],
+    "conditions": [
+      "Offre valable 3 mois. Prix en CHF hors TVA, TVA 8,1 % en sus.",
+      "Facturation selon le métré effectif. La fourniture est facturée selon la quantité livrée.",
+      "Le support est supposé plan et sain sous l’ancien revêtement ; une chape à reprendre fait l’objet d’un avenant.",
+      "Pièces libres de meubles. Délai : 5 jours ouvrés, plus 24 heures de séchage avant circulation.",
+      "Acompte de 30 % à la commande (fourniture), solde à 30 jours net après réception."
+    ],
+    "sections": [
+      {
+        "title": "Séparer fourniture et pose",
+        "text": "Le client choisit souvent son carrelage en exposition et compare ensuite les offres. En séparant la fourniture et la pose, vous montrez votre prix de main-d’œuvre, et si le client change de modèle, seule une ligne change. Ajoutez toujours la chute de coupe à la quantité livrée : 5 à 10 % pour une pose droite, 10 à 15 % pour une pose en diagonale ou en chevrons."
+      },
+      {
+        "title": "Le format change le prix de pose",
+        "text": "Les grands formats (60×60, 60×120) demandent un support plus plan, un double encollage et souvent deux poseurs : ils se posent plus cher au m² que les formats moyens. Les petits formats et les mosaïques coûtent aussi plus cher, à cause du nombre de joints. Précisez toujours le format dans la désignation."
+      },
+      {
+        "title": "Le support, première source d’imprévu",
+        "text": "Sous un ancien carrelage, on découvre parfois une chape fissurée ou en pente. Écrivez dans le devis l’hypothèse retenue (support plan et sain) et ce qui se passe sinon (avenant ou régie). Une photo du support après dépose, jointe au rapport de chantier, évite la discussion au moment de facturer le supplément."
+      }
+    ],
+    "regie": [
+      { "label": "Carreleur CFC", "rate": 88, "unit": "l’heure" },
+      { "label": "Aide", "rate": 70, "unit": "l’heure" },
+      { "label": "Apprenti", "rate": 48, "unit": "l’heure" }
+    ],
+    "forgotten": [
+      "La chute de coupe dans la quantité de carrelage commandée.",
+      "La benne et la taxe de décharge pour l’ancien revêtement.",
+      "Le primaire et le ragréage.",
+      "Les profilés de seuil entre les pièces.",
+      "Les joints silicone en périphérie et autour des appareils."
+    ],
+    "faq": [
+      { "q": "Quel est le prix de pose du carrelage au m² en Suisse ?", "a": "Pour un format moyen posé droit, comptez CHF 60 à 95 par m² hors TVA en Suisse romande, sans la fourniture. Les grands formats, la pose en chevrons ou en diagonale et les mosaïques se situent au-dessus." },
+      { "q": "Combien de carrelage commander en plus ?", "a": "Prévoyez 5 à 10 % de plus pour une pose droite, 10 à 15 % pour une pose en diagonale, et gardez une boîte pour les réparations futures, car un même modèle change de teinte d’un lot à l’autre." },
+      { "q": "Le ragréage est-il toujours nécessaire ?", "a": "Non, seulement si le support n’est pas assez plan. Pour les grands formats, la tolérance est faible et un ragréage est souvent indispensable. Le constat se fait après la dépose." },
+      { "q": "Qui paie la benne pour l’ancien carrelage ?", "a": "Le client, si elle figure au devis. Chiffrez-la toujours avec la taxe de décharge : elle varie selon la commune et le type de déchet." }
+    ]
+  },
+  {
+    "slug": "chauffagiste",
+    "trade": "Chauffagiste",
+    "group": "batiment",
+    "tradePage": "chauffagiste",
+    "seoTitle": "Modèle de devis pompe à chaleur suisse (remplacement mazout) | Cantia",
+    "seoDescription": "Exemple complet de devis de chauffagiste en Suisse : remplacement d’une chaudière à mazout par une pompe à chaleur air-eau, citerne, accumulateur, raccordements, mise en service, CHF et TVA 8,1 %.",
+    "h1": "Modèle de devis chauffage,",
+    "h1Accent": "du mazout à la pompe à chaleur.",
+    "summary": "Un devis de chauffagiste suisse pour une pompe à chaleur détaille le démontage de l’ancienne chaudière et de la citerne, la pompe à chaleur, l’accumulateur d’eau chaude, les raccordements hydrauliques, la mise en service et les démarches (bruit, annonce, subventions). Pour une villa de 160 m², comptez environ CHF 38’000 à 50’000 TTC avant subventions.",
+    "updated": "2026-12-15",
+    "company": { "name": "Exemple Chauffage SA", "address": "Route de l’Exemple 55, 1920 Martigny", "ide": "CHE-000.000.005 TVA" },
+    "client": { "name": "M. et Mme Exemple", "address": "Chemin du Modèle 2, 1926 Fully" },
+    "quote": { "number": "2026-0455", "date": "2026-12-11", "object": "Remplacement d’une chaudière à mazout par une pompe à chaleur air-eau dans une villa de 160 m² chauffée par radiateurs.", "site": "Chemin du Modèle 2, 1926 Fully" },
+    "chapters": [
+      {
+        "title": "Démontage",
+        "lines": [
+          { "label": "Démontage et évacuation de la chaudière et du brûleur", "qty": 1, "unit": "fft", "price": 1400 },
+          { "label": "Mise hors service de la citerne 3’000 l", "detail": "Pompage du solde, dégazage, découpe et élimination par une entreprise spécialisée", "qty": 1, "unit": "fft", "price": 3200 }
+        ]
+      },
+      {
+        "code": "242",
+        "title": "Production de chaleur",
+        "lines": [
+          { "label": "Pompe à chaleur air-eau modulante 12 kW, unité extérieure", "detail": "Régulation selon la température extérieure comprise", "qty": 1, "unit": "pce", "price": 17800 },
+          { "label": "Socle, consoles et plots antivibratiles", "qty": 1, "unit": "fft", "price": 650 },
+          { "label": "Accumulateur d’eau chaude sanitaire 300 l pour pompe à chaleur", "qty": 1, "unit": "pce", "price": 3400 },
+          { "label": "Ballon tampon 200 l", "qty": 1, "unit": "pce", "price": 1500 },
+          { "label": "Mise en service par le fabricant", "qty": 1, "unit": "fft", "price": 650 }
+        ]
+      },
+      {
+        "code": "243",
+        "title": "Distribution de chaleur",
+        "lines": [
+          { "label": "Groupe de distribution, vase d’expansion et raccordements hydrauliques", "qty": 1, "unit": "fft", "price": 3200 },
+          { "label": "Liaisons entre l’unité extérieure et la chaufferie, isolées", "qty": 8, "unit": "m", "price": 120 },
+          { "label": "Remplissage, purge et traitement de l’eau de chauffage", "qty": 1, "unit": "fft", "price": 480 },
+          { "label": "Équilibrage hydraulique et robinets thermostatiques", "qty": 12, "unit": "pce", "price": 95 }
+        ]
+      },
+      {
+        "title": "Démarches",
+        "lines": [
+          { "label": "Justificatif bruit et dossier d’annonce ou de permis communal", "qty": 1, "unit": "fft", "price": 350 },
+          { "label": "Dossier de demande de subvention cantonale", "qty": 1, "unit": "fft", "price": 300 }
+        ]
+      }
+    ],
+    "conditions": [
+      "Offre valable 3 mois. Prix en CHF hors TVA, TVA 8,1 % en sus. Prix du matériel garantis jusqu’à la date de validité.",
+      "Non compris : raccordement électrique de la pompe à chaleur (électricien), maçonnerie et carottages, frais de permis communaux.",
+      "Les subventions sont versées par le canton au propriétaire, sous réserve d’acceptation du dossier avant le début des travaux.",
+      "Acompte de 40 % à la commande, 40 % à la livraison du matériel, solde à 30 jours net après mise en service.",
+      "Garantie du fabricant sur la pompe à chaleur selon ses conditions ; garantie de l’installation selon le Code des obligations ou la norme SIA 118 si elle est convenue."
+    ],
+    "sections": [
+      {
+        "title": "Ce qu’un devis de pompe à chaleur doit contenir",
+        "text": "Au-delà de la machine, le client doit voir tout ce qui fait le prix : le démontage de l’ancienne chaudière et de la citerne, l’eau chaude sanitaire, le ballon tampon, les raccordements, la mise en service et les démarches administratives. Indiquez la puissance retenue et sur quelle base elle a été calculée (consommation de mazout des dernières années ou calcul des besoins), et ce qui est fait par d’autres corps de métier, en particulier l’électricien."
+      },
+      {
+        "title": "Bruit, annonce et subventions : avant les travaux",
+        "text": "Une pompe à chaleur air-eau installée à l’extérieur doit respecter l’ordonnance sur la protection contre le bruit (OPB). La plupart des communes demandent un justificatif bruit avec l’annonce ou la demande de permis. Les subventions cantonales pour remplacer un chauffage fossile se demandent en général avant le début des travaux : un dossier déposé trop tard est refusé. Mettez ces étapes dans le planning et dans le devis."
+      },
+      {
+        "title": "Un échéancier adapté au matériel",
+        "text": "La machine et l’accumulateur représentent plus de la moitié du montant et doivent être commandés tôt. Un échéancier en trois temps (commande, livraison du matériel, mise en service) protège votre trésorerie sans pénaliser le client. Écrivez-le dans le devis pour qu’il soit accepté avec la signature."
+      }
+    ],
+    "regie": [
+      { "label": "Installateur en chauffage CFC", "rate": 105, "unit": "l’heure" },
+      { "label": "Frigoriste / technicien de service", "rate": 125, "unit": "l’heure" },
+      { "label": "Aide-monteur", "rate": 80, "unit": "l’heure" },
+      { "label": "Déplacement par intervention", "rate": 65, "unit": "forfait" }
+    ],
+    "forgotten": [
+      "La mise hors service et l’élimination de la citerne à mazout.",
+      "Le justificatif bruit et les démarches communales.",
+      "Le dossier de subvention, à déposer avant de commencer.",
+      "L’équilibrage hydraulique des radiateurs, indispensable au bon rendement de la pompe à chaleur.",
+      "Le raccordement électrique, à coordonner avec l’électricien et le gestionnaire de réseau."
+    ],
+    "faq": [
+      { "q": "Combien coûte le remplacement d’une chaudière à mazout par une pompe à chaleur ?", "a": "Pour une villa individuelle avec radiateurs, comptez en général CHF 35’000 à 55’000 TTC pour une pompe à chaleur air-eau, démontage et citerne compris, avant subventions. Une pompe à chaleur avec sondes géothermiques coûte nettement plus cher à cause du forage." },
+      { "q": "Quelles subventions pour une pompe à chaleur en Suisse ?", "a": "Les cantons versent des subventions pour remplacer un chauffage à mazout, au gaz ou électrique, dans le cadre du Programme Bâtiments et de leurs programmes propres. Les montants et conditions varient d’un canton à l’autre ; la demande se fait en général avant les travaux." },
+      { "q": "Faut-il un permis pour installer une pompe à chaleur ?", "a": "Cela dépend du canton et de la commune : une annonce suffit parfois, un permis est parfois exigé, en particulier pour l’unité extérieure. Dans tous les cas, l’installation doit respecter les valeurs de bruit de l’OPB." },
+      { "q": "Quelle TVA sur une pompe à chaleur ?", "a": "Le taux normal de 8,1 % s’applique à la fourniture et à la pose. Les subventions cantonales ne changent pas le montant de TVA facturé par l’entreprise." }
+    ]
+  },
+  {
+    "slug": "menuisier",
+    "trade": "Menuisier",
+    "group": "batiment",
+    "tradePage": "menuisier",
+    "seoTitle": "Modèle de devis menuisier suisse (portes, armoires, CHF) | Cantia",
+    "seoDescription": "Exemple complet de devis de menuisier en Suisse : relevés, portes intérieures, armoire murale sur mesure, tablettes de fenêtre, pose, prix en CHF et TVA 8,1 %.",
+    "h1": "Modèle de devis menuisier,",
+    "h1Accent": "du relevé à la pose.",
+    "summary": "Un devis de menuisier suisse décrit chaque élément avec ses dimensions, ses matériaux, ses ferrements et sa finition, puis la pose. Pour remplacer sept portes intérieures et fabriquer une armoire murale sur mesure, comptez environ CHF 16’000 à 22’000 TTC en Suisse romande.",
+    "updated": "2026-12-15",
+    "company": { "name": "Exemple Menuiserie Sàrl", "address": "Rue de l’Exemple 7, 1110 Morges", "ide": "CHE-000.000.006 TVA" },
+    "client": { "name": "Mme et M. Exemple", "address": "Avenue du Modèle 18, 1110 Morges" },
+    "quote": { "number": "2026-0163", "date": "2026-12-09", "object": "Remplacement des portes intérieures d’un appartement et fabrication d’une armoire murale sur mesure dans l’entrée.", "site": "Avenue du Modèle 18, 1110 Morges" },
+    "chapters": [
+      {
+        "title": "Études",
+        "lines": [
+          { "label": "Relevés sur place et plans d’exécution de l’armoire", "qty": 1, "unit": "fft", "price": 380 }
+        ]
+      },
+      {
+        "code": "273",
+        "title": "Menuiserie intérieure",
+        "lines": [
+          { "label": "Dépose et évacuation des anciennes portes", "qty": 7, "unit": "pce", "price": 75 },
+          { "label": "Bloc-porte 80×200, cadre applique, battant mi-lourd laqué blanc", "detail": "Paumelles, serrure et poignée en inox compris", "qty": 6, "unit": "pce", "price": 980 },
+          { "label": "Bloc-porte de salle de bains 70×200, garniture WC", "qty": 1, "unit": "pce", "price": 1050 },
+          { "label": "Armoire murale 240×260×60 cm, panneaux mélaminés", "detail": "Portes laquées sans poignée, tablettes, tringle, socle et fileurs de finition", "qty": 1, "unit": "pce", "price": 5800 },
+          { "label": "Éclairage intérieur LED de l’armoire avec contact de porte", "detail": "Raccordement par l’électricien", "qty": 1, "unit": "fft", "price": 420 },
+          { "label": "Tablettes de fenêtre en chêne huilé", "qty": 4, "unit": "pce", "price": 210 }
+        ]
+      },
+      {
+        "title": "Pose",
+        "lines": [
+          { "label": "Pose des portes, réglages et joints acryliques", "qty": 7, "unit": "pce", "price": 160 },
+          { "label": "Montage de l’armoire sur place", "qty": 1, "unit": "fft", "price": 950 }
+        ]
+      }
+    ],
+    "conditions": [
+      "Offre valable 3 mois. Prix en CHF hors TVA, TVA 8,1 % en sus.",
+      "Dimensions à confirmer par relevé avant fabrication ; toute modification après validation des plans fait l’objet d’un avenant.",
+      "Délai de fabrication : 6 à 8 semaines après validation des plans et versement de l’acompte.",
+      "Non compris : travaux d’électricité, de plâtrerie et de peinture.",
+      "Acompte de 40 % à la validation des plans, solde à 30 jours net après la pose."
+    ],
+    "sections": [
+      {
+        "title": "Décrire chaque élément comme une fiche",
+        "text": "Pour un ouvrage de menuiserie, la désignation fait le devis : dimensions, matériau du corps et des façades, finition (laque, placage, mélaminé), ferrements (paumelles, coulisses, amortisseurs) et accessoires. Deux armoires « sur mesure » peuvent varier du simple au double. Plus la description est précise, moins le client compare des choses différentes."
+      },
+      {
+        "title": "Valider les plans avant de fabriquer",
+        "text": "Le devis se base sur des cotes approximatives ; la fabrication, sur un relevé précis. Prévoyez une étape de validation des plans, signée par le client, et liez l’acompte à cette validation. C’est elle qui fige les dimensions et les choix : une modification après coût de fabrication devient un avenant."
+      },
+      {
+        "title": "Séparer fabrication et pose",
+        "text": "La fabrication en atelier et la pose sur chantier n’ont pas le même coût horaire ni les mêmes aléas. Les chiffrer séparément permet d’adapter le prix si l’accès est difficile (étage sans ascenseur, murs pas d’équerre) et de voir après coup où la marge a été gagnée ou perdue."
+      }
+    ],
+    "regie": [
+      { "label": "Menuisier CFC, pose sur chantier", "rate": 92, "unit": "l’heure" },
+      { "label": "Menuisier, travail en atelier", "rate": 88, "unit": "l’heure" },
+      { "label": "Apprenti", "rate": 48, "unit": "l’heure" },
+      { "label": "Déplacement", "rate": 50, "unit": "forfait" }
+    ],
+    "forgotten": [
+      "Le relevé sur place et les plans d’exécution.",
+      "La dépose et l’évacuation des anciens éléments.",
+      "Les fileurs et les finitions contre les murs, rarement d’équerre.",
+      "Le raccordement électrique d’un éclairage intégré.",
+      "Le transport et la montée à l’étage d’éléments volumineux."
+    ],
+    "faq": [
+      { "q": "Combien coûte une porte intérieure posée en Suisse ?", "a": "Un bloc-porte standard laqué, posé, coûte en général CHF 900 à 1’500 hors TVA selon le type de cadre, le battant et les ferrements. Les portes acoustiques, coupe-feu ou sur mesure coûtent davantage." },
+      { "q": "Combien coûte une armoire murale sur mesure ?", "a": "Comptez souvent CHF 1’800 à 3’500 hors TVA par mètre linéaire de façade sur toute la hauteur, selon les matériaux, la finition des portes et l’aménagement intérieur." },
+      { "q": "Faut-il demander un acompte pour du sur mesure ?", "a": "C’est l’usage et c’est prudent : un élément fabriqué sur mesure ne se revend pas. Liez l’acompte à la validation des plans par le client." },
+      { "q": "Le délai de fabrication doit-il figurer au devis ?", "a": "Oui, avec son point de départ (validation des plans, versement de l’acompte). Le client sait ainsi quand la pose est possible et vous évitez de promettre une date que vous ne maîtrisez pas." }
+    ]
+  }
+]
