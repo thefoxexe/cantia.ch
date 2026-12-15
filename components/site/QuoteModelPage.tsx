@@ -40,7 +40,7 @@ export function QuoteModelPage({ model: m }: { model: QuoteModel }) {
           </View>
 
           <View style={{ flexDirection: phone ? 'column' : 'row', gap: 12, marginTop: 24 }}>
-            <Btn label="Faire ce devis dans Cantia" href={authHref('signup')} />
+            <Btn label="Utiliser ce modèle dans Cantia" href={authHref('signup', { template: m.slug })} />
             {m.tradePage ? <Btn label={m.tradeCta ?? `Cantia pour ${m.trade.toLowerCase()}s`} href={`/${m.tradePage}`} tone="light" /> : null}
           </View>
         </Wrap>
@@ -136,6 +136,10 @@ export function QuoteModelPage({ model: m }: { model: QuoteModel }) {
             </View>
           </View>
           <Text style={[sans, styles.paperNote]}>Exemple fictif : entreprise, client et numéro IDE inventés. Les prix sont des ordres de grandeur pour la Suisse romande en 2026, à adapter à vos coûts.</Text>
+          <View style={{ alignItems: 'center', marginTop: phone ? 22 : 30, gap: 10 }}>
+            <Btn label="Utiliser ce modèle dans Cantia" href={authHref('signup', { template: m.slug })} />
+            <Text style={[sans, styles.paperNote, { marginTop: 0 }]}>Le modèle s’ouvre dans votre compte comme un nouveau devis, prêt à adapter à votre client et à vos prix. 14 jours d’essai.</Text>
+          </View>
         </Wrap>
       </View>
 

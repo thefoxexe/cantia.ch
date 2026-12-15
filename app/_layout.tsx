@@ -32,6 +32,7 @@ if (typeof window !== 'undefined' && window.location?.search) {
   if (offer) savePlanIntent({ offer, plan: q.get('plan') ?? undefined, billing: q.get('billing') ?? undefined });
 }
 import { Feather } from '@expo/vector-icons';
+import { captureQuoteTemplateFromUrl } from '../lib/quoteTemplateIntent';
 
 // Build-time static rendering has no window: give React Native Web a fixed
 // viewport so the HTML crawlers read is a real layout instead of a
@@ -279,6 +280,11 @@ class StartupBoundary extends Component<{ children: ReactNode }, { error: Error 
     );
   }
 }
+
+// « Utiliser ce modèle dans Cantia » (cantia.ch/modeles-devis): the model in
+// ?template= is kept for after signup. Read at module load, before any
+// redirect of the first render rewrites the address.
+captureQuoteTemplateFromUrl();
 
 export default function RootLayout() {
   useFonts(Feather.font);
