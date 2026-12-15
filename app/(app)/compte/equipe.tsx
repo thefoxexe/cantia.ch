@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
@@ -65,7 +65,12 @@ export default function EquipeScreen() {
   const wide = width >= 980;
   const { organization, role, user } = useAuth();
   const isAdmin = role === 'owner' || role === 'admin';
-  const [tab, setTab] = useState<Tab>('members');
+  // ?tab=invites opens the invitations (from the first-chantier window, the planning).
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<Tab>(params.tab === 'invites' && isAdmin ? 'invites' : 'members');
+  useEffect(() => {
+    if (params.tab === 'invites' && isAdmin) setTab('invites');
+  }, [params.tab, isAdmin]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [roles, setRoles] = useState<OrganizationRole[]>([]);
   const [invites, setInvites] = useState<OrganizationInvite[]>([]);
