@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { TeamLinkCard } from '../../../components/team/TeamLinkCard';
+import { teamCopy } from '../../../lib/team/copy';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
@@ -120,6 +122,34 @@ function formatMonth(d: Date): string {
 }
 
 const isWeekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+
+// « Inviter quelqu'un »: unfolds the team link (WhatsApp) in place, for an
+// administrator who wants to plan someone not yet in Cantia.
+function InviteInline({ organizationId, organizationName, userId, onLeave }: { organizationId: string; organizationName: string; userId: string | undefined; onLeave: () => void }) {
+  const tc = teamCopy();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ marginBottom: spacing.md }}>
+      <Pressable onPress={() => setOpen((v) => !v)} hitSlop={6} style={styles.smallLink}>
+        <Feather name={open ? 'chevron-up' : 'user-plus'} size={12} color={colors.primary} />
+        <Text style={styles.smallLinkText}>{tc.inviteSomeone}</Text>
+      </Pressable>
+      {open ? (
+        <View style={{ marginTop: spacing.sm }}>
+          <TeamLinkCard bare organizationId={organizationId} organizationName={organizationName} userId={userId} />
+          <Pressable
+            onPress={() => {
+              onLeave();
+              router.push('/(app)/compte/equipe?tab=invites' as never);
+            }} hitSlop={6} style={[styles.smallLink, { marginTop: spacing.sm }]}>
+            <Feather name="mail" size={12} color={colors.primary} />
+            <Text style={styles.smallLinkText}>{tc.workEmail}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
+}
 
 export default function PlanningScreen() {
   const { t } = useTranslation();
@@ -886,6 +916,11 @@ export default function PlanningScreen() {
                 );
               })}
             </ScrollView>
+            {isAdmin && organization ? (
+              <View style={{ marginTop: spacing.md }}>
+                <InviteInline organizationId={organization.id} organizationName={organization.name} userId={user?.id} onLeave={() => setShowPeople(false)} />
+              </View>
+            ) : null}
             <Button title={t('planning.done')} onPress={() => setShowPeople(false)} style={{ marginTop: spacing.md }} />
           </Pressable>
         </Pressable>
@@ -953,6 +988,9 @@ export default function PlanningScreen() {
                       );
                     })}
                   </View>
+                  {!formReadOnly && organization ? (
+                    <InviteInline organizationId={organization.id} organizationName={organization.name} userId={user?.id} onLeave={() => setShowForm(false)} />
+                  ) : null}
                 </>
               ) : formMemberIds.length > 1 ? (
                 <>

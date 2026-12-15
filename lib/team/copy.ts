@@ -90,6 +90,7 @@ const fr = {
   teamLinkMeta: 'Utilisé par {count} · valable jusqu’au {date}',
   teamLinkMessage: 'Rejoignez {org} sur Cantia : planning, chantiers et heures sur votre téléphone. Créez votre compte avec ce lien : {url}',
   // « Qui travaille sur ce chantier ? » (after the first chantier)
+  inviteSomeone: 'Inviter quelqu’un',
   workTitle: 'Qui travaille sur ce chantier ?',
   workText: 'Invitez vos ouvriers et collègues : ils verront leur planning, les chantiers et pourront saisir leurs heures sur leur téléphone. Le plus simple : poster ce lien dans le groupe WhatsApp de l’équipe.',
   workEmail: 'Inviter par e-mail',
@@ -200,6 +201,7 @@ const de: Copy = {
   teamLinkOffDone: 'Link deaktiviert. Wer schon beigetreten ist, bleibt im Team.',
   teamLinkMeta: 'Von {count} genutzt · gültig bis {date}',
   teamLinkMessage: 'Treten Sie {org} auf Cantia bei: Planung, Baustellen und Stunden auf dem Handy. Erstellen Sie Ihr Konto mit diesem Link: {url}',
+  inviteSomeone: 'Jemanden einladen',
   workTitle: 'Wer arbeitet auf dieser Baustelle?',
   workText: 'Laden Sie Ihre Mitarbeitenden ein: Sie sehen ihre Planung und die Baustellen und erfassen ihre Stunden auf dem Handy. Am einfachsten posten Sie diesen Link in der WhatsApp-Gruppe des Teams.',
   workEmail: 'Per E-Mail einladen',
@@ -306,6 +308,7 @@ const it: Copy = {
   teamLinkOffDone: 'Link disattivato. Chi è già entrato resta nella squadra.',
   teamLinkMeta: 'Usato da {count} · valido fino al {date}',
   teamLinkMessage: 'Entri in {org} su Cantia: pianificazione, cantieri e ore sul telefono. Crei il suo account con questo link: {url}',
+  inviteSomeone: 'Invita qualcuno',
   workTitle: 'Chi lavora su questo cantiere?',
   workText: 'Invitate i vostri collaboratori: vedranno la loro pianificazione e i cantieri e potranno registrare le ore sul telefono. La cosa più semplice: pubblicare questo link nel gruppo WhatsApp della squadra.',
   workEmail: 'Invita per e-mail',
