@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Container, EmptyState, LoadingScreen } from '../../../components/ui';
 import { AdminErrorBanner } from '../../../components/AdminErrorBanner';
 import { AdminRefreshButton } from '../../../components/AdminRefreshButton';
 import { TrafficChart } from '../../../components/charts/LazyCharts';
 import { colors, fontSize, radius, spacing } from '../../../lib/theme';
-import { getSiteTrafficOverview } from '../../../lib/api/admin';
+import { getSignupsByLanding, getSiteTrafficOverview, type AdminSignupLanding } from '../../../lib/api/admin';
 import type { AdminSiteTrafficOverview } from '../../../lib/types';
 import { adminDisplay as displayType } from '../../../lib/adminTheme';
 import { AdminPage } from '../../../components/admin/kit';
@@ -72,14 +72,17 @@ export default function AdminTrafficScreen() {
   const [overview, setOverview] = useState<AdminSiteTrafficOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [landing, setLanding] = useState<AdminSignupLanding[]>([]);
+  const [landingDays, setLandingDays] = useState(90);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await getSiteTrafficOverview();
+    const [res, lp] = await Promise.all([getSiteTrafficOverview(), getSignupsByLanding(landingDays)]);
     setOverview(res.overview);
-    setError(res.error);
+    setLanding(lp.rows);
+    setError(res.error ?? lp.error);
     setLoading(false);
-  }, []);
+  }, [landingDays]);
 
   useEffect(() => {
     load();
@@ -221,6 +224,44 @@ export default function AdminTrafficScreen() {
             </View>
 
             <View style={styles.section}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm }}>
+                <Text style={styles.sectionTitle}>Inscriptions par page d’arrivée ({landingDays} derniers jours)</Text>
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {[30, 90, 365].map((d) => (
+                    <Pressable key={d} onPress={() => setLandingDays(d)} style={[styles.dayChip, landingDays === d && styles.dayChipOn]}>
+                      <Text style={[styles.dayChipText, landingDays === d && styles.dayChipTextOn]}>{d} j</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+              <Text style={styles.emptyRowText}>La première page vue avant l’inscription. « (inconnue) » : inscription sans visite enregistrée du site (lien direct vers l’app, ou avant la mesure). Visiteurs : visiteurs uniques de cette page sur la même période.</Text>
+              {landing.length === 0 ? (
+                <Text style={styles.emptyRowText}>Aucune inscription sur la période.</Text>
+              ) : (
+                <View style={styles.table}>
+                  <View style={[styles.row, styles.rowHead]}>
+                    <Text style={[styles.cell, styles.cellWide, styles.cellHead]}>Page d’arrivée</Text>
+                    <Text style={[styles.cell, styles.cellHead]}>Inscriptions</Text>
+                    <Text style={[styles.cell, styles.cellHead]}>Payantes</Text>
+                    <Text style={[styles.cell, styles.cellHead]}>Visiteurs</Text>
+                    <Text style={[styles.cell, styles.cellHead]}>Conversion</Text>
+                  </View>
+                  {landing.map((row, i) => (
+                    <View key={row.landing_path} style={[styles.row, i === landing.length - 1 && styles.rowLast]}>
+                      <Text style={[styles.cell, styles.cellWide]} numberOfLines={1}>
+                        {row.landing_path}
+                      </Text>
+                      <Text style={styles.cell}>{row.signups.toLocaleString('fr-CH')}</Text>
+                      <Text style={[styles.cell, row.paying > 0 && styles.cellHighlight]}>{row.paying.toLocaleString('fr-CH')}</Text>
+                      <Text style={styles.cell}>{row.visitors ? row.visitors.toLocaleString('fr-CH') : '—'}</Text>
+                      <Text style={styles.cell}>{row.visitors ? `${((row.signups / row.visitors) * 100).toFixed(1).replace('.', ',')} %` : '—'}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+
+            <View style={styles.section}>
               <Text style={styles.sectionTitle}>Pages les plus visitées (7 derniers jours)</Text>
               {overview.top_pages.length === 0 ? (
                 <Text style={styles.emptyRowText}>Aucune donnée pour la période.</Text>
@@ -245,6 +286,10 @@ export default function AdminTrafficScreen() {
 }
 
 const styles = StyleSheet.create({
+  dayChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  dayChipOn: { borderColor: colors.primary, backgroundColor: colors.primary },
+  dayChipText: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  dayChipTextOn: { color: '#fff' },
   container: {
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.xl,
