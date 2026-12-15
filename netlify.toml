@@ -8,6 +8,10 @@
 [build]
   command = "if [ \"$CANTIA_SURFACE\" = \"partners\" ]; then node scripts/build-partners.mjs; elif [ \"$CANTIA_SURFACE\" = \"demo\" ]; then node scripts/build-demo.mjs; elif [ \"$CANTIA_SURFACE\" = \"accounting\" ]; then node scripts/build-accounting.mjs; else node scripts/patch-rnw-font.mjs && npx expo export -p web -c && CANTIA_SSR_VIEWPORT=phone npx expo export -p web --output-dir dist-phone && node scripts/inject-seo-meta.mjs && node scripts/generate-og-images.mjs && node scripts/inject-static-content.mjs && node scripts/build-phone-variants.mjs && node scripts/write-version.mjs; fi"
   publish = "dist"
+  # Skips the build when none of the pushed changes is used by this site
+  # (scripts/netlify-ignore.mjs; exit 0 = skip). In doubt it builds.
+  # CANTIA_FORCE_BUILD=1 in a site's environment always builds.
+  ignore = "node scripts/netlify-ignore.mjs"
 
 [build.environment]
   NODE_VERSION = "22"
