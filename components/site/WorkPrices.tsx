@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { Eyebrow, Headline, Wrap } from './Primitives';
+import { Eyebrow, Headline, TextLink, Wrap } from './Primitives';
 import { Breadcrumbs, SitePage, useSiteLayout } from './Sections';
 import { FaqItem } from './FamilyPage';
-import { chf, quoteModelHref, quoteModelsFor, type QuoteGroup, type QuoteLocale, type QuoteModel } from '../../lib/site/quoteModels';
+import { chf, quoteModel, quoteModelHref, quoteModelsFor, type QuoteGroup, type QuoteLocale, type QuoteModel } from '../../lib/site/quoteModels';
 import HUB from '../../lib/site/quoteModelsHub.json';
 import COPY from '../../lib/site/workPrices.json';
 import { sans, site } from '../../lib/siteTheme';
@@ -149,3 +149,35 @@ const styles = StyleSheet.create({
   more: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, alignSelf: 'flex-start' },
   moreText: { fontSize: 13.5, fontWeight: '600', color: site.copper },
 });
+
+// On a trade page: the short summary of the trade's quote (budget, vocabulary),
+// its main unit prices and links to the full quote and to every price.
+export function TradePrices({ slug, locale = 'fr' }: { slug: string; locale?: QuoteLocale }) {
+  const { phone, h2Size } = useSiteLayout();
+  const m = quoteModel(slug, locale);
+  if (!m) return null;
+  const c = COPY[locale];
+  const lines = mainUnitPrices(m, 4);
+  return (
+    <View>
+      <Eyebrow label style={{ marginBottom: 14 }}>{c.tradeEyebrow}</Eyebrow>
+      <Headline plain={c.tradeTitle} size={h2Size} style={{ marginBottom: 18 }} />
+      <Text style={[sans, styles.budget, { maxWidth: 860 }, phone && { fontSize: 15, lineHeight: 24 }]}>{m.summary}</Text>
+      {lines.length ? (
+        <View style={{ maxWidth: 860 }}>
+          <Text style={[sans, styles.label]}>{c.unitPrices}</Text>
+          {lines.map((l) => (
+            <View key={l.label} style={styles.row}>
+              <Text style={[sans, styles.rowLabel]}>{l.label}</Text>
+              <Text style={[sans, styles.rowPrice]}>{`CHF ${chf(l.price, Number.isInteger(l.price) ? 0 : 2)} / ${l.unit}`}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: phone ? 'column' : 'row', gap: phone ? 12 : 28, marginTop: 22 }}>
+        <TextLink label={c.seeQuote} href={quoteModelHref(m.slug, locale)} color={site.copper} size={14} />
+        <TextLink label={c.allPrices} href={`${c.path}#${tradeAnchor(m.slug)}`} size={14} />
+      </View>
+    </View>
+  );
+}

@@ -4624,6 +4624,8 @@ export const fr = {
     minRead: '{{count}} min',
   },
   blogArticlePage: {
+    inShort: 'En bref',
+    updatedOn: 'Mis à jour le {{date}}',
     allArticles: 'Tous les articles',
     minRead: '{{count}} min de lecture',
     byAuthor: 'Par {{name}}',

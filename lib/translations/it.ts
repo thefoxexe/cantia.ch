@@ -4643,6 +4643,8 @@ export const it: TranslationDict = {
     minRead: '{{count}} min',
   },
   blogArticlePage: {
+    inShort: 'In breve',
+    updatedOn: 'Aggiornato il {{date}}',
     allArticles: 'Tutti gli articoli',
     minRead: '{{count}} min di lettura',
     byAuthor: 'Di {{name}}',

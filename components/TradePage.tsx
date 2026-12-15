@@ -14,7 +14,8 @@ import { getTradePage } from '../lib/tradeLandingPages';
 import { getPostByBase } from '../lib/blog';
 import { getAppLocale, useTranslation } from '../lib/translations';
 import { localHref } from '../lib/site/localPaths';
-import { chf, quoteModel, quoteModelHref, quoteTotals } from '../lib/site/quoteModels';
+import { quoteModel } from '../lib/site/quoteModels';
+import { TradePrices } from './site/WorkPrices';
 
 // One trade page (cantia.ch/charpentier, /de/zimmermann…): the trade's
 // situations, uses, a day with Cantia, before/after, included modules,
@@ -170,16 +171,10 @@ export function TradePage({ slug }: { slug: string }) {
         </View>
       </Section>
 
-      {/* The trade's Swiss quote template. */}
+      {/* Prices and the trade's Swiss quote template. */}
       {quote ? (
         <Section>
-          <Eyebrow label style={{ marginBottom: 22 }}>{locale === 'de' ? 'Offertvorlage' : locale === 'it' ? 'Modello di preventivo' : 'Modèle de devis'}</Eyebrow>
-          <Link href={quoteModelHref(quote.slug, locale === 'de' || locale === 'it' ? locale : 'fr') as any} asChild>
-            <Hover accessibilityRole="link" base={[styles.postRow, { borderBottomWidth: 1 }]} hover={{ opacity: 0.75 }}>
-              <Text style={[sans, styles.postText]}>{locale === 'de' ? `Vollständiges Offertbeispiel ${quote.trade} in CHF: ${quote.quote.object.replace(/\.$/, '')} (Total CHF ${chf(quoteTotals(quote).total)} inkl. MWST)` : locale === 'it' ? `Esempio completo di preventivo ${quote.trade.toLowerCase()} in CHF: ${quote.quote.object.charAt(0).toLowerCase()}${quote.quote.object.slice(1).replace(/\.$/, '')} (totale CHF ${chf(quoteTotals(quote).total)} IVA inclusa)` : `Exemple complet de devis ${quote.trade.toLowerCase()} chiffré en CHF : ${quote.quote.object.charAt(0).toLowerCase()}${quote.quote.object.slice(1).replace(/\.$/, '')} (total CHF ${chf(quoteTotals(quote).total)} TTC)`}</Text>
-              <Feather name="arrow-right" size={16} color={site.copper} />
-            </Hover>
-          </Link>
+          <TradePrices slug={slug} locale={locale} />
         </Section>
       ) : null}
 
