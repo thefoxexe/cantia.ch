@@ -54,10 +54,14 @@ export function MandateBillingForm({
   value,
   onChange,
   editable,
+  creating = false,
 }: {
   value: MandateBilling;
   onChange: (patch: Partial<MandateBilling>) => void;
   editable: boolean;
+  // New regular mandate: a mode is required and the hours come from the
+  // visit times just entered, so « Aucune » and the hours field are hidden.
+  creating?: boolean;
 }) {
   const { t } = useTranslation();
   const rateLabel =
@@ -66,7 +70,7 @@ export function MandateBillingForm({
     <Card>
       <Text style={styles.label}>{t('mandateBilling.modeLabel')}</Text>
       <View style={styles.chips}>
-        {MODES.map((m) => {
+        {MODES.filter((m) => !creating || m.key).map((m) => {
           const active = value.mode === m.key;
           return (
             <Pressable
@@ -88,7 +92,7 @@ export function MandateBillingForm({
             <View style={{ flex: 1, minWidth: 160 }}>
               <Field label={rateLabel} value={value.rate} onChangeText={(rate) => onChange({ rate })} keyboardType="decimal-pad" placeholder="0.00" editable={editable} />
             </View>
-            <View style={{ flex: 1, minWidth: 160 }}>
+            {creating ? null : <View style={{ flex: 1, minWidth: 160 }}>
               <Field
                 label={t('mandateBilling.hoursLabel')}
                 value={value.hoursPerVisit}
@@ -97,9 +101,9 @@ export function MandateBillingForm({
                 placeholder="4"
                 editable={editable}
               />
-            </View>
+            </View>}
           </View>
-          <Text style={styles.hint}>{t('mandateBilling.hoursHint')}</Text>
+          {creating ? null : <Text style={styles.hint}>{t('mandateBilling.hoursHint')}</Text>}
           <Field
             label={t('mandateBilling.labelLabel')}
             value={value.label}

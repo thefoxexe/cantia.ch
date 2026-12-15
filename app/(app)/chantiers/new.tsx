@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '../../../lib/auth-context';
 import { supabase } from '../../../lib/supabase';
@@ -10,13 +11,29 @@ import { colors, fontSize, radius, spacing } from '../../../lib/theme';
 import { listFolders, suggestReference } from '../../../lib/projectFolders';
 import { listClients } from '../../../lib/api/clients';
 import { EMPTY_PROJECT_INFO, ProjectInfoForm, projectInfoRow, type ProjectInfo } from '../../../components/chantier/ProjectInfoForm';
+import { MandateBillingForm, mandateBillingRow, type MandateBilling } from '../../../components/chantier/MandateBillingForm';
+import { RegularVisitsForm, checkVisits, emptyRegularVisits, firstVisitDate, visitsRule, type RegularVisits } from '../../../components/chantier/RegularVisitsForm';
+import { createPlanningEvent } from '../../../lib/api/planning';
 import type { Client, Plan, ProjectFolder } from '../../../lib/types';
+
+type Kind = 'once' | 'regular';
+
+function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 
 export default function NewChantierScreen() {
   const { t } = useTranslation();
   const { organization, user } = useAuth();
-  const params = useLocalSearchParams<{ folder?: string }>();
+  const params = useLocalSearchParams<{ folder?: string; kind?: string }>();
+  // Asked first: a one-off job, or a regular mandate (cleaning, upkeep…)
+  // whose visits are planned and whose facture is prepared every month.
+  const [kind, setKind] = useState<Kind | null>(params.kind === 'regular' ? 'regular' : params.kind === 'once' ? 'once' : null);
+  const [visits, setVisits] = useState<RegularVisits>(() => emptyRegularVisits(todayIso(), user?.id));
+  const [billing, setBilling] = useState<MandateBilling>({ mode: 'hour', rate: '', hoursPerVisit: '', label: '', note: '' });
+  const [members, setMembers] = useState<{ user_id: string; full_name: string | null }[]>([]);
   const [info, setInfo] = useState<ProjectInfo>(EMPTY_PROJECT_INFO);
   const [folders, setFolders] = useState<ProjectFolder[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
@@ -41,12 +58,24 @@ export default function NewChantierScreen() {
     listFolders(organization.id).then(setFolders);
     listClients(organization.id).then(setClients).catch(() => setClients([]));
     supabase
+      .from('organization_members')
+      .select('user_id, full_name')
+      .eq('organization_id', organization.id)
+      .order('created_at')
+      .then(({ data }) => setMembers((data ?? []) as any));
+    supabase
       .from('projects')
       .select('reference')
       .eq('organization_id', organization.id)
       .not('reference', 'is', null)
       .then(({ data }) => setSuggestion(suggestReference((data ?? []).map((r) => r.reference))));
   }, [organization?.id]);
+
+  // The signed-in person goes to the visits by default (the session can
+  // arrive after the first render).
+  useEffect(() => {
+    if (user?.id) setVisits((v) => (v.memberUserIds.length ? v : { ...v, memberUserIds: [user.id] }));
+  }, [user?.id]);
 
   useEffect(() => {
     if (!organization) return;
@@ -79,22 +108,56 @@ export default function NewChantierScreen() {
       setError(t('newChantier.nameRequired'));
       return;
     }
+    const regular = kind === 'regular';
+    if (regular) {
+      const visitsError = checkVisits(visits);
+      if (visitsError) {
+        setError(t(`newChantier.${visitsError}`));
+        return;
+      }
+      if (!mandateBillingRow(billing).billing_rate) {
+        setError(t('newChantier.rateRequired'));
+        return;
+      }
+    }
     setError(null);
     setLoading(true);
+    const firstVisit = regular ? firstVisitDate(visits) : null;
     const { data, error } = await supabase
       .from('projects')
       .insert({
         organization_id: organization.id,
         ...projectInfoRow(info),
+        ...(regular ? { ...mandateBillingRow(billing), start_date: info.start_date ?? firstVisit } : {}),
         created_by: user?.id,
       })
       .select()
       .single();
-    setLoading(false);
     if (error) {
+      setLoading(false);
       setError(error.message);
       return;
     }
+    if (regular && firstVisit) {
+      const { error: planningError } = await createPlanningEvent(organization.id, user?.id, {
+        title: info.name.trim(),
+        projectId: data.id,
+        memberUserIds: visits.memberUserIds,
+        startsOn: firstVisit,
+        endsOn: firstVisit,
+        startTime: visits.startTime,
+        endTime: visits.endTime,
+        isPrivate: false,
+        note: '',
+        recurrence: visitsRule(visits),
+      });
+      if (planningError) {
+        setLoading(false);
+        setError(planningError);
+        return;
+      }
+    }
+    setLoading(false);
     // The row already has the DB default enabled_modules — this step just
     // lets the user customize it for this specific chantier before entering it.
     setEnabledModules(defaultModules);
@@ -107,9 +170,53 @@ export default function NewChantierScreen() {
         <PageHeader title={t('newChantier.title')} backTo={params.folder ? (`/(app)/chantiers?folder=${params.folder}` as never) : '/(app)/chantiers'} />
 
         <View style={{ width: '100%', maxWidth: 860, alignSelf: 'center', gap: spacing.lg, paddingBottom: spacing.xxl }}>
-          <ProjectInfoForm value={info} onChange={(patch) => setInfo((v) => ({ ...v, ...patch }))} folders={folders} clients={clients} suggestion={suggestion} />
-          {error ? <Text style={{ color: colors.danger, fontSize: fontSize.sm }}>{error}</Text> : null}
-          <Button title={t('newChantier.create')} icon="check" onPress={handleCreate} loading={loading} />
+          <View>
+            <Text style={styles.kindTitle}>{t('newChantier.kindTitle')}</Text>
+            <View style={styles.kindRow}>
+              {(['once', 'regular'] as const).map((k) => {
+                const on = kind === k;
+                return (
+                  <Pressable
+                    key={k}
+                    onPress={() => setKind(k)}
+                    style={[styles.kindCard, on && styles.kindCardActive]}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                  >
+                    <View style={[styles.kindIcon, on && styles.kindIconActive]}>
+                      <Feather name={k === 'once' ? 'flag' : 'repeat'} size={18} color={on ? '#fff' : colors.primary} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.kindLabel}>{t(k === 'once' ? 'newChantier.kindOnce' : 'newChantier.kindRegular')}</Text>
+                      <Text style={styles.kindHint}>{t(k === 'once' ? 'newChantier.kindOnceHint' : 'newChantier.kindRegularHint')}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {kind ? (
+            <>
+              <ProjectInfoForm value={info} onChange={(patch) => setInfo((v) => ({ ...v, ...patch }))} folders={folders} clients={clients} suggestion={suggestion} hideDates={kind === 'regular'} />
+              {kind === 'regular' ? (
+                <>
+                  <View>
+                    <Text style={styles.sectionTitle}>{t('newChantier.visitsTitle')}</Text>
+                    <Text style={styles.sectionHint}>{t('newChantier.visitsHint')}</Text>
+                    <RegularVisitsForm value={visits} onChange={(patch) => setVisits((v) => ({ ...v, ...patch }))} members={members} />
+                  </View>
+                  <View>
+                    <Text style={styles.sectionTitle}>{t('newChantier.billingTitle')}</Text>
+                    <Text style={styles.sectionHint}>{t('newChantier.billingHint')}</Text>
+                    <MandateBillingForm value={billing} onChange={(patch) => setBilling((v) => ({ ...v, ...patch }))} editable creating />
+                  </View>
+                </>
+              ) : null}
+              {error ? <Text style={{ color: colors.danger, fontSize: fontSize.sm }}>{error}</Text> : null}
+              <Button title={kind === 'regular' ? t('newChantier.createRegular') : t('newChantier.create')} icon="check" onPress={handleCreate} loading={loading} />
+            </>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -148,6 +255,26 @@ export default function NewChantierScreen() {
 }
 
 const styles = StyleSheet.create({
+  kindTitle: { fontSize: fontSize.lg, fontWeight: '700', color: colors.text, marginBottom: spacing.md },
+  kindRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  kindCard: {
+    flex: 1,
+    minWidth: 260,
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  kindCardActive: { borderColor: colors.primary, borderWidth: 2, padding: spacing.lg - 1 },
+  kindIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
+  kindIconActive: { backgroundColor: colors.primary },
+  kindLabel: { fontSize: fontSize.md, fontWeight: '700', color: colors.text },
+  kindHint: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 19, marginTop: 2 },
+  sectionTitle: { fontSize: fontSize.lg, fontWeight: '700', color: colors.text, marginBottom: spacing.xs },
+  sectionHint: { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 19, marginBottom: spacing.md },
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 20, 18, 0.5)',

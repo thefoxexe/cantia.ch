@@ -333,6 +333,12 @@ export default function ChantiersListScreen() {
                     <Text style={styles.name} numberOfLines={wide ? 1 : 2}>
                       {item.name}
                     </Text>
+                    {(item as any).billing_mode ? (
+                      <View style={styles.regularBadge}>
+                        <Feather name="repeat" size={10} color={colors.primary} />
+                        <Text style={styles.regularBadgeText}>{t('newChantier.kindRegular')}</Text>
+                      </View>
+                    ) : null}
                   </View>
                   <Text style={styles.meta} numberOfLines={1}>
                     {[item.client_name, item.address].filter(Boolean).join(' · ') || ' '}
@@ -478,6 +484,8 @@ const styles = StyleSheet.create({
   rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 4 },
   ref: { flexShrink: 0, fontSize: fontSize.xs, fontWeight: '700', color: colors.primary, backgroundColor: colors.primarySoft, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, fontVariant: ['tabular-nums'], overflow: 'hidden' },
   name: { fontSize: fontSize.md, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  regularBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.primary },
+  regularBadgeText: { fontSize: fontSize.xs, fontWeight: '600', color: colors.primary },
   meta: { fontSize: fontSize.sm, color: colors.textMuted },
   unreadBadge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: radius.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   unreadBadgeText: { fontSize: 11, fontWeight: '800', color: '#fff' },
