@@ -100,6 +100,9 @@ function LandingContent() {
           <Wrap style={{ flex: 1, justifyContent: 'space-between' }}>
             <View style={[styles.heroTop, { flex: 1, alignItems: 'center' }, phone ? { flexDirection: 'column', alignItems: 'stretch', gap: 28 } : { gap: heroGap }]}>
               <View style={phone ? undefined : { flex: heroFlex[0], minWidth: 0 }}>
+                <View style={{ marginBottom: phone ? 18 : 22 }}>
+                  <HeroRating locale={locale} small={phone || width <= 900} />
+                </View>
                 <Headline level={1} size={heroSize} plain={h.titlePlain} accent={h.titleAccent} accentWheel={HERO_WHEEL[locale]} style={{ marginBottom: phone ? 22 : 28 }} />
                 <Text style={[sans, styles.leadBig, { fontSize: phone ? 17 : tablet ? 17 : 19 }]}>{h.leadStrong}</Text>
                 <View style={{ marginTop: phone ? 14 : 16 }}>
@@ -115,9 +118,6 @@ function LandingContent() {
                 </View>
                 <View style={[styles.factsWrap, { marginTop: phone ? 24 : 30, paddingTop: phone ? 18 : 22 }]}>
                   <HeroFacts small={phone} />
-                </View>
-                <View style={{ marginTop: phone ? 18 : 20 }}>
-                  <HeroRating locale={locale} small={phone || width <= 900} />
                 </View>
               </View>
               <View style={phone ? undefined : { flex: heroFlex[1], minWidth: 0 }}>
