@@ -66,7 +66,9 @@ export function ProjectInfoForm({
   clients,
   suggestion,
   editable = true,
+  hideDates = false,
 }: {
+  hideDates?: boolean; // regular mandate: its dates are the visits
   value: ProjectInfo;
   onChange: (patch: Partial<ProjectInfo>) => void;
   folders: ProjectFolder[];
@@ -210,13 +212,13 @@ export function ProjectInfoForm({
         )}
       </View>
 
-      <View style={styles.section}>
+      {hideDates ? null : <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t('projectInfo.sectionDates')}</Text>
         <View style={styles.row}>
           {col(<DateField label={t('projectInfo.startDate')} value={value.start_date} onChange={(start_date) => onChange({ start_date })} />)}
           {col(<DateField label={t('projectInfo.endDate')} value={value.end_date} onChange={(end_date) => onChange({ end_date })} />)}
         </View>
-      </View>
+      </View>}
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{t('projectInfo.sectionNotes')}</Text>
