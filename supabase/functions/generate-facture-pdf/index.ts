@@ -24,6 +24,17 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+// The client address snapshot is one line ("Rue du Lac 12, 1000 Lausanne",
+// composed from the client's street / NPA / locality). When it splits that
+// way the debtor uses the structured QR-bill address (type "S"); otherwise
+// it stays combined free text (type "K").
+function debtorParty(name: string, address: string | null | undefined) {
+  const text = address?.trim() ?? '';
+  const m = text.match(/^(.*?)\s*[,\n]\s*(?:CH-)?(\d{4})\s+(.+)$/s) ?? text.match(/^(.*\S)\s+(?:CH-)?(\d{4})\s+([^\d,\n]+)$/);
+  if (m) return { name, addressLine1: m[1].trim() || null, postalCode: m[2], town: m[3].replace(/\s+/g, ' ').trim() };
+  return { name, addressLine1: text || null };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -155,9 +166,7 @@ Deno.serve(async (req: Request) => {
                 },
                 amount: amountDue,
                 currency: 'CHF',
-                debtor: facture.client_name
-                  ? { name: facture.client_name, addressLine1: facture.client_address ?? null }
-                  : null,
+                debtor: facture.client_name ? debtorParty(facture.client_name, facture.client_address) : null,
                 referenceId: facture.id,
                 unstructuredMessage: facture.number ? `${docLabel} ${facture.number}` : undefined,
               },

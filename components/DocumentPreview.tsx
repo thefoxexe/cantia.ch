@@ -133,6 +133,15 @@ function useDocumentModel(orgId: string | undefined): DocumentModelId {
 
 const SERIF = 'Georgia, "Times New Roman", serif';
 
+// "Rue du Lac 12, 1000 Lausanne" → street on one line, NPA + locality on the
+// next, as on the PDF (same split as postalLines in pdf-document-renderers).
+function addressLines(address: string): string[] {
+  if (!address?.trim()) return [];
+  const lines = address.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 1) return lines;
+  return address.split(/,\s*(?=(?:CH-)?\d{4}\s)/).map((l) => l.trim()).filter(Boolean);
+}
+
 export function DocumentPreview({ kind, organization, clientName, clientAddress, clientEmail, clientReference, projectName, lines, discountPercent, remark, vatRate: vatRateProp }: Props) {
   const { t } = useTranslation();
   const brandColor = safeHex(organization?.brand_color);
@@ -186,7 +195,7 @@ export function DocumentPreview({ kind, organization, clientName, clientAddress,
     kind === 'facture' ? t('documentPreview.dueDate', { date: dueDate.toLocaleDateString(locale) }) : t('documentPreview.validity', { days: validityDays }),
   ];
 
-  const clientLines = [clientName || t('documentPreview.clientFallback'), clientAddress, clientEmail, projectName ? t('documentPreview.projectLine', { name: projectName }) : null, clientReference?.trim() ? t('documentPreview.clientReferenceLine', { reference: clientReference.trim() }) : null].filter(
+  const clientLines = [clientName || t('documentPreview.clientFallback'), ...addressLines(clientAddress), clientEmail, projectName ? t('documentPreview.projectLine', { name: projectName }) : null, clientReference?.trim() ? t('documentPreview.clientReferenceLine', { reference: clientReference.trim() }) : null].filter(
     (l): l is string => !!l,
   );
 

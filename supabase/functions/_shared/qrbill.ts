@@ -128,9 +128,9 @@ function sanitizeSpcField(text: string | null | undefined, maxLen: number): stri
 // A party uses the structured ("S") SPC address type when postalCode and
 // town are both known — the org's street/postal_code/locality columns,
 // once filled in, give us that. Otherwise it falls back to combined ("K"):
-// two free-text address lines with postal-code/town left blank. This is
-// still the only option for a debtor, since devis/facture client addresses
-// remain a single free-text field.
+// two free-text address lines with postal-code/town left blank. The debtor
+// gets "S" too when the facture's one-line client address splits into
+// street / NPA / locality (see debtorParty in generate-facture-pdf).
 interface QrBillParty {
   name: string;
   addressLine1?: string | null;

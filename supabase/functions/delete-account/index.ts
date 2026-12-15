@@ -73,6 +73,42 @@ Deno.serve(async (req: Request) => {
       return json({ deleted: 'organization' });
     }
 
+    // Réinitialiser les données : l'entreprise, ses membres et son
+    // abonnement restent ; tout le contenu est effacé et l'onboarding des
+    // modules s'affiche à nouveau (migration 20261215180000).
+    if (action === 'reset') {
+      if (!organizationId) return json({ error: 'organizationId requis' }, 400);
+      const { data: membership } = await admin
+        .from('organization_members')
+        .select('role')
+        .eq('organization_id', organizationId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!membership || membership.role !== 'owner') {
+        return json({ error: 'Seul le propriétaire peut réinitialiser les données.' }, 403);
+      }
+      // La liste des fichiers est lue avant d'effacer la base, puis les
+      // fichiers sont supprimés une fois la base vidée : un échec de la
+      // base ne laisse ainsi aucun document sans son fichier.
+      const { data: paths } = await admin.rpc('_org_storage_paths_for_reset', { p_org: organizationId });
+      const { error } = await admin.rpc('_reset_organization_data', { p_org: organizationId });
+      if (error) {
+        console.error('Organization reset failed:', error);
+        return json({ error: 'La réinitialisation a échoué. Aucune donnée n’a été effacée. Contactez le support.' }, 500);
+      }
+      const byBucket = new Map<string, string[]>();
+      for (const p of (paths ?? []) as { bucket_id: string; name: string }[]) {
+        byBucket.set(p.bucket_id, [...(byBucket.get(p.bucket_id) ?? []), p.name]);
+      }
+      for (const [bucket, names] of byBucket) {
+        for (let i = 0; i < names.length; i += 100) {
+          const { error: rmError } = await admin.storage.from(bucket).remove(names.slice(i, i + 100));
+          if (rmError) console.error('Storage cleanup failed (continuing):', bucket, rmError);
+        }
+      }
+      return json({ reset: true });
+    }
+
     if (action === 'account') {
       const { data: memberships } = await admin
         .from('organization_members')

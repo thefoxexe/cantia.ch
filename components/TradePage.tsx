@@ -14,6 +14,7 @@ import { getTradePage } from '../lib/tradeLandingPages';
 import { getPostByBase } from '../lib/blog';
 import { getAppLocale, useTranslation } from '../lib/translations';
 import { localHref } from '../lib/site/localPaths';
+import { chf, quoteModel, quoteModelHref, quoteTotals } from '../lib/site/quoteModels';
 
 // One trade page (cantia.ch/charpentier, /de/zimmermann…): the trade's
 // situations, uses, a day with Cantia, before/after, included modules,
@@ -49,6 +50,7 @@ export function TradePage({ slug }: { slug: string }) {
   const related = (trade.relatedTrades ?? []).map((s) => getTradePage(s, locale)).filter((p): p is NonNullable<typeof p> => !!p);
   const relatedPosts = (trade.relatedBlogSlugs ?? []).map((s) => getPostByBase(s, locale)).filter((p) => !!p);
   const pre = locale === 'fr' ? '/' : `/${locale}/`;
+  const quote = locale === 'fr' || locale === 'de' ? quoteModel(slug, locale) : undefined;
   const h1 = phone ? 38 : tablet ? 44 : 52;
 
   return (
@@ -167,6 +169,19 @@ export function TradePage({ slug }: { slug: string }) {
           <TextLink label={L.compare} href={`${pre}tarifs`} />
         </View>
       </Section>
+
+      {/* The trade's Swiss quote template (French and German sites). */}
+      {quote ? (
+        <Section>
+          <Eyebrow label style={{ marginBottom: 22 }}>{locale === 'de' ? 'Offertvorlage' : 'Modèle de devis'}</Eyebrow>
+          <Link href={quoteModelHref(quote.slug, locale === 'de' ? 'de' : 'fr') as any} asChild>
+            <Hover accessibilityRole="link" base={[styles.postRow, { borderBottomWidth: 1 }]} hover={{ opacity: 0.75 }}>
+              <Text style={[sans, styles.postText]}>{locale === 'de' ? `Vollständiges Offertbeispiel ${quote.trade} in CHF: ${quote.quote.object.replace(/\.$/, '')} (Total CHF ${chf(quoteTotals(quote).total)} inkl. MWST)` : `Exemple complet de devis ${quote.trade.toLowerCase()} chiffré en CHF : ${quote.quote.object.charAt(0).toLowerCase()}${quote.quote.object.slice(1).replace(/\.$/, '')} (total CHF ${chf(quoteTotals(quote).total)} TTC)`}</Text>
+              <Feather name="arrow-right" size={16} color={site.copper} />
+            </Hover>
+          </Link>
+        </Section>
+      ) : null}
 
       {/* Reading */}
       {relatedPosts.length ? (

@@ -26,6 +26,7 @@ import { salesTrackingReady } from '../../lib/api/salesTracking';
 import { StatusLink } from '../../components/StatusLink';
 import { BrandLogo, BrandMark } from '../../components/brand/Logo';
 import { useSiteFontScope } from '../../components/site/Primitives';
+import { useApplyQuoteTemplateIntent } from '../../lib/quoteTemplateIntent';
 
 // The bell renders in the top bar of every authenticated screen — a crash
 // in it (bad data, a realtime hiccup) must not take the whole app down with
@@ -175,6 +176,8 @@ export default function AppLayout() {
   useEffect(() => {
     if (organization?.id) trackOrgScreen(organization.id, area);
   }, [organization?.id, area]);
+  // A quote model picked on cantia.ch/modeles-devis opens as a new quote.
+  useApplyQuoteTemplateIntent(organization?.id, !!organization?.onboarding_completed, canManageDevis);
   const devisEnabled = isModuleEnabled(organization?.enabled_modules, 'devis');
   const planningEnabled = isModuleEnabled(organization?.enabled_modules, 'planning') && permissions.planning;
   // Unlike Planning, RH & Salaires has no view permission gate: every member

@@ -538,7 +538,7 @@ function renderUnified(ctx: RenderCtx, layout: Layout = 'classic'): RenderResult
     drawText(page, docLabel.toUpperCase(), MARGIN, y, fontBold, 20, brand);
     y -= 22;
     y = drawBox(y) - 18;
-    const clientLines = [devis.client_name, devis.client_address, devis.client_email, projectLine].filter(Boolean) as string[];
+    const clientLines = [devis.client_name, ...postalLines(devis.client_address), devis.client_email, projectLine].filter(Boolean) as string[];
     drawText(page, pdfT(locale, 'client'), MARGIN, y, fontBold, 9, MUTED);
     y -= 14;
     for (const line of clientLines) {

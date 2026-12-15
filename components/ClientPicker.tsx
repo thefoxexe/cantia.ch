@@ -6,6 +6,8 @@ import { Button, Field } from './ui';
 import { colors, fontSize, radius, spacing } from '../lib/theme';
 import { useTranslation } from '../lib/translations';
 import type { Client, ClientType } from '../lib/types';
+import { ClientAddressFields } from './ClientAddressFields';
+import { EMPTY_ADDRESS, addressColumns, type AddressParts } from '../lib/clientAddress';
 
 // Trigger + modal used from devis/facture creation to fill the client fields
 // from a saved contact in one tap, or create a new one inline without
@@ -24,7 +26,7 @@ export function ClientPicker({ organizationId, onSelect }: { organizationId: str
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [newPhone, setNewPhone] = useState('');
-  const [newAddress, setNewAddress] = useState('');
+  const [newAddress, setNewAddress] = useState<AddressParts>(EMPTY_ADDRESS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,7 +47,7 @@ export function ClientPicker({ organizationId, onSelect }: { organizationId: str
     setNewName('');
     setNewEmail('');
     setNewPhone('');
-    setNewAddress('');
+    setNewAddress(EMPTY_ADDRESS);
     setNewType('particulier');
   }
 
@@ -67,7 +69,7 @@ export function ClientPicker({ organizationId, onSelect }: { organizationId: str
       company_name: null,
       email: newEmail.trim() || null,
       phone: newPhone.trim() || null,
-      address: newAddress.trim() || null,
+      ...addressColumns(newAddress),
       notes: null,
     });
     setSaving(false);
@@ -83,7 +85,7 @@ export function ClientPicker({ organizationId, onSelect }: { organizationId: str
       company_name: null,
       email: newEmail.trim() || null,
       phone: newPhone.trim() || null,
-      address: newAddress.trim() || null,
+      ...addressColumns(newAddress),
       notes: null,
       created_by: null,
       created_at: new Date().toISOString(),
@@ -132,7 +134,7 @@ export function ClientPicker({ organizationId, onSelect }: { organizationId: str
                 <Field label={t('newClient.nameLabel')} value={newName} onChangeText={setNewName} placeholder={t('newClient.namePlaceholder')} />
                 <Field label={t('newClient.emailLabel')} value={newEmail} onChangeText={setNewEmail} placeholder={t('newClient.emailPlaceholder')} keyboardType="email-address" autoCapitalize="none" />
                 <Field label={t('newClient.phoneLabel')} value={newPhone} onChangeText={setNewPhone} placeholder="+41 79 000 00 00" keyboardType="phone-pad" />
-                <Field label={t('newClient.addressLabel')} value={newAddress} onChangeText={setNewAddress} placeholder={t('newClient.addressPlaceholder')} />
+                <ClientAddressFields value={newAddress} onChange={setNewAddress} />
                 {error ? <Text style={styles.error}>{error}</Text> : null}
                 <View style={styles.formActions}>
                   <Button title={t('clientPicker.back')} variant="secondary" onPress={() => setCreating(false)} style={{ flex: 1 }} />

@@ -14,6 +14,7 @@ import { authHref } from '../../lib/appHost';
 import { getTradePage } from '../../lib/tradeLandingPages';
 import { getSubTrade, subTradesOf } from '../../lib/site/subTrades';
 import { localHref } from '../../lib/site/localPaths';
+import { chf, quoteModel, quoteModelHref, quoteTotals } from '../../lib/site/quoteModels';
 
 type IconName = keyof typeof Feather.glyphMap;
 const SECTOR_ICONS: Record<SectorKey, IconName> = { batiment: 'home', services: 'droplet', etudes: 'compass', creatifs: 'aperture' };
@@ -325,6 +326,8 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
   const cellW = cols === 1 ? '100%' : cols === 2 ? '47.5%' : '22.5%';
   const screens = SECTOR_SCREENS[locale][sector];
   const siblings = subTradesOf(sector, locale).filter((o) => o.slug !== slug);
+  // The trade's Swiss quote template (French site only).
+  const quote = locale === 'fr' || locale === 'de' ? quoteModel(slug, locale) : undefined;
   const sectorUrl = sectorHref(p, sector);
 
   return (
@@ -400,6 +403,15 @@ export function SubTradePage({ sector, slug }: { sector: SectorKey; slug: string
       </Section>
 
       <Section>
+        {quote ? (
+          <View style={{ marginBottom: 48 }}>
+            <Callout
+              strong={locale === 'de' ? 'Offertvorlage.' : 'Modèle de devis.'}
+              text={locale === 'de' ? `Vollständiges Offertbeispiel ${quote.trade} in CHF, mit Bedingungen, Regieansätzen und Total von CHF ${chf(quoteTotals(quote).total)} inkl. MWST.` : `Exemple complet de devis ${quote.trade.toLowerCase()} chiffré en CHF, avec conditions, tarifs de régie et total de CHF ${chf(quoteTotals(quote).total)} TTC.`}
+              link={<TextLink label={locale === 'de' ? 'Vorlage ansehen' : 'Voir le modèle'} href={quoteModelHref(quote.slug, locale === 'de' ? 'de' : 'fr')} color={site.copper} size={14} />}
+            />
+          </View>
+        ) : null}
         <View style={styles.faq}>
           <Eyebrow>{ui.faqEyebrow}</Eyebrow>
           <Headline plain={ui.faqTitle} size={h2Size} style={{ marginTop: 15, marginBottom: 30 }} />

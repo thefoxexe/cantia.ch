@@ -2024,6 +2024,426 @@
   status = 200
 
 [[redirects]]
+  from = "/modeles-devis"
+  to = "/modeles-devis.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/electricien"
+  to = "/modeles-devis/electricien.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/plombier"
+  to = "/modeles-devis/plombier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/peintre"
+  to = "/modeles-devis/peintre.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/carreleur"
+  to = "/modeles-devis/carreleur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/chauffagiste"
+  to = "/modeles-devis/chauffagiste.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/menuisier"
+  to = "/modeles-devis/menuisier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/macon"
+  to = "/modeles-devis/macon.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/platrier"
+  to = "/modeles-devis/platrier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/couvreur"
+  to = "/modeles-devis/couvreur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/ferblantier"
+  to = "/modeles-devis/ferblantier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/charpentier"
+  to = "/modeles-devis/charpentier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/construction-bois"
+  to = "/modeles-devis/construction-bois.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/parqueteur"
+  to = "/modeles-devis/parqueteur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/vitrier"
+  to = "/modeles-devis/vitrier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/serrurier"
+  to = "/modeles-devis/serrurier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/etancheur"
+  to = "/modeles-devis/etancheur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/facadier"
+  to = "/modeles-devis/facadier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/echafaudeur"
+  to = "/modeles-devis/echafaudeur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/terrassier"
+  to = "/modeles-devis/terrassier.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/demolition"
+  to = "/modeles-devis/demolition.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/genie-civil"
+  to = "/modeles-devis/genie-civil.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/paysagiste"
+  to = "/modeles-devis/paysagiste.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/entreprise-generale"
+  to = "/modeles-devis/entreprise-generale.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/entreprise-renovation"
+  to = "/modeles-devis/entreprise-renovation.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/entreprise-nettoyage"
+  to = "/modeles-devis/entreprise-nettoyage.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/conciergerie"
+  to = "/modeles-devis/conciergerie.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/demenageur"
+  to = "/modeles-devis/demenageur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/garage"
+  to = "/modeles-devis/garage.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/deneigement"
+  to = "/modeles-devis/deneigement.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/architecte"
+  to = "/modeles-devis/architecte.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/ingenieur-civil"
+  to = "/modeles-devis/ingenieur-civil.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/bureau-technique"
+  to = "/modeles-devis/bureau-technique.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/geometre"
+  to = "/modeles-devis/geometre.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/consultant"
+  to = "/modeles-devis/consultant.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/informaticien-formateur"
+  to = "/modeles-devis/informaticien-formateur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/agence-communication"
+  to = "/modeles-devis/agence-communication.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/graphiste"
+  to = "/modeles-devis/graphiste.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/photographe-videaste"
+  to = "/modeles-devis/photographe-videaste.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/traiteur"
+  to = "/modeles-devis/traiteur.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/organisateur-evenements"
+  to = "/modeles-devis/organisateur-evenements.html"
+  status = 200
+
+[[redirects]]
+  from = "/modeles-devis/location-materiel"
+  to = "/modeles-devis/location-materiel.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen"
+  to = "/de/offertvorlagen.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/elektroinstallateur"
+  to = "/de/offertvorlagen/elektroinstallateur.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/sanitaerinstallateur"
+  to = "/de/offertvorlagen/sanitaerinstallateur.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/maler"
+  to = "/de/offertvorlagen/maler.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/plattenleger"
+  to = "/de/offertvorlagen/plattenleger.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/heizungsinstallateur"
+  to = "/de/offertvorlagen/heizungsinstallateur.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/schreiner"
+  to = "/de/offertvorlagen/schreiner.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/maurer"
+  to = "/de/offertvorlagen/maurer.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/gipser"
+  to = "/de/offertvorlagen/gipser.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/dachdecker"
+  to = "/de/offertvorlagen/dachdecker.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/spengler"
+  to = "/de/offertvorlagen/spengler.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/zimmermann"
+  to = "/de/offertvorlagen/zimmermann.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/holzbau"
+  to = "/de/offertvorlagen/holzbau.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/parkettleger"
+  to = "/de/offertvorlagen/parkettleger.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/glaser"
+  to = "/de/offertvorlagen/glaser.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/metallbauer"
+  to = "/de/offertvorlagen/metallbauer.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/abdichter"
+  to = "/de/offertvorlagen/abdichter.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/fassadenbauer"
+  to = "/de/offertvorlagen/fassadenbauer.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/geruestbau"
+  to = "/de/offertvorlagen/geruestbau.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/erdbau"
+  to = "/de/offertvorlagen/erdbau.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/rueckbau-abbruch"
+  to = "/de/offertvorlagen/rueckbau-abbruch.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/tiefbau"
+  to = "/de/offertvorlagen/tiefbau.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/gartenbau"
+  to = "/de/offertvorlagen/gartenbau.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/generalunternehmer"
+  to = "/de/offertvorlagen/generalunternehmer.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/renovationsfirma"
+  to = "/de/offertvorlagen/renovationsfirma.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/reinigungsfirma"
+  to = "/de/offertvorlagen/reinigungsfirma.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/hauswartung"
+  to = "/de/offertvorlagen/hauswartung.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/umzugsfirma"
+  to = "/de/offertvorlagen/umzugsfirma.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/autogarage"
+  to = "/de/offertvorlagen/autogarage.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/schneeraeumung"
+  to = "/de/offertvorlagen/schneeraeumung.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/architekt"
+  to = "/de/offertvorlagen/architekt.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/bauingenieur"
+  to = "/de/offertvorlagen/bauingenieur.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/haustechnikplaner"
+  to = "/de/offertvorlagen/haustechnikplaner.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/geometer"
+  to = "/de/offertvorlagen/geometer.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/berater"
+  to = "/de/offertvorlagen/berater.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/informatiker"
+  to = "/de/offertvorlagen/informatiker.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/kommunikationsagentur"
+  to = "/de/offertvorlagen/kommunikationsagentur.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/grafiker"
+  to = "/de/offertvorlagen/grafiker.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/fotograf"
+  to = "/de/offertvorlagen/fotograf.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/catering"
+  to = "/de/offertvorlagen/catering.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/eventagentur"
+  to = "/de/offertvorlagen/eventagentur.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/offertvorlagen/mietmaterial"
+  to = "/de/offertvorlagen/mietmaterial.html"
+  status = 200
+
+[[redirects]]
   from = "/de/outils"
   to = "/de/outils.html"
   status = 200

@@ -32,6 +32,7 @@ if (typeof window !== 'undefined' && window.location?.search) {
   if (offer) savePlanIntent({ offer, plan: q.get('plan') ?? undefined, billing: q.get('billing') ?? undefined });
 }
 import { Feather } from '@expo/vector-icons';
+import { captureQuoteTemplateFromUrl } from '../lib/quoteTemplateIntent';
 
 // Build-time static rendering has no window: give React Native Web a fixed
 // viewport so the HTML crawlers read is a real layout instead of a
@@ -50,7 +51,7 @@ holdHydrationViewport();
 
 
 function RootNavigation() {
-  const { session, organization, loading, isPlatformAdmin, isPasswordRecovery, mfaPending } = useAuth();
+  const { session, organization, role, loading, isPlatformAdmin, isPasswordRecovery, mfaPending } = useAuth();
   const segments = useSegments();
   const pathname = usePathname();
   const router = useRouter();
@@ -152,7 +153,10 @@ function RootNavigation() {
     // ever actually contacted.
     if (session && organization && !organization.plan_id) {
       if (subroute !== 'choose-plan') router.replace('/(auth)/choose-plan');
-    } else if (session && organization && !organization.onboarding_completed) {
+    } else if (session && organization && !organization.onboarding_completed && role === 'owner') {
+      // Owner only: after « Réinitialiser les données » the other members
+      // keep using the (now empty) app instead of facing a setup step they
+      // are not allowed to save.
       // Runs once, right after Stripe confirms payment: a short step-by-step
       // wizard collects the company profile (logo, address, contact info)
       // and which modules to switch on, instead of dumping everyone straight
@@ -191,7 +195,7 @@ function RootNavigation() {
       // visitor there lands straight on the login screen instead.
       router.replace('/(auth)/login');
     }
-  }, [session, organization, loading, isPlatformAdmin, isPasswordRecovery, mfaPending, pendingInvite, segments, router]);
+  }, [session, organization, role, loading, isPlatformAdmin, isPasswordRecovery, mfaPending, pendingInvite, segments, router]);
 
   // Session replay on cantia.ch, only once the visitor accepted cookies.
   const replayPath = usePathname();
@@ -276,6 +280,11 @@ class StartupBoundary extends Component<{ children: ReactNode }, { error: Error 
     );
   }
 }
+
+// « Utiliser ce modèle dans Cantia » (cantia.ch/modeles-devis): the model in
+// ?template= is kept for after signup. Read at module load, before any
+// redirect of the first render rewrites the address.
+captureQuoteTemplateFromUrl();
 
 export default function RootLayout() {
   useFonts(Feather.font);

@@ -132,7 +132,13 @@ export function PageHeader({
   const narrow = w > 0 && w < 600;
   return (
     <View
-      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      // A width of 0 (the header shrunk to its content inside a row) is
+      // ignored: switching back to the wide layout on it made Android
+      // alternate between the two on every layout pass (Soumissions flickered).
+      onLayout={(e) => {
+        const next = e.nativeEvent.layout.width;
+        if (next > 0) setW(next);
+      }}
       style={[styles.pageHeader, subtitle ? { marginBottom: spacing.xl } : null, narrow && styles.pageHeaderNarrow, style]}
     >
       <View style={[styles.pageHeaderMain, narrow && { flexBasis: 'auto', flexGrow: 0 }]}>

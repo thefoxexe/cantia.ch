@@ -12,7 +12,12 @@ export interface Client {
   company_name: string | null;
   email: string | null;
   phone: string | null;
+  // Composed one-line address ("Rue du Lac 12, 1000 Lausanne"), kept in
+  // sync with the structured fields below by the client form.
   address: string | null;
+  street?: string | null;
+  postal_code?: string | null;
+  locality?: string | null;
   notes: string | null;
   created_by: string | null;
   created_at: string;
