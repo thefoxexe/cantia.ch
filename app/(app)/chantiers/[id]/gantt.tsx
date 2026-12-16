@@ -30,6 +30,7 @@ import { PhoneList } from '../../../../components/schedule/PhoneList';
 import { ShareSheet } from '../../../../components/schedule/ShareSheet';
 import { ImportSheet } from '../../../../components/schedule/ImportSheet';
 import { AiPlanSheet } from '../../../../components/schedule/AiPlanSheet';
+import type { EditPlan } from '../../../../lib/schedule/aiEdit';
 import { colors, fontSize, radius, spacing } from '../../../../lib/theme';
 
 // Planning de chantier (Gantt) — cahier des charges v1.0, MVP. Building
@@ -303,6 +304,64 @@ export default function ChantierGanttScreen() {
     await reload();
     return null;
   };
+  // "Modifier avec l'IA": the changes previewed in the sheet, written here.
+  // Deletions first, then moves and renames (the AI's and the pushed
+  // successors'), then new lines (phases before their tasks), then links.
+  const applyAiEdit = async (plan: EditPlan): Promise<string | null> => {
+    if (!bundle || !organization) return 'Planning introuvable';
+    const fail = async (e: string) => {
+      await reload();
+      return e;
+    };
+    for (const d of plan.deletes) {
+      if (!bundle.items.some((i) => i.id === d.id)) continue;
+      const e = await deleteItem(d.id);
+      if (e && !/0 rows|not found/i.test(e)) return fail(e);
+    }
+    for (const x of plan.changes) {
+      if (plan.deletes.some((d) => d.id === x.id)) continue;
+      const orig = bundle.items.find((i) => i.id === x.id);
+      const patch: Partial<ScheduleItem> = {};
+      if (x.after.name !== x.before.name) patch.name = x.after.name;
+      if (x.after.trade !== x.before.trade) patch.trade = x.after.trade;
+      if (x.after.start !== x.before.start) patch.start_date = x.after.start;
+      if (x.after.end !== x.before.end) patch.end_date = x.after.end;
+      if (x.after.workdays !== x.before.workdays) patch.duration = x.after.workdays;
+      if (orig?.status === 'todo' && x.after.start) patch.status = 'planned';
+      const { error: e } = await updateItem(x.id, patch);
+      if (e) return fail(e);
+    }
+    const newIds = new Map<string, string>();
+    for (const a of plan.adds) {
+      const parent = a.parentId ?? (a.parentKey ? newIds.get(a.parentKey) ?? null : null);
+      const siblings = bundle.items.filter((i) => i.parent_id === parent);
+      const order = Math.max(0, ...siblings.map((s) => s.sort_order)) + 1 + newIds.size;
+      const { item, error: e } = await addItem(bundle.schedule.id, organization.id, {
+        parent_id: parent,
+        kind: a.kind,
+        name: a.name,
+        trade: a.trade,
+        duration: a.workdays,
+        start_date: a.start,
+        end_date: a.end,
+        sort_order: order,
+      });
+      if (e || !item) return fail(e ?? 'Ajout impossible');
+      newIds.set(a.key, item.id);
+    }
+    for (const lid of plan.linksRemove) await removeLink(lid);
+    const real = (x: string) => (x.startsWith('new:') ? newIds.get(x.slice(4)) ?? null : x);
+    for (const l of plan.linksAdd) {
+      const from = real(l.from);
+      const to = real(l.to);
+      if (from && to) await addLink(bundle.schedule.id, from, to);
+    }
+    setAiOpen(false);
+    setNotice(fill(c.aiEditDone, { n: plan.changes.length + plan.adds.length + plan.deletes.length }));
+    await reload();
+    return null;
+  };
+
   const aiSheet =
     aiOpen && organization ? (
       <AiPlanSheet
@@ -311,8 +370,10 @@ export default function ChantierGanttScreen() {
         canton={bundle?.schedule.canton ?? null}
         start={bundle ? today : startDate ?? today}
         appendHint={!!bundle}
+        existing={bundle && editable ? { items: bundle.items, links: bundle.links, workdays, today } : undefined}
         onClose={() => setAiOpen(false)}
         onApply={applyAiPlan}
+        onApplyEdit={applyAiEdit}
       />
     ) : null;
 
@@ -454,7 +515,7 @@ export default function ChantierGanttScreen() {
               <View style={{ flex: 1 }} />
               <Btn icon="calendar" label={c.calendar} variant="ghost" onPress={() => setCalendarOpen(true)} />
               <Btn icon="clock" label={c.history} variant="ghost" onPress={async () => setHistory(await listAudit(bundle.schedule.id))} />
-              {editable ? <Btn icon="zap" label={c.aiPropose} variant="ghost" onPress={() => setAiOpen(true)} /> : null}
+              {editable ? <Btn icon="zap" label={items.length ? c.aiEditOpen : c.aiPropose} variant="ghost" onPress={() => setAiOpen(true)} /> : null}
               {editable ? <Btn icon="upload" label={c.importFile} variant="ghost" onPress={() => setImportOpen(true)} /> : null}
               {editable && items.length ? <Btn icon="bookmark" label={c.saveTemplate} variant="ghost" onPress={() => setTplOpen(true)} /> : null}
               <Btn icon="share-2" label={c.share} onPress={() => setShareOpen(true)} />

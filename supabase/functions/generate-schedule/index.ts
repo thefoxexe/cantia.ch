@@ -101,13 +101,102 @@ const PLAN_SCHEMA = {
   },
 };
 
+// Mode "edit": the planning already exists. The app sends it with short refs
+// (L1, L2…, lib/schedule/aiEdit.ts) and the AI answers with the changes only;
+// the app previews them, pushes the successors (dependencies) itself and
+// writes nothing until the user applies.
+const EDIT_PROMPT = `Tu aides une entreprise du bâtiment en Suisse à ajuster le planning d'un chantier qui existe déjà.
+On te donne le planning actuel (une ligne par phase, tâche ou jalon, avec une référence L1, L2…) et une demande de modification.
+
+Règles :
+- Ne change que ce que la demande vise. Tout le reste du planning reste tel quel : tu ne renvoies que les changements.
+- Les dates sont au format AAAA-MM-JJ. Les durées sont en jours ouvrés (un jalon dure 0).
+- Pour décaler une tâche, donne sa nouvelle date de début ("start_date"). Pour l'allonger ou la raccourcir, donne sa nouvelle durée ("workdays"). Pour « décaler d'une semaine », compte 5 jours ouvrés.
+- Ne décale pas toi-même les tâches qui suivent par dépendance : l'application les décale automatiquement après ta modification. Si la demande vise un groupe (« tout le gros œuvre », « la phase 52 »), modifie chacune de ses tâches.
+- Ne touche pas aux lignes terminées (statut done) ni aux lignes fixes, sauf si la demande les nomme explicitement.
+- Pour ajouter une ligne : une "key" courte et unique (n1, n2…), la phase parente ("parent" : référence d'une phase existante, ou key d'une phase que tu ajoutes, ou chaîne vide), et ses prédécesseurs dans "after". Sans date de début, elle commence après ses prédécesseurs.
+- Supprime une ligne seulement si la demande le dit.
+- Les dépendances se modifient avec links_add / links_remove (from = la ligne qui doit être finie avant, to = celle qui suit).
+- Dans les mises à jour, un champ que tu ne changes pas vaut "" (texte) ou -1 (durée).
+- Écris "summary" en une ou deux phrases : ce que tu as changé. Si la demande n'est pas claire ou ne concerne pas ce planning, ne change rien et explique dans "summary" ce qu'il faudrait préciser.`;
+
+const EDIT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['summary', 'updates', 'adds', 'deletes', 'links_add', 'links_remove'],
+  properties: {
+    summary: { type: 'string' },
+    updates: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['ref', 'name', 'trade', 'start_date', 'workdays'],
+        properties: {
+          ref: { type: 'string' },
+          name: { type: 'string', description: 'Nouveau nom, ou "" si inchangé' },
+          trade: { type: 'string', description: 'Nouveau corps de métier, ou "" si inchangé' },
+          start_date: { type: 'string', description: 'Nouvelle date de début AAAA-MM-JJ, ou "" si inchangée' },
+          workdays: { type: 'integer', description: 'Nouvelle durée en jours ouvrés, ou -1 si inchangée' },
+        },
+      },
+    },
+    adds: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['key', 'parent', 'kind', 'name', 'trade', 'start_date', 'workdays', 'after'],
+        properties: {
+          key: { type: 'string' },
+          parent: { type: 'string' },
+          kind: { type: 'string', enum: ['phase', 'task', 'milestone'] },
+          name: { type: 'string' },
+          trade: { type: 'string' },
+          start_date: { type: 'string', description: 'AAAA-MM-JJ, ou "" pour commencer après les prédécesseurs' },
+          workdays: { type: 'integer' },
+          after: { type: 'array', items: { type: 'string' } },
+        },
+      },
+    },
+    deletes: { type: 'array', items: { type: 'string' } },
+    links_add: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['from', 'to'], properties: { from: { type: 'string' }, to: { type: 'string' } } } },
+    links_remove: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['from', 'to'], properties: { from: { type: 'string' }, to: { type: 'string' } } } },
+  },
+};
+
+const KIND_LABEL: Record<string, string> = { phase: 'phase', task: 'tâche', milestone: 'jalon' };
+
+// One readable line per item for the prompt.
+function currentToText(lines: unknown): string {
+  if (!Array.isArray(lines)) return '';
+  const s = (v: unknown, max = 160) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  return lines
+    .slice(0, 400)
+    .map((l: Record<string, unknown>) => {
+      const parts = [`${s(l.ref, 10)} [${KIND_LABEL[s(l.kind, 12)] ?? 'tâche'}] ${s(l.name)}`];
+      if (l.parent) parts.push(`dans ${s(l.parent, 10)}`);
+      if (l.trade) parts.push(`métier : ${s(l.trade, 80)}`);
+      if (l.start) parts.push(`${s(l.start, 10)} → ${s(l.end, 10) || '?'}`);
+      if (typeof l.workdays === 'number' && l.kind !== 'phase') parts.push(`${l.workdays} j`);
+      if (l.status && l.kind !== 'phase') parts.push(`statut ${s(l.status, 20)}`);
+      if (l.fixed) parts.push('fixe');
+      if (Array.isArray(l.after) && l.after.length) parts.push(`après ${(l.after as unknown[]).map((x) => s(x, 10)).join(', ')}`);
+      return parts.join(' | ');
+    })
+    .join('\n');
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { request, organization_id, locale, canton, start_date, trade_templates } = await req.json();
+    const { request, organization_id, locale, canton, start_date, trade_templates, mode, current, today } = await req.json();
+    const editing = mode === 'edit';
     const text = typeof request === 'string' ? request.trim().slice(0, MAX_REQUEST_CHARS) : '';
-    if (!text) return json({ error: 'Décrivez le chantier ou l’ouvrage' }, 400);
+    if (!text) return json({ error: editing ? 'Décrivez la modification' : 'Décrivez le chantier ou l’ouvrage' }, 400);
+    const currentText = editing ? currentToText(current) : '';
+    if (editing && !currentText) return json({ error: 'Planning actuel manquant' }, 400);
     if (!organization_id) return json({ error: 'organization_id requis' }, 400);
 
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
@@ -155,6 +244,36 @@ Deno.serve(async (req: Request) => {
       .join('\n');
 
     const client = new Anthropic({ apiKey });
+
+    if (editing) {
+      const ctx = [
+        `Langue des noms que tu écris : ${lang}.`,
+        typeof today === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(today) ? `Aujourd'hui : ${today}.` : null,
+        typeof canton === 'string' && canton ? `Canton du chantier : ${canton}.` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+      const msg = await client.beta.messages
+        .stream({
+          model: MODEL,
+          max_tokens: 16000,
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+          output_config: { effort: 'medium', format: { type: 'json_schema', schema: EDIT_SCHEMA } },
+          system: EDIT_PROMPT,
+          messages: [{ role: 'user', content: `${ctx}\n\nPlanning actuel :\n${currentText}\n\nModification demandée :\n${text}` }],
+        })
+        .finalMessage();
+      if (msg.stop_reason === 'refusal') return json({ error: 'La demande n’a pas pu être traitée. Reformulez-la.' }, 422);
+      if (msg.stop_reason === 'max_tokens') return json({ error: 'La modification demandée est trop large. Faites-la en plusieurs fois.' }, 422);
+      const out = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim();
+      try {
+        return json({ edit: JSON.parse(out) });
+      } catch {
+        return json({ error: "La réponse IA n'a pas pu être interprétée" }, 502);
+      }
+    }
+
     const message = await client.beta.messages
       .stream({
         model: MODEL,
