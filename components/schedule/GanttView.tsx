@@ -89,22 +89,25 @@ export function GanttView({
   const [boxW, setBoxW] = useState(0);
   const compact = boxW > 0 && boxW < 1080;
 
-  // Time range: a week before the first date to three weeks after the last,
-  // from a Monday.
+  // Time range: the chantier's own dates only — a week before the first to
+  // three weeks after the last, from a Monday. A chantier that starts in five
+  // months does not show the empty months before it; today is only drawn
+  // (and scrolled to) when it falls inside.
   const range = useMemo(() => {
     const dates = [...rolled.values()].flatMap((r) => [r.start, r.end]).filter(Boolean) as string[];
     const first = dates.length ? dates.sort()[0] : today;
     const last = dates.length ? dates.sort().at(-1)! : addDays(today, 60);
-    let start = addDays(first < today ? first : today, -7);
+    let start = addDays(first, -7);
     while (new Date(`${start}T00:00:00Z`).getUTCDay() !== 1) start = addDays(start, -1);
-    const end = addDays(last > today ? last : today, zoom === 'month' ? 60 : 21);
+    const end = addDays(last, zoom === 'month' ? 60 : 21);
     return { start, days: daysBetween(start, end) + 1 };
   }, [rolled, today, zoom]);
   const width = range.days * px;
   const xOf = (date: string) => daysBetween(range.start, date) * px;
+  const todayIn = today >= range.start && daysBetween(range.start, today) < range.days;
 
   useEffect(() => {
-    horiz.current?.scrollTo({ x: Math.max(0, xOf(today) - 160), animated: false });
+    horiz.current?.scrollTo({ x: todayIn ? Math.max(0, xOf(today) - 160) : 0, animated: false });
   }, [scrollToToday, zoom, range.start]);
 
   const rowIndex = useMemo(() => new Map(rows.map((r, i) => [r.item.id, i])), [rows]);
@@ -205,7 +208,7 @@ export function GanttView({
               {rows.map((_, i) => (
                 <View key={i} style={[styles.gridLine, { top: (i + 1) * ROW - 1 }]} />
               ))}
-              <View style={[styles.todayLine, { left: xOf(today) + px / 2 }]} />
+              {todayIn ? <View style={[styles.todayLine, { left: xOf(today) + px / 2 }]} /> : null}
 
               {showArrows ? <Arrows rows={rows} rolled={rolled} links={links} rowIndex={rowIndex} xOf={xOf} px={px} width={width} height={rows.length * ROW} /> : null}
 
