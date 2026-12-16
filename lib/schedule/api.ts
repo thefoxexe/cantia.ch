@@ -3,7 +3,7 @@ import { supabase } from '../supabase';
 import { DEFAULT_WORKDAYS, type ItemKind, type ScheduleItem, type ScheduleLink } from './calc.ts';
 import { VILLA_TEMPLATE, planTemplate, type TemplateData } from './templates.ts';
 import type { ImportLine, ImportPlan } from './imports.ts';
-import type { AiPlan } from './ai.ts';
+import { mergeChunks, outlineLots, type AiDetailItem, type AiOutline, type AiPlan } from './ai.ts';
 import type { AiEdit, CurrentLine } from './aiEdit.ts';
 import { invokeFunction } from '../api/functions';
 
@@ -256,18 +256,71 @@ export async function listAudit(scheduleId: string): Promise<AuditRow[]> {
 export async function proposeSchedule(
   organizationId: string,
   request: string,
-  opts: { locale: string; canton?: string | null; start?: string | null; tradeTemplates?: string },
+  opts: { locale: string; canton?: string | null; start?: string | null; tradeTemplates?: string; onProgress?: (done: number, total: number) => void },
 ): Promise<{ plan: AiPlan | null; error: string | null }> {
-  const { data, error } = await invokeFunction<{ plan: AiPlan }>('generate-schedule', {
+  // Two steps, so that no single call runs past the time limit of the
+  // function, however long the description: the outline (counted once in the
+  // AI quota), then the detail of each lot, several at once.
+  const base = {
     organization_id: organizationId,
     request,
     locale: opts.locale,
     canton: opts.canton ?? null,
     start_date: opts.start ?? null,
     trade_templates: opts.tradeTemplates ?? null,
-  });
-  if (error || !data?.plan) return { plan: null, error: error ?? 'Aucune proposition' };
-  return { plan: data.plan, error: null };
+  };
+  const first = await withRetry(() => invokeFunction<{ outline: AiOutline; ticket: string }>('generate-schedule', { ...base, mode: 'outline' }));
+  if (first.error || !first.data?.outline) return { plan: null, error: first.error ?? 'Aucune proposition' };
+  const { outline, ticket } = first.data;
+  const lots = outlineLots(outline);
+  if (!lots.length) return { plan: mergeChunks(outline, {}), error: null };
+
+  const summary = lots.map((l) => `${l.key} ${l.name}`);
+  const details: Record<string, AiDetailItem[]> = {};
+  let done = 0;
+  let failed: string | null = null;
+  opts.onProgress?.(0, lots.length);
+  const queue = [...lots];
+  const worker = async () => {
+    while (queue.length && !failed) {
+      const lot = queue.shift()!;
+      const r = await withRetry(() =>
+        invokeFunction<{ detail: { items: AiDetailItem[] } }>('generate-schedule', {
+          ...base,
+          mode: 'detail',
+          ticket,
+          lots: summary,
+          lot: { key: lot.key, name: lot.name, scope: lot.scope },
+        }),
+      );
+      if (r.error || !r.data?.detail) {
+        failed = r.error ?? 'Aucune proposition';
+        return;
+      }
+      details[lot.key] = r.data.detail.items ?? [];
+      done += 1;
+      opts.onProgress?.(done, lots.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(LOT_CALLS_AT_ONCE, lots.length) }, worker));
+  if (failed) return { plan: null, error: failed };
+  return { plan: mergeChunks(outline, details), error: null };
+}
+
+const LOT_CALLS_AT_ONCE = 6;
+
+// A call that timed out or met a busy moment is tried again (twice); an
+// answer from our function that refuses the request (quota, rights, expired)
+// is not.
+async function withRetry<T>(call: () => Promise<{ data: T | null; error: string | null }>): Promise<{ data: T | null; error: string | null }> {
+  let last: { data: T | null; error: string | null } = { data: null, error: null };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    last = await call();
+    if (!last.error) return last;
+    if (!/trop de temps|Trop de demandes|réessayez|non-2xx|Failed to send|fetch|interprétée/i.test(last.error)) return last;
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  }
+  return last;
 }
 
 // "Modifier avec l'IA": the current planning goes with the request, the AI

@@ -54,7 +54,7 @@ export interface AiPlan {
   phases: AiPlanPhase[];
 }
 
-const MAX_LINES = 200;
+const MAX_LINES = 400;
 const MAX_WORKDAYS = 500;
 
 const clean = (s: unknown, max = 160): string => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, max) : '');
@@ -181,4 +181,123 @@ export function templateToImportPlan(data: TemplateData, start: string, workdays
     notes: null,
   }));
   return { lines, links: data.links, skipped: 0 };
+}
+
+// ── Generation in two steps (long descriptions) ─────────────────────────
+// The outline cuts the chantier into lots and milestones with their order;
+// each lot is then detailed on its own. mergeChunks joins them into one
+// AiPlan: the lines of a lot keep their own links, the lines that start the
+// lot follow the lots/milestones listed in its "after", and a milestone or a
+// lot that follows a lot waits for the lines that end it.
+export interface AiOutlineStep {
+  key: string;
+  kind: 'lot' | 'milestone';
+  sia: string;
+  group: string;
+  name: string;
+  scope: string;
+  after: string[];
+}
+
+export interface AiOutline {
+  title: string;
+  summary: string;
+  assumptions: string[];
+  steps: AiOutlineStep[];
+}
+
+export interface AiDetailItem {
+  id: string;
+  kind: 'task' | 'milestone';
+  name: string;
+  trade: string;
+  workdays: number;
+  after: string[];
+}
+
+export function outlineLots(outline: AiOutline): AiOutlineStep[] {
+  const seen = new Set<string>();
+  return (outline.steps ?? []).filter((s) => {
+    const key = clean(s?.key, 40);
+    if (s?.kind !== 'lot' || !key || seen.has(key) || !clean(s?.name)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function mergeChunks(outline: AiOutline, details: Record<string, AiDetailItem[]>): AiPlan {
+  const steps = (outline.steps ?? []).filter((s) => clean(s?.key, 40) && clean(s?.name));
+  const stepByKey = new Map<string, AiOutlineStep>();
+  for (const s of steps) if (!stepByKey.has(clean(s.key, 40))) stepByKey.set(clean(s.key, 40), s);
+
+  // Lines of each lot, ids made unique across lots; links outside the lot dropped.
+  const lines = new Map<string, AiPlanItem[]>();
+  const starts = new Map<string, string[]>();
+  const ends = new Map<string, string[]>();
+  for (const [key, step] of stepByKey) {
+    if (step.kind !== 'lot') continue;
+    const raw = (details[key] ?? []).filter((it) => clean(it?.id, 40) && clean(it?.name));
+    const ids = new Set<string>();
+    const own: AiDetailItem[] = [];
+    for (const it of raw) {
+      const id = clean(it.id, 40);
+      if (ids.has(id)) continue;
+      ids.add(id);
+      own.push(it);
+    }
+    const uid = (id: string) => `${key}.${clean(id, 40)}`;
+    const group = step.sia === '52' ? clean(step.group, 80) || clean(step.name, 80) : '';
+    const items: AiPlanItem[] = own.map((it) => ({
+      id: uid(it.id),
+      kind: it.kind === 'milestone' ? 'milestone' : 'task',
+      name: clean(it.name),
+      trade: clean(it.trade, 60),
+      group,
+      workdays: it.kind === 'milestone' ? 0 : Math.max(0, Math.round(Number(it.workdays) || 0)),
+      after: (it.after ?? []).map((a) => clean(a, 40)).filter((a) => ids.has(a) && a !== clean(it.id, 40)).map(uid),
+    }));
+    const referenced = new Set(items.flatMap((i) => i.after));
+    lines.set(key, items);
+    starts.set(key, items.filter((i) => !i.after.length).map((i) => i.id));
+    ends.set(key, items.filter((i) => !referenced.has(i.id)).map((i) => i.id));
+  }
+
+  // What "after step X" means in lines: a milestone is one line; a lot is
+  // its ending lines; an empty lot passes on what it was itself waiting for.
+  const resolving = new Set<string>();
+  const finishOf = (key: string): string[] => {
+    const step = stepByKey.get(key);
+    if (!step || resolving.has(key)) return [];
+    if (step.kind === 'milestone') return [`${key}`];
+    const e = ends.get(key) ?? [];
+    if (e.length) return e;
+    resolving.add(key);
+    const out = waitFor(step);
+    resolving.delete(key);
+    return out;
+  };
+  const waitFor = (step: AiOutlineStep): string[] => [...new Set((step.after ?? []).map((a) => clean(a, 40)).filter((a) => a !== clean(step.key, 40)).flatMap(finishOf))];
+
+  const phases = new Map<string, AiPlanItem[]>();
+  const push = (sia: string, it: AiPlanItem) => {
+    const code = SIA_PHASES[sia] ? sia : '52';
+    if (!phases.has(code)) phases.set(code, []);
+    phases.get(code)!.push(it);
+  };
+  for (const [key, step] of stepByKey) {
+    const before = waitFor(step);
+    if (step.kind === 'milestone') {
+      push(step.sia, { id: key, kind: 'milestone', name: clean(step.name), trade: '', group: '', workdays: 0, after: before });
+      continue;
+    }
+    const first = new Set(starts.get(key) ?? []);
+    for (const it of lines.get(key) ?? []) push(step.sia, first.has(it.id) ? { ...it, after: [...it.after, ...before] } : it);
+  }
+  const order = (c: string) => SIA_CODES.indexOf(c);
+  return {
+    title: clean(outline.title),
+    summary: clean(outline.summary, 600),
+    assumptions: (outline.assumptions ?? []).map((a) => clean(a, 400)).filter(Boolean),
+    phases: [...phases.entries()].sort((a, b) => order(a[0]) - order(b[0])).map(([sia, items]) => ({ sia, items })),
+  };
 }
