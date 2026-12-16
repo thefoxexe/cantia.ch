@@ -15,7 +15,9 @@ const corsHeaders = {
 };
 
 const MODEL = 'claude-opus-5-5';
-const MAX_REQUEST_CHARS = 2000;
+// Long specifications are welcome: they are never cut. Above this size
+// (about 25 pages) the request is refused with a clear message instead.
+const MAX_REQUEST_CHARS = 60000;
 
 const LANGUAGE: Record<string, string> = {
   fr: 'français (Suisse romande)',
@@ -54,7 +56,8 @@ Lignes :
 - Les durées sont des ordres de grandeur réalistes pour la taille décrite, en jours ouvrés. Tiens compte des temps de séchage et de cure (béton, chape) et des délais administratifs habituels (enquête publique : en général 20 à 30 jours selon le canton) en les représentant comme des tâches.
 - Ne crée pas de tâche pour les jours fériés, les vacances de la construction ou les week-ends : le calendrier de l'application les retire déjà des jours ouvrés.
 - Les dépendances "after" : une tâche commence après la fin de celles qu'elle liste. Ne mets que les dépendances réelles, pour que les tâches qui peuvent avancer en parallèle le fassent. Une tâche sans dépendance commence au début du chantier.
-- Entre 12 et 60 lignes au total, selon la taille de l'ouvrage. Chaque "id" est court et unique (t1, t2, … ; j1, j2, … pour les jalons).
+- Couvre tout ce qui est décrit : chaque ouvrage, élément ou prestation cité dans la description (ex. pose de bornes, mobilier, marquage, raccordements) a au moins une tâche. N'en omets aucun, même s'il n'est mentionné qu'une fois ou en fin de texte. Avant de répondre, relis la description et vérifie que rien ne manque.
+- Autant de lignes que nécessaire : au moins 12, jusqu'à 200 pour un gros chantier détaillé. Chaque "id" est court et unique (t1, t2, … ; j1, j2, … pour les jalons).
 
 Honnêteté :
 - Dans "assumptions", écris en quelques phrases courtes les hypothèses que tu as prises (taille, mode constructif, équipe, saison) et ce que l'entreprise doit vérifier. Ne présente jamais une durée comme garantie.
@@ -193,7 +196,8 @@ Deno.serve(async (req: Request) => {
   try {
     const { request, organization_id, locale, canton, start_date, trade_templates, mode, current, today } = await req.json();
     const editing = mode === 'edit';
-    const text = typeof request === 'string' ? request.trim().slice(0, MAX_REQUEST_CHARS) : '';
+    const text = typeof request === 'string' ? request.trim() : '';
+    if (text.length > MAX_REQUEST_CHARS) return json({ error: `Description trop longue (${text.length} caractères, maximum ${MAX_REQUEST_CHARS}). Gardez l’essentiel des travaux ou faites le planning en deux parties.` }, 413);
     if (!text) return json({ error: editing ? 'Décrivez la modification' : 'Décrivez le chantier ou l’ouvrage' }, 400);
     const currentText = editing ? currentToText(current) : '';
     if (editing && !currentText) return json({ error: 'Planning actuel manquant' }, 400);
@@ -277,7 +281,7 @@ Deno.serve(async (req: Request) => {
     const message = await client.beta.messages
       .stream({
         model: MODEL,
-        max_tokens: 32000,
+        max_tokens: 64000,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         output_config: { effort: 'medium', format: { type: 'json_schema', schema: PLAN_SCHEMA } },
