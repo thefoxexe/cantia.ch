@@ -31,9 +31,14 @@ export default function ChantierSettingsScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { role, organization } = useAuth();
+  const { role, organization, canCreateProjects, canManageDevis } = useAuth();
   const projectModules = projectModulesFor(organization);
   const isAdmin = role === 'owner' || role === 'admin';
+  // "Chantiers : Gérer" in the person's role: edits the chantier (name,
+  // client, address, status, cover, modules). Deleting it and choosing who
+  // has access stay with the admins (database rules).
+  const canManage = isAdmin || canCreateProjects;
+  const canEditBilling = isAdmin || (canCreateProjects && canManageDevis);
   const [info, setInfo] = useState<ProjectInfo>(EMPTY_PROJECT_INFO);
   const name = info.name;
   const [folders, setFolders] = useState<ProjectFolder[]>([]);
@@ -124,7 +129,8 @@ export default function ChantierSettingsScreen() {
       .eq('id', id);
     // Separate write: until migration 20261215200000 is applied the columns
     // don't exist, and that must not block saving the rest of the chantier.
-    await supabase.from('projects').update(mandateBillingRow(billing)).eq('id', id);
+    if (canEditBilling) await supabase.from('projects').update(mandateBillingRow(billing)).eq('id', id);
+    if (!isAdmin) return;
 
     // Access list is small (one org's team, per project) — replacing it
     // wholesale on save is simpler and just as correct as diffing.
@@ -161,7 +167,7 @@ export default function ChantierSettingsScreen() {
   }
 
   function toggleModule(key: ModuleKey) {
-    if (!isAdmin || isPlanGated(key)) return;
+    if (!canManage || isPlanGated(key)) return;
     setEnabledModules((prev) => (isModuleEnabled(prev, key) ? prev.filter((m) => m !== key) : [...prev, key]));
     markDirty();
   }
@@ -197,7 +203,7 @@ export default function ChantierSettingsScreen() {
   }
 
   function toggleAutoDailyReport() {
-    if (!isAdmin) return;
+    if (!canManage) return;
     setAutoDailyReport((v) => !v);
     markDirty();
   }
@@ -260,7 +266,7 @@ export default function ChantierSettingsScreen() {
               }}
               folders={folders}
               clients={clients}
-              editable={isAdmin}
+              editable={canManage}
             />
           </View>
 
@@ -289,7 +295,7 @@ export default function ChantierSettingsScreen() {
                     <Text style={styles.memberRole}>{t(`modules.${m.key}.description` as any)}</Text>
                     {gated ? <Text style={styles.openLink}>{t('chantierSettings.modulePlanGatedHint')}</Text> : null}
                   </View>
-                  <Switch value={!gated && isModuleEnabled(enabledModules, m.key)} onChange={() => toggleModule(m.key)} disabled={!isAdmin || gated} />
+                  <Switch value={!gated && isModuleEnabled(enabledModules, m.key)} onChange={() => toggleModule(m.key)} disabled={!canManage || gated} />
                 </View>
               );
             })}
@@ -303,7 +309,7 @@ export default function ChantierSettingsScreen() {
                 <Text style={styles.memberName}>{t('chantierSettings.autoReportLabel')}</Text>
                 <Text style={styles.memberRole}>{t('chantierSettings.autoReportDescription')}</Text>
               </View>
-              <Switch value={autoDailyReport} onChange={toggleAutoDailyReport} disabled={!isAdmin} />
+              <Switch value={autoDailyReport} onChange={toggleAutoDailyReport} disabled={!canManage} />
             </View>
           </Card>
 
@@ -315,7 +321,7 @@ export default function ChantierSettingsScreen() {
               setBilling((v) => ({ ...v, ...patch }));
               markDirty();
             }}
-            editable={isAdmin}
+            editable={canEditBilling}
           />
 
           <View style={styles.accessHeader}>
@@ -368,7 +374,7 @@ export default function ChantierSettingsScreen() {
           ) : null}
         </Container>
       </ScrollView>
-      {isAdmin ? <UnsavedChangesBar visible={dirty} saving={saving} onSave={save} onDiscard={() => discard(load)} /> : null}
+      {canManage ? <UnsavedChangesBar visible={dirty} saving={saving} onSave={save} onDiscard={() => discard(load)} /> : null}
       <UnsavedChangesModal visible={leaveModalVisible} saving={saving} onSave={onLeaveSave} onDiscard={onLeaveDiscard} onCancel={onLeaveCancel} />
     </AppScreen>
   );
