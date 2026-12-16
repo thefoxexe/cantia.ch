@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aiPlanToTemplate, mergeChunks, outlineLots } from '../lib/schedule/ai.ts';
+import { aiPlanToTemplate, detailLots, mergeChunks, outlineLots } from '../lib/schedule/ai.ts';
+import { planTemplate } from '../lib/schedule/templates.ts';
 
 // A road job cut into lots: two tronçons that overlap, a lot left empty by
 // the AI, milestones at both ends.
@@ -71,4 +72,54 @@ test('loops between lots do not hang', () => {
   };
   const plan = mergeChunks(loop, { A: [], B: [{ id: 't', kind: 'task', name: 'b', trade: '', workdays: 1, after: [] }] });
   assert.equal(plan.phases[0].items.length, 1);
+});
+
+test('a series lot follows the previous one crew by crew', () => {
+  const o = {
+    title: '', summary: '', assumptions: [],
+    steps: [
+      { key: 'L1', kind: 'lot', sia: '52', group: 'Inst', name: 'Installation', scope: '', follows: '', after: [] },
+      { key: 'T1', kind: 'lot', sia: '52', group: 'Tronçons', name: 'Tronçon 1', scope: '', follows: '', after: ['L1'] },
+      { key: 'T2', kind: 'lot', sia: '52', group: 'Tronçons', name: 'Tronçon 2', scope: '', follows: 'T1', after: ['L1', 'T1'] },
+    ],
+  };
+  const d = {
+    L1: [{ id: 'i', kind: 'task', name: 'Installation', trade: '', workdays: 2, after: [], after_prev: [] }],
+    T1: [
+      { id: 'a', kind: 'task', name: 'Démolition T1', trade: 'T', workdays: 2, after: [], after_prev: [] },
+      { id: 'b', kind: 'task', name: 'Bordures T1', trade: 'M', workdays: 3, after: ['a'], after_prev: [] },
+    ],
+    T2: [
+      { id: 'a', kind: 'task', name: 'Démolition T2', trade: 'T', workdays: 2, after: [], after_prev: ['a'] },
+      { id: 'b', kind: 'task', name: 'Bordures T2', trade: 'M', workdays: 3, after: ['a'], after_prev: ['b', 'zz'] },
+    ],
+  };
+  const all = mergeChunks(o, d).phases.flatMap((p) => p.items);
+  const by = (n) => all.find((i) => i.name === n).after.sort();
+  // T2 starts when the demolition crew is free, not when T1 is finished
+  assert.deepEqual(by('Démolition T2'), ['L1.i', 'T1.a']);
+  assert.deepEqual(by('Bordures T2'), ['T1.b', 'T2.a']);
+  const start = planTemplate(aiPlanToTemplate(mergeChunks(o, d), 'fr'), '2027-10-04');
+  const at = (n) => start.find((l) => l.name === n);
+  assert.ok(at('Démolition T2').start_date < at('Bordures T1').end_date, 'the two tronçons overlap');
+});
+
+test('lots of a series are detailed in order, the others at once', async () => {
+  const lots = [
+    { key: 'T1', kind: 'lot', sia: '52', group: '', name: 'T1', scope: '', follows: '', after: [] },
+    { key: 'T2', kind: 'lot', sia: '52', group: '', name: 'T2', scope: '', follows: 'T1', after: [] },
+    { key: 'T3', kind: 'lot', sia: '52', group: '', name: 'T3', scope: '', follows: 'T2', after: [] },
+    { key: 'E', kind: 'lot', sia: '52', group: '', name: 'E', scope: '', follows: '', after: [] },
+  ];
+  const seen = [];
+  const { details, error } = await detailLots(lots, async (lot, prev) => {
+    seen.push([lot.key, prev.length]);
+    await new Promise((r) => setTimeout(r, 5));
+    return { items: [{ id: 'x', kind: 'task', name: lot.key, trade: '', workdays: 1, after: [] }] };
+  }, 3);
+  assert.equal(error, null);
+  assert.deepEqual(Object.keys(details).sort(), ['E', 'T1', 'T2', 'T3']);
+  assert.deepEqual(seen.filter(([k]) => k.startsWith('T')), [['T1', 0], ['T2', 1], ['T3', 1]]);
+  const failing = await detailLots(lots, async (lot) => (lot.key === 'T2' ? { error: 'boom' } : { items: [] }), 2);
+  assert.equal(failing.error, 'boom');
 });

@@ -113,13 +113,16 @@ const OUTLINE_PROMPT = `Tu prépares la structure d'un planning de chantier pour
 On te décrit un ouvrage ou un chantier. Tu ne détailles pas encore les tâches : tu découpes le chantier en lots de travail, que l'on détaillera ensuite un par un, et tu donnes les jalons et l'ordre des lots.
 
 Phases : uniquement celles du modèle SIA 112, par leur numéro dans "sia" : 21 Définition du projet, 22 Choix des mandataires, 31 Avant-projet, 32 Projet de l'ouvrage, 33 Procédure d'autorisation, 41 Appel d'offres, 51 Projet d'exécution, 52 Exécution de l'ouvrage, 53 Mise en service et achèvement. Seulement celles qui concernent la demande : un planning de travaux pour une entreprise qui exécute commence en général à 41 ou 51 ; ne remonte à 21-33 que si la demande parle du projet ou du permis.
+Le début prévu du chantier est le jour où les travaux commencent sur place : le premier lot de travaux commence ce jour-là. N'ajoute avant lui aucune étape de préparation, d'étude ou d'autorisation, sauf si la description en demande expressément.
 
 "steps" : la liste ordonnée des lots et des jalons, dans l'ordre où ils se déroulent.
 - Un lot ("kind": "lot") regroupe des travaux qui s'enchaînent étroitement. Quand l'avancement se fait en cadence (par tronçon, par étage, par zone), mets dans le même lot tous les corps de métier de ce tronçon, étage ou zone, pour que leurs travaux puissent se chevaucher. Un lot fait au plus une vingtaine de tâches ; découpe davantage un gros chantier.
 - "group" : dans la phase 52, le groupe où le lot se range : pour un bâtiment, un groupe CFC écrit exactement ainsi ("CFC 1 Travaux préparatoires", "CFC 20 Excavation", "CFC 21 Gros œuvre 1", "CFC 22 Gros œuvre 2", "CFC 23 Installations électriques", "CFC 24 Chauffage, ventilation, conditionnement d'air", "CFC 25 Installations sanitaires", "CFC 26 Installations de transport", "CFC 27 Aménagements intérieurs 1", "CFC 28 Aménagements intérieurs 2", "CFC 4 Aménagements extérieurs") ; pour du génie civil, une partie d'ouvrage simple (ex. installations et déviations, fondations, tablier, revêtements, équipements). Plusieurs lots peuvent avoir le même groupe. Hors phase 52 et pour les jalons, "group" est vide. Si la langue n'est pas le français, traduis ces groupes dans la terminologie suisse officielle (BKP en allemand, CCC en italien).
 - "scope" d'un lot : tout ce que ce lot doit contenir, repris de la description avec les quantités, dimensions, matériaux, rendements, contraintes et exigences qui s'y rapportent. C'est la seule chose que verra la personne qui détaillera le lot : sois complet et précis. Vide pour un jalon.
 - Un jalon ("kind": "milestone") : début des travaux, permis délivré, réception, etc.
-- "after" : les clés des lots ou jalons qui doivent être terminés avant que celui-ci commence. Seulement les dépendances réelles, pour que ce qui peut avancer en parallèle le fasse.
+- "follows" : pour un lot d'une série en cadence (tronçon 2 après tronçon 1, étage 3 après étage 2), la clé du lot précédent de la série ; sinon vide. Les lots d'une série se chevauchent : chaque équipe passe au lot suivant dès qu'elle a fini sa part du précédent. Ne remets pas ce lot précédent dans "after".
+- "after" : les clés des lots ou jalons qui doivent être entièrement terminés avant que celui-ci commence (hors "follows"). Seulement les dépendances réelles, pour que ce qui peut avancer en parallèle le fasse.
+- Pas de lot ni de tâche pour ce qui dure tout le chantier (réunions de chantier, gestion, entretien de la signalisation) : ce n'est pas une étape du planning.
 
 Couvre tout ce qui est décrit : chaque ouvrage, élément, prestation ou exigence de la description se retrouve dans le "scope" d'un lot (et d'un seul). N'en omets aucun, même s'il n'est mentionné qu'une fois ou en fin de texte. Avant de répondre, relis la description et vérifie que rien ne manque.
 
@@ -139,7 +142,7 @@ const OUTLINE_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['key', 'kind', 'sia', 'group', 'name', 'scope', 'after'],
+        required: ['key', 'kind', 'sia', 'group', 'name', 'scope', 'follows', 'after'],
         properties: {
           key: { type: 'string', description: 'Clé courte et unique : L1, L2… pour les lots, J1, J2… pour les jalons' },
           kind: { type: 'string', enum: ['lot', 'milestone'] },
@@ -147,6 +150,7 @@ const OUTLINE_SCHEMA = {
           group: { type: 'string' },
           name: { type: 'string', description: 'Nom court du lot ou du jalon' },
           scope: { type: 'string' },
+          follows: { type: 'string', description: 'Clé du lot précédent de la même série en cadence, ou chaîne vide' },
           after: { type: 'array', items: { type: 'string' } },
         },
       },
@@ -163,6 +167,8 @@ On te donne la description complète du chantier, la liste de tous les lots du p
 - Les durées sont des ordres de grandeur réalistes, déduites des quantités, rendements et ressources quand la description les donne. Tiens compte des temps de séchage et de cure en les représentant comme des tâches.
 - Ne crée pas de tâche pour les jours fériés, les vacances de la construction ou les week-ends.
 - "after" : les ids des tâches de ce lot qui doivent être finies avant. Ne mets que les dépendances réelles : ce qui peut avancer en parallèle (autre tronçon, autre équipe) le fait. Une tâche sans dépendance commence au début du lot.
+- "after_prev" : si on te donne les tâches du lot précédent de la même série, les ids de celles qui doivent être finies avant cette tâche, en général la même tâche (même équipe) dans le lot précédent. Ainsi chaque équipe passe d'un lot à l'autre et les lots se chevauchent. Sans lot précédent, laisse vide.
+- Pas de tâche qui dure tout le chantier ou tout le lot en continu (réunions, gestion, entretien de la signalisation) : seulement des étapes de travail.
 - Chaque "id" est court et unique (t1, t2…). Les noms sont courts et précis.`;
 
 const DETAIL_SCHEMA = {
@@ -175,7 +181,7 @@ const DETAIL_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'kind', 'name', 'trade', 'workdays', 'after'],
+        required: ['id', 'kind', 'name', 'trade', 'workdays', 'after', 'after_prev'],
         properties: {
           id: { type: 'string' },
           kind: { type: 'string', enum: ['task', 'milestone'] },
@@ -183,6 +189,7 @@ const DETAIL_SCHEMA = {
           trade: { type: 'string', description: 'Corps de métier, ou chaîne vide' },
           workdays: { type: 'integer', description: 'Durée en jours ouvrés, 0 pour un jalon' },
           after: { type: 'array', items: { type: 'string' } },
+          after_prev: { type: 'array', items: { type: 'string' }, description: 'ids des tâches du lot précédent de la série à finir avant' },
         },
       },
     },
@@ -406,7 +413,8 @@ Deno.serve(async (req: Request) => {
       const scope = s(lot?.scope, 8000);
       if (!name) return json({ error: 'Lot manquant' }, 400);
       const others = Array.isArray(lots) ? (lots as unknown[]).slice(0, 120).map((l) => `- ${s(l, 300)}`).join('\n') : '';
-      const content = `${context}\n\nDescription complète du chantier :\n${text}\n\nTous les lots du planning :\n${others}\n\nLot à détailler : ${name}\nContenu du lot :\n${scope}`;
+      const prev = Array.isArray(lot?.prev) ? (lot.prev as unknown[]).slice(0, 80).map((l) => `- ${s(l, 300)}`).join('\n') : '';
+      const content = `${context}\n\nDescription complète du chantier :\n${text}\n\nTous les lots du planning :\n${others}\n\nLot à détailler : ${name}\nContenu du lot :\n${scope}${prev ? `\n\nTâches du lot précédent de la même série (id | nom | corps de métier) :\n${prev}` : ''}`;
       const { stop, out } = await ask(DETAIL_PROMPT, DETAIL_SCHEMA, content, 'medium', 16000);
       if (stop === 'refusal') return json({ error: 'La demande n’a pas pu être traitée. Reformulez-la.' }, 422);
       if (stop === 'max_tokens') return json({ error: 'Lot trop vaste' }, 422);

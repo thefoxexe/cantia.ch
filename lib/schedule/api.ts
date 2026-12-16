@@ -3,7 +3,7 @@ import { supabase } from '../supabase';
 import { DEFAULT_WORKDAYS, type ItemKind, type ScheduleItem, type ScheduleLink } from './calc.ts';
 import { VILLA_TEMPLATE, planTemplate, type TemplateData } from './templates.ts';
 import type { ImportLine, ImportPlan } from './imports.ts';
-import { mergeChunks, outlineLots, type AiDetailItem, type AiOutline, type AiPlan } from './ai.ts';
+import { detailLots, mergeChunks, outlineLots, type AiDetailItem, type AiOutline, type AiPlan } from './ai.ts';
 import type { AiEdit, CurrentLine } from './aiEdit.ts';
 import { invokeFunction } from '../api/functions';
 
@@ -276,34 +276,24 @@ export async function proposeSchedule(
   if (!lots.length) return { plan: mergeChunks(outline, {}), error: null };
 
   const summary = lots.map((l) => `${l.key} ${l.name}`);
-  const details: Record<string, AiDetailItem[]> = {};
-  let done = 0;
-  let failed: string | null = null;
-  opts.onProgress?.(0, lots.length);
-  const queue = [...lots];
-  const worker = async () => {
-    while (queue.length && !failed) {
-      const lot = queue.shift()!;
+  const { details, error } = await detailLots(
+    lots,
+    async (lot, prev) => {
       const r = await withRetry(() =>
         invokeFunction<{ detail: { items: AiDetailItem[] } }>('generate-schedule', {
           ...base,
           mode: 'detail',
           ticket,
           lots: summary,
-          lot: { key: lot.key, name: lot.name, scope: lot.scope },
+          lot: { key: lot.key, name: lot.name, scope: lot.scope, prev },
         }),
       );
-      if (r.error || !r.data?.detail) {
-        failed = r.error ?? 'Aucune proposition';
-        return;
-      }
-      details[lot.key] = r.data.detail.items ?? [];
-      done += 1;
-      opts.onProgress?.(done, lots.length);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(LOT_CALLS_AT_ONCE, lots.length) }, worker));
-  if (failed) return { plan: null, error: failed };
+      return r.error || !r.data?.detail ? { error: r.error ?? 'Aucune proposition' } : { items: r.data.detail.items ?? [] };
+    },
+    LOT_CALLS_AT_ONCE,
+    opts.onProgress,
+  );
+  if (error) return { plan: null, error };
   return { plan: mergeChunks(outline, details), error: null };
 }
 

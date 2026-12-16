@@ -196,6 +196,8 @@ export interface AiOutlineStep {
   group: string;
   name: string;
   scope: string;
+  // previous lot of the same series in cadence (tronçon 1 → 2), or ""
+  follows?: string;
   after: string[];
 }
 
@@ -213,6 +215,8 @@ export interface AiDetailItem {
   trade: string;
   workdays: number;
   after: string[];
+  // ids of lines of the previous lot of the series (same crew before)
+  after_prev?: string[];
 }
 
 export function outlineLots(outline: AiOutline): AiOutlineStep[] {
@@ -225,36 +229,53 @@ export function outlineLots(outline: AiOutline): AiOutlineStep[] {
   });
 }
 
+// The lot a series lot follows (tronçon 1 for tronçon 2), when it is a lot.
+export function followsOf(step: AiOutlineStep, lotKeys: Set<string>): string | null {
+  const f = clean(step?.follows, 40);
+  return f && f !== clean(step.key, 40) && lotKeys.has(f) ? f : null;
+}
+
 export function mergeChunks(outline: AiOutline, details: Record<string, AiDetailItem[]>): AiPlan {
   const steps = (outline.steps ?? []).filter((s) => clean(s?.key, 40) && clean(s?.name));
   const stepByKey = new Map<string, AiOutlineStep>();
   for (const s of steps) if (!stepByKey.has(clean(s.key, 40))) stepByKey.set(clean(s.key, 40), s);
+  const lotKeys = new Set([...stepByKey.entries()].filter(([, s]) => s.kind === 'lot').map(([k]) => k));
 
-  // Lines of each lot, ids made unique across lots; links outside the lot dropped.
-  const lines = new Map<string, AiPlanItem[]>();
-  const starts = new Map<string, string[]>();
-  const ends = new Map<string, string[]>();
-  for (const [key, step] of stepByKey) {
-    if (step.kind !== 'lot') continue;
-    const raw = (details[key] ?? []).filter((it) => clean(it?.id, 40) && clean(it?.name));
+  // Lines of each lot, ids made unique across lots; links inside the lot
+  // kept, links to the previous lot of the series (after_prev) kept too.
+  const ownIds = new Map<string, Set<string>>();
+  const cleaned = new Map<string, AiDetailItem[]>();
+  for (const key of lotKeys) {
     const ids = new Set<string>();
     const own: AiDetailItem[] = [];
-    for (const it of raw) {
-      const id = clean(it.id, 40);
-      if (ids.has(id)) continue;
+    for (const it of details[key] ?? []) {
+      const id = clean(it?.id, 40);
+      if (!id || !clean(it?.name) || ids.has(id)) continue;
       ids.add(id);
       own.push(it);
     }
-    const uid = (id: string) => `${key}.${clean(id, 40)}`;
+    ownIds.set(key, ids);
+    cleaned.set(key, own);
+  }
+  const lines = new Map<string, (AiPlanItem & { prev: string[] })[]>();
+  const starts = new Map<string, string[]>();
+  const ends = new Map<string, string[]>();
+  for (const key of lotKeys) {
+    const step = stepByKey.get(key)!;
+    const ids = ownIds.get(key)!;
+    const prevKey = followsOf(step, lotKeys);
+    const prevIds = prevKey ? ownIds.get(prevKey)! : new Set<string>();
+    const uid = (lot: string, id: string) => `${lot}.${clean(id, 40)}`;
     const group = step.sia === '52' ? clean(step.group, 80) || clean(step.name, 80) : '';
-    const items: AiPlanItem[] = own.map((it) => ({
-      id: uid(it.id),
-      kind: it.kind === 'milestone' ? 'milestone' : 'task',
+    const items = cleaned.get(key)!.map((it) => ({
+      id: uid(key, it.id),
+      kind: (it.kind === 'milestone' ? 'milestone' : 'task') as 'task' | 'milestone',
       name: clean(it.name),
       trade: clean(it.trade, 60),
       group,
       workdays: it.kind === 'milestone' ? 0 : Math.max(0, Math.round(Number(it.workdays) || 0)),
-      after: (it.after ?? []).map((a) => clean(a, 40)).filter((a) => ids.has(a) && a !== clean(it.id, 40)).map(uid),
+      after: (it.after ?? []).map((a) => clean(a, 40)).filter((a) => ids.has(a) && a !== clean(it.id, 40)).map((a) => uid(key, a)),
+      prev: prevKey ? (it.after_prev ?? []).map((a) => clean(a, 40)).filter((a) => prevIds.has(a)).map((a) => uid(prevKey, a)) : [],
     }));
     const referenced = new Set(items.flatMap((i) => i.after));
     lines.set(key, items);
@@ -268,15 +289,20 @@ export function mergeChunks(outline: AiOutline, details: Record<string, AiDetail
   const finishOf = (key: string): string[] => {
     const step = stepByKey.get(key);
     if (!step || resolving.has(key)) return [];
-    if (step.kind === 'milestone') return [`${key}`];
+    if (step.kind === 'milestone') return [key];
     const e = ends.get(key) ?? [];
     if (e.length) return e;
     resolving.add(key);
-    const out = waitFor(step);
+    const prevKey = followsOf(step, lotKeys);
+    const out = [...new Set([...waitFor(step), ...(prevKey ? finishOf(prevKey) : [])])];
     resolving.delete(key);
     return out;
   };
-  const waitFor = (step: AiOutlineStep): string[] => [...new Set((step.after ?? []).map((a) => clean(a, 40)).filter((a) => a !== clean(step.key, 40)).flatMap(finishOf))];
+  const waitFor = (step: AiOutlineStep): string[] => {
+    const self = clean(step.key, 40);
+    const prevKey = followsOf(step, lotKeys);
+    return [...new Set((step.after ?? []).map((a) => clean(a, 40)).filter((a) => a !== self && a !== prevKey).flatMap(finishOf))];
+  };
 
   const phases = new Map<string, AiPlanItem[]>();
   const push = (sia: string, it: AiPlanItem) => {
@@ -290,8 +316,15 @@ export function mergeChunks(outline: AiOutline, details: Record<string, AiDetail
       push(step.sia, { id: key, kind: 'milestone', name: clean(step.name), trade: '', group: '', workdays: 0, after: before });
       continue;
     }
-    const first = new Set(starts.get(key) ?? []);
-    for (const it of lines.get(key) ?? []) push(step.sia, first.has(it.id) ? { ...it, after: [...it.after, ...before] } : it);
+    const prevKey = followsOf(step, lotKeys);
+    // In a series, a line that starts the lot without a crew to wait for
+    // still waits for the previous lot to have started (its first lines).
+    const prevStart = prevKey ? (starts.get(prevKey)?.length ? starts.get(prevKey)! : finishOf(prevKey)) : [];
+    for (const { prev, ...it } of lines.get(key) ?? []) {
+      const entry = !it.after.length;
+      const extra = entry ? [...before, ...(prev.length ? [] : prevStart)] : [];
+      push(step.sia, { ...it, after: [...new Set([...it.after, ...prev, ...extra])] });
+    }
   }
   const order = (c: string) => SIA_CODES.indexOf(c);
   return {
@@ -300,4 +333,69 @@ export function mergeChunks(outline: AiOutline, details: Record<string, AiDetail
     assumptions: (outline.assumptions ?? []).map((a) => clean(a, 400)).filter(Boolean),
     phases: [...phases.entries()].sort((a, b) => order(a[0]) - order(b[0])).map(([sia, items]) => ({ sia, items })),
   };
+}
+
+// Details every lot through `run`, `atOnce` at a time. A lot of a series in
+// cadence waits for the previous one, whose lines it is given ("id | name |
+// trade") so each crew can follow on from its own work. Stops at the first
+// lot that fails.
+export async function detailLots(
+  lots: AiOutlineStep[],
+  run: (lot: AiOutlineStep, prev: string[]) => Promise<{ items?: AiDetailItem[]; error?: string }>,
+  atOnce: number,
+  onProgress?: (done: number, total: number) => void,
+): Promise<{ details: Record<string, AiDetailItem[]>; error: string | null }> {
+  const lotKeys = new Set(lots.map((l) => clean(l.key, 40)));
+  const details: Record<string, AiDetailItem[]> = {};
+  const waiting = [...lots];
+  const running = new Set<string>();
+  let failed: string | null = null;
+  let done = 0;
+  let sleepers: (() => void)[] = [];
+  const wake = () => {
+    const all = sleepers;
+    sleepers = [];
+    all.forEach((r) => r());
+  };
+  const nextReady = (): AiOutlineStep | null => {
+    const i = waiting.findIndex((l) => {
+      const prev = followsOf(l, lotKeys);
+      return !prev || details[prev] !== undefined;
+    });
+    // a loop in the series (should not happen): take the first one anyway
+    const j = i >= 0 ? i : running.size === 0 && waiting.length ? 0 : -1;
+    return j >= 0 ? waiting.splice(j, 1)[0] : null;
+  };
+  onProgress?.(0, lots.length);
+  const worker = async () => {
+    while (!failed && (waiting.length || running.size)) {
+      const lot = nextReady();
+      if (!lot) {
+        if (!running.size) break;
+        await new Promise<void>((r) => sleepers.push(r));
+        continue;
+      }
+      const key = clean(lot.key, 40);
+      running.add(key);
+      const prevKey = followsOf(lot, lotKeys);
+      const prev = prevKey ? (details[prevKey] ?? []).map((it) => `${clean(it.id, 40)} | ${clean(it.name)} | ${clean(it.trade, 60)}`) : [];
+      let r: { items?: AiDetailItem[]; error?: string };
+      try {
+        r = await run(lot, prev);
+      } catch (e) {
+        r = { error: e instanceof Error ? e.message : String(e) };
+      }
+      running.delete(key);
+      if (r.error || !r.items) failed = r.error ?? 'Aucune proposition';
+      else {
+        details[key] = r.items;
+        done += 1;
+        onProgress?.(done, lots.length);
+      }
+      wake();
+    }
+    wake();
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(atOnce, lots.length)) }, worker));
+  return { details, error: failed };
 }
