@@ -31,13 +31,15 @@ export default function ChantierSettingsScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { role, organization, canCreateProjects, canManageDevis } = useAuth();
+  const { role, organization, canCreateProjects, canManageDevis, levels } = useAuth();
   const projectModules = projectModulesFor(organization);
   const isAdmin = role === 'owner' || role === 'admin';
   // "Chantiers : Gérer" in the person's role: edits the chantier (name,
   // client, address, status, cover, modules). Deleting it and choosing who
   // has access stay with the admins (database rules).
   const canManage = isAdmin || canCreateProjects;
+  // « Gérer » on Chantiers creates, edits and deletes chantiers.
+  const canDelete = isAdmin || levels.projects === 'manage';
   const canEditBilling = isAdmin || (canCreateProjects && canManageDevis);
   const [info, setInfo] = useState<ProjectInfo>(EMPTY_PROJECT_INFO);
   const name = info.name;
@@ -141,7 +143,7 @@ export default function ChantierSettingsScreen() {
   }
 
   async function pickCoverPhoto() {
-    if (!id) return;
+    if (!canManage || !id) return;
     const { data: project } = await supabase.from('projects').select('organization_id').eq('id', id).single();
     if (!project) return;
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -209,7 +211,7 @@ export default function ChantierSettingsScreen() {
   }
 
   async function handleDeleteProject() {
-    if (!isAdmin || !id) return;
+    if (!canDelete || !id) return;
     const ok = await confirm(t('chantierSettings.deleteConfirmTitle', { name }), t('chantierSettings.deleteConfirmMessage'));
     if (!ok) return;
     setDeleting(true);
@@ -356,7 +358,7 @@ export default function ChantierSettingsScreen() {
             })}
           </Card>
 
-          {isAdmin ? (
+          {canDelete ? (
             <>
               <View style={styles.dangerHeader}>
                 <Feather name="alert-triangle" size={15} color={colors.danger} />

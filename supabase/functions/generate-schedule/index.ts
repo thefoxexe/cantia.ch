@@ -104,6 +104,129 @@ const PLAN_SCHEMA = {
   },
 };
 
+// Long descriptions: one call would run past the 150 s an Edge Function may
+// last. The planning is therefore made in two steps, each call well under
+// that limit: "outline" cuts the chantier into lots (and milestones), then
+// the app asks "detail" for each lot, several at once, and joins the lots
+// with the dependencies the outline gave (lib/schedule/ai.ts mergeChunks).
+const OUTLINE_PROMPT = `Tu prépares la structure d'un planning de chantier pour une entreprise du bâtiment et du génie civil en Suisse.
+On te décrit un ouvrage ou un chantier. Tu ne détailles pas encore les tâches : tu découpes le chantier en lots de travail, que l'on détaillera ensuite un par un, et tu donnes les jalons et l'ordre des lots.
+
+Phases : uniquement celles du modèle SIA 112, par leur numéro dans "sia" : 21 Définition du projet, 22 Choix des mandataires, 31 Avant-projet, 32 Projet de l'ouvrage, 33 Procédure d'autorisation, 41 Appel d'offres, 51 Projet d'exécution, 52 Exécution de l'ouvrage, 53 Mise en service et achèvement. Seulement celles qui concernent la demande : un planning de travaux pour une entreprise qui exécute commence en général à 41 ou 51 ; ne remonte à 21-33 que si la demande parle du projet ou du permis.
+Le début prévu du chantier est le jour où les travaux commencent sur place : le premier lot de travaux commence ce jour-là. N'ajoute avant lui aucune étape de préparation, d'étude ou d'autorisation, sauf si la description en demande expressément.
+
+"steps" : la liste ordonnée des lots et des jalons, dans l'ordre où ils se déroulent.
+- Un lot ("kind": "lot") regroupe des travaux qui s'enchaînent étroitement. Quand l'avancement se fait en cadence (par tronçon, par étage, par zone), mets dans le même lot tous les corps de métier de ce tronçon, étage ou zone, pour que leurs travaux puissent se chevaucher. Un lot fait au plus une vingtaine de tâches ; découpe davantage un gros chantier.
+- "group" : dans la phase 52, le groupe où le lot se range : pour un bâtiment, un groupe CFC écrit exactement ainsi ("CFC 1 Travaux préparatoires", "CFC 20 Excavation", "CFC 21 Gros œuvre 1", "CFC 22 Gros œuvre 2", "CFC 23 Installations électriques", "CFC 24 Chauffage, ventilation, conditionnement d'air", "CFC 25 Installations sanitaires", "CFC 26 Installations de transport", "CFC 27 Aménagements intérieurs 1", "CFC 28 Aménagements intérieurs 2", "CFC 4 Aménagements extérieurs") ; pour du génie civil, une partie d'ouvrage simple (ex. installations et déviations, fondations, tablier, revêtements, équipements). Plusieurs lots peuvent avoir le même groupe. Hors phase 52 et pour les jalons, "group" est vide. Si la langue n'est pas le français, traduis ces groupes dans la terminologie suisse officielle (BKP en allemand, CCC en italien).
+- "scope" d'un lot : tout ce que ce lot doit contenir, repris de la description avec les quantités, dimensions, matériaux, rendements, contraintes et exigences qui s'y rapportent. C'est la seule chose que verra la personne qui détaillera le lot : sois complet et précis. Vide pour un jalon.
+- Un jalon ("kind": "milestone") : début des travaux, permis délivré, réception, etc.
+- "follows" : pour un lot d'une série en cadence (tronçon 2 après tronçon 1, étage 3 après étage 2), la clé du lot précédent de la série ; sinon vide. Les lots d'une série se chevauchent : chaque équipe passe au lot suivant dès qu'elle a fini sa part du précédent. Ne remets pas ce lot précédent dans "after".
+- "after" : les clés des lots ou jalons qui doivent être entièrement terminés avant que celui-ci commence (hors "follows"). Seulement les dépendances réelles, pour que ce qui peut avancer en parallèle le fasse.
+- Pas de lot ni de tâche pour ce qui dure tout le chantier (réunions de chantier, gestion, entretien de la signalisation) : ce n'est pas une étape du planning.
+
+Couvre tout ce qui est décrit : chaque ouvrage, élément, prestation ou exigence de la description se retrouve dans le "scope" d'un lot (et d'un seul). N'en omets aucun, même s'il n'est mentionné qu'une fois ou en fin de texte. Avant de répondre, relis la description et vérifie que rien ne manque.
+
+Dans "assumptions", écris en quelques phrases courtes les hypothèses prises et ce que l'entreprise doit vérifier. Ne cite ni norme, ni article de loi, ni chiffre dont tu n'es pas sûr.
+Si la demande ne décrit pas un chantier ou un ouvrage, renvoie "steps": [] et explique dans "summary" ce qu'il faudrait préciser.`;
+
+const OUTLINE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['title', 'summary', 'assumptions', 'steps'],
+  properties: {
+    title: { type: 'string', description: 'Nom court du planning' },
+    summary: { type: 'string', description: 'Une ou deux phrases sur le planning proposé' },
+    assumptions: { type: 'array', items: { type: 'string' } },
+    steps: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['key', 'kind', 'sia', 'group', 'name', 'scope', 'follows', 'after'],
+        properties: {
+          key: { type: 'string', description: 'Clé courte et unique : L1, L2… pour les lots, J1, J2… pour les jalons' },
+          kind: { type: 'string', enum: ['lot', 'milestone'] },
+          sia: { type: 'string', enum: SIA_CODES },
+          group: { type: 'string' },
+          name: { type: 'string', description: 'Nom court du lot ou du jalon' },
+          scope: { type: 'string' },
+          follows: { type: 'string', description: 'Clé du lot précédent de la même série en cadence, ou chaîne vide' },
+          after: { type: 'array', items: { type: 'string' } },
+        },
+      },
+    },
+  },
+};
+
+const DETAIL_PROMPT = `Tu détailles un lot d'un planning de chantier pour une entreprise du bâtiment et du génie civil en Suisse.
+On te donne la description complète du chantier, la liste de tous les lots du planning, et le lot que tu dois détailler avec son contenu.
+
+- Tu ne détailles que ce lot : ce qui appartient aux autres lots n'y figure pas.
+- Couvre tout le contenu du lot : chaque élément cité a au moins une tâche. N'en omets aucun.
+- Des tâches avec une durée en jours ouvrés, et si utile des jalons internes (durée 0). Le vocabulaire des corps de métier en Suisse.
+- Les durées sont des ordres de grandeur réalistes, déduites des quantités, rendements et ressources quand la description les donne. Tiens compte des temps de séchage et de cure en les représentant comme des tâches.
+- Ne crée pas de tâche pour les jours fériés, les vacances de la construction ou les week-ends.
+- "after" : les ids des tâches de ce lot qui doivent être finies avant. Ne mets que les dépendances réelles : ce qui peut avancer en parallèle (autre tronçon, autre équipe) le fait. Une tâche sans dépendance commence au début du lot.
+- "after_prev" : si on te donne les tâches du lot précédent de la même série, les ids de celles qui doivent être finies avant cette tâche, en général la même tâche (même équipe) dans le lot précédent. Ainsi chaque équipe passe d'un lot à l'autre et les lots se chevauchent. Sans lot précédent, laisse vide.
+- Pas de tâche qui dure tout le chantier ou tout le lot en continu (réunions, gestion, entretien de la signalisation) : seulement des étapes de travail.
+- Chaque "id" est court et unique (t1, t2…). Les noms sont courts et précis.`;
+
+const DETAIL_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['items'],
+  properties: {
+    items: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'kind', 'name', 'trade', 'workdays', 'after', 'after_prev'],
+        properties: {
+          id: { type: 'string' },
+          kind: { type: 'string', enum: ['task', 'milestone'] },
+          name: { type: 'string' },
+          trade: { type: 'string', description: 'Corps de métier, ou chaîne vide' },
+          workdays: { type: 'integer', description: 'Durée en jours ouvrés, 0 pour un jalon' },
+          after: { type: 'array', items: { type: 'string' } },
+          after_prev: { type: 'array', items: { type: 'string' }, description: 'ids des tâches du lot précédent de la série à finir avant' },
+        },
+      },
+    },
+  },
+};
+
+// The outline call is the one counted in the AI quota; it hands back a
+// signed ticket that lets the app ask the detail of its lots (same user,
+// same company, same description, 30 minutes).
+const TICKET_MINUTES = 30;
+const enc = new TextEncoder();
+const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+async function sha256(text: string) {
+  return hex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+}
+async function hmac(text: string) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
+}
+async function makeTicket(user: string, org: string, text: string) {
+  const body = `${user}|${org}|${await sha256(text)}|${Date.now() + TICKET_MINUTES * 60_000}`;
+  return `${body}|${await hmac(body)}`;
+}
+async function checkTicket(ticket: unknown, user: string, org: string, text: string) {
+  if (typeof ticket !== 'string') return false;
+  const parts = ticket.split('|');
+  if (parts.length !== 5) return false;
+  const [u, o, h, exp, sig] = parts;
+  if (u !== user || o !== org || Number(exp) < Date.now()) return false;
+  if (h !== (await sha256(text))) return false;
+  return sig === (await hmac(parts.slice(0, 4).join('|')));
+}
+
+// Stop the AI call before the platform kills the function, so the app gets a
+// clear answer it can retry instead of a cut connection.
+const CALL_LIMIT_MS = 135_000;
+
 // Mode "edit": the planning already exists. The app sends it with short refs
 // (L1, L2…, lib/schedule/aiEdit.ts) and the AI answers with the changes only;
 // the app previews them, pushes the successors (dependencies) itself and
@@ -194,8 +317,9 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { request, organization_id, locale, canton, start_date, trade_templates, mode, current, today } = await req.json();
+    const { request, organization_id, locale, canton, start_date, trade_templates, mode, current, today, ticket, lot, lots } = await req.json();
     const editing = mode === 'edit';
+    const detail = mode === 'detail';
     const text = typeof request === 'string' ? request.trim() : '';
     if (text.length > MAX_REQUEST_CHARS) return json({ error: `Description trop longue (${text.length} caractères, maximum ${MAX_REQUEST_CHARS}). Gardez l’essentiel des travaux ou faites le planning en deux parties.` }, 413);
     if (!text) return json({ error: editing ? 'Décrivez la modification' : 'Décrivez le chantier ou l’ouvrage' }, 400);
@@ -216,12 +340,17 @@ Deno.serve(async (req: Request) => {
 
     // Same rule as the planning itself (RLS on site_schedules): checked
     // before the quota so a refused call costs nothing.
-    const { data: hasPlanning } = await userClient.rpc('org_has_site_schedule', { org_id: organization_id });
-    if (hasPlanning !== true) return json({ error: 'Le planning de chantier n’est pas inclus dans votre formule.' }, 403);
+    if (detail) {
+      // A lot of a planning whose outline was already counted.
+      if (!(await checkTicket(ticket, user.id, organization_id, text))) return json({ error: 'Demande expirée. Relancez la proposition.' }, 403);
+    } else {
+      const { data: hasPlanning } = await userClient.rpc('org_has_site_schedule', { org_id: organization_id });
+      if (hasPlanning !== true) return json({ error: 'Le planning de chantier n’est pas inclus dans votre formule.' }, 403);
 
-    const { data: allowed, error: quotaError } = await userClient.rpc('check_and_log_ai_usage', { p_organization_id: organization_id });
-    if (quotaError) return json({ error: 'Accès refusé' }, 403);
-    if (!allowed) return json({ error: "Quota d'utilisations IA mensuel atteint sur votre plan. Passez à un plan supérieur pour continuer." }, 403);
+      const { data: allowed, error: quotaError } = await userClient.rpc('check_and_log_ai_usage', { p_organization_id: organization_id });
+      if (quotaError) return json({ error: 'Accès refusé' }, 403);
+      if (!allowed) return json({ error: "Quota d'utilisations IA mensuel atteint sur votre plan. Passez à un plan supérieur pour continuer." }, 403);
+    }
 
     const { data: org } = await userClient.from('organizations').select('trade, trade_specialties').eq('id', organization_id).maybeSingle();
     // The company's own trades and Cantia's templates for them
@@ -247,7 +376,54 @@ Deno.serve(async (req: Request) => {
       .filter(Boolean)
       .join('\n');
 
-    const client = new Anthropic({ apiKey });
+    const client = new Anthropic({ apiKey, timeout: CALL_LIMIT_MS, maxRetries: 0 });
+    const ask = async (system: string, schema: unknown, content: string, effort: 'low' | 'medium', maxTokens: number) => {
+      const msg = await client.beta.messages
+        .stream(
+          {
+            model: MODEL,
+            max_tokens: maxTokens,
+            betas: ['server-side-fallback-2026-07-01'],
+            fallbacks: 'default',
+            output_config: { effort, format: { type: 'json_schema', schema } },
+            system,
+            messages: [{ role: 'user', content }],
+          },
+          { signal: AbortSignal.timeout(CALL_LIMIT_MS) },
+        )
+        .finalMessage();
+      const out = msg.content.map((b) => (b.type === 'text' ? b.text : '')).join('').trim();
+      return { stop: msg.stop_reason, out };
+    };
+
+    if (mode === 'outline') {
+      const { stop, out } = await ask(OUTLINE_PROMPT, OUTLINE_SCHEMA, `${context}\n\nChantier à planifier :\n${text}`, 'low', 24000);
+      if (stop === 'refusal') return json({ error: 'La demande n’a pas pu être traitée. Reformulez-la.' }, 422);
+      if (stop === 'max_tokens') return json({ error: 'La description est trop vaste pour un seul planning. Faites-le en deux parties.' }, 422);
+      try {
+        return json({ outline: JSON.parse(out), ticket: await makeTicket(user.id, organization_id, text) });
+      } catch {
+        return json({ error: "La réponse IA n'a pas pu être interprétée" }, 502);
+      }
+    }
+
+    if (detail) {
+      const s = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+      const name = s(lot?.name, 200);
+      const scope = s(lot?.scope, 8000);
+      if (!name) return json({ error: 'Lot manquant' }, 400);
+      const others = Array.isArray(lots) ? (lots as unknown[]).slice(0, 120).map((l) => `- ${s(l, 300)}`).join('\n') : '';
+      const prev = Array.isArray(lot?.prev) ? (lot.prev as unknown[]).slice(0, 80).map((l) => `- ${s(l, 300)}`).join('\n') : '';
+      const content = `${context}\n\nDescription complète du chantier :\n${text}\n\nTous les lots du planning :\n${others}\n\nLot à détailler : ${name}\nContenu du lot :\n${scope}${prev ? `\n\nTâches du lot précédent de la même série (id | nom | corps de métier) :\n${prev}` : ''}`;
+      const { stop, out } = await ask(DETAIL_PROMPT, DETAIL_SCHEMA, content, 'medium', 16000);
+      if (stop === 'refusal') return json({ error: 'La demande n’a pas pu être traitée. Reformulez-la.' }, 422);
+      if (stop === 'max_tokens') return json({ error: 'Lot trop vaste' }, 422);
+      try {
+        return json({ detail: JSON.parse(out) });
+      } catch {
+        return json({ error: "La réponse IA n'a pas pu être interprétée" }, 502);
+      }
+    }
 
     if (editing) {
       const ctx = [
@@ -305,6 +481,9 @@ Deno.serve(async (req: Request) => {
     }
     return json({ plan });
   } catch (err) {
+    if (err instanceof Anthropic.APIConnectionTimeoutError || err instanceof Anthropic.APIUserAbortError || (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError'))) {
+      return json({ error: 'L’IA a mis trop de temps à répondre. Réessayez.' }, 504);
+    }
     if (err instanceof Anthropic.RateLimitError) return json({ error: 'Trop de demandes en ce moment, réessayez dans une minute.' }, 429);
     if (err instanceof Anthropic.APIError) {
       console.error('Anthropic error', err.status, err.message);

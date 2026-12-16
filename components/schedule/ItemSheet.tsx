@@ -184,16 +184,17 @@ export function ItemSheet({
           ) : (
             <View style={styles.row3}>
               <View style={{ flex: 1, minWidth: 140 }}>
-                <DateField label={d.kind === 'milestone' ? c.date : c.start} value={d.start_date} onChange={(v) => !ro && dates({ start_date: v }, 'start')} />
+                <DateField variant="kit" label={d.kind === 'milestone' ? c.date : c.start} value={d.start_date} onChange={(v) => !ro && dates({ start_date: v }, 'start')} />
               </View>
               {d.kind === 'task' ? (
                 <>
                   <View style={{ flex: 1, minWidth: 140 }}>
-                    <DateField label={c.end} value={d.end_date} onChange={(v) => !ro && dates({ end_date: v }, 'end')} />
+                    <DateField variant="kit" label={c.end} value={d.end_date} onChange={(v) => !ro && dates({ end_date: v }, 'end')} />
                   </View>
-                  <Field label={c.duration} half>
+                  <View style={{ flex: 1, minWidth: 140, gap: 6 }}>
+                    <Text style={kit.fieldLabel}>{c.duration}</Text>
                     <TextInput
-                      style={kit.input}
+                      style={[kit.input, { height: 46, paddingVertical: 0 }]}
                       value={d.duration == null ? '' : String(d.duration)}
                       onChangeText={(v) => {
                         const n = v.trim() === '' ? null : Math.max(1, Math.min(3650, Number(v.replace(/\D/g, '')) || 1));
@@ -202,7 +203,7 @@ export function ItemSheet({
                       keyboardType="number-pad"
                       editable={!ro}
                     />
-                  </Field>
+                  </View>
                 </>
               ) : null}
             </View>

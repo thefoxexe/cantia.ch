@@ -49,6 +49,7 @@ export function AiPlanSheet({
   const [editPlan, setEditPlan] = useState<EditPlan | null>(null);
   const [request, setRequest] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ plan: AiPlan; data: TemplateData } | null>(null);
@@ -94,8 +95,16 @@ export function AiPlanSheet({
     }
     // The company's own trade templates: the AI stays within its trades and follows them.
     const tradeTemplates = templatesForAi(builtInTemplates(organization?.trade_specialties, getAppLocale()));
-    const { plan, error: e } = await proposeSchedule(organizationId, request.trim(), { locale: getAppLocale(), canton, start, tradeTemplates });
+    setProgress(null);
+    const { plan, error: e } = await proposeSchedule(organizationId, request.trim(), {
+      locale: getAppLocale(),
+      canton,
+      start,
+      tradeTemplates,
+      onProgress: (done, total) => setProgress({ done, total }),
+    });
     setBusy(false);
+    setProgress(null);
     if (e || !plan) {
       // supabase-js's own wording when the function isn't reachable (not
       // deployed yet, network): no JSON error from our function to show.
@@ -214,7 +223,7 @@ export function AiPlanSheet({
       {busy ? (
         <View style={styles.busy}>
           <ActivityIndicator color={colors.primary} />
-          <Text style={kit.hint}>{editMode ? c.aiEditBusy : c.aiBusy}</Text>
+          <Text style={kit.hint}>{editMode ? c.aiEditBusy : progress ? fill(c.aiLotsBusy, { done: String(progress.done), total: String(progress.total) }) : c.aiOutlineBusy}</Text>
         </View>
       ) : null}
 
