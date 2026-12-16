@@ -32,6 +32,15 @@
         }
       ],
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "Cantia utilise le microphone pour la dictée vocale et vos messages vocaux de chantier.",
