@@ -11,6 +11,7 @@ interface DateFieldProps {
   value: string | null; // ISO "AAAA-MM-JJ", or '' / null for empty
   onChange: (iso: string | null) => void;
   placeholder?: string;
+  variant?: 'kit';
 }
 
 function isoToDate(iso: string | null): Date {

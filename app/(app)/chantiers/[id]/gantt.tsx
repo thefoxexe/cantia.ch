@@ -50,6 +50,9 @@ export default function ChantierGanttScreen() {
   const { project } = useProject(id);
   const { width } = useWindowDimensions();
   const phone = width < 700;
+  // Below this width the secondary buttons show their icon only, so the
+  // toolbar stays on one line (iPad, small laptop).
+  const compact = width < 1440;
   // Équipe plan and up, building companies only; null while checking
   const [allowed, setAllowed] = useState<boolean | null>(null);
   useEffect(() => {
@@ -538,19 +541,18 @@ export default function ChantierGanttScreen() {
             <View style={styles.toolbar}>
               {editable ? <Btn icon="plus" label={c.add} variant="primary" onPress={() => setEditing({ item: null, initial: { kind: 'task', start_date: today } })} /> : null}
               {zoomSeg}
-              <Btn icon="crosshair" label={c.today} onPress={() => setToToday((n) => n + 1)} />
+              {compact ? <IconBtn icon="crosshair" label={c.today} onPress={() => setToToday((n) => n + 1)} /> : <Btn icon="crosshair" label={c.today} onPress={() => setToToday((n) => n + 1)} />}
               {items.length ? (
-                <Btn
-                  icon="filter"
-                  label={filterCount ? `${c.filter} (${filterCount})` : c.filter}
-                  variant={filterCount ? 'primary' : 'secondary'}
-                  onPress={() => setFilterOpen(true)}
-                />
+                compact ? (
+                  <IconBtn icon="filter" label={c.filter} badge={filterCount} onPress={() => setFilterOpen(true)} />
+                ) : (
+                  <Btn icon="filter" label={filterCount ? `${c.filter} (${filterCount})` : c.filter} variant={filterCount ? 'primary' : 'secondary'} onPress={() => setFilterOpen(true)} />
+                )
               ) : null}
               <View style={{ flex: 1 }} />
               {editable ? <Btn icon="zap" label={items.length ? c.aiEditOpen : c.aiPropose} variant="ghost" onPress={() => setAiOpen(true)} /> : null}
-              <Btn icon="maximize-2" label={c.fullscreen} variant="ghost" onPress={() => setFull(true)} />
-              <Btn icon="more-horizontal" label={c.more} onPress={() => setMoreOpen(true)} />
+              {compact ? <IconBtn icon="maximize-2" label={c.fullscreen} onPress={() => setFull(true)} /> : <Btn icon="maximize-2" label={c.fullscreen} variant="ghost" onPress={() => setFull(true)} />}
+              {compact ? <IconBtn icon="more-horizontal" label={c.more} onPress={() => setMoreOpen(true)} /> : <Btn icon="more-horizontal" label={c.more} onPress={() => setMoreOpen(true)} />}
             </View>
             {error ? (
               <Pressable onPress={() => setError(null)}>
@@ -850,6 +852,27 @@ export default function ChantierGanttScreen() {
 
 // "3 tâches décalées de 2 jours ouvrables" when they all move by the same
 // amount, else just the count.
+// Icon-only button with its name as tooltip (web) and for screen readers.
+function IconBtn({ icon, label, onPress, badge }: { icon: keyof typeof Feather.glyphMap; label: string; onPress: () => void; badge?: number }) {
+  const webTitle = { title: label } as object;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      {...webTitle}
+      style={({ hovered }: any) => [styles.iconBtn, hovered && { backgroundColor: colors.surfaceAlt }, badge ? { borderColor: colors.primary } : null]}
+    >
+      <Feather name={icon} size={17} color={badge ? colors.primary : colors.text} />
+      {badge ? (
+        <View style={styles.iconBadge}>
+          <Text style={styles.iconBadgeText}>{badge}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 function cascadeSummary(c: ReturnType<typeof useScheduleCopy>, shifts: Shift[], workdays: number[]): string {
   const deltas = new Set(shifts.map((s) => (s.to.start > s.from.start ? workdaysBetween(s.from.start, s.to.start, workdays) - 1 : 0)));
   const d = deltas.size === 1 ? [...deltas][0] : null;
@@ -1039,6 +1062,9 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   fullPage: { flex: 1, backgroundColor: colors.bg, padding: spacing.lg, gap: spacing.md },
   menuRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, paddingHorizontal: spacing.md, borderRadius: radius.md },
+  iconBtn: { width: 44, height: 44, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  iconBadge: { position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  iconBadgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
   zoomSeg: { flexDirection: 'row', alignSelf: 'center', flexShrink: 0, padding: 4, gap: 4, borderRadius: radius.xl, backgroundColor: colors.surfaceAlt },
   zoomItem: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
