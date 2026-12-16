@@ -14,7 +14,7 @@ import { fillsSoumissions } from '../../../../lib/trades';
 import { loadPdfLib } from '../../../../lib/loadPdfLib';
 import { getSignedUrl } from '../../../../lib/api/storage';
 import { getAppLocale } from '../../../../lib/translations';
-import { hasSiteSchedule, importPlan, updateCalendar, updateClosures, listTemplates, saveTemplate, type ScheduleTemplate, addItem, addLink, addTrade, createSchedule, deleteItem, listAudit, listTrades, loadSchedule, removeLink, updateItem, type AuditRow, type ScheduleBundle } from '../../../../lib/schedule/api';
+import { hasSiteSchedule, importPlan, updateCalendar, updateClosures, listTemplates, saveTemplate, type ScheduleTemplate, addItem, addLink, addTrade, createSchedule, deleteItem, deleteSchedule, listAudit, listTrades, loadSchedule, removeLink, updateItem, type AuditRow, type ScheduleBundle } from '../../../../lib/schedule/api';
 import { cascade, endFromDuration, flatten, isWorkday, nextWorkday, addDays as addD, reconcile, rollup, workdaysBetween, type Conflict, type ScheduleItem, type Shift } from '../../../../lib/schedule/calc';
 import { fill, shortDate } from '../../../../lib/schedule/copy';
 import { useScheduleCopy } from '../../../../lib/schedule/useCopy';
@@ -77,6 +77,9 @@ export default function ChantierGanttScreen() {
   const [aiOpen, setAiOpen] = useState(false);
   const [full, setFull] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [history, setHistory] = useState<AuditRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(today);
@@ -160,6 +163,7 @@ export default function ChantierGanttScreen() {
     return flatten(visible, collapsed);
   }, [items, hideDone, lateOnly, tradeFilter, collapsed, rolled]);
 
+  const filterCount = (hideDone ? 1 : 0) + (lateOnly ? 1 : 0) + (tradeFilter ? 1 : 0);
   const usedTrades = useMemo(() => [...new Set(items.map((i) => i.trade).filter(Boolean) as string[])].sort(), [items]);
 
   const proposeCascade = (next: ScheduleItem[], changedIds: string[]) => {
@@ -388,9 +392,9 @@ export default function ChantierGanttScreen() {
   }
 
   const zoomSeg = (
-    <View style={kit.seg}>
+    <View style={styles.zoomSeg}>
       {(['day', 'week', 'month'] as Zoom[]).map((z) => (
-        <Pressable key={z} onPress={() => setZoom(z)} style={[kit.segItem, zoom === z && kit.segOn]}>
+        <Pressable key={z} onPress={() => setZoom(z)} style={[styles.zoomItem, zoom === z && kit.segOn]}>
           <Text style={[kit.segText, zoom === z && kit.segTextOn]}>{z === 'day' ? c.zoomDay : z === 'week' ? c.zoomWeek : c.zoomMonth}</Text>
         </Pressable>
       ))}
@@ -535,29 +539,19 @@ export default function ChantierGanttScreen() {
               {editable ? <Btn icon="plus" label={c.add} variant="primary" onPress={() => setEditing({ item: null, initial: { kind: 'task', start_date: today } })} /> : null}
               {zoomSeg}
               <Btn icon="crosshair" label={c.today} onPress={() => setToToday((n) => n + 1)} />
+              {items.length ? (
+                <Btn
+                  icon="filter"
+                  label={filterCount ? `${c.filter} (${filterCount})` : c.filter}
+                  variant={filterCount ? 'primary' : 'secondary'}
+                  onPress={() => setFilterOpen(true)}
+                />
+              ) : null}
               <View style={{ flex: 1 }} />
               {editable ? <Btn icon="zap" label={items.length ? c.aiEditOpen : c.aiPropose} variant="ghost" onPress={() => setAiOpen(true)} /> : null}
               <Btn icon="maximize-2" label={c.fullscreen} variant="ghost" onPress={() => setFull(true)} />
               <Btn icon="more-horizontal" label={c.more} onPress={() => setMoreOpen(true)} />
             </View>
-            {items.length ? (
-              <View style={styles.filters}>
-                <Chip small label={c.hideDone} active={hideDone} onPress={() => setHideDone((v) => !v)} />
-                <Chip small label={c.lateOnly} active={lateOnly} tone={lateOnly ? 'bad' : undefined} onPress={() => setLateOnly((v) => !v)} />
-                {usedTrades.length > 1 ? (
-                  <>
-                    <View style={styles.sep} />
-                    <Chip small label={c.allTrades} active={!tradeFilter} onPress={() => setTradeFilter(null)} />
-                    {usedTrades.map((t) => (
-                      <Pressable key={t} onPress={() => setTradeFilter(tradeFilter === t ? null : t)} style={[styles.tradeChip, tradeFilter === t && { borderColor: tradeColor(t), backgroundColor: `${tradeColor(t)}22` }]}>
-                        <View style={[styles.dot, { backgroundColor: tradeColor(t) }]} />
-                        <Text style={styles.tradeText}>{t}</Text>
-                      </Pressable>
-                    ))}
-                  </>
-                ) : null}
-              </View>
-            ) : null}
             {error ? (
               <Pressable onPress={() => setError(null)}>
                 <Text style={{ color: colors.danger, marginBottom: spacing.sm }}>{error}</Text>
@@ -609,6 +603,66 @@ export default function ChantierGanttScreen() {
           </View>
         </Modal>
       ) : null}
+      {filterOpen ? (
+        <Sheet title={c.filter} onClose={() => setFilterOpen(false)}>
+          <Text style={[kit.fieldLabel, { marginBottom: 6 }]}>{c.filterShow}</Text>
+          <View style={styles.filters}>
+            <Chip label={c.hideDone} active={hideDone} onPress={() => setHideDone((v) => !v)} />
+            <Chip label={c.lateOnly} active={lateOnly} tone={lateOnly ? 'bad' : undefined} onPress={() => setLateOnly((v) => !v)} />
+          </View>
+          {usedTrades.length > 1 ? (
+            <>
+              <Text style={[kit.fieldLabel, { marginTop: spacing.md, marginBottom: 6 }]}>{c.filterTrades}</Text>
+              <View style={{ gap: 2 }}>
+                {[null, ...usedTrades].map((t) => {
+                  const on = tradeFilter === t;
+                  return (
+                    <Pressable
+                      key={t ?? '*'}
+                      onPress={() => setTradeFilter(t)}
+                      style={({ hovered }: any) => [styles.menuRow, (on || hovered) && { backgroundColor: colors.surfaceAlt }]}
+                    >
+                      {t ? <View style={[styles.dot, { backgroundColor: tradeColor(t) }]} /> : <View style={styles.dot} />}
+                      <Text style={[kit.body, { flex: 1 }, on && { fontWeight: '700' }]}>{t ?? c.allTrades}</Text>
+                      {on ? <Feather name="check" size={16} color={colors.primary} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          ) : null}
+          <View style={[kit.row, { marginTop: spacing.lg }]}>
+            <Btn label={c.filterReset} disabled={!filterCount} onPress={() => (setHideDone(false), setLateOnly(false), setTradeFilter(null))} grow />
+            <Btn label={c.close} variant="primary" onPress={() => setFilterOpen(false)} grow />
+          </View>
+        </Sheet>
+      ) : null}
+      {confirmDelete && bundle ? (
+        <Sheet title={c.deleteSchedule} onClose={() => setConfirmDelete(false)}>
+          <Text style={kit.body}>{c.deleteScheduleText}</Text>
+          <View style={[kit.row, { marginTop: spacing.lg }]}>
+            <Btn label={c.cancel} onPress={() => setConfirmDelete(false)} grow />
+            <Btn
+              icon="trash-2"
+              label={c.delete}
+              variant="bad"
+              disabled={deleting}
+              grow
+              onPress={async () => {
+                setDeleting(true);
+                const e = await deleteSchedule(bundle.schedule.id);
+                setDeleting(false);
+                setConfirmDelete(false);
+                if (e) setError(e);
+                else {
+                  setFull(false);
+                  reload();
+                }
+              }}
+            />
+          </View>
+        </Sheet>
+      ) : null}
       {moreOpen && bundle ? (
         <Sheet title={c.more} onClose={() => setMoreOpen(false)}>
           <View style={{ gap: 4 }}>
@@ -621,6 +675,7 @@ export default function ChantierGanttScreen() {
                 ['upload', c.importFile, () => setImportOpen(true), editable],
                 ['bookmark', c.saveTemplate, () => setTplOpen(true), editable && items.length > 0],
                 ['git-commit', arrows ? c.arrowsHide : c.arrowsShow, () => setArrows((v) => !v), true],
+                ['trash-2', c.deleteSchedule, () => setConfirmDelete(true), building && (role === 'owner' || role === 'admin')],
               ] as [keyof typeof Feather.glyphMap, string, () => void, boolean][]
             )
               .filter((a) => a[3])
@@ -984,6 +1039,8 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   fullPage: { flex: 1, backgroundColor: colors.bg, padding: spacing.lg, gap: spacing.md },
   menuRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, paddingHorizontal: spacing.md, borderRadius: radius.md },
+  zoomSeg: { flexDirection: 'row', alignSelf: 'center', flexShrink: 0, padding: 4, gap: 4, borderRadius: radius.xl, backgroundColor: colors.surfaceAlt },
+  zoomItem: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
   fmt: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   fmtOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
@@ -991,9 +1048,6 @@ const styles = StyleSheet.create({
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: 10, borderWidth: 1, borderColor: colors.border },
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  sep: { width: 1, height: 20, backgroundColor: colors.border, marginHorizontal: 4 },
-  tradeChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  tradeText: { fontSize: 12.5, color: colors.text },
   dot: { width: 8, height: 8, borderRadius: 4 },
   snapBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.primarySoft },
   shift: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border },

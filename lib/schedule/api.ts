@@ -198,6 +198,14 @@ export async function updateItem(id: string, patch: Partial<ScheduleItem>): Prom
   return { item: (data as ScheduleItem) ?? null, error: error?.message ?? null };
 }
 
+// The whole planning of a chantier (lines, links, shares follow by cascade).
+// Admins only (RLS): a refused delete removes nothing, reported as an error.
+export async function deleteSchedule(id: string): Promise<string | null> {
+  const { data, error } = await supabase.from('site_schedules').delete().eq('id', id).select('id');
+  if (error) return error.message;
+  return data && data.length ? null : 'Seul un administrateur peut supprimer le planning.';
+}
+
 export async function deleteItem(id: string): Promise<string | null> {
   const { error } = await supabase.from('schedule_items').delete().eq('id', id);
   return error?.message ?? null;
