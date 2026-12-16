@@ -32,7 +32,7 @@ export type MoveHandler = (item: ScheduleItem, start: string, end: string, mode:
 const ROW = 36;
 const HEAD = 48;
 const DAY_PX: Record<Zoom, number> = { day: 30, week: 14, month: 4.5 };
-const COLS = { name: 250, trade: 130, start: 70, end: 70, dur: 58, status: 92 };
+const COLS = { name: 260, trade: 130, company: 140, start: 70, end: 70, dur: 58, status: 92 };
 export const TABLE_W = Object.values(COLS).reduce((a, b) => a + b, 0);
 const COMPACT_W = COLS.name + COLS.dur;
 
@@ -128,13 +128,19 @@ export function GanttView({
     requestAnimationFrame(() => (syncing.current = null));
   };
 
+  // Optional columns only when a line uses them, to give the time line room.
+  const showTrade = rows.some((r) => !!r.item.trade);
+  const showCompany = rows.some((r) => !!r.item.company);
+  const tableW = TABLE_W - (showTrade ? 0 : COLS.trade) - (showCompany ? 0 : COLS.company);
+
   return (
     <View style={styles.wrap} onLayout={(e) => setBoxW(e.nativeEvent.layout.width)}>
       {/* left: the table — on a tablet, name and duration only, so the time line keeps room */}
-      <View style={{ width: compact ? COMPACT_W : TABLE_W, borderRightWidth: 1, borderRightColor: colors.border }}>
+      <View style={{ width: compact ? COMPACT_W : tableW, borderRightWidth: 1, borderRightColor: colors.border }}>
         <View style={[styles.head, { flexDirection: 'row', alignItems: 'flex-end', paddingBottom: 8 }]}>
           <Text style={[styles.th, { width: COLS.name, paddingLeft: spacing.md }]}>{c.colName}</Text>
-          {!compact ? <Text style={[styles.th, { width: COLS.trade }]}>{c.colTrade}</Text> : null}
+          {!compact && showTrade ? <Text style={[styles.th, { width: COLS.trade }]}>{c.colTrade}</Text> : null}
+          {!compact && showCompany ? <Text style={[styles.th, { width: COLS.company }]}>{c.colCompany}</Text> : null}
           {!compact ? <Text style={[styles.th, { width: COLS.start }]}>{c.colStart}</Text> : null}
           {!compact ? <Text style={[styles.th, { width: COLS.end }]}>{c.colEnd}</Text> : null}
           <Text style={[styles.th, { width: COLS.dur, textAlign: 'right', paddingRight: 8 }]}>{c.colDuration}</Text>
@@ -166,13 +172,18 @@ export function GanttView({
                     </Pressable>
                   ) : null}
                 </View>
-                {!compact ? (
+                {!compact && showTrade ? (
                 <View style={{ width: COLS.trade, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 6 }}>
                   {item.trade ? <View style={[styles.dot, { backgroundColor: tradeColor(item.trade) }]} /> : null}
                   <Text style={styles.cell} numberOfLines={1}>
                     {item.trade ?? ''}
                   </Text>
                 </View>
+                ) : null}
+                {!compact && showCompany ? (
+                  <Text style={[styles.cell, { width: COLS.company, paddingRight: 6 }]} numberOfLines={1}>
+                    {item.company ?? ''}
+                  </Text>
                 ) : null}
                 {!compact ? <Text style={[styles.cell, styles.mono, { width: COLS.start }]}>{shortDate(r?.start ?? null)}</Text> : null}
                 {!compact ? <Text style={[styles.cell, styles.mono, { width: COLS.end }, late ? { color: colors.danger, fontWeight: '700' } : null]}>{shortDate(r?.end ?? null)}</Text> : null}
@@ -408,7 +419,8 @@ function Bar({
           drag && { opacity: 0.8 },
         ]}
       >
-        <Pressable onPress={() => !canDrag && onOpen(item)} style={StyleSheet.absoluteFill}>
+        {/* a plain click always opens the line (a drag takes over the gesture first) */}
+        <Pressable onPress={() => !drag && onOpen(item)} style={StyleSheet.absoluteFill}>
           <View style={[styles.barFill, { width: `${item.status === 'done' ? 100 : progress}%`, backgroundColor: color }]} />
           {crossesNonWorking(item.start_date, item.end_date, workdays) && zoom !== 'month' ? <View style={styles.weekendMark} /> : null}
         </Pressable>

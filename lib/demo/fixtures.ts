@@ -141,6 +141,33 @@ export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): an
   ];
   tables.files = []; tables.tenders = []; tables.project_subcontractors = []; tables.extra_works = []; tables.chantier_situations = [];
   tables.organization_roles = []; tables.organization_invites = []; tables.integration_mappings = [];
+  // Planning de chantier of « Villa des Vignes » (the sample company's own trades).
+  {
+    const S = 'sch1';
+    const it = (id, parent_id, kind, name, trade, s0, e0, duration, status, progress, sort_order) => ({ id, schedule_id: S, organization_id: ORG, parent_id, kind, name, trade, company: null, responsible_user_id: null, team_size: null, status, progress, progress_manual: false, start_date: s0 == null ? null : add(s0), end_date: e0 == null ? null : add(e0), duration, fixed: false, baseline_start: null, baseline_end: null, actual_start: null, actual_end: null, notes: null, sort_order });
+    tables.site_schedules = [{ id: S, organization_id: ORG, project_id: 'p1', workdays: [1, 2, 3, 4, 5], canton: 'VD', holidays: true, days_off: [] }];
+    tables.schedule_items = [
+      it('g1', null, 'phase', 'Sanitaire', null, null, null, null, 'planned', 0, 1),
+      it('g1a', 'g1', 'task', 'Dépose ancienne salle de bain', 'Sanitaire', -6, -4, 3, 'done', 100, 1),
+      it('g1b', 'g1', 'task', 'Conduites eau et écoulements', 'Sanitaire', -3, 1, 5, 'in_progress', 60, 2),
+      it('g2', null, 'phase', 'Plâtrerie et peinture', null, null, null, null, 'planned', 0, 2),
+      it('g2a', 'g2', 'task', 'Cloisons et faux plafond', 'Plâtrerie', 2, 8, 5, 'planned', 0, 1),
+      it('g2b', 'g2', 'task', 'Lissage et peinture', 'Peinture', 9, 15, 5, 'planned', 0, 2),
+      it('g3', null, 'phase', 'Carrelage', null, null, null, null, 'planned', 0, 3),
+      it('g3a', 'g3', 'task', 'Chape et séchage', 'Chape', 9, 22, 10, 'planned', 0, 1),
+      it('g3b', 'g3', 'task', 'Pose carrelage sol et murs', 'Carrelage', 23, 29, 5, 'planned', 0, 2),
+      it('g3c', 'g3', 'milestone', 'Réception', null, 30, 30, 0, 'planned', 0, 3),
+    ];
+    tables.schedule_links = [
+      { id: 'sl1', schedule_id: S, from_item: 'g1a', to_item: 'g1b' },
+      { id: 'sl2', schedule_id: S, from_item: 'g1b', to_item: 'g2a' },
+      { id: 'sl3', schedule_id: S, from_item: 'g2a', to_item: 'g2b' },
+      { id: 'sl4', schedule_id: S, from_item: 'g2a', to_item: 'g3a' },
+      { id: 'sl5', schedule_id: S, from_item: 'g3a', to_item: 'g3b' },
+      { id: 'sl6', schedule_id: S, from_item: 'g3b', to_item: 'g3c' },
+    ];
+    tables.schedule_templates = []; tables.schedule_trades = []; tables.schedule_audit = []; tables.schedule_shares = [];
+  }
   rpc.get_storage_usage_bytes = 3.4 * 1024 ** 3;
   rpc.mark_feed_read = null; rpc.list_join_requests_for_org = []; rpc.list_my_private_modules = []; rpc.org_has_site_schedule = true;
 
