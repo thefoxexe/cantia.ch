@@ -3,7 +3,9 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from '@expo/vector-icons';
 import { Btn, Chip, Sheet, kit } from '../admin/ledger/kit';
 import { fill, type ScheduleCopy } from '../../lib/schedule/copy';
-import { proposeSchedule } from '../../lib/schedule/api';
+import { proposeSchedule, proposeScheduleEdit } from '../../lib/schedule/api';
+import { currentForAi, editIsEmpty, planEdit, type EditPlan } from '../../lib/schedule/aiEdit';
+import type { ScheduleItem, ScheduleLink } from '../../lib/schedule/calc';
 import { builtInTemplates, templatesForAi } from '../../lib/schedule/tradeTemplates';
 import { useAuth } from '../../lib/auth-context';
 import { aiPlanToTemplate, type AiPlan } from '../../lib/schedule/ai';
@@ -23,18 +25,28 @@ export function AiPlanSheet({
   canton,
   start,
   appendHint,
+  existing,
   onClose,
   onApply,
+  onApplyEdit,
 }: {
   c: ScheduleCopy;
   organizationId: string;
   canton: string | null;
   start: string | null;
   appendHint?: boolean;
+  // The planning already exists: by default the AI modifies it (changes
+  // only) instead of proposing a new part.
+  existing?: { items: ScheduleItem[]; links: ScheduleLink[]; workdays: number[]; today: string };
   onClose: () => void;
   onApply: (data: TemplateData) => Promise<string | null>;
+  onApplyEdit?: (plan: EditPlan) => Promise<string | null>;
 }) {
   const { organization } = useAuth();
+  const canEdit = !!existing?.items.length && !!onApplyEdit;
+  const [mode, setMode] = useState<'edit' | 'add'>(canEdit ? 'edit' : 'add');
+  const editMode = canEdit && mode === 'edit';
+  const [editPlan, setEditPlan] = useState<EditPlan | null>(null);
   const [request, setRequest] = useState('');
   const [busy, setBusy] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -66,6 +78,20 @@ export function AiPlanSheet({
     if (!request.trim() || busy) return;
     setBusy(true);
     setError(null);
+    if (editMode && existing) {
+      setEditPlan(null);
+      const { lines, refToId } = currentForAi(existing.items, existing.links);
+      const { edit, error: e } = await proposeScheduleEdit(organizationId, request.trim(), lines, { locale: getAppLocale(), canton, today: existing.today });
+      setBusy(false);
+      if (e || !edit) {
+        setError(e && /non-2xx|Failed to send|fetch/i.test(e) ? c.aiUnavailable : e ?? c.aiEditNothing);
+        return;
+      }
+      const p = planEdit(existing.items, existing.links, edit, refToId, existing.today, existing.workdays);
+      setEditPlan(p);
+      if (editIsEmpty(p)) setError(p.summary || c.aiEditNothing);
+      return;
+    }
     // The company's own trade templates: the AI stays within its trades and follows them.
     const tradeTemplates = templatesForAi(builtInTemplates(organization?.trade_specialties, getAppLocale()));
     const { plan, error: e } = await proposeSchedule(organizationId, request.trim(), { locale: getAppLocale(), canton, start, tradeTemplates });
@@ -95,12 +121,30 @@ export function AiPlanSheet({
 
   return (
     <Sheet
-      title={c.aiTitle}
+      title={editMode ? c.aiEditTitle : c.aiTitle}
       onClose={onClose}
       footer={
         <>
           <Btn label={c.cancel} onPress={onClose} grow />
-          {result?.data.items.length ? (
+          {editMode ? (
+            editPlan && !editIsEmpty(editPlan) ? (
+              <Btn
+                label={applying ? '…' : c.aiEditApply}
+                icon="check"
+                variant="primary"
+                grow
+                disabled={applying || busy}
+                onPress={async () => {
+                  setApplying(true);
+                  const e = await onApplyEdit!(editPlan);
+                  setApplying(false);
+                  if (e) setError(e);
+                }}
+              />
+            ) : (
+              <Btn label={busy ? '…' : c.aiEditGenerate} icon="zap" variant="primary" grow disabled={busy || recording || !request.trim()} onPress={generate} />
+            )
+          ) : result?.data.items.length ? (
             <Btn
               label={applying ? '…' : c.aiApply}
               icon="check"
@@ -120,11 +164,20 @@ export function AiPlanSheet({
         </>
       }
     >
-      <Text style={kit.hint}>{c.aiHint}</Text>
+      {canEdit ? (
+        <View style={kit.row}>
+          <Chip label={c.aiModeEdit} active={mode === 'edit'} onPress={() => { setMode('edit'); setError(null); }} />
+          <Chip label={c.aiModeAdd} active={mode === 'add'} onPress={() => { setMode('add'); setError(null); }} />
+        </View>
+      ) : null}
+      <Text style={kit.hint}>{editMode ? c.aiEditHint : c.aiHint}</Text>
       <TextInput
         value={request}
-        onChangeText={setRequest}
-        placeholder={c.aiPlaceholder}
+        onChangeText={(v) => {
+          setRequest(v);
+          if (editPlan) setEditPlan(null);
+        }}
+        placeholder={editMode ? c.aiEditPlaceholder : c.aiPlaceholder}
         placeholderTextColor={colors.textMuted}
         multiline
         editable={!busy && !recording}
@@ -144,19 +197,33 @@ export function AiPlanSheet({
         </Pressable>
       ) : null}
       <View style={kit.row}>
-        {c.aiExamples.map((ex) => (
-          <Chip key={ex} small label={ex} active={request === ex} onPress={() => setRequest(ex)} />
+        {(editMode ? c.aiEditExamples : c.aiExamples).map((ex) => (
+          <Chip
+            key={ex}
+            small
+            label={ex}
+            active={request === ex}
+            onPress={() => {
+              setRequest(ex);
+              setEditPlan(null);
+            }}
+          />
         ))}
       </View>
 
       {busy ? (
         <View style={styles.busy}>
           <ActivityIndicator color={colors.primary} />
-          <Text style={kit.hint}>{c.aiBusy}</Text>
+          <Text style={kit.hint}>{editMode ? c.aiEditBusy : c.aiBusy}</Text>
         </View>
       ) : null}
 
-      {result && st ? (
+      {editMode && editPlan && !editIsEmpty(editPlan) ? <EditPreview c={c} plan={editPlan} /> : null}
+      {editMode && editPlan && !editIsEmpty(editPlan) ? (
+        <Btn label={c.aiAgain} icon="refresh-cw" variant="ghost" disabled={busy || applying} onPress={generate} />
+      ) : null}
+
+      {!editMode && result && st ? (
         <>
           <View style={{ gap: 4 }}>
             <Text style={[kit.body, { fontWeight: '800' }]}>{result.plan.title}</Text>
@@ -194,6 +261,51 @@ export function AiPlanSheet({
 
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
     </Sheet>
+  );
+}
+
+const dm = (d: string | null) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}` : '—');
+const span = (a: { start: string | null; end: string | null }) => (a.start && a.end && a.start !== a.end ? `${dm(a.start)} → ${dm(a.end)}` : dm(a.start));
+
+// What the change does, line by line, before anything is written.
+function EditPreview({ c, plan }: { c: ScheduleCopy; plan: EditPlan }) {
+  const direct = plan.changes.filter((x) => !x.auto);
+  const pushed = plan.changes.filter((x) => x.auto);
+  const row = (key: string, label: string, detail: string, tone: string) => (
+    <View key={key} style={styles.line}>
+      <View style={[styles.dot, { backgroundColor: tone }]} />
+      <Text style={styles.name} numberOfLines={2}>
+        {label}
+      </Text>
+      <Text style={styles.trade} numberOfLines={2}>
+        {detail}
+      </Text>
+    </View>
+  );
+  const diff = (x: EditPlan['changes'][number]) => {
+    const parts: string[] = [];
+    if (x.before.start !== x.after.start || x.before.end !== x.after.end) parts.push(`${span(x.before)} → ${span(x.after)}`);
+    if (x.before.workdays !== x.after.workdays && x.after.workdays != null) parts.push(`${x.before.workdays ?? '—'} → ${x.after.workdays} ${c.days}`);
+    if (x.before.trade !== x.after.trade && x.after.trade) parts.push(x.after.trade);
+    return parts.join(' · ');
+  };
+  return (
+    <View style={{ gap: spacing.sm }}>
+      {plan.summary ? <Text style={kit.body}>{plan.summary}</Text> : null}
+      <ScrollView style={styles.preview} nestedScrollEnabled>
+        {direct.map((x) => row(`c${x.id}`, `${c.aiEditChanged} · ${x.before.name !== x.after.name ? `${x.before.name} → ${x.after.name}` : x.name}`, diff(x), colors.primary))}
+        {plan.adds.map((a) => row(`a${a.key}`, `${c.aiEditAdded} · ${a.name}`, a.kind === 'phase' ? '' : `${span(a)}${a.kind === 'task' && a.workdays ? ` · ${a.workdays} ${c.days}` : ''}`, colors.success))}
+        {plan.deletes.map((d) => row(`d${d.id}`, `${c.aiEditDeleted} · ${d.name}`, '', colors.danger))}
+        {pushed.map((x) => row(`p${x.id}`, `${c.aiEditPushed} · ${x.name}`, diff(x), colors.textMuted))}
+      </ScrollView>
+      {plan.linksAdd.length || plan.linksRemove.length ? <Text style={kit.hint}>{fill(c.aiEditLinks, { a: plan.linksAdd.length, r: plan.linksRemove.length })}</Text> : null}
+      {plan.conflicts.length ? (
+        <Text style={[kit.hint, { color: colors.danger }]}>
+          {c.aiEditConflicts} {plan.conflicts.map((x) => `${x.name} (${dm(x.needsStart)})`).join(', ')}
+        </Text>
+      ) : null}
+      <Text style={kit.hint}>{c.aiDisclaimer}</Text>
+    </View>
   );
 }
 

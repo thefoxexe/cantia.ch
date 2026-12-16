@@ -73,6 +73,14 @@ export default function JoinScreen() {
     const { error: err } = await acceptInvite(token, confirmLeaveCurrent);
     setJoining(false);
     if (err) {
+      // Already in this company (e.g. the team link opened a second time):
+      // nothing to join, just take the person into the app.
+      if (/déjà membre/i.test(err)) {
+        await forgetInvite();
+        await refreshOrganization();
+        router.replace('/(app)');
+        return;
+      }
       setError(err);
       return;
     }

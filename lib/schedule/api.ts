@@ -4,6 +4,7 @@ import { DEFAULT_WORKDAYS, type ItemKind, type ScheduleItem, type ScheduleLink }
 import { VILLA_TEMPLATE, planTemplate, type TemplateData } from './templates.ts';
 import type { ImportLine, ImportPlan } from './imports.ts';
 import type { AiPlan } from './ai.ts';
+import type { AiEdit, CurrentLine } from './aiEdit.ts';
 import { invokeFunction } from '../api/functions';
 
 export interface Schedule {
@@ -259,4 +260,25 @@ export async function proposeSchedule(
   });
   if (error || !data?.plan) return { plan: null, error: error ?? 'Aucune proposition' };
   return { plan: data.plan, error: null };
+}
+
+// "Modifier avec l'IA": the current planning goes with the request, the AI
+// answers with the changes only (lib/schedule/aiEdit.ts). Nothing is written.
+export async function proposeScheduleEdit(
+  organizationId: string,
+  request: string,
+  current: CurrentLine[],
+  opts: { locale: string; canton?: string | null; today: string },
+): Promise<{ edit: AiEdit | null; error: string | null }> {
+  const { data, error } = await invokeFunction<{ edit: AiEdit }>('generate-schedule', {
+    organization_id: organizationId,
+    mode: 'edit',
+    request,
+    current,
+    locale: opts.locale,
+    canton: opts.canton ?? null,
+    today: opts.today,
+  });
+  if (error || !data?.edit) return { edit: null, error: error ?? 'Aucune proposition' };
+  return { edit: data.edit, error: null };
 }
