@@ -35,7 +35,7 @@ import { colors, fontSize, radius, spacing } from '../../../../lib/theme';
 
 // Planning de chantier (Gantt) — cahier des charges v1.0, MVP. Building
 // companies only; anyone with access to the chantier reads it, editing on
-// a computer or tablet; on a phone, the list opens each line to edit it.
+// a computer or tablet (phone: consultation).
 
 const todayIso = () => {
   const d = new Date();
@@ -56,9 +56,7 @@ export default function ChantierGanttScreen() {
     if (organization) hasSiteSchedule(organization.id).then(setAllowed);
   }, [organization?.id]);
   const building = fillsSoumissions(organization) && allowed === true;
-  // Editing works everywhere (the line sheet: dates, duration, delete…);
-  // only dragging the bars needs a large screen.
-  const editable = building;
+  const editable = building && !phone;
   const today = todayIso();
 
   const [bundle, setBundle] = useState<ScheduleBundle | null | undefined>(undefined);
@@ -394,7 +392,7 @@ export default function ChantierGanttScreen() {
         <Text style={kit.hint}>{project.name}</Text>
       </Pressable>
       <Text style={styles.title}>{c.title}</Text>
-      {!editable && bundle ? <Text style={kit.hint}>{c.readOnly}</Text> : null}
+      {!editable && bundle ? <Text style={kit.hint}>{phone ? c.phoneHint : c.readOnly}</Text> : null}
     </View>
   );
 
@@ -490,7 +488,6 @@ export default function ChantierGanttScreen() {
               {Platform.OS === 'web' ? <Btn icon="download" label={c.exportAll} onPress={() => setPdfOpen(true)} grow /> : null}
               <Btn icon="share-2" label={c.share} onPress={() => setShareOpen(true)} grow />
             </View>
-            {editable && items.length ? <Btn icon="zap" label={c.aiEditOpen} variant="ghost" onPress={() => setAiOpen(true)} /> : null}
             <PhoneList c={c} rows={rows} rolled={rolled} onOpen={(item) => setEditing({ item, initial: {} })} />
           </>
         ) : (
@@ -574,7 +571,7 @@ export default function ChantierGanttScreen() {
               today={today}
               workdays={workdays}
               showArrows={arrows}
-              editable={editable && !phone}
+              editable={editable}
               collapsed={collapsed}
               conflicts={conflicts}
               scrollToToday={toToday}
