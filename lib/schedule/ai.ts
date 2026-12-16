@@ -25,19 +25,19 @@ export interface AiPlanPhase {
   items: AiPlanItem[];
 }
 
-// SIA 112 phases (« Étude et conduite de projet »), the official names in
-// each language. The AI only picks the numbers; the names are ours, so they
+// SIA 112 phases (« Étude et conduite de projet »), short names in each
+// language (the full official ones were cut off in the table). The AI only picks the numbers; the names are ours, so they
 // are always the real ones.
 export const SIA_PHASES: Record<string, { fr: string; de: string; it: string }> = {
-  '21': { fr: 'Définition du projet de construction, étude de faisabilité', de: 'Projektdefinition, Machbarkeitsstudie', it: 'Definizione del progetto, studio di fattibilità' },
-  '22': { fr: 'Procédure de choix de mandataires', de: 'Auswahlverfahren', it: 'Procedura di scelta dei mandatari' },
+  '21': { fr: 'Définition du projet', de: 'Projektdefinition', it: 'Definizione del progetto' },
+  '22': { fr: 'Choix des mandataires', de: 'Auswahlverfahren', it: 'Scelta dei mandatari' },
   '31': { fr: 'Avant-projet', de: 'Vorprojekt', it: 'Progetto di massima' },
   '32': { fr: 'Projet de l’ouvrage', de: 'Bauprojekt', it: 'Progetto definitivo' },
-  '33': { fr: 'Procédure de demande d’autorisation', de: 'Bewilligungsverfahren, Auflageprojekt', it: 'Procedura di autorizzazione' },
-  '41': { fr: 'Appel d’offres, comparaison des offres, proposition d’adjudication', de: 'Ausschreibung, Offertvergleich, Vergabeantrag', it: 'Appalto, confronto delle offerte, proposta di aggiudicazione' },
+  '33': { fr: 'Autorisation de construire', de: 'Bewilligungsverfahren', it: 'Autorizzazione' },
+  '41': { fr: 'Appel d’offres', de: 'Ausschreibung', it: 'Appalto' },
   '51': { fr: 'Projet d’exécution', de: 'Ausführungsprojekt', it: 'Progetto esecutivo' },
-  '52': { fr: 'Exécution de l’ouvrage', de: 'Ausführung', it: 'Esecuzione dell’opera' },
-  '53': { fr: 'Mise en service, achèvement', de: 'Inbetriebnahme, Abschluss', it: 'Messa in servizio, conclusione' },
+  '52': { fr: 'Exécution', de: 'Ausführung', it: 'Esecuzione' },
+  '53': { fr: 'Mise en service', de: 'Inbetriebnahme', it: 'Messa in servizio' },
 };
 export const SIA_CODES = Object.keys(SIA_PHASES);
 

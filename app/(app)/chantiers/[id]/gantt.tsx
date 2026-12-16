@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { AppScreen, LoadingScreen } from '../../../../components/ui';
@@ -75,6 +75,8 @@ export default function ChantierGanttScreen() {
   const [shareOpen, setShareOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [full, setFull] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [history, setHistory] = useState<AuditRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(today);
@@ -385,6 +387,43 @@ export default function ChantierGanttScreen() {
     );
   }
 
+  const zoomSeg = (
+    <View style={kit.seg}>
+      {(['day', 'week', 'month'] as Zoom[]).map((z) => (
+        <Pressable key={z} onPress={() => setZoom(z)} style={[kit.segItem, zoom === z && kit.segOn]}>
+          <Text style={[kit.segText, zoom === z && kit.segTextOn]}>{z === 'day' ? c.zoomDay : z === 'week' ? c.zoomWeek : c.zoomMonth}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+  const chart = (
+  <GanttView
+    c={c}
+    rows={rows}
+    rolled={rolled}
+    links={links}
+    zoom={zoom}
+    today={today}
+    workdays={workdays}
+    showArrows={arrows}
+    editable={editable}
+    collapsed={collapsed}
+    conflicts={conflicts}
+    scrollToToday={toToday}
+    onToggle={(itemId) =>
+      setCollapsed((s) => {
+        const n = new Set(s);
+        if (n.has(itemId)) n.delete(itemId);
+        else n.add(itemId);
+        return n;
+      })
+    }
+    onOpen={(item) => setEditing({ item, initial: {} })}
+    onMove={onDrag}
+    onAddInPhase={editable ? addInPhase : undefined}
+  />
+  );
+
   const header = (
     <View style={styles.header}>
       <Pressable onPress={() => router.replace(`/(app)/chantiers/${id}` as never)} style={styles.back} hitSlop={8}>
@@ -493,47 +532,32 @@ export default function ChantierGanttScreen() {
         ) : (
           <>
             <View style={styles.toolbar}>
-              {editable
-                ? (['phase', 'task', 'milestone'] as const).map((k) => (
-                    <Btn
-                      key={k}
-                      icon="plus"
-                      label={k === 'phase' ? c.addPhase : k === 'task' ? c.addTask : c.addMilestone}
-                      variant={k === 'task' ? 'primary' : 'secondary'}
-                      onPress={() => setEditing({ item: null, initial: { kind: k, start_date: k === 'phase' ? null : today } })}
-                    />
-                  ))
-                : null}
-              <View style={kit.seg}>
-                {(['day', 'week', 'month'] as Zoom[]).map((z) => (
-                  <Pressable key={z} onPress={() => setZoom(z)} style={[kit.segItem, zoom === z && kit.segOn]}>
-                    <Text style={[kit.segText, zoom === z && kit.segTextOn]}>{z === 'day' ? c.zoomDay : z === 'week' ? c.zoomWeek : c.zoomMonth}</Text>
-                  </Pressable>
-                ))}
-              </View>
+              {editable ? <Btn icon="plus" label={c.add} variant="primary" onPress={() => setEditing({ item: null, initial: { kind: 'task', start_date: today } })} /> : null}
+              {zoomSeg}
               <Btn icon="crosshair" label={c.today} onPress={() => setToToday((n) => n + 1)} />
               <View style={{ flex: 1 }} />
-              <Btn icon="calendar" label={c.calendar} variant="ghost" onPress={() => setCalendarOpen(true)} />
-              <Btn icon="clock" label={c.history} variant="ghost" onPress={async () => setHistory(await listAudit(bundle.schedule.id))} />
               {editable ? <Btn icon="zap" label={items.length ? c.aiEditOpen : c.aiPropose} variant="ghost" onPress={() => setAiOpen(true)} /> : null}
-              {editable ? <Btn icon="upload" label={c.importFile} variant="ghost" onPress={() => setImportOpen(true)} /> : null}
-              {editable && items.length ? <Btn icon="bookmark" label={c.saveTemplate} variant="ghost" onPress={() => setTplOpen(true)} /> : null}
-              <Btn icon="share-2" label={c.share} onPress={() => setShareOpen(true)} />
-              {Platform.OS === 'web' ? <Btn icon="download" label={c.exportAll} onPress={() => setPdfOpen(true)} /> : null}
+              <Btn icon="maximize-2" label={c.fullscreen} variant="ghost" onPress={() => setFull(true)} />
+              <Btn icon="more-horizontal" label={c.more} onPress={() => setMoreOpen(true)} />
             </View>
-            <View style={styles.filters}>
-              <Chip small label={c.hideDone} active={hideDone} onPress={() => setHideDone((v) => !v)} />
-              <Chip small label={c.lateOnly} active={lateOnly} tone={lateOnly ? 'bad' : undefined} onPress={() => setLateOnly((v) => !v)} />
-              <Chip small label={c.arrows} active={arrows} onPress={() => setArrows((v) => !v)} />
-              <View style={styles.sep} />
-              <Chip small label={c.allTrades} active={!tradeFilter} onPress={() => setTradeFilter(null)} />
-              {usedTrades.map((t) => (
-                <Pressable key={t} onPress={() => setTradeFilter(tradeFilter === t ? null : t)} style={[styles.tradeChip, tradeFilter === t && { borderColor: tradeColor(t), backgroundColor: `${tradeColor(t)}22` }]}>
-                  <View style={[styles.dot, { backgroundColor: tradeColor(t) }]} />
-                  <Text style={styles.tradeText}>{t}</Text>
-                </Pressable>
-              ))}
-            </View>
+            {items.length ? (
+              <View style={styles.filters}>
+                <Chip small label={c.hideDone} active={hideDone} onPress={() => setHideDone((v) => !v)} />
+                <Chip small label={c.lateOnly} active={lateOnly} tone={lateOnly ? 'bad' : undefined} onPress={() => setLateOnly((v) => !v)} />
+                {usedTrades.length > 1 ? (
+                  <>
+                    <View style={styles.sep} />
+                    <Chip small label={c.allTrades} active={!tradeFilter} onPress={() => setTradeFilter(null)} />
+                    {usedTrades.map((t) => (
+                      <Pressable key={t} onPress={() => setTradeFilter(tradeFilter === t ? null : t)} style={[styles.tradeChip, tradeFilter === t && { borderColor: tradeColor(t), backgroundColor: `${tradeColor(t)}22` }]}>
+                        <View style={[styles.dot, { backgroundColor: tradeColor(t) }]} />
+                        <Text style={styles.tradeText}>{t}</Text>
+                      </Pressable>
+                    ))}
+                  </>
+                ) : null}
+              </View>
+            ) : null}
             {error ? (
               <Pressable onPress={() => setError(null)}>
                 <Text style={{ color: colors.danger, marginBottom: spacing.sm }}>{error}</Text>
@@ -562,34 +586,60 @@ export default function ChantierGanttScreen() {
                 </Pressable>
               </View>
             ) : null}
-            <GanttView
-              c={c}
-              rows={rows}
-              rolled={rolled}
-              links={links}
-              zoom={zoom}
-              today={today}
-              workdays={workdays}
-              showArrows={arrows}
-              editable={editable}
-              collapsed={collapsed}
-              conflicts={conflicts}
-              scrollToToday={toToday}
-              onToggle={(itemId) =>
-                setCollapsed((s) => {
-                  const n = new Set(s);
-                  if (n.has(itemId)) n.delete(itemId);
-                  else n.add(itemId);
-                  return n;
-                })
-              }
-              onOpen={(item) => setEditing({ item, initial: {} })}
-              onMove={onDrag}
-              onAddInPhase={editable ? addInPhase : undefined}
-            />
+            {full ? null : chart}
           </>
         )}
       </View>
+
+      {/* Full screen: the planning alone, the app around it hidden. */}
+      {full && bundle ? (
+        <Modal visible animationType="fade" onRequestClose={() => setFull(false)}>
+          <View style={styles.fullPage}>
+            <View style={styles.toolbar}>
+              <Text style={[kit.body, { fontWeight: '800' }]} numberOfLines={1}>
+                {project.name}
+              </Text>
+              {editable ? <Btn icon="plus" label={c.add} variant="primary" onPress={() => setEditing({ item: null, initial: { kind: 'task', start_date: today } })} /> : null}
+              {zoomSeg}
+              <Btn icon="crosshair" label={c.today} onPress={() => setToToday((n) => n + 1)} />
+              <View style={{ flex: 1 }} />
+              <Btn icon="minimize-2" label={c.exitFullscreen} onPress={() => setFull(false)} />
+            </View>
+            {chart}
+          </View>
+        </Modal>
+      ) : null}
+      {moreOpen && bundle ? (
+        <Sheet title={c.more} onClose={() => setMoreOpen(false)}>
+          <View style={{ gap: 4 }}>
+            {(
+              [
+                ['calendar', c.calendar, () => setCalendarOpen(true), true],
+                ['clock', c.history, async () => setHistory(await listAudit(bundle.schedule.id)), true],
+                ['share-2', c.share, () => setShareOpen(true), true],
+                ['download', c.exportAll, () => setPdfOpen(true), Platform.OS === 'web'],
+                ['upload', c.importFile, () => setImportOpen(true), editable],
+                ['bookmark', c.saveTemplate, () => setTplOpen(true), editable && items.length > 0],
+                ['git-commit', arrows ? c.arrowsHide : c.arrowsShow, () => setArrows((v) => !v), true],
+              ] as [keyof typeof Feather.glyphMap, string, () => void, boolean][]
+            )
+              .filter((a) => a[3])
+              .map(([icon, label, run]) => (
+                <Pressable
+                  key={label}
+                  onPress={() => {
+                    setMoreOpen(false);
+                    run();
+                  }}
+                  style={({ hovered }: any) => [styles.menuRow, hovered && { backgroundColor: colors.surfaceAlt }]}
+                >
+                  <Feather name={icon} size={16} color={colors.text} />
+                  <Text style={kit.body}>{label}</Text>
+                </Pressable>
+              ))}
+          </View>
+        </Sheet>
+      ) : null}
 
       {editing ? (
         <ItemSheet
@@ -932,6 +982,8 @@ const styles = StyleSheet.create({
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   title: { fontSize: 26, fontWeight: '800', color: colors.text },
   toolbar: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
+  fullPage: { flex: 1, backgroundColor: colors.bg, padding: spacing.lg, gap: spacing.md },
+  menuRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, paddingHorizontal: spacing.md, borderRadius: radius.md },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' },
   fmt: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md, paddingVertical: 10, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   fmtOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },

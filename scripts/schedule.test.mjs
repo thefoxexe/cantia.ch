@@ -271,7 +271,7 @@ test('AI plan with nothing usable gives an empty template', () => {
   assert.deepEqual(aiPlanToTemplate({ title: '', summary: 'Précisez', assumptions: [], phases: [] }), { items: [], links: [] });
 });
 
-test('AI plan with SIA phases: official names in each language, CFC groups as sub-phases, same phase merged', async () => {
+test('AI plan with SIA phases: short names in each language, CFC groups as sub-phases, same phase merged', async () => {
   const { aiPlanToTemplate: toTpl } = await import('../lib/schedule/ai.ts');
   const plan = {
     title: 'Villa', summary: '', assumptions: [],
@@ -287,13 +287,13 @@ test('AI plan with SIA phases: official names in each language, CFC groups as su
   };
   const fr = toTpl(plan, 'fr');
   assert.deepEqual(fr.items.filter((i) => i.kind === 'phase').map((i) => i.name), [
-    '33 Procédure de demande d’autorisation', '52 Exécution de l’ouvrage', 'CFC 20 Excavation', 'CFC 21 Gros œuvre 1', 'Inventée',
+    '33 Autorisation de construire', '52 Exécution', 'CFC 20 Excavation', 'CFC 21 Gros œuvre 1', 'Inventée',
   ]);
   const group21 = fr.items.find((i) => i.name === 'CFC 21 Gros œuvre 1');
   assert.deepEqual(fr.items.filter((i) => i.parent === group21.key).map((i) => i.name), ['Radier', 'Murs']);
   assert.equal(group21.parent, fr.items.find((i) => i.name.startsWith('52 ')).key);
-  assert.equal(toTpl(plan, 'de').items[0].name, '33 Bewilligungsverfahren, Auflageprojekt');
-  assert.equal(toTpl(plan, 'it').items.find((i) => i.name.startsWith('52 ')).name, '52 Esecuzione dell’opera');
+  assert.equal(toTpl(plan, 'de').items[0].name, '33 Bewilligungsverfahren');
+  assert.equal(toTpl(plan, 'it').items.find((i) => i.name.startsWith('52 ')).name, '52 Esecuzione');
 });
 
 test('built-in trade templates: only the company trades, valid links, every task planned', async () => {

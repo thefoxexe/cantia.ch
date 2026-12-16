@@ -28,7 +28,9 @@ export interface ItemDraft {
 
 const STATUSES: ItemStatus[] = ['todo', 'planned', 'in_progress', 'done', 'blocked'];
 
-// One line of the schedule: every field of the cahier des charges §4.3.
+// One line of the schedule: name, dates, company, status and what it
+// follows first; the other fields of the cahier des charges §4.3 under
+// « Plus d'options ».
 export function ItemSheet({
   c,
   item,
@@ -86,6 +88,9 @@ export function ItemSheet({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The essentials first; phase, trade, responsible, notes… on demand.
+  const [more, setMore] = useState(false);
+  const [pickPreds, setPickPreds] = useState(false);
   const set = (p: Partial<ItemDraft>) => setD((x) => ({ ...x, ...p }));
   // Picking what comes before: the start moves right after it (never
   // earlier than it was), keeping the duration.
@@ -112,10 +117,15 @@ export function ItemSheet({
   const isPhase = d.kind === 'phase';
   const ro = !editable;
   const r = item ? rolled.get(item.id) : undefined;
+  // Without a search: the trades this planning already uses (and the chosen
+  // one), not the whole list.
   const tradeList = useMemo(() => {
     const q = tradeQuery.trim().toLowerCase();
-    return trades.filter((t) => !q || t.toLowerCase().includes(q));
-  }, [trades, tradeQuery]);
+    if (q) return trades.filter((t) => t.toLowerCase().includes(q)).slice(0, 12);
+    const used = new Set(items.map((i) => i.trade).filter(Boolean) as string[]);
+    if (d.trade) used.add(d.trade);
+    return [...used].sort();
+  }, [trades, tradeQuery, items, d.trade]);
 
   const save = async () => {
     if (!d.name.trim()) return setError(c.nameRequired);
@@ -143,6 +153,7 @@ export function ItemSheet({
           </>
         ) : (
           <>
+            {item ? <Btn label={c.delete} icon="trash-2" variant="ghost" onPress={() => setConfirmDelete(true)} /> : null}
             <Btn label={c.cancel} onPress={onClose} grow />
             <Btn label={busy ? c.saving : c.save} icon="check" variant="primary" grow disabled={busy} onPress={save} />
           </>
@@ -152,44 +163,17 @@ export function ItemSheet({
       {confirmDelete ? (
         <Text style={kit.body}>{childCount ? fill(c.deletePhaseConfirm, { n: childCount }) : fill(c.deleteConfirm, { name: item?.name ?? '' })}</Text>
       ) : (
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: spacing.lg }}>
           {!item ? (
-            <Field label={c.type}>
-              <View style={styles.chips}>
-                {(['phase', 'task', 'milestone'] as ItemKind[]).map((k) => (
-                  <Chip key={k} label={c.kind[k]} active={d.kind === k} onPress={() => set({ kind: k, ...(k === 'milestone' ? { duration: 0, end_date: d.start_date } : {}) })} />
-                ))}
-              </View>
-            </Field>
+            <View style={styles.chips}>
+              {(['task', 'milestone', 'phase'] as ItemKind[]).map((k) => (
+                <Chip key={k} label={c.kind[k]} active={d.kind === k} onPress={() => set({ kind: k, ...(k === 'milestone' ? { duration: 0, end_date: d.start_date } : {}) })} />
+              ))}
+            </View>
           ) : null}
           <Field label={c.name}>
             <TextInput style={kit.input} value={d.name} onChangeText={(v) => set({ name: v })} editable={!ro} autoFocus={!item} />
           </Field>
-          <Field label={c.parent}>
-            <View style={styles.chips}>
-              <Chip small label={c.topLevel} active={!d.parent_id} onPress={() => !ro && set({ parent_id: null })} />
-              {phases.map((p) => (
-                <Chip key={p.id} small label={p.name} active={d.parent_id === p.id} onPress={() => !ro && set({ parent_id: p.id })} />
-              ))}
-            </View>
-          </Field>
-
-          {!isPhase ? (
-            <View style={styles.afterBox}>
-              <Text style={kit.fieldLabel}>{c.predecessors}</Text>
-              <View style={styles.chips}>
-                {candidates.length === 0 ? <Text style={kit.hint}>{c.noPredecessor}</Text> : null}
-                {candidates.map((p) => (
-                  <Chip key={p.id} small icon={preds.includes(p.id) ? 'corner-down-right' : undefined} label={p.name} active={preds.includes(p.id)} onPress={() => !ro && togglePred(p.id)} />
-                ))}
-              </View>
-              {lastPred && afterStart ? (
-                <Text style={[kit.hint, d.start_date && d.start_date < afterStart ? { color: colors.danger } : null]}>
-                  {d.start_date && d.start_date < afterStart ? fill(c.cascadeNeeds, { date: shortDate(afterStart) }) : fill(c.afterHint, { date: shortDate(d.start_date ?? afterStart), name: lastPred.name })}
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
 
           {isPhase ? (
             r?.start ? (
@@ -199,12 +183,12 @@ export function ItemSheet({
             ) : null
           ) : (
             <View style={styles.row3}>
-              <View style={{ flex: 1, minWidth: 150 }}>
-                <DateField label={c.start} value={d.start_date} onChange={(v) => !ro && dates({ start_date: v }, 'start')} />
+              <View style={{ flex: 1, minWidth: 140 }}>
+                <DateField label={d.kind === 'milestone' ? c.date : c.start} value={d.start_date} onChange={(v) => !ro && dates({ start_date: v }, 'start')} />
               </View>
               {d.kind === 'task' ? (
                 <>
-                  <View style={{ flex: 1, minWidth: 150 }}>
+                  <View style={{ flex: 1, minWidth: 140 }}>
                     <DateField label={c.end} value={d.end_date} onChange={(v) => !ro && dates({ end_date: v }, 'end')} />
                   </View>
                   <Field label={c.duration} half>
@@ -223,111 +207,138 @@ export function ItemSheet({
               ) : null}
             </View>
           )}
-          {item?.baseline_start && (item.baseline_start !== d.start_date || item.baseline_end !== d.end_date) ? (
-            <Text style={kit.hint}>{fill(c.baseline, { start: shortDate(item.baseline_start), end: shortDate(item.baseline_end) })}</Text>
-          ) : null}
-          {item?.actual_start ? (
-            <Text style={kit.hint}>
-              {c.actual} : {shortDate(item.actual_start)} → {item.actual_end ? shortDate(item.actual_end) : '…'}
-            </Text>
+
+          {!isPhase ? (
+            <Field label={c.colCompany}>
+              <TextInput style={kit.input} value={d.company ?? ''} onChangeText={(v) => set({ company: v || null })} placeholder={c.companyPlaceholder} placeholderTextColor={colors.textMuted} editable={!ro} />
+            </Field>
           ) : null}
 
           {!isPhase ? (
-            <>
-              <Field label={c.trade}>
-                <View style={styles.chips}>
-                  {tradeList.map((t) => (
-                    <Pressable key={t} onPress={() => !ro && set({ trade: d.trade === t ? null : t })} style={[styles.trade, d.trade === t && { borderColor: tradeColor(t), backgroundColor: `${tradeColor(t)}22` }]}>
-                      <View style={[styles.dot, { backgroundColor: tradeColor(t) }]} />
-                      <Text style={styles.tradeText}>{t}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-                {!ro ? (
-                  <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
-                    <TextInput style={[kit.input, { flex: 1 }]} value={tradeQuery} onChangeText={setTradeQuery} placeholder={c.tradeSearch} />
-                    {tradeQuery.trim() && !trades.some((t) => t.toLowerCase() === tradeQuery.trim().toLowerCase()) ? (
-                      <Btn
-                        label={fill(c.addTrade, { name: tradeQuery.trim() })}
-                        icon="plus"
-                        onPress={() => {
-                          onAddTrade(tradeQuery.trim());
-                          set({ trade: tradeQuery.trim() });
-                          setTradeQuery('');
-                        }}
-                      />
-                    ) : null}
-                  </View>
-                ) : null}
-              </Field>
-              <View style={styles.row3}>
-                <Field label={c.company} half>
-                  <TextInput style={kit.input} value={d.company ?? ''} onChangeText={(v) => set({ company: v || null })} editable={!ro} />
-                </Field>
-                <Field label={c.team} half>
-                  <TextInput style={kit.input} value={d.team_size == null ? '' : String(d.team_size)} onChangeText={(v) => set({ team_size: v.trim() === '' ? null : Math.min(999, Number(v.replace(/\D/g, '')) || 0) })} keyboardType="number-pad" editable={!ro} />
-                </Field>
-              </View>
-            </>
-          ) : null}
-          <Field label={c.responsible}>
             <View style={styles.chips}>
-              <Chip small label={c.nobody} active={!d.responsible_user_id} onPress={() => !ro && set({ responsible_user_id: null })} />
-              {members.map((m) => (
-                <Chip key={m.id} small label={m.name} active={d.responsible_user_id === m.id} onPress={() => !ro && set({ responsible_user_id: m.id })} />
+              {(['todo', 'in_progress', 'done'] as ItemStatus[]).map((s) => (
+                <Chip
+                  key={s}
+                  label={c.status[s]}
+                  active={s === 'todo' ? d.status === 'todo' || d.status === 'planned' : d.status === s}
+                  tone={s === 'done' ? 'ok' : undefined}
+                  onPress={() => !ro && set({ status: s === 'todo' && d.start_date ? 'planned' : s, ...(s === 'done' ? { progress: 100 } : s === 'todo' ? { progress: 0 } : {}) })}
+                />
               ))}
             </View>
-          </Field>
-
-          {!isPhase ? (
-            <Field label={c.colStatus}>
-              <View style={styles.chips}>
-                {STATUSES.map((s) => (
-                  <Chip key={s} small label={c.status[s]} active={d.status === s} tone={s === 'done' ? 'ok' : s === 'blocked' ? 'bad' : undefined} onPress={() => !ro && set({ status: s, ...(s === 'done' ? { progress: 100 } : {}) })} />
-                ))}
-              </View>
-            </Field>
-          ) : null}
-          {d.kind !== 'milestone' ? (
-            <Field label={c.progress}>
-              {isPhase ? (
-                <View style={styles.chips}>
-                  <Chip small label={`${c.progressAuto} (${r?.progress ?? 0} %)`} active={!d.progress_manual} onPress={() => !ro && set({ progress_manual: false })} />
-                  <Chip small label={c.progressManual} active={d.progress_manual} onPress={() => !ro && set({ progress_manual: true })} />
-                </View>
-              ) : null}
-              {!isPhase || d.progress_manual ? (
-                <View style={styles.chips}>
-                  {[0, 25, 50, 75, 100].map((p) => (
-                    <Chip key={p} small label={`${p} %`} active={d.progress === p} onPress={() => !ro && set({ progress: p, ...(p > 0 && d.status !== 'done' && !isPhase ? { status: p === 100 ? 'done' : 'in_progress' } : {}) })} />
-                  ))}
-                  <TextInput style={[kit.input, { width: 70 }]} value={String(d.progress)} onChangeText={(v) => set({ progress: Math.max(0, Math.min(100, Number(v.replace(/\D/g, '')) || 0)) })} keyboardType="number-pad" editable={!ro} />
-                </View>
-              ) : null}
-            </Field>
           ) : null}
 
           {!isPhase ? (
-            <Pressable onPress={() => !ro && set({ fixed: !d.fixed })} style={styles.check}>
-              <View style={[styles.box, d.fixed && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{d.fixed ? <Feather name="lock" size={11} color="#fff" /> : null}</View>
-              <Text style={kit.body}>{c.fixed}</Text>
-            </Pressable>
-          ) : null}
-          <Field label={c.notes}>
-            <TextInput style={[kit.input, { minHeight: 70, textAlignVertical: 'top' }]} value={d.notes ?? ''} onChangeText={(v) => set({ notes: v || null })} multiline editable={!ro} />
-          </Field>
-          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
-
-          {item && !ro ? (
-            <View style={[styles.chips, { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md }]}>
-              <Btn label={c.moveUp} icon="arrow-up" variant="ghost" onPress={() => onReorder('up')} />
-              <Btn label={c.moveDown} icon="arrow-down" variant="ghost" onPress={() => onReorder('down')} />
-              <Btn label={c.indent} icon="corner-down-right" variant="ghost" onPress={() => onReorder('indent')} />
-              {item.parent_id ? <Btn label={c.outdent} icon="corner-up-left" variant="ghost" onPress={() => onReorder('outdent')} /> : null}
-              <Btn label={c.duplicate} icon="copy" variant="ghost" onPress={onDuplicate} />
-              <Btn label={c.delete} icon="trash-2" variant="ghost" onPress={() => setConfirmDelete(true)} />
+            <View style={styles.afterRow}>
+              <Feather name="corner-down-right" size={14} color={colors.textMuted} />
+              <Text style={[kit.body, { flex: 1 }]} numberOfLines={2}>
+                {preds.length
+                  ? `${c.startsAfter} : ${preds.map((pid) => items.find((i) => i.id === pid)?.name).filter(Boolean).join(', ')}`
+                  : c.startsAfterNone}
+              </Text>
+              {!ro ? (
+                <Pressable onPress={() => setPickPreds((v) => !v)} hitSlop={6}>
+                  <Text style={styles.link}>{pickPreds ? c.close : c.change}</Text>
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
+          {!isPhase && pickPreds ? (
+            <View style={styles.afterBox}>
+              <View style={styles.chips}>
+                {candidates.length === 0 ? <Text style={kit.hint}>{c.noPredecessor}</Text> : null}
+                {candidates.map((p) => (
+                  <Chip key={p.id} small label={p.name} active={preds.includes(p.id)} onPress={() => togglePred(p.id)} />
+                ))}
+              </View>
+              {lastPred && afterStart && d.start_date && d.start_date < afterStart ? (
+                <Text style={[kit.hint, { color: colors.danger }]}>{fill(c.cascadeNeeds, { date: shortDate(afterStart) })}</Text>
+              ) : null}
+            </View>
+          ) : null}
+
+          <Pressable onPress={() => setMore((v) => !v)} style={styles.moreToggle} hitSlop={6}>
+            <Feather name={more ? 'chevron-up' : 'chevron-down'} size={15} color={colors.primary} />
+            <Text style={styles.link}>{more ? c.lessOptions : c.moreOptions}</Text>
+          </Pressable>
+
+          {more ? (
+            <View style={{ gap: spacing.md }}>
+              <Field label={c.parent}>
+                <View style={styles.chips}>
+                  <Chip small label={c.topLevel} active={!d.parent_id} onPress={() => !ro && set({ parent_id: null })} />
+                  {phases.map((p) => (
+                    <Chip key={p.id} small label={p.name} active={d.parent_id === p.id} onPress={() => !ro && set({ parent_id: p.id })} />
+                  ))}
+                </View>
+              </Field>
+              {!isPhase ? (
+                <Field label={c.trade}>
+                  <View style={styles.chips}>
+                    {tradeList.map((t) => (
+                      <Pressable key={t} onPress={() => !ro && set({ trade: d.trade === t ? null : t })} style={[styles.trade, d.trade === t && { borderColor: tradeColor(t), backgroundColor: `${tradeColor(t)}22` }]}>
+                        <View style={[styles.dot, { backgroundColor: tradeColor(t) }]} />
+                        <Text style={styles.tradeText}>{t}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  {!ro ? (
+                    <View style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}>
+                      <TextInput style={[kit.input, { flex: 1 }]} value={tradeQuery} onChangeText={setTradeQuery} placeholder={c.tradeSearch} placeholderTextColor={colors.textMuted} />
+                      {tradeQuery.trim() && !trades.some((t) => t.toLowerCase() === tradeQuery.trim().toLowerCase()) ? (
+                        <Btn
+                          label={fill(c.addTrade, { name: tradeQuery.trim() })}
+                          icon="plus"
+                          onPress={() => {
+                            onAddTrade(tradeQuery.trim());
+                            set({ trade: tradeQuery.trim() });
+                            setTradeQuery('');
+                          }}
+                        />
+                      ) : null}
+                    </View>
+                  ) : null}
+                </Field>
+              ) : null}
+              {members.length ? (
+                <Field label={c.responsible}>
+                  <View style={styles.chips}>
+                    <Chip small label={c.nobody} active={!d.responsible_user_id} onPress={() => !ro && set({ responsible_user_id: null })} />
+                    {members.map((m) => (
+                      <Chip key={m.id} small label={m.name} active={d.responsible_user_id === m.id} onPress={() => !ro && set({ responsible_user_id: m.id })} />
+                    ))}
+                  </View>
+                </Field>
+              ) : null}
+              {d.kind === 'task' ? (
+                <Field label={c.progress}>
+                  <View style={styles.chips}>
+                    {[0, 25, 50, 75, 100].map((p) => (
+                      <Chip key={p} small label={`${p} %`} active={d.progress === p} onPress={() => !ro && set({ progress: p, ...(p > 0 && d.status !== 'done' ? { status: p === 100 ? 'done' : 'in_progress' } : {}) })} />
+                    ))}
+                  </View>
+                </Field>
+              ) : null}
+              {!isPhase ? (
+                <Pressable onPress={() => !ro && set({ fixed: !d.fixed })} style={styles.check}>
+                  <View style={[styles.box, d.fixed && { backgroundColor: colors.primary, borderColor: colors.primary }]}>{d.fixed ? <Feather name="lock" size={11} color="#fff" /> : null}</View>
+                  <Text style={kit.body}>{c.fixed}</Text>
+                </Pressable>
+              ) : null}
+              <Field label={c.notes}>
+                <TextInput style={[kit.input, { minHeight: 60, textAlignVertical: 'top' }]} value={d.notes ?? ''} onChangeText={(v) => set({ notes: v || null })} multiline editable={!ro} />
+              </Field>
+              {item && !ro ? (
+                <View style={styles.chips}>
+                  <Btn label={c.moveUp} icon="arrow-up" variant="ghost" onPress={() => onReorder('up')} />
+                  <Btn label={c.moveDown} icon="arrow-down" variant="ghost" onPress={() => onReorder('down')} />
+                  <Btn label={c.duplicate} icon="copy" variant="ghost" onPress={onDuplicate} />
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
       )}
     </Sheet>
@@ -347,5 +358,8 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   check: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   afterBox: { gap: 6, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
+  afterRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  link: { color: colors.primary, fontWeight: '700', fontSize: fontSize.sm },
+  moreToggle: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   box: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
 });

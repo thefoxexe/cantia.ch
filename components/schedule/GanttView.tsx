@@ -32,7 +32,7 @@ export type MoveHandler = (item: ScheduleItem, start: string, end: string, mode:
 const ROW = 36;
 const HEAD = 48;
 const DAY_PX: Record<Zoom, number> = { day: 30, week: 14, month: 4.5 };
-const COLS = { name: 250, trade: 130, start: 70, end: 70, dur: 58, status: 92 };
+const COLS = { name: 260, trade: 130, company: 140, start: 70, end: 70, dur: 58, status: 92 };
 export const TABLE_W = Object.values(COLS).reduce((a, b) => a + b, 0);
 const COMPACT_W = COLS.name + COLS.dur;
 
@@ -89,22 +89,25 @@ export function GanttView({
   const [boxW, setBoxW] = useState(0);
   const compact = boxW > 0 && boxW < 1080;
 
-  // Time range: a week before the first date to three weeks after the last,
-  // from a Monday.
+  // Time range: the chantier's own dates only — a week before the first to
+  // three weeks after the last, from a Monday. A chantier that starts in five
+  // months does not show the empty months before it; today is only drawn
+  // (and scrolled to) when it falls inside.
   const range = useMemo(() => {
     const dates = [...rolled.values()].flatMap((r) => [r.start, r.end]).filter(Boolean) as string[];
     const first = dates.length ? dates.sort()[0] : today;
     const last = dates.length ? dates.sort().at(-1)! : addDays(today, 60);
-    let start = addDays(first < today ? first : today, -7);
+    let start = addDays(first, -7);
     while (new Date(`${start}T00:00:00Z`).getUTCDay() !== 1) start = addDays(start, -1);
-    const end = addDays(last > today ? last : today, zoom === 'month' ? 60 : 21);
+    const end = addDays(last, zoom === 'month' ? 60 : 21);
     return { start, days: daysBetween(start, end) + 1 };
   }, [rolled, today, zoom]);
   const width = range.days * px;
   const xOf = (date: string) => daysBetween(range.start, date) * px;
+  const todayIn = today >= range.start && daysBetween(range.start, today) < range.days;
 
   useEffect(() => {
-    horiz.current?.scrollTo({ x: Math.max(0, xOf(today) - 160), animated: false });
+    horiz.current?.scrollTo({ x: todayIn ? Math.max(0, xOf(today) - 160) : 0, animated: false });
   }, [scrollToToday, zoom, range.start]);
 
   const rowIndex = useMemo(() => new Map(rows.map((r, i) => [r.item.id, i])), [rows]);
@@ -125,13 +128,19 @@ export function GanttView({
     requestAnimationFrame(() => (syncing.current = null));
   };
 
+  // Optional columns only when a line uses them, to give the time line room.
+  const showTrade = rows.some((r) => !!r.item.trade);
+  const showCompany = rows.some((r) => !!r.item.company);
+  const tableW = TABLE_W - (showTrade ? 0 : COLS.trade) - (showCompany ? 0 : COLS.company);
+
   return (
     <View style={styles.wrap} onLayout={(e) => setBoxW(e.nativeEvent.layout.width)}>
       {/* left: the table — on a tablet, name and duration only, so the time line keeps room */}
-      <View style={{ width: compact ? COMPACT_W : TABLE_W, borderRightWidth: 1, borderRightColor: colors.border }}>
+      <View style={{ width: compact ? COMPACT_W : tableW, borderRightWidth: 1, borderRightColor: colors.border }}>
         <View style={[styles.head, { flexDirection: 'row', alignItems: 'flex-end', paddingBottom: 8 }]}>
           <Text style={[styles.th, { width: COLS.name, paddingLeft: spacing.md }]}>{c.colName}</Text>
-          {!compact ? <Text style={[styles.th, { width: COLS.trade }]}>{c.colTrade}</Text> : null}
+          {!compact && showTrade ? <Text style={[styles.th, { width: COLS.trade }]}>{c.colTrade}</Text> : null}
+          {!compact && showCompany ? <Text style={[styles.th, { width: COLS.company }]}>{c.colCompany}</Text> : null}
           {!compact ? <Text style={[styles.th, { width: COLS.start }]}>{c.colStart}</Text> : null}
           {!compact ? <Text style={[styles.th, { width: COLS.end }]}>{c.colEnd}</Text> : null}
           <Text style={[styles.th, { width: COLS.dur, textAlign: 'right', paddingRight: 8 }]}>{c.colDuration}</Text>
@@ -163,13 +172,18 @@ export function GanttView({
                     </Pressable>
                   ) : null}
                 </View>
-                {!compact ? (
+                {!compact && showTrade ? (
                 <View style={{ width: COLS.trade, flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 6 }}>
                   {item.trade ? <View style={[styles.dot, { backgroundColor: tradeColor(item.trade) }]} /> : null}
                   <Text style={styles.cell} numberOfLines={1}>
                     {item.trade ?? ''}
                   </Text>
                 </View>
+                ) : null}
+                {!compact && showCompany ? (
+                  <Text style={[styles.cell, { width: COLS.company, paddingRight: 6 }]} numberOfLines={1}>
+                    {item.company ?? ''}
+                  </Text>
                 ) : null}
                 {!compact ? <Text style={[styles.cell, styles.mono, { width: COLS.start }]}>{shortDate(r?.start ?? null)}</Text> : null}
                 {!compact ? <Text style={[styles.cell, styles.mono, { width: COLS.end }, late ? { color: colors.danger, fontWeight: '700' } : null]}>{shortDate(r?.end ?? null)}</Text> : null}
@@ -205,7 +219,7 @@ export function GanttView({
               {rows.map((_, i) => (
                 <View key={i} style={[styles.gridLine, { top: (i + 1) * ROW - 1 }]} />
               ))}
-              <View style={[styles.todayLine, { left: xOf(today) + px / 2 }]} />
+              {todayIn ? <View style={[styles.todayLine, { left: xOf(today) + px / 2 }]} /> : null}
 
               {showArrows ? <Arrows rows={rows} rolled={rolled} links={links} rowIndex={rowIndex} xOf={xOf} px={px} width={width} height={rows.length * ROW} /> : null}
 
@@ -405,7 +419,8 @@ function Bar({
           drag && { opacity: 0.8 },
         ]}
       >
-        <Pressable onPress={() => !canDrag && onOpen(item)} style={StyleSheet.absoluteFill}>
+        {/* a plain click always opens the line (a drag takes over the gesture first) */}
+        <Pressable onPress={() => !drag && onOpen(item)} style={StyleSheet.absoluteFill}>
           <View style={[styles.barFill, { width: `${item.status === 'done' ? 100 : progress}%`, backgroundColor: color }]} />
           {crossesNonWorking(item.start_date, item.end_date, workdays) && zoom !== 'month' ? <View style={styles.weekendMark} /> : null}
         </Pressable>
