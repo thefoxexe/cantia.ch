@@ -251,6 +251,8 @@ export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): an
       ew('w0', 'TS-2026-003', L3('Seuil en pierre naturelle', 'Schwelle aus Naturstein', 'Soglia in pietra naturale'), 'refused', -20),
     ];
     const it = (id, w, d, q, u, p, so) => ({ id, extra_work_id: w, description: d, quantity: q, unit: u, unit_price: p, sort_order: so });
+    // Pointage en cours de Lucie sur la Villa des Vignes (components/ClockCard).
+    tables.clock_sessions = [{ id: 'cs1', organization_id: ORG, user_id: USER, project_id: 'p1', started_at: ts(add(0), '06:12'), ended_at: null, time_entry_id: null, projects: { name: T('Villa des Vignes') } }];
     // Défauts relevés sur la Villa des Vignes (app/(app)/chantiers/[id]/defauts).
     const df = (id, number, title, location, status, assignee, sub, due, day) => ({ id, organization_id: ORG, project_id: 'p1', number, title, description: null, location, photo_paths: [], assignee_user_id: assignee, subcontractor_id: sub, due_date: due == null ? null : add(due), status, fixed_at: status !== 'open' ? ts(add(day + 2), '16:10') : null, closed_at: status === 'closed' ? ts(add(day + 3), '08:20') : null, created_by: USER, created_at: ts(add(day), '10:30'), updated_at: ts(add(day), '10:30') });
     tables.project_defects = [

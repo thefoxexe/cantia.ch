@@ -35,7 +35,7 @@ interface Activity {
 
 const STEPS = ['active', 'completed', 'archived'] as const;
 
-export function ChantierDesk({ project, coverUrl, items }: { project: Project; coverUrl: string | null; items: DeskItem[] }) {
+export function ChantierDesk({ project, coverUrl, items, top }: { project: Project; coverUrl: string | null; items: DeskItem[]; top?: React.ReactNode }) {
   const { t } = useTranslation();
   const router = useRouter();
   const [activity, setActivity] = useState<Activity[] | null>(null);
@@ -109,6 +109,7 @@ export function ChantierDesk({ project, coverUrl, items }: { project: Project; c
 
         <View style={styles.columns}>
           <View style={styles.main}>
+            {top}
             <View style={styles.dailyRow}>
               {featured.map((it) => {
                 const action = actionFor(it.key);

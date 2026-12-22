@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Feather, FontAwesome } from '@expo/vector-icons';
+import { ClockCard } from '../../components/ClockCard';
 import { useAuth } from '../../lib/auth-context';
 import { supabase } from '../../lib/supabase';
 import { isModuleEnabled } from '../../lib/modules';
@@ -622,6 +623,8 @@ export default function DashboardScreen() {
             </View>
           ) : null}
         </View>
+        {/* A pointage running: leave from here, without going back to the chantier. */}
+        <ClockCard style={{ marginBottom: spacing.lg }} />
 
         {organization?.plan_id === 'decouverte' ? (
           <Pressable onPress={() => isAdmin && router.push('/(app)/compte/facturation')} style={styles.trialBanner}>

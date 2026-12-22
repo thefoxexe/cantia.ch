@@ -14,6 +14,7 @@ import { fillsSoumissions } from '../../../../lib/trades';
 import { hasSiteSchedule } from '../../../../lib/schedule/api';
 import { ChantierDesk } from '../../../../components/chantier/ChantierDesk';
 import { ProjectContacts } from '../../../../components/chantier/ProjectContacts';
+import { ClockCard } from '../../../../components/ClockCard';
 
 type IconName = keyof typeof Feather.glyphMap;
 
@@ -203,7 +204,7 @@ export default function ChantierDetailScreen() {
   if (desk) {
     return (
       <AppScreen>
-        <ChantierDesk project={project} coverUrl={coverUrl} items={visibleItems.map((it) => ({ key: it.key, label: it.label, icon: it.icon, route: it.route, subtitle: subtitleFor(it.key), featured: it.featured }))} />
+        <ChantierDesk project={project} coverUrl={coverUrl} top={<ClockCard projectId={id} />} items={visibleItems.map((it) => ({ key: it.key, label: it.label, icon: it.icon, route: it.route, subtitle: subtitleFor(it.key), featured: it.featured }))} />
       </AppScreen>
     );
   }
@@ -264,6 +265,8 @@ export default function ChantierDetailScreen() {
             <ProjectContacts project={project} compact />
           </View>
         ) : null}
+
+        <ClockCard projectId={id} style={{ marginBottom: spacing.md }} />
 
         <View style={styles.grid}>
           {visibleItems.map((it) => (
