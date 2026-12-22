@@ -2,9 +2,10 @@
 -- gardés sur le téléphone et envoyés au retour du réseau, avec l'heure du
 -- moment où la personne a touché le bouton (p_at).
 --
--- p_at est borné : pas dans le futur (2 minutes de marge pour l'horloge du
--- téléphone), pas plus de 72 heures en arrière, et un départ jamais avant
--- l'arrivée. Ce n'est pas un nouveau droit : chacun peut déjà saisir ses
+-- p_at est contrôlé : une heure dans le futur est ramenée à maintenant
+-- (horloge du téléphone en avance), une heure de plus de 72 heures est
+-- refusée (l'app demande alors de saisir les heures à la main), et un
+-- départ n'est jamais avant l'arrivée. Ce n'est pas un nouveau droit : chacun peut déjà saisir ses
 -- propres heures à la main pour n'importe quel moment.
 
 drop function if exists public.clock_in(uuid, double precision, double precision);
@@ -12,16 +13,17 @@ drop function if exists public.clock_out(double precision, double precision, tex
 
 create or replace function public.clock_bounded_time(p_at timestamptz)
 returns timestamptz
-language sql
+language plpgsql
 stable
 set search_path = public
 as $$
-  select case
-    when p_at is null then now()
-    when p_at > now() + interval '2 minutes' then now()
-    when p_at < now() - interval '72 hours' then now() - interval '72 hours'
-    else p_at
-  end
+begin
+  if p_at is null or p_at > now() then return now(); end if;
+  if p_at < now() - interval '72 hours' then
+    raise exception 'Pointage trop ancien : saisissez ces heures à la main';
+  end if;
+  return p_at;
+end;
 $$;
 
 create or replace function public.clock_in(p_project_id uuid, p_lat double precision default null, p_lng double precision default null, p_at timestamptz default null)
