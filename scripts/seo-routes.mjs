@@ -465,6 +465,19 @@ export const ROUTES = [
     ],
   },
   {
+    path: 'solutions/defauts-chantier',
+    title: "Gestion des défauts de chantier : photo, responsable, délai | Cantia",
+    description: "Relevez chaque défaut sur le chantier avec une photo, l'emplacement, un responsable et un délai, puis suivez-le jusqu'à sa vérification. Inclus dans tous les plans Cantia.",
+    faq: [
+      { q: "À quoi sert la gestion des défauts dans Cantia ?", a: "À ne plus oublier les défauts constatés sur un chantier. Chaque défaut est relevé avec une photo, un emplacement, un responsable et un délai, puis suivi jusqu’à ce qu’il soit corrigé et vérifié." },
+      { q: "Peut-on attribuer un défaut à un sous-traitant ?", a: "Oui. Le responsable peut être une personne de votre équipe ou une entreprise enregistrée dans vos sous-traitants." },
+      { q: "Qui peut relever un défaut ?", a: "Toute personne qui a accès au chantier dans Cantia, y compris les ouvriers. Ce sont souvent eux qui voient les défauts en premier." },
+      { q: "Comment voir les défauts en retard ?", a: "Un défaut encore à corriger dont la date est passée s’affiche en rouge et remonte en tête de la liste du chantier." },
+      { q: "Faut-il un plan particulier ?", a: "Non, la gestion des défauts est incluse dans tous les plans Cantia, sur téléphone comme sur ordinateur." },
+      { q: "Est-ce utile pour la réception des travaux ?", a: "Oui : avant la réception, la liste montre ce qui reste à corriger. Après, vous relevez les réserves du client comme des défauts et vous suivez leur levée." },
+    ],
+  },
+  {
     path: 'solutions/travaux-supplementaires',
     title: 'Travaux supplémentaires (TS) pour artisans suisses | Cantia',
     description:
@@ -3651,6 +3664,19 @@ export const ROUTES = [
     ],
   },
   {
+    path: 'de/solutions/defauts-chantier',
+    title: "Mängelmanagement auf der Baustelle: Foto, Verantwortlicher, Frist | Cantia",
+    description: "Erfassen Sie jeden Mangel auf der Baustelle mit Foto, Ort, Verantwortlichem und Frist und verfolgen Sie ihn bis zur Abnahme. In allen Cantia-Abos enthalten.",
+    faq: [
+      { q: "Wozu dient das Mängelmanagement in Cantia?", a: "Damit festgestellte Mängel auf einer Baustelle nicht mehr vergessen gehen. Jeder Mangel wird mit Foto, Ort, Verantwortlichem und Frist erfasst und verfolgt, bis er behoben und abgenommen ist." },
+      { q: "Kann man einen Mangel einem Subunternehmer zuweisen?", a: "Ja. Verantwortlich kann eine Person Ihres Teams oder eine Firma aus Ihren Subunternehmern sein." },
+      { q: "Wer kann einen Mangel erfassen?", a: "Alle, die in Cantia Zugriff auf die Baustelle haben, auch die Handwerker. Oft sehen sie die Mängel zuerst." },
+      { q: "Wie sieht man überfällige Mängel?", a: "Ein offener Mangel, dessen Frist abgelaufen ist, erscheint rot und steht zuoberst in der Liste der Baustelle." },
+      { q: "Braucht es ein bestimmtes Abo?", a: "Nein, das Mängelmanagement ist in allen Cantia-Abos enthalten, auf dem Telefon wie auf dem Computer." },
+      { q: "Hilft es bei der Bauabnahme?", a: "Ja: Vor der Abnahme zeigt die Liste, was noch zu beheben ist. Danach erfassen Sie die Vorbehalte des Kunden als Mängel und verfolgen ihre Behebung." },
+    ],
+  },
+  {
     path: 'de/solutions/travaux-supplementaires',
     title: 'Zusatzarbeiten für Schweizer Handwerker | Cantia',
     description:
@@ -4022,6 +4048,19 @@ export const ROUTES = [
       { q: "Come si attivano i computi?", a: "In Impostazioni › Moduli attivate «Computi e consuntivo». Il modulo è pensato per le imprese edili e appare poi nel menu, sotto i capitolati." },
       { q: "I computi contano nella quota di capitolati?", a: "No: conta solo l’importazione di un capitolato PDF. Creare un computo da un capitolato già importato non consuma nulla." },
       { q: "Si può usare dal telefono?", a: "Dal telefono il confronto si consulta. Quantità e costi si inseriscono dal computer." },
+    ],
+  },
+  {
+    path: 'it/solutions/defauts-chantier',
+    title: "Gestione dei difetti di cantiere: foto, responsabile, scadenza | Cantia",
+    description: "Rilevate ogni difetto in cantiere con foto, posizione, responsabile e scadenza, e seguitelo fino alla verifica. Incluso in tutti i piani Cantia.",
+    faq: [
+      { q: "A cosa serve la gestione dei difetti in Cantia?", a: "A non dimenticare più i difetti constatati su un cantiere. Ogni difetto è rilevato con foto, posizione, responsabile e scadenza, poi seguito finché è corretto e verificato." },
+      { q: "Si può assegnare un difetto a un subappaltatore?", a: "Sì. Il responsabile può essere una persona della vostra squadra o un’impresa registrata tra i vostri subappaltatori." },
+      { q: "Chi può rilevare un difetto?", a: "Chiunque abbia accesso al cantiere in Cantia, compresi gli operai. Spesso sono loro a vedere i difetti per primi." },
+      { q: "Come vedere i difetti in ritardo?", a: "Un difetto ancora da correggere con la scadenza superata appare in rosso e sale in cima all’elenco del cantiere." },
+      { q: "Serve un piano particolare?", a: "No, la gestione dei difetti è inclusa in tutti i piani Cantia, sul telefono come sul computer." },
+      { q: "È utile per il collaudo dei lavori?", a: "Sì: prima del collaudo l’elenco mostra cosa resta da correggere. Dopo, rilevate le riserve del cliente come difetti e ne seguite la soluzione." },
     ],
   },
   {

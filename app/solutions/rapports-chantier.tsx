@@ -103,6 +103,7 @@ export default function RapportsChantierSolutionPage() {
         },
       ]}
       related={[
+        { href: '/solutions/defauts-chantier', label: 'Défauts de chantier' },
         { href: '/solutions/dictee-vocale', label: 'Dictée vocale' },
         { href: '/solutions/planning', label: "Planning d'équipe" },
       ]}

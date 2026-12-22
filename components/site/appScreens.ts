@@ -5,7 +5,7 @@ import type { SiteLocale } from '../../lib/site/copy';
 // company (Atelier Martin SA): rendered at 1440×900 from the app itself with
 // sample data in place of the database, in each language. Shown in the
 // laptop (components/site/Laptop). Never swap them for mock-ups.
-export type ScreenKind = 'devis' | 'facturation' | 'rapports-chantier' | 'planning' | 'rentabilite' | 'rh-salaires' | 'travaux-supplementaires' | 'soumissions' | 'metres' | 'tresorerie' | 'chantier';
+export type ScreenKind = 'devis' | 'facturation' | 'rapports-chantier' | 'planning' | 'rentabilite' | 'rh-salaires' | 'travaux-supplementaires' | 'soumissions' | 'metres' | 'defauts-chantier' | 'tresorerie' | 'chantier';
 
 export const APP_SCREENS: Record<SiteLocale, Record<ScreenKind, ImageSourcePropType>> = {
   fr: {
@@ -18,6 +18,7 @@ export const APP_SCREENS: Record<SiteLocale, Record<ScreenKind, ImageSourcePropT
     'travaux-supplementaires': require('../../assets/marketing/screens/travaux-supplementaires.jpg'),
     'soumissions': require('../../assets/marketing/screens/soumissions.jpg'),
     'metres': require('../../assets/marketing/screens/metres.jpg'),
+    'defauts-chantier': require('../../assets/marketing/screens/defauts-chantier.jpg'),
     'tresorerie': require('../../assets/marketing/screens/tresorerie.jpg'),
     'chantier': require('../../assets/marketing/screens/chantier.jpg'),
   },
@@ -31,6 +32,7 @@ export const APP_SCREENS: Record<SiteLocale, Record<ScreenKind, ImageSourcePropT
     'travaux-supplementaires': require('../../assets/marketing/screens/travaux-supplementaires-de.jpg'),
     'soumissions': require('../../assets/marketing/screens/soumissions-de.jpg'),
     'metres': require('../../assets/marketing/screens/metres-de.jpg'),
+    'defauts-chantier': require('../../assets/marketing/screens/defauts-chantier-de.jpg'),
     'tresorerie': require('../../assets/marketing/screens/tresorerie-de.jpg'),
     'chantier': require('../../assets/marketing/screens/chantier-de.jpg'),
   },
@@ -44,6 +46,7 @@ export const APP_SCREENS: Record<SiteLocale, Record<ScreenKind, ImageSourcePropT
     'travaux-supplementaires': require('../../assets/marketing/screens/travaux-supplementaires-it.jpg'),
     'soumissions': require('../../assets/marketing/screens/soumissions-it.jpg'),
     'metres': require('../../assets/marketing/screens/metres-it.jpg'),
+    'defauts-chantier': require('../../assets/marketing/screens/defauts-chantier-it.jpg'),
     'tresorerie': require('../../assets/marketing/screens/tresorerie-it.jpg'),
     'chantier': require('../../assets/marketing/screens/chantier-it.jpg'),
   },

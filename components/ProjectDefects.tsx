@@ -267,8 +267,8 @@ export function ProjectDefects({ projectId, organizationId }: { projectId: strin
                         {thumb ? (
                           <Image source={{ uri: thumb }} style={styles.thumb} />
                         ) : (
-                          <View style={[styles.thumb, styles.thumbEmpty]}>
-                            <Feather name="camera-off" size={16} color={colors.textMuted} />
+                          <View style={[styles.thumb, styles.thumbEmpty, { backgroundColor: st.bg }]}>
+                            <Feather name={st.icon} size={18} color={st.fg} />
                           </View>
                         )}
                         <View style={{ flex: 1, gap: 2 }}>

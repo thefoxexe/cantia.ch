@@ -70,6 +70,7 @@ export default function RapportsChantierSolutionPageIt() {
         },
       ]}
       related={[
+        { href: '/it/solutions/defauts-chantier', label: 'Gestione dei difetti' },
         { href: '/it/solutions/dictee-vocale', label: 'Dettatura vocale' },
         { href: '/it/solutions/planning', label: "Pianificazione di squadra" },
       ]}

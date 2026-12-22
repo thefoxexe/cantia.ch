@@ -14,6 +14,7 @@ export type ModuleKind =
   | 'travaux-supplementaires'
   | 'soumissions'
   | 'metres'
+  | 'defauts-chantier'
   | 'tresorerie';
 
 // The hero visual of a module page: the real screen of that very feature in

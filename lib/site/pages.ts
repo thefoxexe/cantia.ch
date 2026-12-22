@@ -234,6 +234,7 @@ const fr: Bundle = {
       tools: [
         { title: 'Fil d’équipe', text: 'Échangez des messages et des informations dans le contexte du projet.' },
         { title: 'Rapports & photos', text: 'Ajoutez vos constats et photos. Préparez un rapport PDF avec l’aide de la dictée et relisez avant l’envoi.', more: 'solutions/rapports-chantier' },
+        { title: 'Défauts de chantier', text: 'Relevez chaque défaut avec une photo, un responsable et un délai, et suivez-le jusqu’à sa vérification.', more: 'solutions/defauts-chantier' },
         { title: 'Heures par projet', text: 'Chaque membre saisit son temps jour par jour, rattaché au projet sur lequel il travaille.' },
         { title: 'Frais professionnels', text: 'Enregistrez les frais et les kilomètres avec une indemnité définie pour l’entreprise.' },
         { title: 'Profils & salaires', text: 'Paramétrez les profils, salaires et cotisations. Les taux sont à ajuster selon votre situation.', more: 'solutions/rh-salaires' },
@@ -488,6 +489,7 @@ const de: Bundle = {
       tools: [
         { title: 'Team-Chat', text: 'Tauschen Sie Nachrichten und Informationen direkt im Projekt aus.' },
         { title: 'Rapporte & Fotos', text: 'Halten Sie Feststellungen und Fotos fest. Erstellen Sie einen PDF-Rapport mit Hilfe des Diktats und lesen Sie ihn vor dem Versand.', more: 'solutions/rapports-chantier' },
+        { title: 'Mängelmanagement', text: 'Erfassen Sie jeden Mangel mit Foto, Verantwortlichem und Frist und verfolgen Sie ihn bis zur Abnahme.', more: 'solutions/defauts-chantier' },
         { title: 'Stunden pro Projekt', text: 'Jedes Mitglied erfasst seine Zeit Tag für Tag, zugeordnet zum Projekt, an dem es arbeitet.' },
         { title: 'Spesen', text: 'Erfassen Sie Spesen und Kilometer mit einer vom Unternehmen festgelegten Entschädigung.' },
         { title: 'Profile & Löhne', text: 'Richten Sie Profile, Löhne und Beiträge ein. Die Sätze passen Sie an Ihre Situation an.', more: 'solutions/rh-salaires' },
@@ -742,6 +744,7 @@ const it: Bundle = {
       tools: [
         { title: 'Chat del team', text: 'Scambiate messaggi e informazioni nel contesto del progetto.' },
         { title: 'Rapporti e foto', text: 'Aggiungete osservazioni e foto. Preparate un rapporto PDF con l’aiuto della dettatura e rileggetelo prima dell’invio.', more: 'solutions/rapports-chantier' },
+        { title: 'Gestione dei difetti', text: 'Rilevate ogni difetto con foto, responsabile e scadenza, e seguitelo fino alla verifica.', more: 'solutions/defauts-chantier' },
         { title: 'Ore per progetto', text: 'Ogni membro registra il proprio tempo giorno per giorno, legato al progetto su cui lavora.' },
         { title: 'Spese professionali', text: 'Registrate spese e chilometri con un’indennità definita dall’azienda.' },
         { title: 'Profili e salari', text: 'Configurate profili, salari e contributi. I tassi vanno adattati alla vostra situazione.', more: 'solutions/rh-salaires' },

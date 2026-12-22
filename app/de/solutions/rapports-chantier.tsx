@@ -69,6 +69,7 @@ export default function RapportsChantierSolutionPageDe() {
         },
       ]}
       related={[
+        { href: '/de/solutions/defauts-chantier', label: 'Mängelmanagement' },
         { href: '/de/solutions/dictee-vocale', label: 'Sprachdiktat' },
         { href: '/de/solutions/planning', label: 'Teamplanung' },
       ]}

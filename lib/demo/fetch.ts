@@ -131,6 +131,8 @@ function filterRows(rows: any[], params: URLSearchParams): any[] {
       out = out.filter((x) => set.includes(String(x[k])));
     } else if (v.startsWith('eq.') && k !== 'organization_id') {
       out = out.filter((x) => String(x[k]) === v.slice(3));
+    } else if (v.startsWith('neq.')) {
+      out = out.filter((x) => String(x[k]) !== v.slice(4));
     }
   }
   return out;

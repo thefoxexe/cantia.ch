@@ -106,7 +106,7 @@ export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): an
     { id: 'c5', organization_id: ORG, type: 'entreprise', name: 'Fondation Les Tilleuls', company_name: 'Fondation Les Tilleuls', email: 'direction@lestilleuls.ch', phone: '024 425 60 70', address: 'Rue des Tilleuls 2, 1400 Yverdon-les-Bains', notes: null, created_by: USER, created_at: ts(add(-200)), updated_at: ts(add(-40)) },
     { id: 'c6', organization_id: ORG, type: 'particulier', name: 'Marc Rochat', company_name: null, email: 'm.rochat@sunrise.ch', phone: '076 301 22 47', address: 'Rue du Midi 9, 1400 Yverdon-les-Bains', notes: null, created_by: USER, created_at: ts(add(-14)), updated_at: ts(add(-14)) },
   ];
-  tables.subcontractors = [];
+  tables.subcontractors = [{ id: 'sc1', organization_id: ORG, company_name: 'Électricité Rochat Sàrl', trade: L3('Électricité', 'Elektro', 'Elettricità'), contact_name: null, phone: null, email: null, notes: null, insurance_doc_path: null, insurance_expires_on: null, created_at: ts(add(-40)) }];
   const lines = [
     [L3('Dépose de l’ancienne salle de bain et évacuation', 'Rückbau des alten Badezimmers und Entsorgung', 'Smontaggio del vecchio bagno e sgombero'), 1, L3('forfait', 'Pauschal', 'forfait'), 850],
     [L3('Carrelage sol et mur, fourniture et pose', 'Boden- und Wandplatten, Lieferung und Verlegung', 'Piastrelle pavimento e pareti, fornitura e posa'), 28, 'm²', 145],
@@ -251,6 +251,15 @@ export function buildDemoFixtures(LOC: DemoLocale, now: number = Date.now()): an
       ew('w0', 'TS-2026-003', L3('Seuil en pierre naturelle', 'Schwelle aus Naturstein', 'Soglia in pietra naturale'), 'refused', -20),
     ];
     const it = (id, w, d, q, u, p, so) => ({ id, extra_work_id: w, description: d, quantity: q, unit: u, unit_price: p, sort_order: so });
+    // Défauts relevés sur la Villa des Vignes (app/(app)/chantiers/[id]/defauts).
+    const df = (id, number, title, location, status, assignee, sub, due, day) => ({ id, organization_id: ORG, project_id: 'p1', number, title, description: null, location, photo_paths: [], assignee_user_id: assignee, subcontractor_id: sub, due_date: due == null ? null : add(due), status, fixed_at: status !== 'open' ? ts(add(day + 2), '16:10') : null, closed_at: status === 'closed' ? ts(add(day + 3), '08:20') : null, created_by: USER, created_at: ts(add(day), '10:30'), updated_at: ts(add(day), '10:30') });
+    tables.project_defects = [
+      df('df5', 5, L3('Joint de carrelage fissuré devant la douche', 'Gerissene Plattenfuge vor der Dusche', 'Fuga delle piastrelle crepata davanti alla doccia'), L3('1er étage, salle de bain', '1. OG, Badezimmer', '1° piano, bagno'), 'open', 'u2', null, 2, -1),
+      df('df4', 4, L3('Silicone manquant autour du lavabo', 'Silikonfuge um das Lavabo fehlt', 'Silicone mancante attorno al lavabo'), L3('1er étage, salle de bain', '1. OG, Badezimmer', '1° piano, bagno'), 'open', 'u3', null, -1, -6),
+      df('df3', 3, L3('Prise de la cuisine sans cache', 'Steckdose in der Küche ohne Abdeckung', 'Presa della cucina senza placca'), L3('Rez, cuisine', 'EG, Küche', 'Piano terra, cucina'), 'fixed', null, 'sc1', 1, -4),
+      df('df2', 2, L3('Retouche de peinture sur l’embrasure', 'Malerausbesserung an der Leibung', 'Ritocco di pittura sullo sguincio'), L3('Rez, séjour, fenêtre sud', 'EG, Wohnzimmer, Südfenster', 'Piano terra, soggiorno, finestra sud'), 'open', 'u4', null, 5, -2),
+      df('df1', 1, L3('Plinthe décollée dans le couloir', 'Abgelöste Sockelleiste im Gang', 'Battiscopa staccato nel corridoio'), L3('Rez, couloir', 'EG, Gang', 'Piano terra, corridoio'), 'closed', 'u2', null, -3, -10),
+    ];
     tables.extra_work_items = [
       it('wi1', 'w1', L3('Démolition et évacuation de la chape', 'Abbruch und Entsorgung Unterlagsboden', 'Demolizione e sgombero del massetto'), 6, 'm²', 65, 0),
       it('wi2', 'w1', L3('Nouvelle chape ciment 6 cm', 'Neuer Zementunterlagsboden 6 cm', 'Nuovo massetto cementizio 6 cm'), 6, 'm²', 92, 1),
