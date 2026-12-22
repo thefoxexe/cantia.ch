@@ -20,6 +20,7 @@ corrections du même jour (mis à jour le 18.11.2026 : pages métier DE/IT, offr
 | creare preventivo | IT | `/it/creare-preventivo` | preventivo gratuito, preventivo costruzioni, modello preventivo |
 | software für bauunternehmen | DE | `/de/metiers/batiment-artisanat` | bauunternehmen software, software baugewerbe, branchensoftware baugewerbe |
 | métré de chantier, post-calcul | FR / DE / IT | `/solutions/metres`, `/de/solutions/metres`, `/it/solutions/metres` | métré après soumission, Ausmass, Nachkalkulation, computo, consuntivo |
+| pointage chantier, timbreuse mobile | FR / DE / IT | `/solutions/pointage-chantier`, `/de/solutions/pointage-chantier`, `/it/solutions/pointage-chantier` | pointeuse chantier, application pointage employés, Zeiterfassung Baustelle, Stempeluhr App, timbratura cantiere |
 | gestion des défauts de chantier, liste de réserves | FR / DE / IT | `/solutions/defauts-chantier`, `/de/solutions/defauts-chantier`, `/it/solutions/defauts-chantier` | défauts chantier, réserves réception, Mängelmanagement, Mängelliste, gestione difetti cantiere |
 | application mobile chantier | FR | `/telechargement` | application mobile entreprise suisse |
 | logiciel pour {métier} | FR/DE/IT | page métier (`/electricien`, `/de/elektroinstallateur`, `/it/elettricista`… : slugs dans `lib/site/tradeSlugs.json`) | H1 = titre SEO de la page |

@@ -465,6 +465,19 @@ export const ROUTES = [
     ],
   },
   {
+    path: 'solutions/pointage-chantier',
+    title: "Pointage sur chantier depuis le téléphone : arrivée, départ | Cantia",
+    description: "Vos collaborateurs pointent en arrivant et en partant du chantier depuis leur téléphone. Les heures sont enregistrées sur le bon chantier, prêtes pour les salaires.",
+    faq: [
+      { q: "Comment pointer sur un chantier avec Cantia ?", a: "Ouvrez le chantier dans l'application et touchez « J'arrive » en arrivant, puis « Je pars » en partant. Cantia crée la ligne d'heures avec l'heure d'arrivée, de départ et la durée." },
+      { q: "La position des employés est-elle suivie ?", a: "Non. La position n'est enregistrée qu'au moment d'arriver et de partir, et seulement si le téléphone l'autorise. Elle n'est jamais suivie entre ces deux moments." },
+      { q: "Peut-on corriger une heure pointée ?", a: "Oui. Les heures pointées se retrouvent dans Heures & frais, avec les heures saisies à la main, et se corrigent de la même façon." },
+      { q: "Que faire si on a pointé par erreur ?", a: "Le pointage en cours peut être annulé : aucune heure n'est alors enregistrée." },
+      { q: "Dans quel plan le pointage est-il disponible ?", a: "Le pointage fait partie du module RH & Salaires, disponible à partir du plan Équipe." },
+      { q: "Qui voit les pointages ?", a: "Chaque personne voit les siens. Ceux qui gèrent les salaires voient ceux de l'équipe." },
+    ],
+  },
+  {
     path: 'solutions/defauts-chantier',
     title: "Gestion des défauts de chantier : photo, responsable, délai | Cantia",
     description: "Relevez chaque défaut sur le chantier avec une photo, l'emplacement, un responsable et un délai, puis suivez-le jusqu'à sa vérification. Inclus dans tous les plans Cantia.",
@@ -3664,6 +3677,19 @@ export const ROUTES = [
     ],
   },
   {
+    path: 'de/solutions/pointage-chantier',
+    title: "Zeiterfassung auf der Baustelle per Telefon: Kommen, Gehen | Cantia",
+    description: "Ihre Mitarbeitenden stempeln beim Kommen und Gehen auf der Baustelle mit dem Telefon. Die Stunden werden auf der richtigen Baustelle erfasst, bereit für die Löhne.",
+    faq: [
+      { q: "Wie stempelt man mit Cantia auf einer Baustelle ein?", a: "Öffnen Sie die Baustelle in der App und tippen Sie beim Ankommen auf «Ich komme», beim Gehen auf «Ich gehe». Cantia erstellt die Stundenzeile mit Ankunftszeit, Gehzeit und Dauer." },
+      { q: "Wird der Standort der Mitarbeitenden verfolgt?", a: "Nein. Der Standort wird nur beim Kommen und Gehen gespeichert, und nur wenn das Telefon es erlaubt. Dazwischen wird er nie verfolgt." },
+      { q: "Kann man eine gestempelte Zeit korrigieren?", a: "Ja. Gestempelte Stunden erscheinen in Stunden & Spesen, mit den manuell erfassten, und werden gleich korrigiert." },
+      { q: "Was tun bei einer versehentlichen Stempelung?", a: "Die laufende Stempelung lässt sich abbrechen: Es werden dann keine Stunden gespeichert." },
+      { q: "In welchem Abo ist die Stempelung verfügbar?", a: "Die Stempelung gehört zum Modul HR & Löhne, ab dem Abo Équipe." },
+      { q: "Wer sieht die Stempelungen?", a: "Jede Person sieht ihre eigenen. Wer die Löhne verwaltet, sieht die des Teams." },
+    ],
+  },
+  {
     path: 'de/solutions/defauts-chantier',
     title: "Mängelmanagement auf der Baustelle: Foto, Verantwortlicher, Frist | Cantia",
     description: "Erfassen Sie jeden Mangel auf der Baustelle mit Foto, Ort, Verantwortlichem und Frist und verfolgen Sie ihn bis zur Abnahme. In allen Cantia-Abos enthalten.",
@@ -4048,6 +4074,19 @@ export const ROUTES = [
       { q: "Come si attivano i computi?", a: "In Impostazioni › Moduli attivate «Computi e consuntivo». Il modulo è pensato per le imprese edili e appare poi nel menu, sotto i capitolati." },
       { q: "I computi contano nella quota di capitolati?", a: "No: conta solo l’importazione di un capitolato PDF. Creare un computo da un capitolato già importato non consuma nulla." },
       { q: "Si può usare dal telefono?", a: "Dal telefono il confronto si consulta. Quantità e costi si inseriscono dal computer." },
+    ],
+  },
+  {
+    path: 'it/solutions/pointage-chantier',
+    title: "Timbratura in cantiere dal telefono: arrivo, uscita | Cantia",
+    description: "I vostri collaboratori timbrano arrivando e uscendo dal cantiere con il telefono. Le ore vengono registrate sul cantiere giusto, pronte per i salari.",
+    faq: [
+      { q: "Come si timbra su un cantiere con Cantia?", a: "Aprite il cantiere nell'app e toccate «Arrivo» quando arrivate, poi «Esco» quando uscite. Cantia crea la riga delle ore con l'ora di arrivo, di uscita e la durata." },
+      { q: "La posizione dei dipendenti viene seguita?", a: "No. La posizione viene registrata solo all'arrivo e all'uscita, e solo se il telefono lo consente. Non viene mai seguita tra questi due momenti." },
+      { q: "Si può correggere un orario timbrato?", a: "Sì. Le ore timbrate si trovano in Ore e spese, con quelle inserite a mano, e si correggono allo stesso modo." },
+      { q: "Cosa fare se si è timbrato per errore?", a: "La timbratura in corso si può annullare: in quel caso non viene registrata nessuna ora." },
+      { q: "In quale piano è disponibile la timbratura?", a: "La timbratura fa parte del modulo HR & Salari, disponibile dal piano Équipe." },
+      { q: "Chi vede le timbrature?", a: "Ogni persona vede le proprie. Chi gestisce i salari vede quelle della squadra." },
     ],
   },
   {

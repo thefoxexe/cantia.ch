@@ -66,6 +66,7 @@ export default function RhSalairesSolutionPageDe() {
         },
       ]}
       related={[
+        { href: '/de/solutions/pointage-chantier', label: 'Zeiterfassung auf der Baustelle' },
         { href: '/de/solutions/planning', label: 'Teamplanung' },
         { href: '/de/solutions/rentabilite', label: 'Rentabilität pro Baustelle' },
         { href: '/de/solutions/facturation', label: 'Rechnungsstellung & QR-Rechnung' },

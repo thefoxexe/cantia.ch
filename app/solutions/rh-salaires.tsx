@@ -63,6 +63,7 @@ export default function RhSalairesSolutionPage() {
         },
       ]}
       related={[
+        { href: '/solutions/pointage-chantier', label: 'Pointage sur chantier' },
         { href: '/solutions/planning', label: "Planning d'équipe" },
         { href: '/solutions/rentabilite', label: 'Rentabilité par chantier' },
         { href: '/solutions/facturation', label: 'Facturation & QR-facture' },

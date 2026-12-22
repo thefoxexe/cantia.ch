@@ -15,6 +15,7 @@ export type ModuleKind =
   | 'soumissions'
   | 'metres'
   | 'defauts-chantier'
+  | 'pointage-chantier'
   | 'tresorerie';
 
 // The hero visual of a module page: the real screen of that very feature in

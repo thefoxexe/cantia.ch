@@ -66,6 +66,7 @@ export default function RhSalairesSolutionPageIt() {
         },
       ]}
       related={[
+        { href: '/it/solutions/pointage-chantier', label: 'Timbratura in cantiere' },
         { href: '/it/solutions/planning', label: "Pianificazione di squadra" },
         { href: '/it/solutions/rentabilite', label: 'Redditività per cantiere' },
         { href: '/it/solutions/facturation', label: 'Fatturazione & fattura QR' },

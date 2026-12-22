@@ -384,6 +384,11 @@
   status = 200
 
 [[redirects]]
+  from = "/solutions/pointage-chantier"
+  to = "/solutions/pointage-chantier.html"
+  status = 200
+
+[[redirects]]
   from = "/solutions/tresorerie"
   to = "/solutions/tresorerie.html"
   status = 200
@@ -801,6 +806,11 @@
 [[redirects]]
   from = "/de/solutions/defauts-chantier"
   to = "/de/solutions/defauts-chantier.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/solutions/pointage-chantier"
+  to = "/de/solutions/pointage-chantier.html"
   status = 200
 
 [[redirects]]
@@ -1241,6 +1251,11 @@
 [[redirects]]
   from = "/it/solutions/defauts-chantier"
   to = "/it/solutions/defauts-chantier.html"
+  status = 200
+
+[[redirects]]
+  from = "/it/solutions/pointage-chantier"
+  to = "/it/solutions/pointage-chantier.html"
   status = 200
 
 [[redirects]]
