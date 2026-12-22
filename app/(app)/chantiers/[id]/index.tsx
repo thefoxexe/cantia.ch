@@ -36,8 +36,10 @@ interface HubItem {
 // instead of a bare icon (feed/map/profitability aren't simple counts, so
 // they're left without one). The translation key suffix (after "count")
 // must match a chantierHub.count<Suffix>_one/_other pair in fr.ts/de.ts.
-const COUNTABLE: Record<string, { table: string; countKey: string }> = {
+const COUNTABLE: Record<string, { table: string; countKey: string; notClosed?: boolean }> = {
   reports: { table: 'reports', countKey: 'countReports' },
+  // défauts still to fix (closed ones are done)
+  defects: { table: 'project_defects', countKey: 'countDefects', notClosed: true },
   documents: { table: 'files', countKey: 'countDocuments' },
   // soumissions to fill (the old métré lines are no longer used)
   metre: { table: 'tenders', countKey: 'countTenders' },
@@ -66,9 +68,10 @@ export default function ChantierDetailScreen() {
   const loadCounts = useCallback(async () => {
     const entries = Object.entries(COUNTABLE);
     const results = await Promise.all(
-      entries.map(([, def]) =>
-        supabase.from(def.table).select('id', { count: 'exact', head: true }).eq('project_id', id),
-      ),
+      entries.map(([, def]) => {
+        const q = supabase.from(def.table).select('id', { count: 'exact', head: true }).eq('project_id', id);
+        return def.notClosed ? q.neq('status', 'closed') : q;
+      }),
     );
     const next: Record<string, number> = {};
     entries.forEach(([key], i) => {
@@ -130,6 +133,14 @@ export default function ChantierDetailScreen() {
       icon: 'image',
       route: `/(app)/chantiers/${id}/photos`,
       visible: isModuleEnabled(enabled, 'photos'),
+    },
+    {
+      // Défauts relevés sur place: anyone on the chantier can report one.
+      key: 'defects',
+      label: t('chantierHub.defects'),
+      icon: 'alert-triangle',
+      route: `/(app)/chantiers/${id}/defauts`,
+      visible: true,
     },
     {
       key: 'metre',
