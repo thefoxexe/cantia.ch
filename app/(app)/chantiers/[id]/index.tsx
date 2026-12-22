@@ -141,7 +141,7 @@ export default function ChantierDetailScreen() {
       label: t('chantierHub.defects'),
       icon: 'alert-triangle',
       route: `/(app)/chantiers/${id}/defauts`,
-      visible: true,
+      visible: isModuleEnabled(enabled, 'defects'),
     },
     {
       key: 'metre',

@@ -32,6 +32,7 @@ const MODULE_ICON: Record<ModuleKey, IconName> = {
   planning: 'calendar',
   profitability: 'pie-chart',
   subcontractors: 'briefcase',
+  defects: 'alert-triangle',
   payroll: 'users',
   treasury: 'trending-up',
   accounting: 'book-open',

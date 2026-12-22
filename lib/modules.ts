@@ -4,7 +4,7 @@ import { useAuth } from './auth-context';
 import type { Plan } from './types';
 import { fillsSoumissions } from './trades';
 
-export type ModuleKey = 'documents' | 'photos' | 'devis' | 'metre' | 'metres' | 'gantt' | 'planning' | 'profitability' | 'subcontractors' | 'payroll' | 'treasury' | 'accounting';
+export type ModuleKey = 'documents' | 'photos' | 'devis' | 'metre' | 'metres' | 'gantt' | 'planning' | 'profitability' | 'subcontractors' | 'defects' | 'payroll' | 'treasury' | 'accounting';
 
 interface ModuleDef {
   key: ModuleKey;
@@ -42,6 +42,8 @@ export const PROJECT_MODULES: ModuleDef[] = [
   { key: 'gantt', label: 'Planning de chantier', description: 'Phases, tâches, dépendances et avancement (Gantt).' },
   { key: 'subcontractors', label: 'Sous-traitants', description: "Entreprises sous-traitées, interventions et attestations d'assurance." },
   { key: 'profitability', label: 'Rentabilité', description: 'Devisé vs coût réel (matériel + main d’œuvre).' },
+  // Off by default: switched on per chantier (settings) or for new ones (Paramètres › Modules).
+  { key: 'defects', label: 'Défauts', description: 'Liste des défauts à corriger : photo, responsable, délai et statut.' },
 ];
 
 // Modules whose availability also depends on the org's plan, beyond the

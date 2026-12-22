@@ -32,6 +32,7 @@ export default function DefautsChantierSolutionPageIt() {
         { question: 'Come vedere i difetti in ritardo?', answer: 'Un difetto ancora da correggere con la scadenza superata appare in rosso e sale in cima all’elenco del cantiere.' },
         { question: 'Serve un piano particolare?', answer: 'No, la gestione dei difetti è inclusa in tutti i piani Cantia, sul telefono come sul computer.' },
         { question: 'È utile per il collaudo dei lavori?', answer: 'Sì: prima del collaudo l’elenco mostra cosa resta da correggere. Dopo, rilevate le riserve del cliente come difetti e ne seguite la soluzione.' },
+        { question: "Come si attiva la gestione dei difetti su un cantiere?", answer: "La gestione dei difetti si attiva cantiere per cantiere, nelle impostazioni del cantiere. Potete anche selezionarla in Impostazioni › Moduli perché sia attiva fin da subito sui nuovi cantieri." },
       ]}
       related={[
         { href: '/it/solutions/rapports-chantier', label: 'Rapporti di cantiere' },

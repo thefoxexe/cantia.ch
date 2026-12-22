@@ -488,6 +488,7 @@ export const ROUTES = [
       { q: "Comment voir les défauts en retard ?", a: "Un défaut encore à corriger dont la date est passée s’affiche en rouge et remonte en tête de la liste du chantier." },
       { q: "Faut-il un plan particulier ?", a: "Non, la gestion des défauts est incluse dans tous les plans Cantia, sur téléphone comme sur ordinateur." },
       { q: "Est-ce utile pour la réception des travaux ?", a: "Oui : avant la réception, la liste montre ce qui reste à corriger. Après, vous relevez les réserves du client comme des défauts et vous suivez leur levée." },
+      { q: "Comment activer les défauts sur un chantier ?", a: "Les défauts s'activent chantier par chantier, dans les paramètres du chantier. Vous pouvez aussi les cocher dans Paramètres › Modules pour qu'ils soient activés d'office sur les nouveaux chantiers." },
     ],
   },
   {
@@ -3700,6 +3701,7 @@ export const ROUTES = [
       { q: "Wie sieht man überfällige Mängel?", a: "Ein offener Mangel, dessen Frist abgelaufen ist, erscheint rot und steht zuoberst in der Liste der Baustelle." },
       { q: "Braucht es ein bestimmtes Abo?", a: "Nein, das Mängelmanagement ist in allen Cantia-Abos enthalten, auf dem Telefon wie auf dem Computer." },
       { q: "Hilft es bei der Bauabnahme?", a: "Ja: Vor der Abnahme zeigt die Liste, was noch zu beheben ist. Danach erfassen Sie die Vorbehalte des Kunden als Mängel und verfolgen ihre Behebung." },
+      { q: "Wie aktiviert man das Mängelmanagement auf einer Baustelle?", a: "Das Mängelmanagement wird pro Baustelle in deren Einstellungen aktiviert. Sie können es auch unter Einstellungen › Module ankreuzen, damit es auf neuen Baustellen von Anfang an aktiv ist." },
     ],
   },
   {
@@ -4100,6 +4102,7 @@ export const ROUTES = [
       { q: "Come vedere i difetti in ritardo?", a: "Un difetto ancora da correggere con la scadenza superata appare in rosso e sale in cima all’elenco del cantiere." },
       { q: "Serve un piano particolare?", a: "No, la gestione dei difetti è inclusa in tutti i piani Cantia, sul telefono come sul computer." },
       { q: "È utile per il collaudo dei lavori?", a: "Sì: prima del collaudo l’elenco mostra cosa resta da correggere. Dopo, rilevate le riserve del cliente come difetti e ne seguite la soluzione." },
+      { q: "Come si attiva la gestione dei difetti su un cantiere?", a: "La gestione dei difetti si attiva cantiere per cantiere, nelle impostazioni del cantiere. Potete anche selezionarla in Impostazioni › Moduli perché sia attiva fin da subito sui nuovi cantieri." },
     ],
   },
   {

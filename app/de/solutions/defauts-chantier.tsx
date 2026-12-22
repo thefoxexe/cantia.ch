@@ -32,6 +32,7 @@ export default function DefautsChantierSolutionPageDe() {
         { question: 'Wie sieht man überfällige Mängel?', answer: 'Ein offener Mangel, dessen Frist abgelaufen ist, erscheint rot und steht zuoberst in der Liste der Baustelle.' },
         { question: 'Braucht es ein bestimmtes Abo?', answer: 'Nein, das Mängelmanagement ist in allen Cantia-Abos enthalten, auf dem Telefon wie auf dem Computer.' },
         { question: 'Hilft es bei der Bauabnahme?', answer: 'Ja: Vor der Abnahme zeigt die Liste, was noch zu beheben ist. Danach erfassen Sie die Vorbehalte des Kunden als Mängel und verfolgen ihre Behebung.' },
+        { question: "Wie aktiviert man das Mängelmanagement auf einer Baustelle?", answer: "Das Mängelmanagement wird pro Baustelle in deren Einstellungen aktiviert. Sie können es auch unter Einstellungen › Module ankreuzen, damit es auf neuen Baustellen von Anfang an aktiv ist." },
       ]}
       related={[
         { href: '/de/solutions/rapports-chantier', label: 'Baustellenrapporte' },

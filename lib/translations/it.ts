@@ -1145,6 +1145,7 @@ export const it: TranslationDict = {
     gantt: { label: 'Programma lavori', description: 'Fasi, attività, dipendenze e avanzamento (Gantt).' },
     planning: { label: 'Pianificazione', description: 'Chi va su quale cantiere, e quando.' },
     profitability: { label: 'Redditività', description: 'Preventivato vs costo reale (materiale + manodopera).' },
+    defects: { label: 'Difetti', description: 'Elenco dei difetti da correggere: foto, responsabile, scadenza e stato.' },
     subcontractors: { label: 'Subappaltatori', description: 'Imprese subappaltate, interventi e attestati assicurativi.' },
     payroll: { label: 'Personale e salari', description: 'Ore, spese professionali e buste paga per dipendente.' },
     treasury: {

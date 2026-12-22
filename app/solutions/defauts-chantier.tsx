@@ -30,6 +30,7 @@ export default function DefautsChantierSolutionPage() {
         { question: 'Comment voir les défauts en retard ?', answer: 'Un défaut encore à corriger dont la date est passée s’affiche en rouge et remonte en tête de la liste du chantier.' },
         { question: 'Faut-il un plan particulier ?', answer: 'Non, la gestion des défauts est incluse dans tous les plans Cantia, sur téléphone comme sur ordinateur.' },
         { question: 'Est-ce utile pour la réception des travaux ?', answer: 'Oui : avant la réception, la liste montre ce qui reste à corriger. Après, vous relevez les réserves du client comme des défauts et vous suivez leur levée.' },
+        { question: "Comment activer les défauts sur un chantier ?", answer: "Les défauts s'activent chantier par chantier, dans les paramètres du chantier. Vous pouvez aussi les cocher dans Paramètres › Modules pour qu'ils soient activés d'office sur les nouveaux chantiers." },
       ]}
       related={[
         { href: '/solutions/rapports-chantier', label: 'Rapports de chantier' },

@@ -13,6 +13,7 @@ const ICONS: Partial<Record<ModuleKey, keyof typeof Feather.glyphMap>> = {
   gantt: 'bar-chart-2',
   subcontractors: 'briefcase',
   profitability: 'trending-up',
+  defects: 'alert-triangle',
 };
 
 // The tools every new chantier starts with (each chantier can still switch

@@ -40,6 +40,7 @@ const MODULE_ICONS: Record<ModuleKey, keyof typeof Feather.glyphMap> = {
   metres: 'sliders',
   gantt: 'bar-chart-2',
   subcontractors: 'briefcase',
+  defects: 'alert-triangle',
   profitability: 'bar-chart-2',
 };
 

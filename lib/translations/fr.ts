@@ -1123,6 +1123,7 @@ export const fr = {
     gantt: { label: 'Planning de chantier', description: 'Phases, tâches, dépendances et avancement (Gantt).' },
     planning: { label: 'Planning', description: 'Qui va sur quel chantier, et quand.' },
     profitability: { label: 'Rentabilité', description: 'Devisé vs coût réel (matériel + main d’œuvre).' },
+    defects: { label: 'Défauts', description: 'Liste des défauts à corriger : photo, responsable, délai et statut.' },
     subcontractors: { label: 'Sous-traitants', description: "Entreprises sous-traitées, interventions et attestations d'assurance." },
     payroll: { label: 'RH & Salaires', description: 'Heures, frais professionnels et fiches de salaire par employé.' },
     treasury: {

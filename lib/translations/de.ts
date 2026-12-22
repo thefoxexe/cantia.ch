@@ -1142,6 +1142,7 @@ export const de: TranslationDict = {
     gantt: { label: 'Bauprogramm', description: 'Phasen, Aufgaben, Abhängigkeiten und Fortschritt (Gantt).' },
     planning: { label: 'Planung', description: 'Wer geht wann auf welche Baustelle.' },
     profitability: { label: 'Rentabilität', description: 'Offeriert vs. effektive Kosten (Material + Arbeit).' },
+    defects: { label: 'Mängel', description: 'Liste der zu behebenden Mängel: Foto, Verantwortlicher, Frist und Status.' },
     subcontractors: { label: 'Subunternehmer', description: 'Beauftragte Firmen, Einsätze und Versicherungsnachweise.' },
     payroll: { label: 'Personal & Löhne', description: 'Stunden, Spesen und Lohnabrechnungen pro Mitarbeiter.' },
     treasury: {
