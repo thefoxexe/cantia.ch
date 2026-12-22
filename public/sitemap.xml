@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://cantia.ch/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -72,7 +72,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/solutions/rapports-chantier</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-planning-chantier.jpg</image:loc>
@@ -127,6 +127,11 @@
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-certificat-de-salaire.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://cantia.ch/solutions/defauts-chantier</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cantia.ch/solutions/travaux-supplementaires</loc>
@@ -1002,7 +1007,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/aide/ressources</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -1147,7 +1152,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -1174,7 +1179,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/rapports-chantier</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-baustellenplanung.jpg</image:loc>
@@ -1239,6 +1244,11 @@
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-leistungsverzeichnisse.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://cantia.ch/de/solutions/defauts-chantier</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cantia.ch/de/solutions/travaux-supplementaires</loc>
@@ -1485,7 +1495,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/de/aide/ressources</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
@@ -1980,7 +1990,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -2007,7 +2017,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/rapports-chantier</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <priority>0.7</priority>
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-pianificazione-cantiere.jpg</image:loc>
@@ -2072,6 +2082,11 @@
     <image:image>
       <image:loc>https://cantia.ch/images/produit/cantia-capitolati.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://cantia.ch/it/solutions/defauts-chantier</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://cantia.ch/it/solutions/travaux-supplementaires</loc>
@@ -2308,7 +2323,7 @@
   </url>
   <url>
     <loc>https://cantia.ch/it/aide/ressources</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>0.4</priority>
   </url>
   <url>
